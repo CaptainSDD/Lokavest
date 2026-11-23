@@ -253,7 +253,17 @@ export function firebaseAuthErrorMessage(error: unknown): string {
     case 'auth/network-request-failed':
       return 'Tidak bisa menghubungi server. Periksa koneksi Anda.';
     case 'auth/not-configured':
-      return 'Login belum bisa dipakai — konfigurasi Firebase belum lengkap di server ini.';
+      return 'Masuk akun belum tersedia saat ini. Kamu tetap bisa mencoba Framing tanpa akun.';
+    case 'auth/popup-blocked':
+      return 'Jendela Google diblokir browser. Izinkan pop-up untuk Framing, lalu coba lagi.';
+    case 'auth/operation-not-allowed':
+    case 'auth/unauthorized-domain':
+    case 'auth/invalid-api-key':
+    case 'auth/google-token-missing':
+      return 'Metode masuk ini belum tersedia. Coba metode lain atau lanjut tanpa akun.';
+    case 'auth/account-exists-with-different-credential':
+    case 'auth/credential-already-in-use':
+      return 'Email ini memakai metode masuk lain. Gunakan metode yang kamu pilih saat membuat akun.';
     default:
       return GENERIC_ERROR;
   }

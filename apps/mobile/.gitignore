@@ -4,3 +4,4 @@ android/local.properties
 android/captures/
 *.jks
 *.keystore
+android/app/google-services.json

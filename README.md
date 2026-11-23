@@ -37,6 +37,8 @@ pengujian pada perangkat.
 | Pemilihan titik dan kategori usaha | Tersedia |
 | Analisis potensi lokasi, pesaing, dan kualitas data | Tersedia |
 | API, autentikasi, dan laporan analisis lokasi | Tersedia |
+| Onboarding tiga langkah: lokasi, modal, dan simulasi | Tersedia; pratinjau browser sudah diperiksa |
+| Masuk/daftar email dan Google, pemulihan kata sandi | Integrasi tersedia; perlu konfigurasi Firebase |
 | Proyek Android dengan Capacitor | Fondasi tersedia; belum diuji pada perangkat |
 | Template biaya dan struktur modal | Direncanakan |
 | Monte Carlo arus kas 12-24 bulan dan grafik P10/P50/P90 | Direncanakan |
@@ -103,6 +105,18 @@ npm run dev
 
 Antarmuka development berjalan di `http://localhost:5173`, sedangkan API secara
 default menggunakan `http://localhost:3000`.
+
+Saat pertama dibuka, Framing menampilkan onboarding. Setelah dilewati atau
+diselesaikan, pengguna dapat masuk, daftar, atau memilih **Coba tanpa akun**.
+Untuk melihat
+ulang ketiga layarnya, buka `http://localhost:5173/onboarding`.
+
+Halaman akun tersedia di `/login`, `/signup` (alias `/register`), dan
+`/lupa-sandi`. Lihat [pengaturan autentikasi](docs/authentication.md) untuk
+mengaktifkan email, Google, dan mode tamu pada browser serta Android.
+
+Angka dan grafik pada onboarding merupakan ilustrasi, bukan hasil simulasi
+usaha pengguna. Pengujian onboarding pada perangkat Android masih diperlukan.
 
 ## Pengembangan Android
 

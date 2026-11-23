@@ -13,10 +13,12 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
+    "@capacitor-firebase/authentication": "^8.6.0",
+    "@capacitor/core": "^8.6.2",
     "@framing/scoring": "*",
     "@tanstack/react-query": "^5.59.0",
     "@vis.gl/react-google-maps": "^1.10.0",
-    "firebase": "^11.0.0",
+    "firebase": "^12.19.0",
     "leaflet": "^1.9.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

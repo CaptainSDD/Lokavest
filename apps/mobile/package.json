@@ -11,6 +11,7 @@
     "apk:debug": "npm run sync && cd android && gradlew assembleDebug"
   },
   "dependencies": {
+    "@capacitor-firebase/authentication": "^8.6.0",
     "@capacitor/android": "^8.6.0",
     "@capacitor/core": "^8.6.0"
   },

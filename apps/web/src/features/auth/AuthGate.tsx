@@ -25,6 +25,9 @@ export function AuthGate() {
   if (state.status === 'loading') return <AuthLoading />;
   if (state.status === 'unavailable') return <App />;
   if (state.status === 'signed-out') return <Navigate to="/login" replace />;
+  if (state.user.isAnonymous) {
+    return <App userId={`guest:${state.user.uid}`} onSignOut={() => void signOutUser()} />;
+  }
 
   const { user } = state;
 

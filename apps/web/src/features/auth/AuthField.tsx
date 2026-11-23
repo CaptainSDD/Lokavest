@@ -10,6 +10,7 @@ interface AuthFieldProps {
   hint?: string;
   autoComplete?: string;
   autoFocus?: boolean;
+  disabled?: boolean;
 }
 
 function EyeIcon() {
@@ -41,7 +42,7 @@ function EyeOffIcon() {
  * reason — eight characters with a letter and a digit is a real thing to type on
  * a phone keyboard.
  */
-export function AuthField({ label, type, value, onChange, error, hint, autoComplete, autoFocus }: AuthFieldProps) {
+export function AuthField({ label, type, value, onChange, error, hint, autoComplete, autoFocus, disabled }: AuthFieldProps) {
   const id = useId();
   const errorId = `${id}-error`;
   const hintId = `${id}-hint`;
@@ -53,20 +54,24 @@ export function AuthField({ label, type, value, onChange, error, hint, autoCompl
   );
 
   return (
-    <div className="sheet-field">
-      <label className="sheet-field-label" htmlFor={id}>
+    <div className="framing-auth-field">
+      <label className="framing-auth-field-label" htmlFor={id}>
         {label}
       </label>
 
-      <div className="sheet-input-row" data-invalid={invalid}>
+      <div className="framing-auth-input-row" data-invalid={invalid}>
         <input
           id={id}
           type={isPassword && revealed ? 'text' : type}
-          className="sheet-input"
+          className="framing-auth-input"
           value={value}
           onChange={(event) => onChange(event.target.value)}
           autoComplete={autoComplete}
           autoFocus={autoFocus}
+          disabled={disabled}
+          autoCapitalize="none"
+          autoCorrect="off"
+          inputMode={type === 'email' ? 'email' : undefined}
           spellCheck={false}
           aria-invalid={invalid}
           aria-describedby={described.length > 0 ? described.join(' ') : undefined}
@@ -74,8 +79,9 @@ export function AuthField({ label, type, value, onChange, error, hint, autoCompl
         {isPassword && (
           <button
             type="button"
-            className="sheet-reveal"
+            className="framing-auth-reveal"
             onClick={() => setRevealed((shown) => !shown)}
+            disabled={disabled}
             aria-pressed={revealed}
             aria-label={revealed ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
           >
@@ -85,12 +91,12 @@ export function AuthField({ label, type, value, onChange, error, hint, autoCompl
       </div>
 
       {hint !== undefined && (
-        <p className="sheet-field-hint" id={hintId}>
+        <p className="framing-auth-field-hint" id={hintId}>
           {hint}
         </p>
       )}
       {invalid && (
-        <p className="sheet-field-error" id={errorId} role="alert">
+        <p className="framing-auth-field-error" id={errorId} role="alert">
           {error}
         </p>
       )}

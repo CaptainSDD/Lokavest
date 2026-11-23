@@ -45,6 +45,7 @@ export function ProfilePage() {
   if (state.status === 'loading') return <AuthLoading />;
   if (state.status === 'unavailable') return <AuthUnavailable />;
   if (state.status === 'signed-out') return <Navigate to="/login" replace />;
+  if (state.user.isAnonymous) return <Navigate to="/login" replace />;
 
   const { user } = state;
   const created = user.metadata.creationTime;
