@@ -1,0 +1,23 @@
+[
+  {
+    "id": "semarang-west",
+    "name": "Kota Semarang — Barat",
+    "lat": -7.01,
+    "lng": 110.33,
+    "radiusMeters": 8000
+  },
+  {
+    "id": "semarang-central",
+    "name": "Kota Semarang — Tengah",
+    "lat": -6.99,
+    "lng": 110.42,
+    "radiusMeters": 8000
+  },
+  {
+    "id": "semarang-east",
+    "name": "Kota Semarang — Timur",
+    "lat": -7.00,
+    "lng": 110.51,
+    "radiusMeters": 8000
+  }
+]

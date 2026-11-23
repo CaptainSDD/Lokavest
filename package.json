@@ -1,0 +1,29 @@
+{
+  "name": "framing",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Location-based financial feasibility simulator for micro-businesses; Android-first SEVENT X project.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run build -w @framing/scoring && concurrently --names scoring,api,web --prefix-colors blue,magenta,green \"npm run dev -w @framing/scoring\" \"npm run dev -w @framing/api\" \"npm run dev -w @framing/web\"",
+    "dev:web": "npm run build -w @framing/scoring && npm run dev -w @framing/web",
+    "dev:api": "npm run build -w @framing/scoring && npm run dev -w @framing/api",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run build -w @framing/scoring && npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run build -w @framing/scoring && npm run typecheck --workspaces --if-present",
+    "mobile:sync": "npm run sync -w @framing/mobile",
+    "mobile:open": "npm run open -w @framing/mobile",
+    "mobile:apk": "npm run apk:debug -w @framing/mobile"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.4"
+  }
+}
