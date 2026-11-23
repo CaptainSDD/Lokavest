@@ -3,8 +3,8 @@
 ## Tujuan
 
 Membantu calon pelaku usaha mikro memahami hubungan lokasi, asumsi penjualan,
-biaya, modal, dan ketahanan kas sebelum membuka usaha. Target utama Android;
-subtema SEVENT X: Decent Work and Economic Growth (SDG 8).
+biaya, modal, dan ketahanan kas sebelum membuka usaha. Target utama adalah
+aplikasi Android yang mendukung perencanaan dan ketahanan usaha mikro.
 
 ## Fondasi tersedia
 
@@ -40,16 +40,3 @@ menjelaskan hasil. Semua hasil menggambarkan skenario berdasarkan asumsi.
 - Perbandingan dua lokasi berdasarkan waktu balik modal.
 - Rekomendasi modal aman berdasarkan ambang peluang kas habis yang dinyatakan.
 - Pemeriksaan omzet aktual bulanan terhadap rentang proyeksi.
-
-## Pengumpulan
-
-- APK Android; IPA opsional.
-- Repository publik dan aktif selama perlombaan.
-- Proposal sesuai struktur template panitia, maksimal 25 halaman di luar
-  cover, daftar pustaka, dan lampiran.
-- Surat pernyataan orisinalitas sesuai template.
-- Video YouTube maksimal 5 menit dengan judul
-  `Nama Tim | SoftDev - SEVENT X National Competition`.
-
-Penggunaan fondasi GAYATAMA perlu diklarifikasi terhadap syarat karya yang
-belum pernah dibuat dan dipublikasikan sebelumnya sebelum pengajuan.

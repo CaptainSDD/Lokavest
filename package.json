@@ -2,7 +2,7 @@
   "name": "framing",
   "version": "0.1.0",
   "private": true,
-  "description": "Location-based financial feasibility simulator for micro-businesses; Android-first SEVENT X project.",
+  "description": "Android-first, location-based financial feasibility simulator for micro-businesses.",
   "license": "Apache-2.0",
   "engines": {
     "node": ">=20"

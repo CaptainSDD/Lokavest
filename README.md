@@ -1,70 +1,178 @@
+<div align="center">
+
 # Framing
 
-Simulator kelayakan finansial berbasis lokasi untuk calon pelaku usaha mikro.
-Target utama: aplikasi Android untuk SEVENT X Software Development, dengan
-subtema Decent Work and Economic Growth (SDG 8).
+**Pahami lokasi. Hitung kebutuhan modal. Simulasikan ketahanan usaha.**
 
-## Status
+Aplikasi Android untuk simulasi kelayakan finansial usaha mikro berbasis lokasi.
 
-Framing berada pada tahap fondasi pengembangan. Komponen yang tersedia meliputi
-API, mesin analisis lokasi, antarmuka web, dan proyek Android menggunakan
-Capacitor. Penyesuaian antarmuka untuk alur simulasi finansial masih berlangsung.
+![Platform](https://img.shields.io/badge/platform-Android-3DDC84)
+![Status](https://img.shields.io/badge/status-in_development-F2B134)
+![TypeScript](https://img.shields.io/badge/language-TypeScript-3178C6)
+[![License](https://img.shields.io/badge/license-Apache_2.0-blue)](LICENSE)
 
-Monte Carlo arus kas, template biaya, struktur modal, dan metrik kelayakan
-finansial belum diimplementasikan. Lihat [rencana produk](docs/framing-scope.md).
+[Mulai Mengembangkan](#mulai-mengembangkan) · [Android](#pengembangan-android) · [Rencana Produk](docs/framing-scope.md)
 
-## Struktur
+</div>
 
-- `apps/mobile`: proyek dan konfigurasi aplikasi Android (Capacitor).
-- `apps/web`: antarmuka React yang menjadi dasar aplikasi.
-- `apps/api`: API NestJS untuk data dan analisis lokasi.
-- `packages/scoring`: mesin analisis permintaan, pesaing, dan kualitas data.
-- `docs`: dokumentasi fondasi teknis dan rencana Framing.
+## Tentang Framing
 
-## Menjalankan
+Framing dikembangkan untuk membantu calon pelaku usaha mikro menilai rencana
+usaha sebelum mengalokasikan modal. Data lokasi menjadi dasar untuk memahami
+potensi permintaan dan tekanan pesaing, kemudian dihubungkan dengan asumsi
+penjualan, biaya operasional, dan struktur modal.
 
-Gunakan Node.js 24 dan npm. Salin `.env.example` menjadi `.env`, lalu isi
-konfigurasi layanan yang diperlukan. File kredensial tidak disimpan di Git.
+Tujuannya: membantu pengguna menjawab **berapa modal yang dibutuhkan, kapan
+usaha berpotensi balik modal, dan seberapa besar risiko kas habis** berdasarkan
+skenario yang dapat disesuaikan.
+
+## Status Pengembangan
+
+Framing berada pada tahap fondasi. Analisis lokasi sudah tersedia; alur aplikasi
+Android dan simulasi keuangan sedang dikembangkan. APK belum divalidasi melalui
+pengujian pada perangkat.
+
+| Komponen | Status |
+| --- | --- |
+| Pemilihan titik dan kategori usaha | Tersedia |
+| Analisis potensi lokasi, pesaing, dan kualitas data | Tersedia |
+| API, autentikasi, dan laporan analisis lokasi | Tersedia |
+| Proyek Android dengan Capacitor | Fondasi tersedia; belum diuji pada perangkat |
+| Template biaya dan struktur modal | Direncanakan |
+| Monte Carlo arus kas 12-24 bulan dan grafik P10/P50/P90 | Direncanakan |
+| Titik impas, waktu balik modal, dan peluang kas habis | Direncanakan |
+| Sensitivitas, stress test, dan ringkasan PDF finansial | Direncanakan |
+
+Rincian pengembangan tersedia di [rencana produk](docs/framing-scope.md).
+
+## Teknologi
+
+| Lapisan | Teknologi |
+| --- | --- |
+| Aplikasi Android | Capacitor 8 |
+| Antarmuka | React 19, TypeScript, Vite |
+| API | NestJS 11 |
+| Mesin analisis | Paket TypeScript bersama |
+| Autentikasi dan penyimpanan | Firebase Authentication, Cloud Firestore |
+| Peta | Leaflet / OpenStreetMap, integrasi Google Maps opsional |
+| Pengujian | Vitest, Jest |
+
+## Struktur Proyek
+
+```text
+Framing/
+├── apps/
+│   ├── mobile/       # Konfigurasi Capacitor dan proyek Android
+│   ├── web/          # Antarmuka React
+│   └── api/          # API dan layanan data lokasi
+├── packages/
+│   └── scoring/      # Mesin analisis lokasi
+└── docs/             # Dokumentasi teknis dan rencana produk
+```
+
+## Mulai Mengembangkan
+
+### Prasyarat
+
+- Node.js 24 dan npm.
+- Git.
+- Konfigurasi Firebase untuk menggunakan autentikasi.
+- Android Studio dan Android SDK untuk menjalankan aplikasi Android.
+
+### Instalasi
 
 ```sh
+git clone https://github.com/CaptainSDD/Framing.git
+cd Framing
 npm ci
+```
+
+Salin `.env.example` menjadi `.env` di root proyek. Pada PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Isi variabel layanan yang diperlukan sesuai keterangan pada `.env.example`.
+
+### Jalankan API dan Antarmuka
+
+```sh
 npm run dev
 ```
 
-Untuk Android, gunakan Android Studio dan JDK yang kompatibel dengan Capacitor 8.
-Isi `VITE_API_BASE_URL` dengan URL HTTPS backend yang dapat diakses perangkat;
-`localhost` pada perangkat Android mengarah ke perangkat itu sendiri.
-Konfigurasi Firebase Authentication untuk aplikasi juga perlu disiapkan.
+Antarmuka development berjalan di `http://localhost:5173`, sedangkan API secara
+default menggunakan `http://localhost:3000`.
+
+## Pengembangan Android
+
+Framing menggunakan aplikasi Android dengan ID `id.framing.app`. Antarmuka
+React dibangun dan disalin ke proyek Android melalui Capacitor.
+
+Pastikan Android SDK dan JDK yang kompatibel dengan proyek Gradle tersedia.
+Proyek saat ini menggunakan `compileSdk` dan `targetSdk` 36 serta `minSdk` 24.
 
 ```sh
+# Bangun antarmuka dan sinkronkan ke proyek Android
 npm run mobile:sync
+
+# Buka proyek di Android Studio
 npm run mobile:open
-# Setelah Android SDK siap:
+```
+
+Di Android Studio, pilih emulator atau perangkat Android dengan USB debugging,
+lalu jalankan aplikasi melalui tombol **Run**.
+
+Untuk membangun APK debug pada Windows setelah Android SDK siap:
+
+```sh
 npm run mobile:apk
 ```
 
-Untuk pengembangan web lokal, contoh `.env` masih memakai origin localhost.
-Saat menghubungkan Android, sesuaikan `CORS_ORIGINS` backend dengan origin
-aplikasi Capacitor (default `https://localhost`).
+APK debug dihasilkan di:
 
-## Pemeriksaan
-
-```sh
-npm run typecheck
-npm test
-npm run build
+```text
+apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-## Pengumpulan SEVENT X
+### Koneksi Backend
 
-Target artefak: APK Android yang dapat dipasang, repository GitHub publik,
-proposal sesuai template panitia (maksimal 25 halaman di luar cover, daftar
-pustaka, dan lampiran), surat orisinalitas, serta video demonstrasi YouTube
-maksimal 5 menit. IPA iOS bersifat opsional.
+- Atur `VITE_API_BASE_URL` ke URL HTTPS backend yang dapat diakses perangkat.
+- `localhost` pada HP mengarah ke HP itu sendiri, sehingga URL API development
+  di komputer perlu disesuaikan saat menguji aplikasi Android.
+- Izinkan origin aplikasi Capacitor pada `CORS_ORIGINS` backend; default origin
+  Android adalah `https://localhost`.
+- Jalankan kembali `npm run mobile:sync` setelah mengubah konfigurasi Vite atau
+  antarmuka untuk memperbarui aset aplikasi.
 
-## Lisensi dan data
+Live reload pada Android belum dikonfigurasi. Perintah di atas menggunakan
+antarmuka hasil build lokal.
 
-Apache-2.0. Pemberitahuan hak cipta dan atribusi sumber dipertahankan.
-Lihat [sumber data](docs/data-sources.md) untuk ketentuan data geospasial.
-Dokumentasi teknis saat ini menjelaskan analisis lokasi. Dokumentasi model
-keuangan akan ditambahkan seiring implementasinya.
+## Perintah Pengembangan
+
+| Perintah | Kegunaan |
+| --- | --- |
+| `npm run dev` | Jalankan mesin analisis, API, dan antarmuka |
+| `npm run dev:web` | Jalankan antarmuka development |
+| `npm run dev:api` | Jalankan API development |
+| `npm run typecheck` | Periksa tipe TypeScript |
+| `npm test` | Jalankan pengujian |
+| `npm run build` | Bangun workspace |
+| `npm run mobile:sync` | Bangun antarmuka dan sinkronkan Android |
+| `npm run mobile:open` | Buka proyek Android Studio |
+| `npm run mobile:apk` | Bangun APK debug pada Windows |
+
+## Data dan Asumsi
+
+Sinyal fasilitas sekitar digunakan untuk analisis lokasi. Skor lokasi tidak
+langsung menunjukkan jumlah pelanggan atau menjamin omzet. Model finansial
+akan menyajikan rentang hasil berdasarkan asumsi yang dapat diperiksa dan
+diubah oleh pengguna.
+
+Lihat [sumber data](docs/data-sources.md) dan [metodologi analisis
+lokasi](docs/methodology.md) untuk penjelasan fondasi analisis.
+
+## Lisensi
+
+Framing menggunakan [Apache License 2.0](LICENSE). Ketentuan lisensi dan atribusi
+data mengikuti sumber masing-masing.
