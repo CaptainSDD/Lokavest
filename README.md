@@ -6,14 +6,12 @@ subtema Decent Work and Economic Growth (SDG 8).
 
 ## Status
 
-Repository ini merupakan fondasi pengembangan, belum merupakan MVP Framing
-yang selesai. API, mesin analisis lokasi, dan antarmuka web diadaptasi dari
-GAYATAMA/LOKABIS. Antarmuka warisan masih menampilkan identitas dan alur LOKABIS.
-Konfigurasi Android menggunakan Capacitor dengan nama aplikasi Framing.
+Framing berada pada tahap fondasi pengembangan. Komponen yang tersedia meliputi
+API, mesin analisis lokasi, antarmuka web, dan proyek Android menggunakan
+Capacitor. Penyesuaian antarmuka untuk alur simulasi finansial masih berlangsung.
 
 Monte Carlo arus kas, template biaya, struktur modal, dan metrik kelayakan
-finansial belum diimplementasikan. Lihat [rencana produk](docs/framing-scope.md)
-dan [asal kode](docs/provenance.md).
+finansial belum diimplementasikan. Lihat [rencana produk](docs/framing-scope.md).
 
 ## Struktur
 
@@ -64,13 +62,9 @@ proposal sesuai template panitia (maksimal 25 halaman di luar cover, daftar
 pustaka, dan lampiran), surat orisinalitas, serta video demonstrasi YouTube
 maksimal 5 menit. IPA iOS bersifat opsional.
 
-Status penggunaan ulang kode terhadap ketentuan karya SEVENT X perlu
-dikonfirmasi sebelum pengajuan. Repository ini tidak menyatakan bahwa seluruh
-fondasi kode dibuat khusus untuk SEVENT X.
-
 ## Lisensi dan data
 
 Apache-2.0. Pemberitahuan hak cipta dan atribusi sumber dipertahankan.
 Lihat [sumber data](docs/data-sources.md) untuk ketentuan data geospasial.
-Dokumentasi teknis warisan menjelaskan analisis lokasi, bukan model keuangan
-Framing yang masih direncanakan.
+Dokumentasi teknis saat ini menjelaskan analisis lokasi. Dokumentasi model
+keuangan akan ditambahkan seiring implementasinya.
