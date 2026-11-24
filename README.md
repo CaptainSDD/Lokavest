@@ -124,6 +124,13 @@ contoh, dan editor draft lokal. Draft disimpan setelah menekan **Simpan draft**;
 belum tersinkron ke cloud. Rencana dan angka contoh diberi label. Mesin simulasi
 finansial serta alur lengkap enam langkah masih dalam pengembangan.
 
+Langkah lokasi tersedia di `/beranda/rencana/:id/lokasi`: cari alamat, pilih atau
+geser pin, gunakan lokasi saat ini, lalu konfirmasi alamat dan koordinat ke draft.
+Peta memakai OpenStreetMap; pencarian memakai Photon saat tombol Cari ditekan.
+Endpoint pencarian bisa diganti melalui `VITE_GEOCODER_BASE_URL` (default
+`https://photon.komoot.io`). Layanan peta/pencarian memerlukan koneksi internet.
+Izin lokasi diminta saat tombol lokasi ditekan; pemilihan manual tetap tersedia.
+
 Angka dan grafik pada onboarding merupakan ilustrasi, bukan hasil simulasi
 usaha pengguna. Pengujian onboarding pada perangkat Android masih diperlukan.
 
@@ -186,6 +193,19 @@ antarmuka hasil build lokal.
 | `npm run mobile:apk` | Bangun APK debug pada Windows |
 
 ## Data dan Asumsi
+
+Alur draft kini mencakup identitas usaha, konfirmasi lokasi, dan perkiraan
+penjualan, lalu berlanjut ke isian biaya. Perkiraan penjualan menampilkan rentang
+omzet bulanan dari harga rata-rata per transaksi, pelanggan harian, dan hari buka.
+Pilihan bantuan mengisi contoh awal yang diberi label dan bisa diubah; angkanya
+belum berasal dari analisis lokasi. Draft disimpan di perangkat setelah tombol
+simpan ditekan. Perhitungan omzet ini belum mencakup biaya atau simulasi arus kas.
+
+Alur rencana sudah mencakup pemilihan lokasi dan perkiraan penjualan dengan
+harga transaksi, rentang pelanggan harian, dan hari buka. Rentang omzet bulanan
+berubah mengikuti input dan tersimpan di draft lokal setelah disimpan. Bantuan
+isian memakai contoh awal yang diberi label, belum berasal dari analisis lokasi.
+Pengguna dapat melanjutkan ke editor biaya operasional yang tersedia.
 
 Sinyal fasilitas sekitar digunakan untuk analisis lokasi. Skor lokasi tidak
 langsung menunjukkan jumlah pelanggan atau menjamin omzet. Model finansial

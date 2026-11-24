@@ -94,6 +94,40 @@ a results illustration, local draft editing,
 and initial plan creation. Full six-step creation and financial simulation remain
 unbuilt. Existing `/app` location analysis stays independently accessible.
 
+Business-location selection is implemented at `/beranda/rencana/:id/lokasi`.
+It uses real OpenStreetMap tiles, a draggable business pin, submit-only Photon
+address search and an explicit current-location button. Browser geolocation and
+the native Capacitor plugin use separate adapters; no permission is requested
+on first render and no background tracking runs. Denied GPS, search and tile
+failures retain manual map/coordinate selection. Coordinates and an editable
+address persist to the owned local draft only on confirmation; reload restores
+the selection. Confirmation unlocks step three, sales planning.
+Third-party search and tiles need network access; the public Photon demo is
+configurable and does not establish production availability. Native GPS behavior
+still requires real-device testing.
+
+Sales planning is implemented at `/beranda/rencana/:id/penjualan`, after a
+confirmed location. Users enter average spend per transaction, a quiet-to-busy
+daily customer range, and 1–31 operating days per month. The live gross monthly
+revenue range multiplies these assumptions; one customer represents one daily
+transaction and no costs are deducted. Optional category-based examples fill
+only blank fields and stay labeled illustrative even after editing and reload.
+They are not derived from location data or business benchmarks. Explicit save
+persists locally; failed writes preserve saved data and current inputs. Continue
+advances to the existing costs draft editor, with a link back to edit sales.
+This deterministic arithmetic is not the planned cash-flow simulation. Browser
+checks do not establish Android keyboard, Back, or device rendering behavior.
+
+Sales planning is implemented at `/beranda/rencana/:id/penjualan` after location
+confirmation. Users enter average transaction value, quiet/busy customers per
+day, and operating days (1–31). The gross monthly revenue range updates directly
+as price × customers × days, assuming one transaction per customer daily. It is
+not profit, a forecast distribution, or measured location demand. Bantu perkirakan
+fills only blank fields with labeled illustrative numbers; edits retain example
+provenance. Explicit draft saves persist locally and survive reload; failures
+preserve inputs and the previous saved record. Continue opens the existing step
+four costs editor; funding and financial simulation are still unfinished.
+
 Implementation choices for this preview: Skip and the final action open `/login`;
 completion is stored locally under a versioned Framing key; `/onboarding`
 replays the introduction. These are reversible defaults, not confirmed account

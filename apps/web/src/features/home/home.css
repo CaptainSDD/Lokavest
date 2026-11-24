@@ -2,11 +2,11 @@
 .framing-home { --home-bg: #fff8ea; --home-ink: #1d3450; --home-muted: #46566a; --home-action: #bc3925; --home-outline: #8c8272; color-scheme: light; min-height: 100svh; background: var(--home-bg); color: var(--home-ink); font: 400 1rem/1.5 'Framing Onest', system-ui, sans-serif; isolation: isolate; scrollbar-color: var(--home-outline) var(--home-bg); -webkit-tap-highlight-color: transparent; }
 .framing-home *, .framing-home *::before, .framing-home *::after { box-sizing: border-box; }
 .framing-home ::selection { background: var(--home-action); color: #fffaf2; }
-.framing-home :is(button, input, select, a) { font: inherit; touch-action: manipulation; }
-.framing-home :is(input, select) { caret-color: var(--home-action); }
+.framing-home :is(button, input, select, textarea, a) { font: inherit; touch-action: manipulation; }
+.framing-home :is(input, select, textarea) { caret-color: var(--home-action); }
 .framing-home a { color: inherit; text-decoration: none; text-underline-offset: .22em; }
 .framing-home button { cursor: pointer; }
-.framing-home :is(button, input, select, a):focus-visible { outline: 2px solid var(--home-ink); outline-offset: 4px; }
+.framing-home :is(button, input, select, textarea, a):focus-visible { outline: 2px solid var(--home-ink); outline-offset: 4px; }
 .framing-home #home-main:focus { outline: none; }
 .framing-home button:disabled { cursor: not-allowed; background: #ddd2c0; color: #586271; }
 .fh-shell { min-height: 100svh; }
