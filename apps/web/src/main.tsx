@@ -14,6 +14,7 @@ const AppRouteStyles = lazy(() =>
 const LoginPage = lazy(() => import('./features/auth/LoginPage').then((module) => ({ default: module.LoginPage })));
 const SignupPage = lazy(() => import('./features/auth/SignupPage').then((module) => ({ default: module.SignupPage })));
 const ResetPasswordPage = lazy(() => import('./features/auth/AuthPage').then((module) => ({ default: module.ResetPasswordPage })));
+const HomePage = lazy(() => import('./features/home/HomePage').then((module) => ({ default: module.HomePage })));
 const ProfilePage = lazy(() => import('./features/account/ProfilePage').then((module) => ({ default: module.ProfilePage })));
 const MembershipPage = lazy(() =>
   import('./features/membership/MembershipPage').then((module) => ({ default: module.MembershipPage })),
@@ -40,6 +41,13 @@ createRoot(root).render(
             <Route path="/signup" element={<SignupPage />} />
             <Route path="/register" element={<SignupPage />} />
             <Route path="/lupa-sandi" element={<ResetPasswordPage />} />
+            <Route path="/beranda" element={<HomePage />} />
+            <Route path="/mulai" element={<HomePage entry />} />
+            <Route path="/beranda/contoh" element={<HomePage />} />
+            <Route path="/beranda/rencana" element={<HomePage />} />
+            <Route path="/beranda/rencana/:id" element={<HomePage />} />
+            <Route path="/beranda/baru" element={<HomePage />} />
+            <Route path="/beranda/akun" element={<HomePage />} />
             <Route element={<AppRouteStyles />}>
               {/* Reachable at /membership but not linked from anywhere yet, by
                   request: the page exists, the navigation is the user's call. */}

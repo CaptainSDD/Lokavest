@@ -58,8 +58,9 @@ P10/P50/P90 cash ranges; break-even, payback, and cash-depletion probability;
 sensitivity and stress scenarios; explanations and a financial PDF summary.
 These planned capabilities must not be represented as implemented functionality.
 
-The current task is to implement the selected first-launch onboarding concept
-as a local preview. Preserve the underlying analysis functionality.
+The current task extends the local preview with the approved returning-user
+home: recent plan, other plans, draft continuation and illustrative results.
+Preserve the underlying analysis functionality.
 The onboarding explains the product in plain language and leads into creating
 a plan. The user approved three screens in this order: location potential,
 capital planning, then simulation outcomes. Controls are Skip, Next, page
@@ -75,23 +76,37 @@ previous project identities in product-facing copy.
 The user selected the Bekal Usaha direction for onboarding: warm ivory, wheat,
 brick actions, navy text, clear sans typography, and simple evidence diagrams.
 The chosen code-led first-screen composition is recorded in the onboarding
-surface brief. Other application surfaces have not yet been redesigned.
+surface brief. Account entry and the returning-user home extend this world;
+the existing location-analysis interface has not yet been redesigned.
 
 ## Current Preview Boundary
 
 The onboarding implementation is a local concept preview for review, not a
 published release of the full financial product. Capital and simulation screens
 describe the intended workflow and use clearly labeled illustrative data. They
-do not run a financial model. The account-entry flow currently leads into the existing
-`/app` location-analysis experience; a full business-plan creation flow is still
-to be built before the financial onboarding can introduce a finished product.
+do not run a financial model. Account entry passes through `/mulai`: an owned
+local draft opens `/beranda`, otherwise `/beranda/baru` opens the first-plan form.
+Examples never count as owned plans. Nanti saja opens the empty home without
+creating a blank draft, or saves any partial name/category input before leaving.
+Storage failures keep users in the form with their input intact. Examples are
+separate at `/beranda/contoh`, reached through Lihat contoh. The home has
+a results illustration, local draft editing,
+and initial plan creation. Full six-step creation and financial simulation remain
+unbuilt. Existing `/app` location analysis stays independently accessible.
 
 Implementation choices for this preview: Skip and the final action open `/login`;
 completion is stored locally under a versioned Framing key; `/onboarding`
 replays the introduction. These are reversible defaults, not confirmed account
 or cloud-sync requirements. Email/password and Google account entry now exist;
-guest access uses anonymous Firebase identity when configured, preserving backend
-token verification. `/app` remains the next destination until the new home is built.
+the user removed guest entry from account screens. Without Firebase configuration,
+Masuk opens the local flow preview without credentials; configured authentication
+still requires valid credentials and preserves backend token verification.
+Home navigation is Beranda, Rencana, Akun. Local drafts are
+scoped by Firebase UID or preview identity and persist only after explicit Save;
+they are not synced to cloud and are not automatically migrated between identities.
+Example plans are never presented as actual account records. Opening a plan
+records it as the recent plan on that device. The user approved starting with
+the returning-user flow, including one simulated example and one draft example.
 
 The user explicitly requested login and registration with email/Gmail and Google.
 Gmail is supported as an email address or the Google provider, not a separate
@@ -115,6 +130,9 @@ Example data must be identified as example data.
 - Let users inspect and change the assumptions behind results.
 - Explain uncertainty and distinguish projections from observed outcomes.
 - Make creating a business plan the primary action after onboarding.
+
+Owned local drafts can be deleted from their detail page after confirmation.
+Deletion failure preserves the draft; removing the last draft restores empty home.
 
 ## Open Decisions
 

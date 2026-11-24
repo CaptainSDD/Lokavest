@@ -107,13 +107,22 @@ Antarmuka development berjalan di `http://localhost:5173`, sedangkan API secara
 default menggunakan `http://localhost:3000`.
 
 Saat pertama dibuka, Framing menampilkan onboarding. Setelah dilewati atau
-diselesaikan, pengguna dapat masuk, daftar, atau memilih **Coba tanpa akun**.
+diselesaikan, pengguna dapat masuk atau daftar. Pada pratinjau tanpa konfigurasi
+Firebase, tombol **Masuk** melanjutkan tanpa perlu mengisi kredensial.
 Untuk melihat
 ulang ketiga layarnya, buka `http://localhost:5173/onboarding`.
 
 Halaman akun tersedia di `/login`, `/signup` (alias `/register`), dan
 `/lupa-sandi`. Lihat [pengaturan autentikasi](docs/authentication.md) untuk
 mengaktifkan email, Google, dan mode tamu pada browser serta Android.
+
+Setelah masuk, `/mulai` mengarahkan pengguna tanpa draft ke rencana pertama;
+pengguna yang sudah punya draft menuju `/beranda`. **Nanti saja** membuka Beranda,
+menyimpan isian sebagian sebagai draft jika ada. Contoh tersedia terpisah melalui
+**Lihat contoh** di `/beranda/contoh`. Di `/beranda`: rencana terakhir, daftar rencana, ringkasan hasil
+contoh, dan editor draft lokal. Draft disimpan setelah menekan **Simpan draft**;
+belum tersinkron ke cloud. Rencana dan angka contoh diberi label. Mesin simulasi
+finansial serta alur lengkap enam langkah masih dalam pengembangan.
 
 Angka dan grafik pada onboarding merupakan ilustrasi, bukan hasil simulasi
 usaha pengguna. Pengujian onboarding pada perangkat Android masih diperlukan.

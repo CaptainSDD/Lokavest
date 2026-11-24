@@ -1,10 +1,16 @@
 # Autentikasi Framing
 
-Framing menyediakan email/kata sandi, Google Sign-In, dan akses tamu. Alamat
+Framing menyediakan email/kata sandi dan Google Sign-In. Alamat
 Gmail bisa digunakan pada form email atau tombol Google; Gmail bukan provider
 OAuth yang terpisah.
 
 Integrasi kode tersedia. Konfigurasi Firebase lokal masih perlu diisi.
+Tombol **Coba tanpa akun** di halaman masuk/daftar telah dihapus. Saat Firebase
+belum dikonfigurasi, tombol **Masuk** aktif tanpa kredensial dan hanya membuka
+pratinjau lokal melalui `/mulai`; tidak membuat sesi autentikasi atau mengakses API.
+Tanpa rencana sendiri, pengguna membuka form rencana pertama. Jika sudah ada
+draft miliknya, pengguna membuka Beranda. Rencana contoh tidak ikut dihitung.
+Saat Firebase aktif, masuk tetap memerlukan kredensial valid.
 Pengujian memakai mock provider; belum ada verifikasi akun sungguhan atau
 Google Sign-In pada perangkat Android.
 
@@ -75,8 +81,12 @@ anonim menautkan kredensial ke identitas itu. Google atau masuk ke akun yang
 sudah ada dapat berganti UID; migrasi draft/cloud data belum diimplementasikan.
 
 Tanpa konfigurasi Firebase, tamu hanya membuka antarmuka lokal; analisis melalui
-API tetap memerlukan konfigurasi dan token valid. Saat ini `/app` menjadi tujuan
-setelah masuk. Beranda baru dan alur rencana finansial dibangun terpisah.
+API tetap memerlukan konfigurasi dan token valid. Setelah masuk atau mencoba
+tanpa akun, pengguna membuka `/beranda`. Rencana contoh diberi label; draft
+disimpan lokal berdasarkan UID (atau identitas pratinjau jika Firebase belum
+diatur). Penyimpanan cloud dan migrasi antar-identitas belum tersedia. `/app`
+tetap menyediakan analisis lokasi yang sudah ada. Mesin simulasi finansial
+dan alur lengkap enam langkah belum tersedia.
 
 ## Referensi
 

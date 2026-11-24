@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ApiError } from '../../lib/api';
-import { isAuthCancelled, resetPassword, signIn, signInAsGuest, signInWithGoogle, signUp, type User } from '../../lib/auth';
+import { isAuthCancelled, resetPassword, signIn, signInWithGoogle, signUp, type User } from '../../lib/auth';
 import { firebaseAuthErrorMessage } from '../../lib/copy';
 import { resendVerificationEmail } from '../../lib/verification';
 import { AuthField } from './AuthField';
@@ -11,7 +11,7 @@ import { emailSchema, fieldErrors, loginSchema, signupSchema, usernameSchema } f
 import { useAuthState } from './useAuthState';
 
 type Mode = 'login' | 'signup' | 'reset';
-type Pending = 'email' | 'google' | 'guest' | 'verification' | null;
+type Pending = 'email' | 'google' | 'verification' | null;
 type Errors = Partial<Record<'email' | 'username' | 'password', string>>;
 
 export function ResetPasswordPage() {
@@ -36,6 +36,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
   const form = useRef<HTMLFormElement>(null);
   const available = authState.status === 'signed-in' || authState.status === 'signed-out';
   const busy = pending !== null;
+  const previewLogin = mode === 'login' && authState.status === 'unavailable';
 
   useEffect(() => {
     document.title = `${mode === 'signup' ? 'Buat akun' : mode === 'reset' ? 'Pulihkan kata sandi' : 'Masuk'} — Framing`;
@@ -75,19 +76,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
       setCreatedUser(user);
       setCreatedViaGoogle(true);
       await ensureAccountProfile(user);
-      navigate('/app', { replace: true });
-    } catch (error) {
-      showError(error);
-    } finally {
-      end();
-    }
-  };
-
-  const guest = async () => {
-    if (!begin('guest')) return;
-    try {
-      await signInAsGuest();
-      navigate('/app', { replace: true });
+      navigate('/mulai', { replace: true });
     } catch (error) {
       showError(error);
     } finally {
@@ -97,6 +86,10 @@ export function AuthPage({ mode }: { mode: Mode }) {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (previewLogin) {
+      navigate('/mulai', { replace: true });
+      return;
+    }
     if (!available || pendingRef.current) return;
     if (createdUser !== null) {
       if (mode === 'signup' && !createdViaGoogle) {
@@ -112,7 +105,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
           try { await resendVerificationEmail(createdUser); sent = true; } catch { /* Retry from the confirmation screen. */ }
           setVerificationSent(sent);
           setSuccess(true);
-        } else navigate('/app', { replace: true });
+        } else navigate('/mulai', { replace: true });
       } catch (error) { showError(error); }
       finally { end(); }
       return;
@@ -151,7 +144,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
         setVerificationSent(sent);
         setSuccess(true);
       } else {
-        navigate('/app', { replace: true });
+        navigate('/mulai', { replace: true });
       }
     } catch (error) {
       showError(error);
@@ -169,7 +162,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
 
   // Keep registration/profile work mounted when Firebase publishes a new user.
   if (authState.status === 'signed-in' && !authState.user.isAnonymous && !activeFlow && mode !== 'reset') {
-    return <Navigate to="/app" replace />;
+    return <Navigate to="/mulai" replace />;
   }
 
   const disabled = busy || !available;
@@ -195,7 +188,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
         </p>
 
         {authState.status === 'unavailable' && (
-          <p className="framing-auth-notice" role="status">Masuk akun belum tersedia saat ini. Kamu tetap bisa mencoba Framing tanpa akun.</p>
+          <p className="framing-auth-notice" role="status">{previewLogin ? 'Mode pratinjau. Tekan Masuk tanpa mengisi email atau kata sandi untuk melanjutkan ke Framing.' : 'Layanan akun belum tersedia dalam pratinjau ini. Kembali ke halaman masuk untuk melanjutkan ke Framing.'}</p>
         )}
         {authState.status === 'loading' && <p className="framing-auth-notice" role="status">Menyiapkan akses akun…</p>}
         {message !== null && <p className="framing-auth-error" role="alert">{message}</p>}
@@ -204,7 +197,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
           <div className="framing-auth-success-actions">
             {mode === 'signup' ? (
               <>
-                <Link className="framing-auth-primary" to="/app">Lanjut ke Framing<ForwardArrow /></Link>
+                <Link className="framing-auth-primary" to="/mulai">Lanjut ke Framing<ForwardArrow /></Link>
                 <button className="framing-auth-secondary" type="button" disabled={busy} onClick={() => void resend()}>{pending === 'verification' ? 'Mengirim…' : 'Kirim ulang email verifikasi'}</button>
               </>
             ) : <Link className="framing-auth-primary" to="/login">Kembali ke halaman masuk<ForwardArrow /></Link>}
@@ -225,7 +218,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
               {createdUser === null && <AuthField label="Email" type="email" value={email} onChange={setEmail} error={errors.email} autoComplete="email" disabled={busy} />}
               {mode !== 'reset' && createdUser === null && <AuthField label="Kata sandi" type="password" value={password} onChange={setPassword} error={errors.password} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} hint={mode === 'signup' ? 'Minimal 8 karakter, dengan huruf dan angka.' : undefined} disabled={busy} />}
               {mode === 'login' && createdUser === null && <Link className="framing-auth-forgot" to="/lupa-sandi">Lupa kata sandi?</Link>}
-              <button className="framing-auth-primary" type="submit" disabled={disabled}>
+              <button className="framing-auth-primary" type="submit" disabled={busy || (!available && !previewLogin)}>
                 <span>{pending === 'email' ? 'Memproses…' : createdUser !== null ? 'Selesaikan profil' : mode === 'signup' ? 'Buat akun' : mode === 'reset' ? 'Kirim tautan pemulihan' : 'Masuk'}</span><ForwardArrow />
               </button>
             </form>
@@ -235,7 +228,6 @@ export function AuthPage({ mode }: { mode: Mode }) {
           </>
         )}
       </section>
-      {!success && <footer className="framing-auth-footer"><button className="framing-auth-guest" type="button" disabled={busy || authState.status === 'loading'} onClick={() => void guest()}>{pending === 'guest' ? 'Menyiapkan Framing…' : 'Coba tanpa akun'}<ForwardArrow /></button><p>Kamu bisa membuat akun nanti.</p></footer>}
     </AuthSheet>
   );
 }
