@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, NavLink, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { signOutUser } from '../../lib/auth';
 import { useAuthState } from '../auth/useAuthState';
@@ -6,6 +6,8 @@ import { examplePlans, readPlans, writePlans, type Plan } from './plans';
 import './home.css';
 
 const base = '/beranda';
+const LocationStep = lazy(() => import('./LocationStep'));
+const SalesStep = lazy(() => import('./SalesStep'));
 const steps = ['Identitas usaha', 'Lokasi usaha', 'Perkiraan penjualan', 'Biaya operasional', 'Modal dan pinjaman', 'Tinjau asumsi'];
 const money = (n: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
 
@@ -42,6 +44,8 @@ function HomeWorkspace({ storageKey, email, signedIn, configured }: { storageKey
   const isAccount = location.pathname === `${base}/akun`;
   const isNew = location.pathname === `${base}/baru`;
   const isExamples = location.pathname === `${base}/contoh`;
+  const isLocation = location.pathname.endsWith('/lokasi') && id !== undefined;
+  const isSales = location.pathname.endsWith('/penjualan') && id !== undefined;
   const all = isExamples ? examplePlans : localPlans;
   const plan = id ? [...localPlans, ...examplePlans].find((item) => item.id === id) : undefined;
   const recent = localPlans.find((item) => item.id === recentId) ?? localPlans[0];
@@ -72,10 +76,10 @@ function HomeWorkspace({ storageKey, email, signedIn, configured }: { storageKey
   return <div className="framing-home">
     <div className="fh-shell">
       <header className="fh-header">{isNew ? <span className="fh-brand">framing<span>.</span></span> : <Link to={base} className="fh-brand" aria-label="Framing, beranda">framing<span>.</span></Link>}{isNew ? <button className="fh-skip" type="submit" form="first-plan-form" name="action" value="skip" formNoValidate>Nanti saja</button> : <Link to={`${base}/akun`} className="fh-account" aria-label="Buka akun"><Icon name="user" /></Link>}</header>
-      <main id="home-main" tabIndex={-1} className={isAccount || isNew || id ? 'fh-detail' : undefined}>
+      <main id="home-main" tabIndex={-1} className={isLocation || isSales ? 'fl-page' : isAccount || isNew || id ? 'fh-detail' : undefined}>
         {!isNew && <p className="fh-preview">Pratinjau · draft tersimpan di perangkat ini</p>}
         {notice && <p className="fh-notice" role="status">{notice}</p>}
-        {isAccount ? <>
+        {isSales ? plan && !plan.example ? <Suspense fallback={<p role="status">Menyiapkan perkiraan penjualan…</p>}><SalesStep key={plan.id} plan={plan} onSave={save} /><DeleteDraft plan={plan} onDelete={() => deleteDraft(plan)} /></Suspense> : <><Back /><PageHeading title="Rencana tidak ditemukan." description="Pilih draft milikmu untuk menyusun perkiraan penjualan." /></> : isLocation ? plan && !plan.example ? <Suspense fallback={<p role="status">Menyiapkan pilihan lokasi…</p>}><LocationStep key={plan.id} plan={plan} onConfirm={save} /><DeleteDraft plan={plan} onDelete={() => deleteDraft(plan)} /></Suspense> : <><Back /><PageHeading title="Rencana tidak ditemukan." description="Pilih draft milikmu untuk menentukan lokasi usaha." /></> : isAccount ? <>
           <PageHeading title="Akunmu" description="Tempatmu mengelola akses Framing." />
           <section className="fh-panel"><h2>{signedIn ? 'Sudah masuk' : 'Mencoba Framing'}</h2><p>{email ?? 'Kamu sedang menjelajahi Framing tanpa akun.'}</p><p className="fh-muted">Draft pada pratinjau ini tersimpan di perangkat dan belum tersinkron ke cloud. Rencana contoh bukan data akunmu.</p>
             {signedIn ? <button className="fh-primary" onClick={() => void signOutUser().then(() => navigate('/login', { replace: true })).catch(() => setNotice('Belum berhasil keluar. Periksa koneksi lalu coba lagi.'))}>Keluar dari akun<Icon name="arrow" /></button> : <Link className="fh-primary" to="/login">Masuk atau buat akun<Icon name="arrow" /></Link>}
@@ -83,10 +87,12 @@ function HomeWorkspace({ storageKey, email, signedIn, configured }: { storageKey
           </section>
         </> : isNew ? <>
           <section className="fh-first-plan"><p className="fh-step-label">Langkah 1 dari 6 · Identitas usaha</p><progress value={1} max={6} aria-label="Langkah 1 dari 6" /><PageHeading title="Usaha apa yang ingin kamu rencanakan?" description="Mulai dari idemu. Detailnya bisa kamu lengkapi sambil jalan." /><FirstPlanForm onContinue={(value) => { if (save(value)) navigate(`${base}/rencana/${value.id}`, { state: { notice: 'Identitas usaha tersimpan. Lengkapi lokasi usahamu.' } }); }} onSkip={(value) => { if (value && !save(value)) return; navigate(base, { state: value ? { notice: 'Isianmu tersimpan sebagai draft. Lanjutkan kapan saja.' } : null }); }} /></section>
-        </> : id ? plan ? <>
+        </> : id ? plan ? plan.step === 3 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/penjualan`} replace /> : plan.step === 2 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/lokasi`} replace /> : <>
           <Back />
           <div className="fh-detail-heading"><Badge plan={plan} /><h1>{plan.name}</h1><p className="fh-location"><Icon name="pin" />{plan.location || 'Lokasi belum diisi'}</p></div>
           {plan.status === 'draft' && !plan.example && <DeleteDraft plan={plan} onDelete={() => deleteDraft(plan)} />}
+          {!plan.example && plan.step > 2 && <Link className="fh-secondary" to={`${base}/rencana/${plan.id}/lokasi`}>Ubah lokasi usaha<Icon name="pin" /></Link>}
+          {!plan.example && plan.locationConfirmed && <Link className="fh-secondary" to={`${base}/rencana/${plan.id}/penjualan`}>Ubah perkiraan penjualan<Icon name="arrow" /></Link>}
           {plan.status === 'simulated' ? <Results plan={plan} onEdit={() => { const draft = { ...plan, id: crypto.randomUUID(), name: `${plan.name} — salinan`, status: 'draft' as const, step: 1, example: false }; if (save(draft)) navigate(`${base}/rencana/${draft.id}`, { state: { notice: 'Salinan draft tersimpan di perangkat ini.' } }); }} /> : <>
             <section className="fh-progress"><div><span>Langkah {plan.step} dari 6</span><strong>{steps[plan.step - 1]}</strong></div><progress value={plan.step} max="6" aria-label="Kemajuan rencana" /><p>Lengkapi sedikit demi sedikit. Kamu bisa menyimpan draft kapan saja.</p></section>
             {plan.step === 1 ? <FirstPlanForm key={plan.id} plan={plan} onContinue={(value) => { if (save(value)) navigate(`${base}/rencana/${value.id}`, { state: { notice: 'Identitas usaha tersimpan. Lengkapi lokasi usahamu.' } }); }} onSkip={() => navigate(base)} /> : <DraftEditor key={`${plan.id}:${plan.step}`} plan={plan} onSave={(value) => { const ok = save(value); if (ok && plan.example) navigate(`${base}/rencana/${value.id}`, { state: { notice: 'Draft tersimpan di perangkat ini.' } }); return ok; }} />}
@@ -100,7 +106,7 @@ function HomeWorkspace({ storageKey, email, signedIn, configured }: { storageKey
         </>}
       </main>
     </div>
-    {!isNew && <nav className="fh-nav" aria-label="Navigasi utama"><div><NavLink to={base} end><Icon name="home" />Beranda</NavLink><NavLink to={`${base}/rencana`}><Icon name="plans" />Rencana</NavLink><NavLink to={`${base}/akun`}><Icon name="user" />Akun</NavLink></div></nav>}
+    {!isNew && !isLocation && !isSales && <nav className="fh-nav" aria-label="Navigasi utama"><div><NavLink to={base} end><Icon name="home" />Beranda</NavLink><NavLink to={`${base}/rencana`}><Icon name="plans" />Rencana</NavLink><NavLink to={`${base}/akun`}><Icon name="user" />Akun</NavLink></div></nav>}
   </div>;
 }
 
@@ -165,14 +171,14 @@ function DraftEditor({ plan, onSave }: { plan?: Plan; onSave: (plan: Plan) => bo
       input?.reportValidity();
       return;
     }
-    const ok = onSave({ id: plan?.example ? crypto.randomUUID() : plan?.id ?? crypto.randomUUID(), name: name.trim(), category, location: location.trim(), status: 'draft', step: plan?.step ?? 1, rent: Number(rent), operating: Number(operating) });
+    const ok = onSave({ ...plan, id: plan?.example ? crypto.randomUUID() : plan?.id ?? crypto.randomUUID(), example: false, name: name.trim(), category, location: location.trim(), locationConfirmed: location.trim() === plan?.location && plan?.locationConfirmed === true, status: 'draft', step: plan?.step ?? 1, rent: Number(rent), operating: Number(operating) });
     setSaved(ok);
   }
   return <form className="fh-form" onSubmit={submit} onChange={() => setSaved(false)}>
     {plan?.example && <p className="fh-notice">Ini draft contoh. Saat disimpan, Framing membuat salinan draft di perangkatmu.</p>}
     <label>Nama usaha<input required maxLength={80} value={name} onChange={(e) => { e.target.setCustomValidity(''); setName(e.target.value); }} placeholder="Misalnya, Kedai Kopi Pagi" /></label>
     <label><span id="business-category-label" className="fh-control-label">Jenis usaha</span><select aria-labelledby="business-category-label" value={category} onChange={(e) => setCategory(e.target.value)}><option>Makanan & minuman</option><option>Jasa laundry</option><option>Toko retail</option><option>Jasa lainnya</option></select></label>
-    <label>Lokasi usaha<input maxLength={160} value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Kecamatan atau alamat usaha" /><span>Pemilihan titik di peta belum tersedia pada pratinjau ini. Isi alamat terlebih dahulu.</span></label>
+    <label>Lokasi usaha<input maxLength={160} value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Kecamatan atau alamat usaha" /><span>{plan?.example ? 'Simpan salinan draft untuk menentukan titik di peta.' : 'Untuk menyesuaikan titik di peta, pilih Ubah lokasi usaha di atas.'}</span></label>
     {plan && plan.step >= 4 && <fieldset><legend>Biaya operasional per bulan</legend><label>Sewa tempat (Rp)<input type="number" min="0" max="1000000000000" step="1" value={rent} onChange={(e) => setRent(e.target.value)} placeholder="0" /></label><label>Biaya tetap lainnya (Rp)<input type="number" min="0" max="1000000000000" step="1" value={operating} onChange={(e) => setOperating(e.target.value)} placeholder="0" /></label><p className="fh-cost-total">Total biaya tetap <strong>{money(Number(rent) + Number(operating))}/bulan</strong></p></fieldset>}
     <button className="fh-primary" type="submit">{saved ? 'Simpan perubahan lagi' : 'Simpan draft'}<Icon name="arrow" /></button>
     <p className="fh-caption">Tersimpan lokal setelah kamu menekan Simpan draft. Alur enam langkah dan simulasi keuangan masih dalam pengembangan.</p>

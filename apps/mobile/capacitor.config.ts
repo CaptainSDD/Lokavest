@@ -11,7 +11,7 @@ const config: CapacitorConfig = {
   webDir: '../web/dist',
   // The native Firebase plugin requires a default Firebase app at startup.
   // Keep unconfigured preview builds usable; a later sync picks up the file.
-  includePlugins: nativeGoogleConfigured ? ['@capacitor-firebase/authentication'] : [],
+  includePlugins: ['@capacitor/geolocation', ...(nativeGoogleConfigured ? ['@capacitor-firebase/authentication'] : [])],
   plugins: {
     FirebaseAuthentication: {
       skipNativeAuth: true,

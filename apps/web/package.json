@@ -15,6 +15,7 @@
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.6.0",
     "@capacitor/core": "^8.6.2",
+    "@capacitor/geolocation": "^8.2.5",
     "@framing/scoring": "*",
     "@tanstack/react-query": "^5.59.0",
     "@vis.gl/react-google-maps": "^1.10.0",

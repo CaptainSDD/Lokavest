@@ -1,13 +1,25 @@
+import { isSalesAssumptions, type SalesAssumptions } from './sales';
+
+export type Coordinate = { lat: number; lng: number };
+export function isCoordinate(value: unknown): value is Coordinate {
+  return typeof value === 'object' && value !== null && 'lat' in value && 'lng' in value
+    && typeof value.lat === 'number' && Number.isFinite(value.lat) && value.lat >= -90 && value.lat <= 90
+    && typeof value.lng === 'number' && Number.isFinite(value.lng) && value.lng >= -180 && value.lng <= 180;
+}
+
 export type Plan = {
   id: string;
   name: string;
   category: string;
   location: string;
+  coordinates?: Coordinate;
+  locationConfirmed?: boolean;
   status: 'draft' | 'simulated';
   step: number;
   example?: boolean;
   rent?: number;
   operating?: number;
+  sales?: SalesAssumptions;
 };
 
 export const examplePlans: Plan[] = [
@@ -24,7 +36,8 @@ export function readPlans(key: string): Plan[] {
       && typeof item.location === 'string' && item.status === 'draft' && Number.isInteger(item.step)
       && item.step >= 1 && item.step <= 6 && !item.example
       && (item.rent === undefined || (typeof item.rent === 'number' && Number.isFinite(item.rent) && item.rent >= 0))
-      && (item.operating === undefined || (typeof item.operating === 'number' && Number.isFinite(item.operating) && item.operating >= 0)));
+      && (item.operating === undefined || (typeof item.operating === 'number' && Number.isFinite(item.operating) && item.operating >= 0)))
+      .map((item) => ({ ...item, coordinates: isCoordinate(item.coordinates) ? item.coordinates : undefined, locationConfirmed: item.locationConfirmed === true && isCoordinate(item.coordinates), sales: isSalesAssumptions(item.sales) ? item.sales : undefined }));
   } catch { return []; }
 }
 
