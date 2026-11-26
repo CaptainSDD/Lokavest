@@ -114,7 +114,7 @@ transaction and no costs are deducted. Optional category-based examples fill
 only blank fields and stay labeled illustrative even after editing and reload.
 They are not derived from location data or business benchmarks. Explicit save
 persists locally; failed writes preserve saved data and current inputs. Continue
-advances to the existing costs draft editor, with a link back to edit sales.
+advances to the business-costs editor, with a link back to edit sales.
 This deterministic arithmetic is not the planned cash-flow simulation. Browser
 checks do not establish Android keyboard, Back, or device rendering behavior.
 
@@ -126,7 +126,75 @@ not profit, a forecast distribution, or measured location demand. Bantu perkirak
 fills only blank fields with labeled illustrative numbers; edits retain example
 provenance. Explicit draft saves persist locally and survive reload; failures
 preserve inputs and the previous saved record. Continue opens the existing step
-four costs editor; funding and financial simulation are still unfinished.
+four costs editor; financial simulation is still unfinished.
+
+Business costs are implemented at `/beranda/rencana/:id/biaya` (step four).
+Initial equipment, renovation and refundable rental deposit are separate from
+per-transaction HPP and monthly fixed rent, wages, utilities, internet and other
+costs. All inputs are explicit nonnegative whole rupiah amounts; blanks are not
+silently zero. Optional category examples fill only blank fields and retain an
+example label after edits and reload. Legacy rent and other-cost aggregates are
+preserved without inventing a breakdown. With saved sales, the live sepi/ramai
+breakdown subtracts HPP × transactions and fixed costs from revenue; negative
+results are labeled operating losses. Initial investment is not deducted again.
+This simplified monthly result excludes tax, interest and depreciation; it is
+not cash flow, payback or an assessment of business viability. Explicit saves
+persist locally, with retained inputs and old saved data on failure. Save and
+return home is available; continue saves costs and opens funding at step five.
+Native device rendering and keyboard behavior have not been tested.
+
+Funding is implemented at `/beranda/rencana/:id/modal` (step five), after saved
+location, sales and costs. Own capital is explicit; borrowing is optional. When
+enabled, users supply principal, annual interest percentage (0–100%, up to two
+decimals) and a whole-month tenor (1–360). The live breakdown shows total funds,
+saved initial investment, the remainder or shortfall, estimated installments,
+total repayment and interest. Annuity payments assume a fixed nominal annual
+rate divided by twelve, declining principal, and the first payment after one
+month; zero interest divides principal by tenor. There are no financial-product
+defaults or provider claims. Display rounding, omitted fees, insurance, opening
+stock and cash reserves are explicit. Remainder is not a recommendation for safe
+capital or an affordability assessment. Loan deselection excludes debt inputs
+from calculation and persisted data. Local save/reopen, costs editing and
+retained inputs on failed writes are supported. Save-and-continue opens step six,
+reviewing assumptions. Native device behavior has not been verified by browser tests.
+
+Reviewing assumptions is implemented at `/beranda/rencana/:id/tinjau` (step six).
+It shows saved identity, confirmed location, sales, costs and funding, with edit
+links for all five. Identity edits preserve the rest of the plan. Example labels
+remain visible; arithmetic reuses saved costs/sales/funding and is explicitly not
+a simulation. Missing sections have repair links and block saving the review.
+Explicit acknowledgement and save record the reviewed assumption snapshot and
+timestamp in the local draft; any changed assumption makes the review stale.
+Navigation progress is not financial approval. Save failures preserve the prior
+review and current checkbox. Reload and home continuation restore the review.
+The draft remains editable. A current review exposes the cash-flow simulation
+action; stale or incomplete reviews cannot run it. Browser tests do not establish
+native-device behavior.
+
+Local cash simulation version one is implemented at
+`/beranda/rencana/:id/simulasi`: 1,500 seeded Monte Carlo paths over 12 or 24
+months. Each month samples uniform average daily customers within the saved
+range, multiplied by a user-selected -50% to +50% stress. Months are independent;
+price, HPP, fixed costs and operating days are constant. Startup cash is own
+capital plus borrowing minus equipment, renovation and deposit. Monthly cash
+adds transaction margin and subtracts fixed costs and annuity payments until
+tenor; no borrowing is counted as revenue. Initial and month-end zero/negative
+cash count toward depletion probability. Paths continue after cash shortfalls.
+P10/P50/P90 are marginal monthly quantiles, not individual trajectories or
+extreme bounds. A responsive chart, month inspector and table expose the results.
+Operational break-even excludes debt and tax; investment payback counts cumulative
+operating cash before financing/tax, never injected funding. The reported payback
+month requires at least half of paths to have recovered investment; the share
+recovered within the horizon is also shown. Zero investment is handled explicitly.
+Common seeded draws support comparisons across horizon and stress. Saved settings
+carry model version and assumption snapshot; edits require a new review and reset
+stale settings. Results recalculate deterministically, not as cached old outcomes.
+The model assumes immediate cash sales and direct HPP payments. It omits demand
+inference, ramp-up, trends, seasonality, closure days, tax, loan fees, insurance,
+opening stock, additional capital, deposit return and asset sale. It cannot
+establish real-world probability, business viability, creditworthiness or safe
+capital. LLM summaries, financial PDFs and location-based demand calibration
+remain future work. Android device behavior is not proven by browser checks.
 
 Implementation choices for this preview: Skip and the final action open `/login`;
 completion is stored locally under a versioned Framing key; `/onboarding`
