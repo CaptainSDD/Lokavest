@@ -22,7 +22,7 @@ const SCREENS = [
   },
 ] as const;
 
-export function FramingEntry() {
+export function LokavestEntry() {
   const [completed] = useState(hasCompletedOnboarding);
   return completed ? <Navigate to="/login" replace /> : <Onboarding />;
 }
@@ -37,7 +37,7 @@ export function Onboarding() {
   const previousIndex = useRef(index);
 
   useEffect(() => {
-    document.title = 'Framing — Rencanakan langkah usahamu';
+    document.title = 'Lokavest — Rencanakan langkah usahamu';
     if (previousIndex.current !== index) {
       heading.current?.focus({ preventScroll: true });
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -56,7 +56,7 @@ export function Onboarding() {
   };
 
   return (
-    <main className="framing-onboarding" aria-label="Perkenalan Framing">
+    <main className="lokavest-onboarding" aria-label="Perkenalan Lokavest">
       <div className="onboarding-screen">
         <header className="onboarding-header">
           <div className="onboarding-brand-group">
@@ -65,7 +65,7 @@ export function Onboarding() {
                 <Arrow direction="back" />
               </button>
             )}
-            <span className="onboarding-brand">Framing<span aria-hidden="true">.</span></span>
+            <span className="onboarding-brand">Lokavest<span aria-hidden="true">.</span></span>
           </div>
           <button className="onboarding-skip" type="button" onClick={finish}>Lewati</button>
         </header>

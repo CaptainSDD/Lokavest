@@ -1,4 +1,4 @@
-import type { BusinessType, ComponentWeights, LatLng, OperatorOptions } from '@framing/scoring';
+import type { BusinessType, ComponentWeights, FinanceNarrative, FinanceSummary, LatLng, OperatorOptions } from '@framing/scoring';
 import type {
   AnalysisResponse,
   ApiErrorBody,
@@ -107,6 +107,11 @@ export function fetchAnalysis(
     signal,
     authHeader(idToken),
   );
+}
+
+/** Asks the API to explain a finished simulation. The numbers are sent already computed; it never recalculates them. */
+export function fetchFinanceNarrative(idToken: string, summary: FinanceSummary, signal?: AbortSignal) {
+  return postJson<FinanceNarrative>('/finance/narrative', summary, signal, authHeader(idToken));
 }
 
 export function fetchRecommendation(idToken: string, point: LatLng, googleMap: boolean, signal?: AbortSignal) {

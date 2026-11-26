@@ -8,7 +8,7 @@
 .fs-help > span { display: block; font-size: .75rem; line-height: 1.6; color: var(--home-muted); margin-top: .5rem; }
 .fs-help-result, .fs-example { font-size: .8125rem; line-height: 1.6; margin: 0; }
 .fs-example { padding: 1rem; border-radius: .75rem; background: #f9e5ae; }
-.framing-home .fs-customers { padding: 0; border: 0; border-radius: 0; margin: .5rem 0; min-width: 0; }
+.lokavest-home .fs-customers { padding: 0; border: 0; border-radius: 0; margin: .5rem 0; min-width: 0; }
 .fs-customers legend { padding: 0; font-size: .875rem; font-weight: 600; }
 .fs-customers > p { color: var(--home-muted); font-size: .75rem; line-height: 1.6; margin: .5rem 0 1rem; }
 .fs-customers > p:last-child { margin: .5rem 0 0; }

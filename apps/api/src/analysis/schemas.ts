@@ -1,10 +1,10 @@
 import { ANALYSIS_RADIUS_METERS, BUSINESS_TYPES, type BusinessType } from '@framing/scoring';
 import { z } from 'zod';
 
-/** GAYATAMA's OpenStreetMap tag mapping and categories are designed for Indonesia. */
+/** Lokavest's OpenStreetMap tag mapping and categories are designed for Indonesia. */
 export const INDONESIA_BOUNDS = { minLat: -11.5, maxLat: 6.5, minLng: 94.5, maxLng: 141.5 } as const;
 
-const OUTSIDE_INDONESIA = 'Coordinate is outside Indonesia, which GAYATAMA covers';
+const OUTSIDE_INDONESIA = 'Coordinate is outside Indonesia, which Lokavest covers';
 
 const latitude = (base: z.ZodNumber) =>
   base.min(INDONESIA_BOUNDS.minLat, OUTSIDE_INDONESIA).max(INDONESIA_BOUNDS.maxLat, OUTSIDE_INDONESIA);
@@ -109,3 +109,33 @@ export const opportunitiesRequestSchema = z.object({ businessType, kecamatanId: 
 
 export type SimulationRequest = z.infer<typeof simulationRequestSchema>;
 export type OpportunitiesRequest = z.infer<typeof opportunitiesRequestSchema>;
+
+const money = z.number().finite().min(-1e13).max(1e13);
+const month = z.number().int().min(1).max(24).nullable();
+const pct = z.number().int().min(0).max(100);
+
+/** Numbers the simulation already produced; the endpoint explains them, never recalculates. */
+export const financeNarrativeRequestSchema = z
+  .object({
+    categoryLabel: z.string().min(1).max(60),
+    horizonMonths: z.number().int().min(12).max(24),
+    hasLocationData: z.boolean(),
+    locationScore: z.number().min(0).max(100).optional(),
+    confidence: z.number().min(0).max(100).optional(),
+    initialInvestment: money,
+    openingCash: money,
+    monthlyInstallment: money,
+    breakEvenCustomersPerDay: z.number().finite().min(0).max(1e6),
+    medianCustomersPerDay: z.number().finite().min(0).max(1e6),
+    paybackConservative: month,
+    paybackModerate: month,
+    paybackOptimistic: month,
+    cashOutPct: pct,
+    endCashP10: money,
+    endCashP50: money,
+    endCashP90: money,
+    stress: z.array(z.object({ label: z.string().min(1).max(80), paybackModerate: month, cashOutPct: pct }).strict()).max(6),
+  })
+  .strict();
+
+export type FinanceNarrativeRequest = z.infer<typeof financeNarrativeRequestSchema>;

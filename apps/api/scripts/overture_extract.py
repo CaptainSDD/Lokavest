@@ -1,4 +1,4 @@
-"""Extract Overture Maps places for GAYATAMA's Overture areas.
+"""Extract Overture Maps places for Lokavest's Overture areas.
 
 Writes one JSON file per area in the format read by build-overture-places.ts:
 every place whose bounding box lies inside the area's bounding box. Like

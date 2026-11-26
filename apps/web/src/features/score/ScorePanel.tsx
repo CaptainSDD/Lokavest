@@ -44,7 +44,7 @@ export function ScorePanel({ analysis, onRefresh, refreshing, weights, onWeights
       </p>
       {customWeights && (
         <p className="notice custom-weights-notice" role="status">
-          Skor ini dihitung dengan <strong>bobot ubahan</strong>, bukan bobot bawaan LOKABIS. Angkanya tidak setara
+          Skor ini dihitung dengan <strong>bobot ubahan</strong>, bukan bobot bawaan Lokavest. Angkanya tidak setara
           dengan skor bawaan.
         </p>
       )}
@@ -197,8 +197,8 @@ function DecisionSummary({ analysis }: { analysis: AnalysisResponse }) {
         <div className="disclosure-content">
           <p className="ai-explanation-note">
             {generatedByAi
-              ? 'AI hanya merangkum hasil. Nilai skor tetap dihitung oleh model LOKABIS dari data lokasi.'
-              : 'Ringkasan dibuat otomatis dari data lokasi dan hasil perhitungan LOKABIS.'}
+              ? 'AI hanya merangkum hasil. Nilai skor tetap dihitung oleh model Lokavest dari data lokasi.'
+              : 'Ringkasan dibuat otomatis dari data lokasi dan hasil perhitungan Lokavest.'}
           </p>
 
           <div className="decision-columns">

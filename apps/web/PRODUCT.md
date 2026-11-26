@@ -1,4 +1,4 @@
-# Framing
+# Lokavest
 
 <!-- impeccable:product-schema 1 -->
 
@@ -31,7 +31,7 @@ the risk of running out of cash under stated assumptions.
 
 ## Positioning
 
-Framing combines location evidence with an editable financial simulation.
+Lokavest combines location evidence with an editable financial simulation.
 Location informs revenue assumptions; it does not independently establish
 customer counts, actual sales, or guaranteed financial outcomes.
 
@@ -69,7 +69,7 @@ is requested when needed rather than during the explanatory onboarding.
 
 ## Brand Commitments
 
-The product name is Framing. Product-facing copy and onboarding focus on Framing
+The product name is Lokavest. Product-facing copy and onboarding focus on Lokavest
 and its users. Do not frame the product as a competition submission or introduce
 previous project identities in product-facing copy.
 
@@ -129,7 +129,7 @@ preserve inputs and the previous saved record. Continue opens the existing step
 four costs editor; funding and financial simulation are still unfinished.
 
 Implementation choices for this preview: Skip and the final action open `/login`;
-completion is stored locally under a versioned Framing key; `/onboarding`
+completion is stored locally under a versioned Lokavest key; `/onboarding`
 replays the introduction. These are reversible defaults, not confirmed account
 or cloud-sync requirements. Email/password and Google account entry now exist;
 the user removed guest entry from account screens. Without Firebase configuration,
@@ -151,7 +151,7 @@ remain outstanding; mock-provider checks do not establish real sign-in success.
 
 ## Evidence on Hand
 
-`README.md` and `docs/framing-scope.md` at the repository root describe scope and
+`README.md` and `docs/lokavest-scope.md` at the repository root describe scope and
 development status. Existing source code demonstrates location analysis, not
 validated financial forecasts. No verified user testimonials, adoption metrics,
 business-success figures, or financial validation evidence have been supplied.

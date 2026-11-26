@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import lokabisLogo from '../../assets/lokabis-logo.png';
+import lokavestLogo from '../../assets/lokavest-logo.svg';
 import { ConstellationField } from '../../components/ConstellationField';
 import { CheckIcon } from '../../components/Icons';
 import { useAuthState } from '../auth/useAuthState';
@@ -212,12 +212,12 @@ export function MembershipPage() {
       {/* Membership is public, but a signed-in visitor reached it from the app and
           needs a way back to their work rather than another invitation to enter. */}
       <header className="landing-nav sheet-nav">
-        <Link className="landing-nav-brand" to="/" aria-label="LOKABIS, ke halaman utama">
-          <img src={lokabisLogo} alt="" width={132} height={44} />
+        <Link className="landing-nav-brand" to="/" aria-label="Lokavest, ke halaman utama">
+          <img src={lokavestLogo} alt="" width={132} height={44} />
         </Link>
 
         <div className="landing-nav-pill">
-          <nav className="landing-nav-links" aria-label="Halaman LOKABIS">
+          <nav className="landing-nav-links" aria-label="Halaman Lokavest">
             <Link className={signedIn ? 'plans-nav-home' : undefined} to="/">
               Beranda
             </Link>
@@ -263,14 +263,14 @@ export function MembershipPage() {
             membandingkan banyak pilihan, dan tidak mengubah cara skornya dihitung.
           </p>
 
-          {/* The one line no neighbouring product can write. Every number LOKABIS
+          {/* The one line no neighbouring product can write. Every number Lokavest
               produces arrives as an interval, and below its confidence floor the
               product declines to produce one at all — so a page of exact figures
               is the single place that has to be said out loud. It belongs here
               rather than in a footnote: it is what makes the four numbers below
               readable as promises instead of estimates. */}
           <p className="plans-certain">
-            Harganya pasti. Ini satu-satunya angka di LOKABIS yang datang tanpa rentang ketidakpastian.
+            Harganya pasti. Ini satu-satunya angka di Lokavest yang datang tanpa rentang ketidakpastian.
           </p>
 
           {!CHECKOUT_OPEN && (
@@ -369,7 +369,7 @@ export function MembershipPage() {
             <ul className="plans-anchor-list">
               <li>Skor per jenis usaha, bukan per lokasi</li>
               <li>Setiap skor membawa rentang dan skor kepercayaannya</li>
-              <li>Di bawah batas keyakinan, LOKABIS menolak memberi rekomendasi</li>
+              <li>Di bawah batas keyakinan, Lokavest menolak memberi rekomendasi</li>
             </ul>
             <p className="plans-anchor-note">Cakupan analisis saat ini Kota Semarang.</p>
           </aside>
@@ -378,7 +378,7 @@ export function MembershipPage() {
         <footer className="sheet-foot">
           {/* The footer keeps the same destinations available after the reader
               reaches the end of the plan comparison. */}
-          <nav className="sheet-foot-nav" aria-label="Navigasi LOKABIS">
+          <nav className="sheet-foot-nav" aria-label="Navigasi Lokavest">
             {signedIn ? (
               <>
                 <Link to="/app">Peta analisis</Link>
@@ -392,7 +392,7 @@ export function MembershipPage() {
             )}
           </nav>
           <p>
-            Data lokasi © OpenStreetMap contributors, ODbL 1.0. Skor dihitung oleh model LOKABIS dan selalu disertai
+            Data lokasi © OpenStreetMap contributors, ODbL 1.0. Skor dihitung oleh model Lokavest dan selalu disertai
             rentang ketidakpastiannya.
           </p>
         </footer>

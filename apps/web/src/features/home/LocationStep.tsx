@@ -1,6 +1,9 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { isCoordinate, type Coordinate, type Plan } from './plans';
+import { fetchAnalysis } from '../../lib/api';
+import { isInsideSemarangBoundary } from '../../lib/semarang-boundary';
+import { useIdToken } from '../auth/useIdToken';
+import { isCoordinate, type Coordinate, type LocationSignalSnapshot, type Plan } from './plans';
 import { getCurrentPosition, positionError, searchPlaces, type CurrentPosition, type PlaceResult } from './location-services';
 import './location-step.css';
 
@@ -21,6 +24,8 @@ export default function LocationStep({ plan, onConfirm }: { plan: Plan; onConfir
   const [manualLat, setManualLat] = useState(String(plan.coordinates?.lat ?? ''));
   const [manualLng, setManualLng] = useState(String(plan.coordinates?.lng ?? ''));
   const [manualError, setManualError] = useState('');
+  const [analysis, setAnalysis] = useState<{ state: 'idle' | 'loading' | 'done' | 'failed'; message: string }>(plan.signal ? { state: 'done', message: '' } : { state: 'idle', message: '' });
+  const idToken = useIdToken();
   const searchController = useRef<AbortController | null>(null);
   const searchVersion = useRef(0);
   const selectionVersion = useRef(0);
@@ -61,14 +66,37 @@ export default function LocationStep({ plan, onConfirm }: { plan: Plan; onConfir
     } catch (error) { if (mounted.current) setPositionMessage(positionError(error)); }
     finally { positionPending.current = false; if (mounted.current) setLocating(false); }
   }
+  async function runAnalysis(saved: Plan, at: Coordinate) {
+    if (!saved.businessType) { setAnalysis({ state: 'failed', message: 'Pilih jenis usaha dulu agar lokasi bisa dianalisis. Kamu tetap bisa lanjut dengan input manual.' }); return; }
+    if (!idToken) { setAnalysis({ state: 'failed', message: 'Analisis lokasi perlu akun yang sudah masuk. Kamu tetap bisa lanjut dengan input manual; hasilnya diberi label "tanpa data lokasi".' }); return; }
+    setAnalysis({ state: 'loading', message: '' });
+    try {
+      const result = await fetchAnalysis(idToken, at, saved.businessType, false);
+      if (!mounted.current) return;
+      const signal: LocationSignalSnapshot = {
+        demandFit: result.components.demandFit.value, saturationRatio: result.competition.saturationRatio, confidence: result.score.confidence,
+        score: result.score.value, scoreRange: result.score.range, equivalentCompetitors: result.competition.equivalentCount,
+        facilityCount: result.evidence.facilityCount, headline: result.narrative.headline,
+      };
+      onConfirm({ ...saved, signal });
+      setAnalysis({ state: 'done', message: '' });
+    } catch (error) {
+      if (!mounted.current) return;
+      const status = (error as { status?: number }).status;
+      setAnalysis({ state: 'failed', message: status === 422 ? 'Data di sekitar titik ini terlalu sedikit untuk dianalisis. Kamu tetap bisa lanjut dengan input manual.' : status === 504 ? 'Sumber data peta terlalu lama merespons. Coba konfirmasi lagi, atau lanjut dengan input manual.' : 'Analisis lokasi belum bisa dijalankan. Periksa koneksi atau lanjut dengan input manual; hasilnya diberi label "tanpa data lokasi".' });
+    }
+  }
   function confirm(event: FormEvent) {
     event.preventDefault();
     if (!point || !isCoordinate(point)) { setSaveError('Pilih titik lokasi usaha terlebih dahulu.'); return; }
+    if (!isInsideSemarangBoundary(point)) { setSaveError('Titik ini di luar batas Kota Semarang. Lokavest saat ini hanya menganalisis lokasi di dalam Kota Semarang. Geser pin ke dalam kota.'); return; }
     if (!address.trim()) { setSaveError('Isi alamat atau patokan usaha terlebih dahulu.'); return; }
-    if (!onConfirm({ ...plan, coordinates: point, location: address.trim(), locationConfirmed: true, step: Math.max(plan.step, 3) })) {
+    const next: Plan = { ...plan, coordinates: point, location: address.trim(), locationConfirmed: true, step: Math.max(plan.step, 3), signal: point.lat === plan.coordinates?.lat && point.lng === plan.coordinates?.lng ? plan.signal : undefined };
+    if (!onConfirm(next)) {
       setSaveError('Lokasi belum tersimpan. Izinkan penyimpanan browser lalu coba lagi. Pilihanmu tetap ada di halaman ini.'); return;
     }
     setSaved(true); setSaveError(''); summary.current?.focus();
+    void runAnalysis(next, point);
   }
   return <section className="fl-location-step">
     <Link className="fh-back" to="/beranda"><Arrow back />Kembali ke Beranda</Link>
@@ -77,7 +105,7 @@ export default function LocationStep({ plan, onConfirm }: { plan: Plan; onConfir
     <div className="fh-heading"><h1>Di mana usahamu akan berjalan?</h1><p>Cari alamat, lalu sesuaikan pin di tempat usaha yang kamu inginkan.</p></div>
     <form className="fl-search" onSubmit={(event) => void search(event)} aria-busy={searchState === 'loading'}>
       <label htmlFor="business-address-search">Cari alamat atau nama tempat</label>
-      <div className="fl-search-row"><input id="business-address-search" type="search" maxLength={200} autoComplete="off" placeholder="Misalnya, Jl. Ijen, Malang" value={query} onChange={(event) => { setQuery(event.target.value); searchController.current?.abort(); searchVersion.current++; setSearchState('idle'); setSearchError(''); setResults([]); }} /><button type="submit" disabled={searchState === 'loading'}>{searchState === 'loading' ? 'Mencari…' : 'Cari'}</button></div>
+      <div className="fl-search-row"><input id="business-address-search" type="search" maxLength={200} autoComplete="off" placeholder="Misalnya, Jl. Pandanaran, Semarang" value={query} onChange={(event) => { setQuery(event.target.value); searchController.current?.abort(); searchVersion.current++; setSearchState('idle'); setSearchError(''); setResults([]); }} /><button type="submit" disabled={searchState === 'loading'}>{searchState === 'loading' ? 'Mencari…' : 'Cari'}</button></div>
     </form>
     {searchError && <p className="fl-error" role="alert">{searchError}</p>}
     {results.length > 0 && <ul className="fl-search-results" aria-label="Hasil pencarian alamat">{results.map((result, index) => <li key={`${result.point.lat}:${result.point.lng}:${index}`}><button type="button" onClick={() => { select(result.point, result.label); setSearchState('idle'); }}>{result.label}<span>Pilih lokasi ini</span></button></li>)}</ul>}
@@ -88,7 +116,7 @@ export default function LocationStep({ plan, onConfirm }: { plan: Plan; onConfir
       <div className="fl-map-column">
         <p className="fl-map-hint">Ketuk peta atau geser pin. Untuk memilih dengan keyboard, geser peta memakai tombol panah lalu pilih tengah peta.</p>
         <MapBoundary><Suspense fallback={<div className="fl-map-loading" role="status">Menyiapkan peta…</div>}><LocationMap point={point} currentPosition={position} onPick={(next) => select(next)} /></Suspense></MapBoundary>
-        {!point && <p className="fh-caption">Peta awal menampilkan Malang. Belum ada lokasi usaha yang dipilih.</p>}
+        {!point && <p className="fh-caption">Peta awal menampilkan Kota Semarang. Belum ada lokasi usaha yang dipilih.</p>}
         {position && <p className="fh-caption">Pin merah = usaha · titik dan lingkaran biru = posisi serta akurasi perangkat</p>}
         <details className="fl-manual"><summary>Masukkan koordinat secara manual</summary><form onSubmit={(event) => { event.preventDefault(); const next = { lat: Number(manualLat), lng: Number(manualLng) }; if (!manualLat.trim() || !manualLng.trim() || !isCoordinate(next)) { setManualError('Lintang harus −90 sampai 90 dan bujur −180 sampai 180. Gunakan titik untuk desimal.'); return; } setManualError(''); select(next); }}><label htmlFor="manual-latitude">Lintang</label><input id="manual-latitude" type="number" min="-90" max="90" step="any" required value={manualLat} onChange={(event) => setManualLat(event.target.value)} /><label htmlFor="manual-longitude">Bujur</label><input id="manual-longitude" type="number" min="-180" max="180" step="any" required value={manualLng} onChange={(event) => setManualLng(event.target.value)} />{manualError && <p role="alert" className="fl-error">{manualError}</p>}<button className="fh-secondary" type="submit">Gunakan koordinat</button></form></details>
       </div>
@@ -104,7 +132,7 @@ export default function LocationStep({ plan, onConfirm }: { plan: Plan; onConfir
             <button className="fh-primary" type="submit" disabled={locating || searchState === 'loading'}>{saved ? 'Simpan lokasi lagi' : 'Konfirmasi lokasi'}<Arrow /></button>
           </form>
         </> : <p className="fl-empty-selection">Belum ada titik dipilih. Cari alamat, gunakan posisi saat ini, atau ketuk peta untuk mulai.</p>}
-        {saved && <div className="fl-saved" role="status"><p>Alamat dan posisi pin tersimpan di draft ini. Lanjutkan dengan perkiraan penjualanmu.</p><Link className="fh-primary" to={`/beranda/rencana/${plan.id}/penjualan`}>Lanjut ke penjualan<Arrow /></Link><Link className="fh-secondary" to="/beranda">Kembali ke Beranda</Link></div>}
+        {saved && <div className="fl-saved" role="status"><p>Alamat dan posisi pin tersimpan di draft ini.</p>{analysis.state === 'loading' && <p>Menganalisis fasilitas dan pesaing di sekitar titik… ini bisa makan beberapa detik.</p>}{analysis.state === 'done' && plan.signal && <p>Analisis lokasi selesai: skor {plan.signal.score} (kisaran {plan.signal.scoreRange[0]}–{plan.signal.scoreRange[1]}), {plan.signal.equivalentCompetitors.toFixed(1)} pesaing setara. Perkiraan pelanggan akan diisi dari sini.</p>}{analysis.state === 'failed' && <p className="fl-error" role="alert">{analysis.message}</p>}<Link className="fh-primary" to={`/beranda/rencana/${plan.id}/penjualan`}>Lanjut ke penjualan<Arrow /></Link><Link className="fh-secondary" to="/beranda">Kembali ke Beranda</Link></div>}
       </section>
     </div>
     <p className="fl-provider-note">Pencarian alamat oleh <a href="https://photon.komoot.io" target="_blank" rel="noreferrer">Photon</a>, berbasis data OpenStreetMap. Ketersediaan alamat dapat berbeda di setiap area.</p>

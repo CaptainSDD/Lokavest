@@ -3,7 +3,7 @@ import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { RouteFallback } from './components/RouteFallback';
-import { FramingEntry, Onboarding } from './features/onboarding/Onboarding';
+import { LokavestEntry, Onboarding } from './features/onboarding/Onboarding';
 import './styles.css?landing';
 
 // Keep the first-launch experience independent of the map and auth bundles.
@@ -34,7 +34,7 @@ createRoot(root).render(
       <BrowserRouter>
         <Suspense fallback={<RouteFallback />}>
           <Routes>
-            <Route path="/" element={<FramingEntry />} />
+            <Route path="/" element={<LokavestEntry />} />
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/tentang" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
@@ -48,6 +48,11 @@ createRoot(root).render(
             <Route path="/beranda/rencana/:id" element={<HomePage />} />
             <Route path="/beranda/rencana/:id/lokasi" element={<HomePage />} />
             <Route path="/beranda/rencana/:id/penjualan" element={<HomePage />} />
+            <Route path="/beranda/rencana/:id/biaya" element={<HomePage />} />
+            <Route path="/beranda/rencana/:id/modal" element={<HomePage />} />
+            <Route path="/beranda/rencana/:id/tinjau" element={<HomePage />} />
+            <Route path="/beranda/rencana/:id/hasil" element={<HomePage />} />
+            <Route path="/beranda/rencana/:id/bandingkan" element={<HomePage />} />
             <Route path="/beranda/baru" element={<HomePage />} />
             <Route path="/beranda/akun" element={<HomePage />} />
             <Route element={<AppRouteStyles />}>

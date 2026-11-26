@@ -763,7 +763,7 @@ applied to both sides.
   not have, so the summary reports a tie instead.
 - `verdict.alternative` is built only from components where the lower-scoring
   site actually beats the winner. When it beats it in none, that is said plainly.
-  Rent, floor area and permits are not measured by LOKABIS and are never
+  Rent, floor area and permits are not measured by Lokavest and are never
   asserted here.
 - `landmarks` counts recognisable neighbours per group within 1,500 m.
   `nearestMeters` is `null` when only Google-counted zones contributed, because a
@@ -895,7 +895,7 @@ produced.
 ## Rate limiting
 
 Enforced per client IP by `@nestjs/throttler`. Overpass is a volunteer-funded
-shared service and the cache is what keeps LOKABIS a well-behaved client of it.
+shared service and the cache is what keeps Lokavest a well-behaved client of it.
 
 | Endpoint | Limit |
 |----------|-------|

@@ -4,7 +4,7 @@ import { ConcurrencyLimiter } from '../common/concurrency-limiter';
 import type { Env } from '../config/env';
 import type { OverpassElement } from './overpass-element';
 
-const USER_AGENT = 'GAYATAMA/0.1 (+https://github.com/CaptainSDD/GAYATAMA-2026)';
+const USER_AGENT = 'Lokavest/0.1 (+https://github.com/CaptainSDD/Framing)';
 const RETRY_DELAY_MS = 1500;
 /**
  * Overpass gives each IP address two query slots (see /api/status) and answers
@@ -44,7 +44,7 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Thin client for the Overpass API. Overpass is a volunteer-funded shared
- * service: requests identify GAYATAMA and run at most two at a time. A
+ * service: requests identify Lokavest and run at most two at a time. A
  * rate-limited, overloaded or unreachable instance is not hammered — the query
  * moves on to the next configured instance or, with only one instance, is
  * retried once after a pause.

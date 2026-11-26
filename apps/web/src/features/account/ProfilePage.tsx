@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { COMPONENT_KEYS, type ComponentWeights } from '@framing/scoring';
-import lokabisLogo from '../../assets/lokabis-logo.png';
+import lokavestLogo from '../../assets/lokavest-logo.svg';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { ConstellationField } from '../../components/ConstellationField';
 import { signOutUser } from '../../lib/auth';
@@ -59,8 +59,8 @@ export function ProfilePage() {
       </a>
 
       <header className="landing-nav sheet-nav account-nav">
-        <Link className="landing-nav-brand" to="/app" aria-label="LOKABIS, ke peta analisis">
-          <img src={lokabisLogo} alt="" width={132} height={44} />
+        <Link className="landing-nav-brand" to="/app" aria-label="Lokavest, ke peta analisis">
+          <img src={lokavestLogo} alt="" width={132} height={44} />
         </Link>
 
         <div className="landing-nav-pill">
@@ -189,7 +189,7 @@ export function ProfilePage() {
 
       <ConfirmDialog
         open={confirmingSignOut}
-        title="Keluar dari LOKABIS?"
+        title="Keluar dari Lokavest?"
         body="Anda perlu login lagi untuk membuka analisis berikutnya."
         confirmLabel="Keluar"
         onCancel={() => setConfirmingSignOut(false)}
@@ -227,7 +227,7 @@ function SavedWeights() {
       ) : saved === null ? (
         <>
           <p className="account-plan-body">
-            Anda memakai bobot bawaan LOKABIS. Bobot ini dipilih dari penalaran lapangan dan didokumentasikan supaya
+            Anda memakai bobot bawaan Lokavest. Bobot ini dipilih dari penalaran lapangan dan didokumentasikan supaya
             bisa dibantah — bukan hasil pengepasan data.
           </p>
           <WeightsTable weights={DEFAULT_WEIGHT_INPUTS} />

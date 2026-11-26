@@ -13,7 +13,7 @@ export function AuthUnavailable() {
         <div className="auth-card">
           <p className="auth-brand">
             <MapPinIcon size={20} />
-            LOKABIS
+            Lokavest
           </p>
           <h1 className="auth-title">Login belum bisa dipakai</h1>
           <p className="auth-subtitle">

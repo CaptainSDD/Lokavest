@@ -1,14 +1,14 @@
-@font-face { font-family: 'Framing Onest'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../../assets/fonts/onest-latin.woff2') format('woff2'); }
-.framing-home { --home-bg: #fff8ea; --home-ink: #1d3450; --home-muted: #46566a; --home-action: #bc3925; --home-outline: #8c8272; color-scheme: light; min-height: 100svh; background: var(--home-bg); color: var(--home-ink); font: 400 1rem/1.5 'Framing Onest', system-ui, sans-serif; isolation: isolate; scrollbar-color: var(--home-outline) var(--home-bg); -webkit-tap-highlight-color: transparent; }
-.framing-home *, .framing-home *::before, .framing-home *::after { box-sizing: border-box; }
-.framing-home ::selection { background: var(--home-action); color: #fffaf2; }
-.framing-home :is(button, input, select, textarea, a) { font: inherit; touch-action: manipulation; }
-.framing-home :is(input, select, textarea) { caret-color: var(--home-action); }
-.framing-home a { color: inherit; text-decoration: none; text-underline-offset: .22em; }
-.framing-home button { cursor: pointer; }
-.framing-home :is(button, input, select, textarea, a):focus-visible { outline: 2px solid var(--home-ink); outline-offset: 4px; }
-.framing-home #home-main:focus { outline: none; }
-.framing-home button:disabled { cursor: not-allowed; background: #ddd2c0; color: #586271; }
+@font-face { font-family: 'Lokavest Onest'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../../assets/fonts/onest-latin.woff2') format('woff2'); }
+.lokavest-home { --home-bg: #fff8ea; --home-ink: #1d3450; --home-muted: #46566a; --home-action: #bc3925; --home-outline: #8c8272; color-scheme: light; min-height: 100svh; background: var(--home-bg); color: var(--home-ink); font: 400 1rem/1.5 'Lokavest Onest', system-ui, sans-serif; isolation: isolate; scrollbar-color: var(--home-outline) var(--home-bg); -webkit-tap-highlight-color: transparent; }
+.lokavest-home *, .lokavest-home *::before, .lokavest-home *::after { box-sizing: border-box; }
+.lokavest-home ::selection { background: var(--home-action); color: #fffaf2; }
+.lokavest-home :is(button, input, select, textarea, a) { font: inherit; touch-action: manipulation; }
+.lokavest-home :is(input, select, textarea) { caret-color: var(--home-action); }
+.lokavest-home a { color: inherit; text-decoration: none; text-underline-offset: .22em; }
+.lokavest-home button { cursor: pointer; }
+.lokavest-home :is(button, input, select, textarea, a):focus-visible { outline: 2px solid var(--home-ink); outline-offset: 4px; }
+.lokavest-home #home-main:focus { outline: none; }
+.lokavest-home button:disabled { cursor: not-allowed; background: #ddd2c0; color: #586271; }
 .fh-shell { min-height: 100svh; }
 .fh-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.125rem; min-height: 3rem; }
 .fh-brand { font-size: 1.5625rem !important; font-weight: 750 !important; letter-spacing: -.04em; min-height: 3rem; display: flex; align-items: center; }
@@ -40,10 +40,10 @@
 .fh-metrics dd small { font-size: .75rem; font-weight: 500; letter-spacing: 0; }
 .fh-caption { font-size: .75rem; line-height: 1.6; color: var(--home-muted); margin: 1rem 0; }
 .fh-recent .fh-caption { color: #344459; margin: 0 0 1.25rem; }
-.framing-home .fh-primary { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3.5rem; width: 100%; background: var(--home-action); border: 0; border-radius: 1rem; padding: .875rem 1rem; color: #fffaf2; font-size: 1rem; font-weight: 650; text-align: left; }
+.lokavest-home .fh-primary { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3.5rem; width: 100%; background: var(--home-action); border: 0; border-radius: 1rem; padding: .875rem 1rem; color: #fffaf2; font-size: 1rem; font-weight: 650; text-align: left; }
 .fh-primary svg, .fh-secondary svg { flex-shrink: 0; }
-.framing-home .fh-primary:hover { background: #a73020; }
-.framing-home .fh-primary:active { background: #92291c; }
+.lokavest-home .fh-primary:hover { background: #a73020; }
+.lokavest-home .fh-primary:active { background: #92291c; }
 .fh-secondary { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: .75rem; border: 1px solid var(--home-outline); border-radius: .75rem; min-height: 3.5rem; padding: .875rem 1rem; color: var(--home-ink); background: transparent; margin-top: .75rem; text-align: left; }
 .fh-home-grid { display: grid; gap: 2rem; }
 .fh-section-row { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .75rem; }
@@ -77,10 +77,10 @@
 .fh-progress span { display: block; font-size: .75rem; margin-bottom: .375rem; }
 .fh-progress strong { display: block; font-size: 1.125rem; }
 .fh-progress p { font-size: .8125rem; margin: .875rem 0 0; }
-.framing-home progress { display: block; appearance: none; border: 0; background: #fff3d4; width: 100%; height: .375rem; border-radius: .25rem; margin-top: 1rem; overflow: hidden; }
-.framing-home progress::-webkit-progress-bar { background: #fff3d4; }
-.framing-home progress::-webkit-progress-value { background: #1d3450; border-radius: .25rem; }
-.framing-home progress::-moz-progress-bar { background: #1d3450; }
+.lokavest-home progress { display: block; appearance: none; border: 0; background: #fff3d4; width: 100%; height: .375rem; border-radius: .25rem; margin-top: 1rem; overflow: hidden; }
+.lokavest-home progress::-webkit-progress-bar { background: #fff3d4; }
+.lokavest-home progress::-webkit-progress-value { background: #1d3450; border-radius: .25rem; }
+.lokavest-home progress::-moz-progress-bar { background: #1d3450; }
 .fh-recent-progress { margin-block: 1.75rem; }
 .fh-recent-progress p { font-size: .875rem; }
 .fh-form { display: flex; flex-direction: column; gap: 1.25rem; }

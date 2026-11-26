@@ -72,7 +72,7 @@ describe('OsmSnapshots.load', () => {
   const directories: string[] = [];
   const logger = { log: jest.fn() };
   const temporaryDirectory = () => {
-    const directory = mkdtempSync(join(tmpdir(), 'gayatama-snapshots-'));
+    const directory = mkdtempSync(join(tmpdir(), 'lokavest-snapshots-'));
     directories.push(directory);
     return directory;
   };
@@ -89,7 +89,7 @@ describe('OsmSnapshots.load', () => {
   });
 
   it('treats a missing directory as having no snapshots', () => {
-    expect(OsmSnapshots.load(join(tmpdir(), 'gayatama-no-such-directory'), logger).ids).toEqual([]);
+    expect(OsmSnapshots.load(join(tmpdir(), 'lokavest-no-such-directory'), logger).ids).toEqual([]);
   });
 
   it('refuses a file that is not a snapshot', () => {

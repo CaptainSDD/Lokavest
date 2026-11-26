@@ -3,10 +3,12 @@ import { Throttle } from '@nestjs/throttler';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { type AuthenticatedRequest, VerifyTokenGuard } from '../auth/verify-token.guard';
 import { AnalysisService } from './analysis.service';
+import { FinanceNarrativeService } from './finance-narrative.service';
 import {
   type AnalysisRequest,
   type CompareLocationsRequest,
   type CompareRequest,
+  type FinanceNarrativeRequest,
   type OpportunitiesRequest,
   type PoisQuery,
   type RecommendRequest,
@@ -14,6 +16,7 @@ import {
   analysisRequestSchema,
   compareLocationsRequestSchema,
   compareRequestSchema,
+  financeNarrativeRequestSchema,
   opportunitiesRequestSchema,
   poisQuerySchema,
   recommendRequestSchema,
@@ -31,13 +34,24 @@ const SCORING_LIMIT = { default: { limit: 30, ttl: 60_000 } };
 @Controller()
 @UseGuards(VerifyTokenGuard)
 export class AnalysisController {
-  constructor(private readonly analysis: AnalysisService) {}
+  constructor(
+    private readonly analysis: AnalysisService,
+    private readonly financeNarrative: FinanceNarrativeService,
+  ) {}
 
   @Post('analysis')
   @HttpCode(HttpStatus.OK)
   @Throttle(SCORING_LIMIT)
   analyze(@Body(new ZodValidationPipe(analysisRequestSchema)) body: AnalysisRequest) {
     return this.analysis.analyze(body);
+  }
+
+  /** Plain-language reading of a finished simulation. The numbers arrive already computed. */
+  @Post('finance/narrative')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  explainFinance(@Body(new ZodValidationPipe(financeNarrativeRequestSchema)) body: FinanceNarrativeRequest) {
+    return this.financeNarrative.explain(body);
   }
 
   @Post('recommend')

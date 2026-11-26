@@ -58,7 +58,7 @@ export function LocationView({
       <div className="held-back" role="status">
         <p className="held-back-title">Lokasi ini di luar cakupan</p>
         <p>
-          LOKABIS baru mencakup Kota Semarang, area di dalam garis merah pada peta. Titik ini ada di luarnya, jadi
+          Lokavest baru mencakup Kota Semarang, area di dalam garis merah pada peta. Titik ini ada di luarnya, jadi
           belum bisa dinilai.
         </p>
         <button type="button" className="button-secondary" onClick={onClearPoint}>

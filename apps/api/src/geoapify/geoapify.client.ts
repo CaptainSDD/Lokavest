@@ -10,7 +10,7 @@ import type {
   GeoapifyReverseResult,
 } from './geoapify-place';
 
-const USER_AGENT = 'GAYATAMA/0.1 (+https://github.com/CaptainSDD/GAYATAMA-2026)';
+const USER_AGENT = 'Lokavest/0.1 (+https://github.com/CaptainSDD/Framing)';
 const RETRY_DELAY_MS = 1500;
 /** Geoapify returns at most 500 places per request; more needs `offset` paging. */
 const PAGE_LIMIT = 500;

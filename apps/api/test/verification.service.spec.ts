@@ -50,7 +50,7 @@ function fakeConfig(values: Partial<Record<keyof Env, unknown>>) {
   return { get: (key: keyof Env) => values[key] } as unknown as ConfigService<Env, true>;
 }
 
-const CONFIG = fakeConfig({ MAIL_FROM: 'LOKABIS <no-reply@lokabis.test>', APP_PUBLIC_URL: 'https://app.lokabis.test' });
+const CONFIG = fakeConfig({ MAIL_FROM: 'Lokavest <no-reply@lokavest.test>', APP_PUBLIC_URL: 'https://app.lokavest.test' });
 
 function setup(users: Record<string, FakeUser>, options: { mailer?: boolean } = {}) {
   const auth = new FakeAuth(users);
@@ -89,10 +89,10 @@ describe('VerificationService.send', () => {
 
     await expect(service.send('uid-1')).resolves.toEqual({ sent: true, alreadyVerified: false });
 
-    expect(auth.linksMinted).toEqual([{ email: 'budi@example.com', url: 'https://app.lokabis.test/login' }]);
+    expect(auth.linksMinted).toEqual([{ email: 'budi@example.com', url: 'https://app.lokavest.test/login' }]);
     expect(transport.sent).toHaveLength(1);
     const [message] = transport.sent;
-    expect(message).toMatchObject({ to: 'budi@example.com', from: 'LOKABIS <no-reply@lokabis.test>' });
+    expect(message).toMatchObject({ to: 'budi@example.com', from: 'Lokavest <no-reply@lokavest.test>' });
     expect(message?.html).toContain('oob=abc123');
   });
 
@@ -126,7 +126,7 @@ describe('VerificationService.send', () => {
 
   it('keeps the SMTP reason out of the response when the relay refuses', async () => {
     const { service, transport } = setup({ 'uid-1': { email: 'budi@example.com', emailVerified: false } });
-    transport.failWith = new Error('535 auth failed for user no-reply@lokabis.test');
+    transport.failWith = new Error('535 auth failed for user no-reply@lokavest.test');
 
     try {
       await service.send('uid-1');

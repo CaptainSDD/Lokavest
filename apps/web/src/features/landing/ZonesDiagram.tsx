@@ -84,7 +84,7 @@ export function ZonesDiagram() {
       <div className="landing-zones-lede" data-reveal="rise">
         <h2 id="landing-zones-title">Yang dekat dihitung lebih berat.</h2>
         <p>
-          LOKABIS membaca area hingga 1,5 km, tetapi fasilitas dan pesaing yang lebih dekat diberi bobot lebih besar.
+          Lokavest membaca area hingga 1,5 km, tetapi fasilitas dan pesaing yang lebih dekat diberi bobot lebih besar.
           Contohnya, usaha sejenis yang berjarak 250 meter dari lokasi memberi pengaruh jauh lebih besar dalam penilaian
           dibandingkan usaha sejenis yang berada 1,2 km dari lokasi.
         </p>

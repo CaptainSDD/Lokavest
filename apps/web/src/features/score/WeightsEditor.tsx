@@ -94,7 +94,7 @@ export function WeightsEditor({ weights, onChange }: WeightsEditorProps) {
     <div className="weights-editor">
       <p className="weights-intro">
         Bobot bawaan adalah penilaian yang didokumentasikan, bukan hasil pengepasan data — memang dibuat untuk
-        dibantah. Angka di bawah bersifat relatif: LOKABIS menormalkannya agar totalnya tetap 100, sehingga skornya
+        dibantah. Angka di bawah bersifat relatif: Lokavest menormalkannya agar totalnya tetap 100, sehingga skornya
         tetap berada pada skala yang sama.
       </p>
 

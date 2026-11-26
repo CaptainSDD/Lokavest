@@ -1,6 +1,6 @@
 import { haversineMeters, type Facility, type FacilityKind, type LatLng } from '@framing/scoring';
 
-// Overture Maps places → GAYATAMA's photocopy, printing and stationery kinds,
+// Overture Maps places → Lokavest's photocopy, printing and stationery kinds,
 // the only kinds taken from Overture: OpenStreetMap maps these small shops
 // thinly in Indonesia, and Google has no place type for them. Overture's own
 // categories are unreliable here — photocopy shops are mostly filed under
@@ -101,7 +101,7 @@ export function overtureKind(
 
 const round7 = (value: number): number => Math.round(value * 1e7) / 1e7;
 
-/** The published record for a raw place, or null when it is not a shop GAYATAMA takes from Overture. */
+/** The published record for a raw place, or null when it is not a shop Lokavest takes from Overture. */
 export function toOverturePlace(raw: RawOverturePlace): OverturePlace | null {
   const kind = overtureKind(raw);
   const confidence = raw.confidence ?? 0;

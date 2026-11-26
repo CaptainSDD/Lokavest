@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { Plan } from './plans';
+import { CATEGORY_TEMPLATES, DEMAND_MODEL, estimateCustomers } from '@framing/scoring';
 import { exampleSales, isSalesAssumptions, monthlyRevenue, type SalesAssumptions } from './sales';
 import './sales-step.css';
 
@@ -16,13 +17,17 @@ export default function SalesStep({ plan, onSave }: { plan: Plan; onSave: (plan:
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
   const [helped, setHelped] = useState(false);
+  const [ramp, setRamp] = useState<number | undefined>(plan.sales?.rampMonths);
+  const template = plan.businessType ? CATEGORY_TEMPLATES[plan.businessType] : undefined;
+  const estimate = plan.businessType && plan.signal ? estimateCustomers(plan.businessType, plan.signal) : undefined;
   const navigate = useNavigate();
   const errorRef = useRef<HTMLParagraphElement>(null);
-  const assumptions: SalesAssumptions = { price: Number(price), customersLow: Number(low), customersHigh: Number(high), days: Number(days), source };
+  const assumptions: SalesAssumptions = { price: Number(price), customersLow: Number(low), customersHigh: Number(high), days: Number(days), source, ...(ramp === undefined ? {} : { rampMonths: ramp }) };
   const complete = [price, low, high, days].every((value) => value.trim() !== '') && isSalesAssumptions(assumptions);
   const revenue = complete ? monthlyRevenue(assumptions) : null;
   function help() {
     const example = exampleSales(plan.category);
+    if (template) { example.price = template.price; example.days = template.daysPerMonth; }
     let filled = false;
     if (!price) { setPrice(String(example.price)); filled = true; }
     if (!low) { setLow(String(example.customersLow)); filled = true; }
@@ -30,6 +35,13 @@ export default function SalesStep({ plan, onSave }: { plan: Plan; onSave: (plan:
     if (!days) { setDays(String(example.days)); filled = true; }
     if (filled) { setSource('example'); setSaved(false); }
     setHelped(true); setError('');
+  }
+  function fromLocation() {
+    if (!estimate || !template) return;
+    setLow(String(estimate.low)); setHigh(String(estimate.high)); setSource('lokasi'); setRamp(estimate.rampMonths);
+    if (!price) setPrice(String(template.price));
+    if (!days) setDays(String(template.daysPerMonth));
+    setSaved(false); setError(''); setHelped(false);
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -55,13 +67,15 @@ export default function SalesStep({ plan, onSave }: { plan: Plan; onSave: (plan:
     <p className="fs-location"><strong>{plan.name}</strong><span>{plan.location}</span></p>
     <form className="fs-workspace" onSubmit={submit} onChange={() => { setSaved(false); setError(''); }}>
       <div className="fh-form fs-inputs">
+        {estimate && plan.signal ? <div className="fs-help"><p>Perkiraan dari lokasimu</p><button type="button" className="fh-primary" onClick={fromLocation}>Isi pelanggan dari lokasi</button><span>{estimate.low}–{estimate.high} pelanggan per hari. Dari skor permintaan {Math.round(plan.signal.demandFit)}, pesaing mengambil porsi sehingga pangsa tersisa {Math.round(estimate.share * 100)}%, ramp-up {estimate.rampMonths} bulan. Rentangnya selebar ±{Math.round(estimate.halfWidth * 100)}% karena keyakinan data {Math.round(plan.signal.confidence)}/100. Ini asumsi simulasi: kapasitas {template?.capacityPerDay} pelanggan/hari × permintaan × pangsa (tekanan pesaing {DEMAND_MODEL.competitionK}). Angkanya bisa kamu ubah.</span></div> : <p className="fs-example">Tanpa data lokasi: isi pelanggan sendiri atau gunakan contoh. Hasil akhir akan diberi label "tanpa data lokasi".</p>}
         <div className="fs-help"><p>Belum punya perkiraan?</p><button type="button" className="fh-secondary" onClick={help}>Bantu perkirakan</button><span>Mengisi bagian kosong dengan contoh awal. Isianmu tetap dipertahankan.</span></div>
         {helped && <p className="fs-help-result" role="status">{source === 'example' ? 'Contoh awal sudah diisi. Sesuaikan dengan rencana usahamu.' : 'Semua isian sudah terisi. Kamu bisa mengubahnya langsung.'}</p>}
+        {source === 'lokasi' && <p className="fs-example">Pelanggan diisi dari analisis lokasi. Jika kamu mengubah angkanya, label berganti menjadi manual.</p>}
         {source === 'example' && <p className="fs-example">Menggunakan contoh awal, termasuk jika sudah kamu ubah. Angka ini bukan hasil analisis lokasi atau patokan usaha sejenis.</p>}
         <label htmlFor="sales-price">Harga jual rata-rata per transaksi (Rp)<input id="sales-price" type="number" inputMode="numeric" min="1" max="1000000000" step="1" required value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Misalnya, 20000" aria-describedby="sales-price-hint" /><span id="sales-price-hint">Rata-rata total belanja dalam satu transaksi, bukan harga satu barang.</span></label>
         <fieldset className="fs-customers"><legend>Pelanggan per hari</legend><p id="sales-customers-hint">Gunakan rentang untuk mewakili hari sepi sampai ramai. Diasumsikan satu pelanggan bertransaksi satu kali per hari.</p><div className="fs-customer-fields">
-          <label htmlFor="sales-low">Saat sepi<input id="sales-low" type="number" inputMode="numeric" min="0" max="100000" step="1" required value={low} onChange={(e) => setLow(e.target.value)} placeholder="Misalnya, 10" aria-describedby="sales-customers-hint sales-order-hint" /></label>
-          <label htmlFor="sales-high">Saat ramai<input id="sales-high" type="number" inputMode="numeric" min="0" max="100000" step="1" required value={high} onChange={(e) => setHigh(e.target.value)} placeholder="Misalnya, 30" aria-describedby="sales-customers-hint sales-order-hint" /></label>
+          <label htmlFor="sales-low">Saat sepi<input id="sales-low" type="number" inputMode="numeric" min="0" max="100000" step="1" required value={low} onChange={(e) => { setLow(e.target.value); if (source === 'lokasi') setSource('manual'); }} placeholder="Misalnya, 10" aria-describedby="sales-customers-hint sales-order-hint" /></label>
+          <label htmlFor="sales-high">Saat ramai<input id="sales-high" type="number" inputMode="numeric" min="0" max="100000" step="1" required value={high} onChange={(e) => { setHigh(e.target.value); if (source === 'lokasi') setSource('manual'); }} placeholder="Misalnya, 30" aria-describedby="sales-customers-hint sales-order-hint" /></label>
         </div><p id="sales-order-hint">Angka saat ramai harus sama atau lebih besar daripada saat sepi.</p></fieldset>
         <label htmlFor="sales-days">Hari buka per bulan<input id="sales-days" type="number" inputMode="numeric" min="1" max="31" step="1" required value={days} onChange={(e) => setDays(e.target.value)} placeholder="Misalnya, 26" /><span>Masukkan 1–31 hari, setelah memperhitungkan hari libur.</span></label>
       </div>

@@ -54,16 +54,16 @@ export function AuthField({ label, type, value, onChange, error, hint, autoCompl
   );
 
   return (
-    <div className="framing-auth-field">
-      <label className="framing-auth-field-label" htmlFor={id}>
+    <div className="lokavest-auth-field">
+      <label className="lokavest-auth-field-label" htmlFor={id}>
         {label}
       </label>
 
-      <div className="framing-auth-input-row" data-invalid={invalid}>
+      <div className="lokavest-auth-input-row" data-invalid={invalid}>
         <input
           id={id}
           type={isPassword && revealed ? 'text' : type}
-          className="framing-auth-input"
+          className="lokavest-auth-input"
           value={value}
           onChange={(event) => onChange(event.target.value)}
           autoComplete={autoComplete}
@@ -79,7 +79,7 @@ export function AuthField({ label, type, value, onChange, error, hint, autoCompl
         {isPassword && (
           <button
             type="button"
-            className="framing-auth-reveal"
+            className="lokavest-auth-reveal"
             onClick={() => setRevealed((shown) => !shown)}
             disabled={disabled}
             aria-pressed={revealed}
@@ -91,12 +91,12 @@ export function AuthField({ label, type, value, onChange, error, hint, autoCompl
       </div>
 
       {hint !== undefined && (
-        <p className="framing-auth-field-hint" id={hintId}>
+        <p className="lokavest-auth-field-hint" id={hintId}>
           {hint}
         </p>
       )}
       {invalid && (
-        <p className="framing-auth-field-error" id={errorId} role="alert">
+        <p className="lokavest-auth-field-error" id={errorId} role="alert">
           {error}
         </p>
       )}

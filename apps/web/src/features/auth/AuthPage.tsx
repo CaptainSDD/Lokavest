@@ -39,7 +39,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
   const previewLogin = mode === 'login' && authState.status === 'unavailable';
 
   useEffect(() => {
-    document.title = `${mode === 'signup' ? 'Buat akun' : mode === 'reset' ? 'Pulihkan kata sandi' : 'Masuk'} — Framing`;
+    document.title = `${mode === 'signup' ? 'Buat akun' : mode === 'reset' ? 'Pulihkan kata sandi' : 'Masuk'} — Lokavest`;
   }, [mode]);
 
   useEffect(() => {
@@ -168,61 +168,61 @@ export function AuthPage({ mode }: { mode: Mode }) {
   const disabled = busy || !available;
   return (
     <AuthSheet>
-      <section className="framing-auth-content">
-        <div className="framing-auth-mark" aria-hidden="true">
+      <section className="lokavest-auth-content">
+        <div className="lokavest-auth-mark" aria-hidden="true">
           <svg width="30" height="30" viewBox="0 0 32 32" fill="none"><path d="M9 25V7h16v5H14v3h9v5h-9v5Z" fill="currentColor" /></svg>
         </div>
         <h1>{success ? mode === 'reset' ? 'Cek kotak masukmu.' : 'Akunmu sudah siap.' : mode === 'signup' ? <>Mulai langkah<br />usahamu.</> : mode === 'reset' ? <>Lupa kata sandi?<br />Kita bantu.</> : <>Selamat datang<br />kembali.</>}</h1>
-        <p className="framing-auth-deck">
+        <p className="lokavest-auth-deck">
           {success
             ? mode === 'reset'
               ? 'Jika emailmu terdaftar, tautan untuk mengatur ulang kata sandi akan dikirim ke kotak masuk. Periksa juga folder spam.'
               : verificationSent
                 ? `Tautan verifikasi sudah dikirim ke ${createdUser?.email ?? email}. Buka emailnya untuk memverifikasi akunmu.`
-                : 'Akun berhasil dibuat, tetapi email verifikasi belum terkirim. Coba kirim lagi atau lanjut ke Framing.'
+                : 'Akun berhasil dibuat, tetapi email verifikasi belum terkirim. Coba kirim lagi atau lanjut ke Lokavest.'
             : mode === 'signup'
-              ? 'Buat akun untuk mulai merencanakan langkah usahamu bersama Framing.'
+              ? 'Buat akun untuk mulai merencanakan langkah usahamu bersama Lokavest.'
               : mode === 'reset'
                 ? 'Masukkan email akunmu. Kami akan mengirim tautan untuk membuat kata sandi baru.'
-                : 'Masuk untuk melanjutkan langkah usahamu bersama Framing.'}
+                : 'Masuk untuk melanjutkan langkah usahamu bersama Lokavest.'}
         </p>
 
         {authState.status === 'unavailable' && (
-          <p className="framing-auth-notice" role="status">{previewLogin ? 'Mode pratinjau. Tekan Masuk tanpa mengisi email atau kata sandi untuk melanjutkan ke Framing.' : 'Layanan akun belum tersedia dalam pratinjau ini. Kembali ke halaman masuk untuk melanjutkan ke Framing.'}</p>
+          <p className="lokavest-auth-notice" role="status">{previewLogin ? 'Mode pratinjau. Tekan Masuk tanpa mengisi email atau kata sandi untuk melanjutkan ke Lokavest.' : 'Layanan akun belum tersedia dalam pratinjau ini. Kembali ke halaman masuk untuk melanjutkan ke Lokavest.'}</p>
         )}
-        {authState.status === 'loading' && <p className="framing-auth-notice" role="status">Menyiapkan akses akun…</p>}
-        {message !== null && <p className="framing-auth-error" role="alert">{message}</p>}
+        {authState.status === 'loading' && <p className="lokavest-auth-notice" role="status">Menyiapkan akses akun…</p>}
+        {message !== null && <p className="lokavest-auth-error" role="alert">{message}</p>}
 
         {success ? (
-          <div className="framing-auth-success-actions">
+          <div className="lokavest-auth-success-actions">
             {mode === 'signup' ? (
               <>
-                <Link className="framing-auth-primary" to="/mulai">Lanjut ke Framing<ForwardArrow /></Link>
-                <button className="framing-auth-secondary" type="button" disabled={busy} onClick={() => void resend()}>{pending === 'verification' ? 'Mengirim…' : 'Kirim ulang email verifikasi'}</button>
+                <Link className="lokavest-auth-primary" to="/mulai">Lanjut ke Lokavest<ForwardArrow /></Link>
+                <button className="lokavest-auth-secondary" type="button" disabled={busy} onClick={() => void resend()}>{pending === 'verification' ? 'Mengirim…' : 'Kirim ulang email verifikasi'}</button>
               </>
-            ) : <Link className="framing-auth-primary" to="/login">Kembali ke halaman masuk<ForwardArrow /></Link>}
+            ) : <Link className="lokavest-auth-primary" to="/login">Kembali ke halaman masuk<ForwardArrow /></Link>}
           </div>
         ) : (
           <>
             {mode !== 'reset' && createdUser === null && (
               <>
-                <button className="framing-auth-google" type="button" onClick={() => void google()} disabled={disabled} aria-busy={pending === 'google'}>
+                <button className="lokavest-auth-google" type="button" onClick={() => void google()} disabled={disabled} aria-busy={pending === 'google'}>
                   <GoogleMark /><span>{pending === 'google' ? 'Menghubungkan ke Google…' : 'Lanjutkan dengan Google'}</span>
                 </button>
-                <div className="framing-auth-divider"><span>atau gunakan email</span></div>
+                <div className="lokavest-auth-divider"><span>atau gunakan email</span></div>
               </>
             )}
-            {createdUser !== null && <p className="framing-auth-notice">Selesaikan profil akun <strong>{createdUser.email}</strong> untuk melanjutkan.</p>}
-            <form className="framing-auth-form" noValidate onSubmit={(event) => void submit(event)} ref={form} aria-busy={busy}>
+            {createdUser !== null && <p className="lokavest-auth-notice">Selesaikan profil akun <strong>{createdUser.email}</strong> untuk melanjutkan.</p>}
+            <form className="lokavest-auth-form" noValidate onSubmit={(event) => void submit(event)} ref={form} aria-busy={busy}>
               {mode === 'signup' && !createdViaGoogle && <AuthField label="Nama pengguna" type="text" value={username} onChange={setUsername} error={errors.username} hint="3–20 karakter, diawali huruf. Boleh angka dan garis bawah." autoComplete="username" disabled={busy} />}
               {createdUser === null && <AuthField label="Email" type="email" value={email} onChange={setEmail} error={errors.email} autoComplete="email" disabled={busy} />}
               {mode !== 'reset' && createdUser === null && <AuthField label="Kata sandi" type="password" value={password} onChange={setPassword} error={errors.password} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} hint={mode === 'signup' ? 'Minimal 8 karakter, dengan huruf dan angka.' : undefined} disabled={busy} />}
-              {mode === 'login' && createdUser === null && <Link className="framing-auth-forgot" to="/lupa-sandi">Lupa kata sandi?</Link>}
-              <button className="framing-auth-primary" type="submit" disabled={busy || (!available && !previewLogin)}>
+              {mode === 'login' && createdUser === null && <Link className="lokavest-auth-forgot" to="/lupa-sandi">Lupa kata sandi?</Link>}
+              <button className="lokavest-auth-primary" type="submit" disabled={busy || (!available && !previewLogin)}>
                 <span>{pending === 'email' ? 'Memproses…' : createdUser !== null ? 'Selesaikan profil' : mode === 'signup' ? 'Buat akun' : mode === 'reset' ? 'Kirim tautan pemulihan' : 'Masuk'}</span><ForwardArrow />
               </button>
             </form>
-            <p className="framing-auth-switch">
+            <p className="lokavest-auth-switch">
               {mode === 'signup' ? <>Sudah punya akun? <Link to="/login">Masuk</Link></> : mode === 'reset' ? <Link to="/login">Kembali ke halaman masuk</Link> : <>Belum punya akun? <Link to="/signup">Daftar</Link></>}
             </p>
           </>

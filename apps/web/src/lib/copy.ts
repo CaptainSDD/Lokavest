@@ -202,10 +202,10 @@ export function errorMessage(error: unknown): string {
     case 'INSUFFICIENT_DATA': {
       const confidence = error.details?.confidence;
       const suffix = typeof confidence === 'number' ? ` (keyakinan ${confidence}/100)` : '';
-      return `Data peta di sekitar titik ini terlalu sedikit untuk memberi jawaban yang bisa dipercaya${suffix}. LOKABIS memilih tidak menebak daripada memberi skor yang terdengar meyakinkan tapi salah.`;
+      return `Data peta di sekitar titik ini terlalu sedikit untuk memberi jawaban yang bisa dipercaya${suffix}. Lokavest memilih tidak menebak daripada memberi skor yang terdengar meyakinkan tapi salah.`;
     }
     case 'VALIDATION_FAILED':
-      return 'Titik ini tidak bisa dianalisis. LOKABIS hanya mencakup lokasi di Indonesia.';
+      return 'Titik ini tidak bisa dianalisis. Lokavest hanya mencakup lokasi di Indonesia.';
     case 'LOCATION_NOT_ELIGIBLE':
       return 'Titik ini berada di air, lahan basah, atau tambak. Pilih titik di daratan atau bangunan usaha.';
     case 'RATE_LIMITED':
@@ -215,7 +215,7 @@ export function errorMessage(error: unknown): string {
     case 'NETWORK_ERROR':
       return import.meta.env.DEV
         ? `Tidak bisa menghubungi API di ${API_BASE_URL}. Apakah servernya jalan? Nyalakan dengan npm run dev:api.`
-        : 'Tidak bisa menghubungi server LOKABIS. Periksa koneksi Anda, lalu coba lagi.';
+        : 'Tidak bisa menghubungi server Lokavest. Periksa koneksi Anda, lalu coba lagi.';
     case 'USERNAME_TAKEN':
       return 'Username ini sudah dipakai orang lain. Coba username yang lain.';
     case 'UNAUTHORIZED':
@@ -253,9 +253,9 @@ export function firebaseAuthErrorMessage(error: unknown): string {
     case 'auth/network-request-failed':
       return 'Tidak bisa menghubungi server. Periksa koneksi Anda.';
     case 'auth/not-configured':
-      return 'Masuk akun belum tersedia saat ini. Kamu tetap bisa mencoba Framing tanpa akun.';
+      return 'Masuk akun belum tersedia saat ini. Kamu tetap bisa mencoba Lokavest tanpa akun.';
     case 'auth/popup-blocked':
-      return 'Jendela Google diblokir browser. Izinkan pop-up untuk Framing, lalu coba lagi.';
+      return 'Jendela Google diblokir browser. Izinkan pop-up untuk Lokavest, lalu coba lagi.';
     case 'auth/operation-not-allowed':
     case 'auth/unauthorized-domain':
     case 'auth/invalid-api-key':

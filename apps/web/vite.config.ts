@@ -19,7 +19,7 @@ const LANDING_END = '/* Account ------------------------------------------------
  */
 function routeStyles(): Plugin {
   return {
-    name: 'gayatama-route-styles',
+    name: 'lokavest-route-styles',
     enforce: 'pre',
     async load(id) {
       const [filePath, query = ''] = id.split('?', 2);

@@ -24,7 +24,7 @@
 .fl-map { width: 100%; height: 22rem; z-index: 0; background: #fff3d4; font-family: inherit; }
 .fl-map-loading { min-height: 22rem; display: grid; align-content: center; padding: 1.5rem; background: #fff3d4; border-radius: 1rem; font-size: .875rem; line-height: 1.65; }
 .fl-map .leaflet-control-zoom { border: 1px solid var(--home-outline); border-radius: .75rem; overflow: hidden; box-shadow: none; }
-.framing-home .fl-map .leaflet-control-zoom a { width: 3rem; height: 3rem; line-height: 3rem; background: #fff8ea; color: #1d3450; }
+.lokavest-home .fl-map .leaflet-control-zoom a { width: 3rem; height: 3rem; line-height: 3rem; background: #fff8ea; color: #1d3450; }
 .fl-map .leaflet-control-zoom a:hover { background: #f9e5ae; }
 .fl-map .leaflet-control-zoom a:focus-visible { outline-offset: -4px; }
 .fl-map .fl-business-pin { border: 0; background: transparent; }

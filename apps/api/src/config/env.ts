@@ -97,7 +97,7 @@ export const envSchema = z.object({
   SMTP_SECURE: booleanFlag,
   SMTP_USER: optionalString,
   SMTP_PASSWORD: optionalString,
-  /** The From header, e.g. `LOKABIS <no-reply@lokabis.id>`. Required to send. */
+  /** The From header, e.g. `Lokavest <no-reply@lokavest.id>`. Required to send. */
   MAIL_FROM: optionalString,
   /**
    * Where the verification link returns the visitor once Firebase has marked

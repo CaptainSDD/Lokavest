@@ -26,7 +26,7 @@ export interface TourStep {
 export const TOUR_STEPS: readonly TourStep[] = [
   {
     id: 'welcome',
-    title: 'Selamat datang di LOKABIS',
+    title: 'Selamat datang di Lokavest',
     body: 'Penilaian kelayakan lokasi usaha berbasis data terbuka. Setiap titik di peta dapat dinilai.',
   },
   {

@@ -11,7 +11,7 @@ const MAX_CONNECTION_DISTANCE = 150;
 const MOUSE_CONNECTION_DISTANCE = 210;
 
 /**
- * A quiet, pointer-aware field for the public-facing LOKABIS surfaces. It is
+ * A quiet, pointer-aware field for the public-facing Lokavest surfaces. It is
  * deliberately a canvas: the field can remain beneath real content, has no
  * focusable or clickable surface, and redraws without adding dozens of DOM
  * nodes to the landing page.

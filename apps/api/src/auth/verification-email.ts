@@ -26,14 +26,14 @@ export function verificationEmail(to: string, link: string): MailMessage {
   const safeLink = escapeHtml(link);
 
   const text = [
-    'Terima kasih sudah mendaftar di LOKABIS.',
+    'Terima kasih sudah mendaftar di Lokavest.',
     '',
     'Klik tautan berikut untuk memverifikasi alamat email ini:',
     link,
     '',
-    'Tautan ini hanya berlaku sekali dan akan kedaluwarsa. Jika Anda tidak merasa mendaftar di LOKABIS, abaikan email ini — tanpa verifikasi, alamat ini tidak akan dipakai.',
+    'Tautan ini hanya berlaku sekali dan akan kedaluwarsa. Jika Anda tidak merasa mendaftar di Lokavest, abaikan email ini — tanpa verifikasi, alamat ini tidak akan dipakai.',
     '',
-    'LOKABIS — analisis lokasi usaha mikro.',
+    'Lokavest — analisis lokasi usaha mikro.',
   ].join('\n');
 
   const html = `<!doctype html>
@@ -43,7 +43,7 @@ export function verificationEmail(to: string, link: string): MailMessage {
       <tr>
         <td style="padding:24px;">
           <h1 style="margin:0 0 12px;font-size:20px;line-height:1.3;">Verifikasi email Anda</h1>
-          <p style="margin:0 0 16px;line-height:1.6;">Terima kasih sudah mendaftar di LOKABIS. Satu langkah lagi: pastikan alamat email ini benar milik Anda.</p>
+          <p style="margin:0 0 16px;line-height:1.6;">Terima kasih sudah mendaftar di Lokavest. Satu langkah lagi: pastikan alamat email ini benar milik Anda.</p>
           <p style="margin:0 0 20px;">
             <a href="${safeLink}" style="display:inline-block;padding:12px 20px;font-weight:700;color:#ffffff;background:#0f766e;border-radius:8px;text-decoration:none;">Verifikasi email</a>
           </p>
@@ -51,7 +51,7 @@ export function verificationEmail(to: string, link: string): MailMessage {
             <a href="${safeLink}" style="color:#0f766e;word-break:break-all;">${safeLink}</a>
           </p>
           <p style="margin:0;padding-top:16px;border-top:1px solid #e2e8f0;font-size:13px;line-height:1.6;color:#475569;">
-            Tautan ini hanya berlaku sekali dan akan kedaluwarsa. Jika Anda tidak merasa mendaftar di LOKABIS, abaikan email ini — tanpa verifikasi, alamat ini tidak akan dipakai.
+            Tautan ini hanya berlaku sekali dan akan kedaluwarsa. Jika Anda tidak merasa mendaftar di Lokavest, abaikan email ini — tanpa verifikasi, alamat ini tidak akan dipakai.
           </p>
         </td>
       </tr>
@@ -59,5 +59,5 @@ export function verificationEmail(to: string, link: string): MailMessage {
   </body>
 </html>`;
 
-  return { to, subject: 'Verifikasi email Anda untuk LOKABIS', text, html };
+  return { to, subject: 'Verifikasi email Anda untuk Lokavest', text, html };
 }

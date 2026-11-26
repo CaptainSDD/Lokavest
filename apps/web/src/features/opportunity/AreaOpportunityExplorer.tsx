@@ -74,7 +74,7 @@ export function AreaOpportunityExplorer({ query, businessType, isPremium, onSele
   return (
     <div className="opportunity">
       <p className="lead">
-        Belum tahu mau mulai di mana? LOKABIS menilai satu titik wakil di tiap kecamatan Semarang untuk{' '}
+        Belum tahu mau mulai di mana? Lokavest menilai satu titik wakil di tiap kecamatan Semarang untuk{' '}
         {BUSINESS_TYPE_LABELS[businessType]} — hijau berarti berpotensi tinggi, merah berarti rendah.{' '}
         {isPremium
           ? 'Klik kecamatan mana pun untuk melihat rincian skornya dan titik-titik terbaik di dalamnya.'

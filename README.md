@@ -1,6 +1,6 @@
 <div align="center">
 
-# Framing
+# Lokavest
 
 **Pahami lokasi. Hitung kebutuhan modal. Simulasikan ketahanan usaha.**
 
@@ -11,13 +11,13 @@ Aplikasi Android untuk simulasi kelayakan finansial usaha mikro berbasis lokasi.
 ![TypeScript](https://img.shields.io/badge/language-TypeScript-3178C6)
 [![License](https://img.shields.io/badge/license-Apache_2.0-blue)](LICENSE)
 
-[Mulai Mengembangkan](#mulai-mengembangkan) · [Android](#pengembangan-android) · [Rencana Produk](docs/framing-scope.md)
+[Mulai Mengembangkan](#mulai-mengembangkan) · [Android](#pengembangan-android) · [Rencana Produk](docs/lokavest-scope.md)
 
 </div>
 
-## Tentang Framing
+## Tentang Lokavest
 
-Framing dikembangkan untuk membantu calon pelaku usaha mikro menilai rencana
+Lokavest dikembangkan untuk membantu calon pelaku usaha mikro menilai rencana
 usaha sebelum mengalokasikan modal. Data lokasi menjadi dasar untuk memahami
 potensi permintaan dan tekanan pesaing, kemudian dihubungkan dengan asumsi
 penjualan, biaya operasional, dan struktur modal.
@@ -28,7 +28,7 @@ skenario yang dapat disesuaikan.
 
 ## Status Pengembangan
 
-Framing berada pada tahap fondasi. Analisis lokasi sudah tersedia; alur aplikasi
+Lokavest berada pada tahap fondasi. Analisis lokasi sudah tersedia; alur aplikasi
 Android dan simulasi keuangan sedang dikembangkan. APK belum divalidasi melalui
 pengujian pada perangkat.
 
@@ -40,12 +40,12 @@ pengujian pada perangkat.
 | Onboarding tiga langkah: lokasi, modal, dan simulasi | Tersedia; pratinjau browser sudah diperiksa |
 | Masuk/daftar email dan Google, pemulihan kata sandi | Integrasi tersedia; perlu konfigurasi Firebase |
 | Proyek Android dengan Capacitor | Fondasi tersedia; belum diuji pada perangkat |
-| Template biaya dan struktur modal | Direncanakan |
-| Monte Carlo arus kas 12-24 bulan dan grafik P10/P50/P90 | Direncanakan |
-| Titik impas, waktu balik modal, dan peluang kas habis | Direncanakan |
-| Sensitivitas, stress test, dan ringkasan PDF finansial | Direncanakan |
+| Template biaya dan struktur modal | Tersedia; semua angka berlabel "contoh" |
+| Monte Carlo arus kas 12-24 bulan dan grafik P10/P50/P90 | Tersedia, dengan slider langsung ([model](docs/finance.md)) |
+| Titik impas, waktu balik modal, dan peluang kas habis | Tersedia |
+| Sensitivitas, stress test, penjelasan LLM, dan ringkasan PDF finansial | Tersedia; belum diuji pengguna |
 
-Rincian pengembangan tersedia di [rencana produk](docs/framing-scope.md).
+Rincian pengembangan tersedia di [rencana produk](docs/lokavest-scope.md).
 
 ## Teknologi
 
@@ -62,7 +62,7 @@ Rincian pengembangan tersedia di [rencana produk](docs/framing-scope.md).
 ## Struktur Proyek
 
 ```text
-Framing/
+Lokavest/
 ├── apps/
 │   ├── mobile/       # Konfigurasi Capacitor dan proyek Android
 │   ├── web/          # Antarmuka React
@@ -85,7 +85,7 @@ Framing/
 
 ```sh
 git clone https://github.com/CaptainSDD/Framing.git
-cd Framing
+cd Lokavest
 npm ci
 ```
 
@@ -106,7 +106,7 @@ npm run dev
 Antarmuka development berjalan di `http://localhost:5173`, sedangkan API secara
 default menggunakan `http://localhost:3000`.
 
-Saat pertama dibuka, Framing menampilkan onboarding. Setelah dilewati atau
+Saat pertama dibuka, Lokavest menampilkan onboarding. Setelah dilewati atau
 diselesaikan, pengguna dapat masuk atau daftar. Pada pratinjau tanpa konfigurasi
 Firebase, tombol **Masuk** melanjutkan tanpa perlu mengisi kredensial.
 Untuk melihat
@@ -136,7 +136,7 @@ usaha pengguna. Pengujian onboarding pada perangkat Android masih diperlukan.
 
 ## Pengembangan Android
 
-Framing menggunakan aplikasi Android dengan ID `id.framing.app`. Antarmuka
+Lokavest menggunakan aplikasi Android dengan ID `id.framing.app`. Antarmuka
 React dibangun dan disalin ke proyek Android melalui Capacitor.
 
 Pastikan Android SDK dan JDK yang kompatibel dengan proyek Gradle tersedia.
@@ -217,5 +217,5 @@ lokasi](docs/methodology.md) untuk penjelasan fondasi analisis.
 
 ## Lisensi
 
-Framing menggunakan [Apache License 2.0](LICENSE). Ketentuan lisensi dan atribusi
+Lokavest menggunakan [Apache License 2.0](LICENSE). Ketentuan lisensi dan atribusi
 data mengikuti sumber masing-masing.

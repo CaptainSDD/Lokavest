@@ -1,6 +1,6 @@
 # API image for Cloud Run. Build from the repository root:
 #
-#   gcloud run deploy framing-api --source . --region asia-southeast2
+#   gcloud run deploy lokavest-api --source . --region asia-southeast2
 #
 # The API depends on @framing/scoring, a private workspace package that is not
 # published to npm, so the image installs and builds the workspace, then keeps

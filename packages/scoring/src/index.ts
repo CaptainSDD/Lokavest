@@ -37,3 +37,4 @@ export { hardWarnings, riskAndOperability, surroundingPenalty } from './risk.js'
 export { segmentRole, segmentRoles, segmentScores } from './segments.js';
 export { simulate, type SimulationResult } from './simulate.js';
 export { supportingFacilityFit } from './supporting.js';
+export * from './finance/index.js';

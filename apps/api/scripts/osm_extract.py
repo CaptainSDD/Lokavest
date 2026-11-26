@@ -1,4 +1,4 @@
-"""Extract raw OpenStreetMap elements for GAYATAMA's snapshot areas from a .osm.pbf file.
+"""Extract raw OpenStreetMap elements for Lokavest's snapshot areas from a .osm.pbf file.
 
 Writes one JSON file per area in the format read by build-osm-snapshots.ts: every
 element carrying a key the POI or site queries look at, whose position or geometry

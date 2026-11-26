@@ -1,4 +1,4 @@
-# Rencana MVP Framing
+# Rencana MVP Lokavest
 
 ## Tujuan
 

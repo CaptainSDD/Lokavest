@@ -1,7 +1,7 @@
 # @framing/web
 
-React 19 + Vite frontend for **LOKABIS**, the product interface in this
-GAYATAMA repository. It includes Firebase email/password authentication, a
+React 19 + Vite frontend for **Lokavest**, the product interface in this
+repository. It includes Firebase email/password authentication, a
 guided first-run tour, map selection, score breakdowns, business rankings,
 target-market evidence, competitor analysis, side-by-side comparisons, a what-if
 simulator, an area opportunity grid, and print-ready report export.

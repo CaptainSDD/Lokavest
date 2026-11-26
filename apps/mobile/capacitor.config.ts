@@ -6,7 +6,7 @@ const nativeGoogleConfigured = existsSync(join(__dirname, 'android/app/google-se
 
 const config: CapacitorConfig = {
   appId: 'id.framing.app',
-  appName: 'Framing',
+  appName: 'Lokavest',
   // The production build of apps/web. `npm run sync` rebuilds it first.
   webDir: '../web/dist',
   // The native Firebase plugin requires a default Firebase app at startup.

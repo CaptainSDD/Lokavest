@@ -5,11 +5,12 @@ import { PoiModule } from '../poi/poi.module';
 import { LocationModule } from '../location/location.module';
 import { AnalysisController } from './analysis.controller';
 import { AnalysisService } from './analysis.service';
+import { FinanceNarrativeService } from './finance-narrative.service';
 import { NarrativeService } from './narrative.service';
 
 @Module({
   imports: [PoiModule, PlacesModule, LocationModule, AuthModule],
   controllers: [AnalysisController],
-  providers: [AnalysisService, NarrativeService],
+  providers: [AnalysisService, NarrativeService, FinanceNarrativeService],
 })
 export class AnalysisModule {}

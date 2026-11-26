@@ -1,6 +1,6 @@
-# Autentikasi Framing
+# Autentikasi Lokavest
 
-Framing menyediakan email/kata sandi dan Google Sign-In. Alamat
+Lokavest menyediakan email/kata sandi dan Google Sign-In. Alamat
 Gmail bisa digunakan pada form email atau tombol Google; Gmail bukan provider
 OAuth yang terpisah.
 
@@ -16,7 +16,7 @@ Google Sign-In pada perangkat Android.
 
 ## Firebase dan browser
 
-1. Daftarkan aplikasi web pada proyek Firebase Framing. Isi `.env` di root:
+1. Daftarkan aplikasi web pada proyek Firebase Lokavest. Isi `.env` di root:
 
    ```dotenv
    VITE_FIREBASE_API_KEY=

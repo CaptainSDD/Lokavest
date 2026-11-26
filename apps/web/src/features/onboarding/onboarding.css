@@ -1,12 +1,12 @@
 @font-face {
-  font-family: 'Framing Onest';
+  font-family: 'Lokavest Onest';
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
   src: url('../../assets/fonts/onest-latin.woff2') format('woff2');
 }
 
-.framing-onboarding {
+.lokavest-onboarding {
   --onboarding-surface: #fff8ea;
   --onboarding-stage: #f5ce6a;
   --onboarding-ink: #1d3450;
@@ -23,19 +23,19 @@
   width: 100%;
   background: var(--onboarding-surface);
   color: var(--onboarding-ink);
-  font-family: 'Framing Onest', system-ui, sans-serif;
+  font-family: 'Lokavest Onest', system-ui, sans-serif;
   line-height: 1.5;
   isolation: isolate;
   -webkit-tap-highlight-color: transparent;
   scrollbar-color: var(--onboarding-outline) var(--onboarding-surface);
 }
 
-.framing-onboarding *,
-.framing-onboarding *::before,
-.framing-onboarding *::after { box-sizing: border-box; }
-.framing-onboarding ::selection { background: var(--onboarding-primary); color: var(--onboarding-on-primary); }
-.framing-onboarding button { font: inherit; cursor: pointer; touch-action: manipulation; }
-.framing-onboarding button:focus-visible { outline: 2px solid var(--onboarding-ink); outline-offset: 4px; }
+.lokavest-onboarding *,
+.lokavest-onboarding *::before,
+.lokavest-onboarding *::after { box-sizing: border-box; }
+.lokavest-onboarding ::selection { background: var(--onboarding-primary); color: var(--onboarding-on-primary); }
+.lokavest-onboarding button { font: inherit; cursor: pointer; touch-action: manipulation; }
+.lokavest-onboarding button:focus-visible { outline: 2px solid var(--onboarding-ink); outline-offset: 4px; }
 
 .onboarding-screen {
   width: 100%;

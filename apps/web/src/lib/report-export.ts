@@ -96,7 +96,7 @@ function cover(analysis: AnalysisResponse, generatedAt: string): string {
 
   return `<header class="cover">
     <div class="cover-brand">
-      <span class="cover-mark">LOKABIS</span>
+      <span class="cover-mark">Lokavest</span>
       <span class="cover-kind">Laporan analisis lokasi usaha mikro</span>
     </div>
     <h1>${escapeHtml(BUSINESS_TYPE_LABELS[analysis.businessType])}</h1>
@@ -125,14 +125,14 @@ function cover(analysis: AnalysisResponse, generatedAt: string): string {
           CONFIDENCE_LABELS[reading],
         )} (${escapeHtml(formatWhole(score.confidence))}/100)</dd></div>
         <div><dt>Fasilitas terpetakan</dt><dd>${escapeHtml(number(analysis.evidence.facilityCount))}</dd></div>
-        <div><dt>Bobot</dt><dd>${analysis.weights === undefined ? 'Bawaan LOKABIS' : 'Diubah pengguna'}</dd></div>
+        <div><dt>Bobot</dt><dd>${analysis.weights === undefined ? 'Bawaan Lokavest' : 'Diubah pengguna'}</dd></div>
       </dl>
     </div>
   </section>
   ${
     analysis.weights === undefined
       ? ''
-      : '<p class="notice">Skor ini dihitung dengan bobot ubahan, bukan bobot bawaan LOKABIS. Angkanya tidak setara dengan skor bawaan dan tidak bisa dibandingkan dengan laporan lain.</p>'
+      : '<p class="notice">Skor ini dihitung dengan bobot ubahan, bukan bobot bawaan Lokavest. Angkanya tidak setara dengan skor bawaan dan tidak bisa dibandingkan dengan laporan lain.</p>'
   }`;
 }
 
@@ -237,8 +237,8 @@ function scoreChapter(analysis: AnalysisResponse): string {
         <h3>Alasan lengkap</h3>
         <p class="muted">${
           analysis.narrative.generatedBy === 'ai'
-            ? 'AI hanya merangkum hasil. Nilai skor tetap dihitung oleh model LOKABIS dari data lokasi.'
-            : 'Ringkasan dibuat otomatis dari data lokasi dan hasil perhitungan LOKABIS.'
+            ? 'AI hanya merangkum hasil. Nilai skor tetap dihitung oleh model Lokavest dari data lokasi.'
+            : 'Ringkasan dibuat otomatis dari data lokasi dan hasil perhitungan Lokavest.'
         }</p>
         <div class="reasons">
           ${columns('Yang mendukung', analysis.narrative.positives)}
@@ -584,7 +584,7 @@ export function reportHtml(data: ReportData): string {
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Laporan LOKABIS — ${escapeHtml(BUSINESS_TYPE_LABELS[analysis.businessType])}</title>
+<title>Laporan Lokavest — ${escapeHtml(BUSINESS_TYPE_LABELS[analysis.businessType])}</title>
 <style>${STYLES}</style>
 </head>
 <body>
@@ -603,7 +603,7 @@ export const PREPARING_HTML = `<!doctype html>
 <html lang="id"><head><meta charset="utf-8"><title>Menyiapkan laporan…</title>
 <style>body{margin:0;display:grid;place-items:center;height:100vh;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#14213d}
 p{color:#64748b}h1{font-size:15pt;color:#0f766e;letter-spacing:.08em}</style></head>
-<body><div><h1>LOKABIS</h1><p>Menyiapkan laporan lengkap…</p></div></body></html>`;
+<body><div><h1>Lokavest</h1><p>Menyiapkan laporan lengkap…</p></div></body></html>`;
 
 export function writeReport(target: Window, data: ReportData): void {
   target.document.open();

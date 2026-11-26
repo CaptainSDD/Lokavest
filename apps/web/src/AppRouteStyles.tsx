@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import './styles.css?app';
 
-const APP_TITLE = 'LOKABIS — Analisis lokasi usaha';
+const APP_TITLE = 'Lokavest — Analisis lokasi usaha';
 const APP_DESCRIPTION = 'Analisis lokasi usaha mikro dengan bukti fasilitas, skor, dan rentang ketidakpastian.';
 
 function setMetaContent(selector: string, content: string) {

@@ -1,4 +1,4 @@
-import lokabisLogo from './assets/lokabis-logo.png';
+import lokavestLogo from './assets/lokavest-logo.svg';
 import type { BusinessType, ComponentWeights, LatLng } from '@framing/scoring';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -233,12 +233,12 @@ export function App({
     <div className="app">
       {/* The screen had no h1 at all: the document outline opened on three peer
           h2s. Visually hidden because the brand mark is the sighted title. */}
-      <h1 className="visually-hidden">LOKABIS — penilaian kelayakan lokasi usaha mikro</h1>
+      <h1 className="visually-hidden">Lokavest — penilaian kelayakan lokasi usaha mikro</h1>
 
       <header className="app-header">
         <details className="brand-nav">
           <summary className="brand-summary">
-            <img className="brand-logo" src={lokabisLogo} alt="LOKABIS" width={132} height={44} />
+            <img className="brand-logo" src={lokavestLogo} alt="Lokavest" width={132} height={44} />
             <ChevronDownIcon size={16} />
           </summary>
           <div className="brand-nav-actions">
@@ -448,7 +448,7 @@ export function App({
 
       <ConfirmDialog
         open={confirmingSignOut}
-        title="Keluar dari LOKABIS?"
+        title="Keluar dari Lokavest?"
         body="Anda perlu login lagi untuk membuka analisis berikutnya."
         confirmLabel="Keluar"
         onCancel={() => setConfirmingSignOut(false)}
@@ -469,7 +469,7 @@ function Intro({ onExploreArea }: { onExploreArea: () => void }) {
       <span className="eyebrow">Analisis lokasi</span>
       <h2>Temukan tempat yang tepat.</h2>
       <p className="intro-copy">
-        Pilih satu titik di dalam garis merah. LOKABIS akan merangkum potensi pelanggan, persaingan, dan kecocokan
+        Pilih satu titik di dalam garis merah. Lokavest akan merangkum potensi pelanggan, persaingan, dan kecocokan
         usaha di sekitarnya.
       </p>
       <details className="panel-disclosure intro-disclosure">

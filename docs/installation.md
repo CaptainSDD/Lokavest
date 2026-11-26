@@ -22,8 +22,8 @@ npm --version    # 10.x or newer
 ## Quick start
 
 ```bash
-git clone https://github.com/CaptainSDD/GAYATAMA-2026.git
-cd GAYATAMA-2026
+git clone https://github.com/CaptainSDD/Framing.git
+cd Lokavest
 
 npm install
 
@@ -375,12 +375,12 @@ The API depends on the workspace's scoring package, so its image is built from
 the `Dockerfile` at the repository root:
 
 ```bash
-gcloud run deploy gayatama-api \
+gcloud run deploy lokavest-api \
   --source . \
   --region asia-southeast2 \
   --allow-unauthenticated \
   --set-env-vars "NODE_ENV=production,TRUST_PROXY_HOPS=1,CORS_ORIGINS=https://your-app.web.app,FIREBASE_PROJECT_ID=your-project-id" \
-  --set-secrets "FIREBASE_SERVICE_ACCOUNT_JSON=gayatama-sa:latest,GEOAPIFY_API_KEY=gayatama-geoapify:latest,GOOGLE_PLACES_API_KEY=gayatama-places-key:latest"
+  --set-secrets "FIREBASE_SERVICE_ACCOUNT_JSON=lokavest-sa:latest,GEOAPIFY_API_KEY=lokavest-geoapify:latest,GOOGLE_PLACES_API_KEY=lokavest-places-key:latest"
 ```
 
 Leave out `GOOGLE_PLACES_API_KEY` to run without Google counts.

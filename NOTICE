@@ -1,7 +1,7 @@
-Framing includes a source snapshot adapted from GAYATAMA/LOKABIS:
+Lokavest includes a source snapshot adapted from GAYATAMA/LOKABIS:
 https://github.com/CaptainSDD/GAYATAMA-2026 (source commit 4343649).
 
-Workspace namespaces and Android configuration have been modified for Framing.
+Workspace namespaces and Android configuration have been modified for Lokavest.
 The original location-analysis foundation and relevant attribution are retained.
-See docs/provenance.md for the import boundary and docs/framing-scope.md for
+See docs/provenance.md for the import boundary and docs/lokavest-scope.md for
 the planned financial simulation features.

@@ -9,7 +9,7 @@ export const FIREBASE_APP = Symbol('FIREBASE_APP');
 export const FIRESTORE = Symbol('FIRESTORE');
 export const FIREBASE_AUTH = Symbol('FIREBASE_AUTH');
 
-const APP_NAME = 'gayatama-api';
+const APP_NAME = 'lokavest-api';
 
 /**
  * The Firebase app shared by Firestore and Authentication, or `null` when

@@ -3,7 +3,9 @@ export type SalesAssumptions = {
   customersLow: number;
   customersHigh: number;
   days: number;
-  source: 'manual' | 'example';
+  source: 'manual' | 'example' | 'lokasi';
+  /** Months to steady-state sales; set when the range came from the location model. */
+  rampMonths?: number;
 };
 
 export function isSalesAssumptions(value: unknown): value is SalesAssumptions {
@@ -13,7 +15,8 @@ export function isSalesAssumptions(value: unknown): value is SalesAssumptions {
     && Number.isInteger(s.customersLow) && s.customersLow >= 0
     && Number.isInteger(s.customersHigh) && s.customersHigh >= s.customersLow && s.customersHigh <= 100_000
     && Number.isInteger(s.days) && s.days >= 1 && s.days <= 31
-    && (s.source === 'manual' || s.source === 'example');
+    && (s.source === 'manual' || s.source === 'example' || s.source === 'lokasi')
+    && (s.rampMonths === undefined || (Number.isInteger(s.rampMonths) && s.rampMonths >= 0 && s.rampMonths <= 24));
 }
 
 export function monthlyRevenue(sales: SalesAssumptions) {

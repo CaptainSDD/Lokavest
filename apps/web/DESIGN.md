@@ -1,6 +1,6 @@
 ---
-name: Framing onboarding and account entry — Bekal Usaha
-description: Warm evidence-led onboarding and approachable account entry for Framing.
+name: Lokavest onboarding and account entry — Bekal Usaha
+description: Warm evidence-led onboarding and approachable account entry for Lokavest.
 colors:
   brick: "#bc3925"
   brick-hover: "#a73020"
@@ -26,57 +26,57 @@ colors:
   error-ink: "#82271c"
 typography:
   headline:
-    fontFamily: "Framing Onest, system-ui, sans-serif"
+    fontFamily: "Lokavest Onest, system-ui, sans-serif"
     fontSize: "2.25rem"
     fontWeight: 720
     lineHeight: 1.12
     letterSpacing: "-.035em"
   brand:
-    fontFamily: "Framing Onest, system-ui, sans-serif"
+    fontFamily: "Lokavest Onest, system-ui, sans-serif"
     fontSize: "1.5625rem"
     fontWeight: 750
     letterSpacing: "-.04em"
   body:
-    fontFamily: "Framing Onest, system-ui, sans-serif"
+    fontFamily: "Lokavest Onest, system-ui, sans-serif"
     fontSize: "1rem"
     lineHeight: 1.65
   action:
-    fontFamily: "Framing Onest, system-ui, sans-serif"
+    fontFamily: "Lokavest Onest, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 650
     lineHeight: 1.4
   label:
-    fontFamily: "Framing Onest, system-ui, sans-serif"
+    fontFamily: "Lokavest Onest, system-ui, sans-serif"
     fontSize: ".875rem"
     fontWeight: 600
   caption:
-    fontFamily: "Framing Onest, system-ui, sans-serif"
+    fontFamily: "Lokavest Onest, system-ui, sans-serif"
     fontSize: ".6875rem"
     fontWeight: 500
     lineHeight: 1.5
   provider-action:
-    fontFamily: "Framing Onest, system-ui, sans-serif"
+    fontFamily: "Lokavest Onest, system-ui, sans-serif"
     fontSize: ".9375rem"
     fontWeight: 600
     lineHeight: 1.5
   field:
-    fontFamily: "Framing Onest, system-ui, sans-serif"
+    fontFamily: "Lokavest Onest, system-ui, sans-serif"
     fontSize: "1rem"
     lineHeight: 1.5
   form-status:
-    fontFamily: "Framing Onest, system-ui, sans-serif"
+    fontFamily: "Lokavest Onest, system-ui, sans-serif"
     fontSize: ".8125rem"
     lineHeight: 1.6
   field-error:
-    fontFamily: "Framing Onest, system-ui, sans-serif"
+    fontFamily: "Lokavest Onest, system-ui, sans-serif"
     fontSize: ".8125rem"
     lineHeight: 1.5
   field-hint:
-    fontFamily: "Framing Onest, system-ui, sans-serif"
+    fontFamily: "Lokavest Onest, system-ui, sans-serif"
     fontSize: ".75rem"
     lineHeight: 1.6
   recovery-link:
-    fontFamily: "Framing Onest, system-ui, sans-serif"
+    fontFamily: "Lokavest Onest, system-ui, sans-serif"
     fontSize: ".8125rem"
     fontWeight: 600
 rounded:
@@ -165,7 +165,7 @@ components:
     padding: "1.25rem 1.5rem .875rem"
 ---
 
-# Design System: Framing onboarding and account entry — Bekal Usaha
+# Design System: Lokavest onboarding and account entry — Bekal Usaha
 
 ## Overview
 
@@ -220,8 +220,8 @@ Warm ivory and wheat form the canvas; brick and navy carry action and informatio
 
 ## Typography
 
-**Display Font:** Framing Onest, with system-ui and sans-serif fallbacks.
-**Body Font:** Framing Onest, with the same fallbacks.
+**Display Font:** Lokavest Onest, with system-ui and sans-serif fallbacks.
+**Body Font:** Lokavest Onest, with the same fallbacks.
 
 The bundled variable font (`src/assets/fonts/onest-latin.woff2`, weights 100–900, swap) supplies the system's deliberate type character. System fonts are loading fallbacks, not the chosen display face.
 

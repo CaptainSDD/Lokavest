@@ -7,7 +7,7 @@ import type { CurrentPosition } from './location-services';
 
 const pin = divIcon({ className: 'fl-business-pin', iconSize: [40, 48], iconAnchor: [20, 45],
   html: '<svg width="40" height="48" viewBox="0 0 40 48" xmlns="http://www.w3.org/2000/svg"><path d="M20 45S4 28 4 19a16 16 0 1 1 32 0c0 9-16 26-16 26Z" fill="#bc3925" stroke="#fff8ea" stroke-width="3"/><circle cx="20" cy="19" r="5" fill="#fff8ea"/></svg>' });
-const defaultCenter: Coordinate = { lat: -7.9797, lng: 112.6304 };
+const defaultCenter: Coordinate = { lat: -6.9932, lng: 110.4203 };
 
 export default function LocationMap({ point, currentPosition, onPick }: { point: Coordinate | null; currentPosition: CurrentPosition | null; onPick: (point: Coordinate) => void }) {
   const [failed, setFailed] = useState(false);

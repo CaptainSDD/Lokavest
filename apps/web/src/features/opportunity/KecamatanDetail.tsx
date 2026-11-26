@@ -36,7 +36,7 @@ export function KecamatanDetail({ kecamatanId, label, point, businessType, onSel
     <div className="opportunity">
       <p className="lead kecamatan-detail-intro">
         Skor ini dihitung dua tahap. Pertama, total fasilitas pendukung dan pesaing di sekitar titik wakil{' '}
-        <strong>{label}</strong> (radius 1,5 km) — bukan satu-satu grid. Kalau area ini kelihatan potensial, LOKABIS
+        <strong>{label}</strong> (radius 1,5 km) — bukan satu-satu grid. Kalau area ini kelihatan potensial, Lokavest
         lanjut mengecek beberapa titik representatif tambahan di dalamnya (dekat keramaian, jalan besar, dekat
         kampus) — daftarnya ada di bawah.
       </p>

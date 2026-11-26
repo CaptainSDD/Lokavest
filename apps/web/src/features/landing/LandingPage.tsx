@@ -9,7 +9,7 @@ import {
 } from '@framing/scoring';
 import { Component, lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import lokabisLogo from '../../assets/lokabis-logo.png';
+import lokavestLogo from '../../assets/lokavest-logo.svg';
 import { ConstellationField } from '../../components/ConstellationField';
 import { bandTone, toneChip } from '../../lib/band-color';
 import { BAND_LABELS, BUSINESS_TYPE_LABELS, COMPONENT_LABELS } from '../../lib/copy';
@@ -123,8 +123,8 @@ export function LandingPage() {
         Lewati ke konten utama
       </a>
       <header className="landing-nav">
-        <a className="landing-nav-brand" href="#top" aria-label="LOKABIS, ke atas halaman">
-          <img src={lokabisLogo} alt="" width={132} height={44} />
+        <a className="landing-nav-brand" href="#top" aria-label="Lokavest, ke atas halaman">
+          <img src={lokavestLogo} alt="" width={132} height={44} />
         </a>
 
         <details className="landing-nav-menu" ref={mobileMenu}>
@@ -229,7 +229,7 @@ export function LandingPage() {
 
             <div className="landing-hero-foot" data-reveal="rise" style={{ '--delay': '220ms' } as CSSProperties}>
               <p className="landing-deck">
-                Pilih jenis usaha dan tandai lokasi. LOKABIS menilai kecocokannya dari potensi pelanggan, akses,
+                Pilih jenis usaha dan tandai lokasi. Lokavest menilai kecocokannya dari potensi pelanggan, akses,
                 persaingan, fasilitas pendukung, dan risiko di sekitarnya.
               </p>
               <p className="landing-hero-availability">
@@ -333,7 +333,7 @@ export function LandingPage() {
               <article className="landing-guarantee">
                 <h3>Tidak menebak jumlah atau profil penduduk</h3>
                 <p>
-                  LOKABIS tidak mengklaim jumlah penduduk, pendapatan, atau usia tanpa sumber yang dapat diperiksa.
+                  Lokavest tidak mengklaim jumlah penduduk, pendapatan, atau usia tanpa sumber yang dapat diperiksa.
                   Kampus, kos, kantor, dan fasilitas lain dipakai sebagai petunjuk adanya calon pelanggan, bukan bukti
                   jumlah orang.
                 </p>
@@ -360,7 +360,7 @@ export function LandingPage() {
                 <p>
                   Skor selalu ditampilkan sebagai {EXAMPLE_SCORE} ± {EXAMPLE_MARGIN}, bukan {EXAMPLE_SCORE} saja.
                   Jika data di sekitar lokasi kurang lengkap atau lama, rentangnya melebar. Bila datanya terlalu tipis,
-                  LOKABIS tidak memberi rekomendasi pasti.
+                  Lokavest tidak memberi rekomendasi pasti.
                 </p>
               </article>
             </div>
@@ -385,7 +385,7 @@ export function LandingPage() {
               <p className="landing-method-link">
                 <a
                   className="landing-textlink"
-                  href="https://github.com/CaptainSDD/GAYATAMA-2026/blob/main/docs/methodology.md"
+                  href="https://github.com/CaptainSDD/Framing/blob/main/docs/methodology.md"
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Lihat metodologi lengkapnya, terbuka di tab baru"
@@ -447,7 +447,7 @@ export function LandingPage() {
         </nav>
         <p>
           Data © OpenStreetMap contributors, ODbL 1.0; data tempat tambahan © Overture Maps Foundation,
-          CDLA-Permissive-2.0. Skor dihitung oleh model LOKABIS dan selalu disertai rentang ketidakpastiannya.
+          CDLA-Permissive-2.0. Skor dihitung oleh model Lokavest dan selalu disertai rentang ketidakpastiannya.
         </p>
       </footer>
     </div>
