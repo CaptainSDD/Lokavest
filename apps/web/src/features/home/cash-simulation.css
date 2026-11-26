@@ -1,0 +1,53 @@
+.fsim-page { max-width: 64rem; margin-inline: auto; }
+.fsim-example { padding: 1rem; background: #f9e5ae; border-radius: .75rem; font-size: .8125rem; line-height: 1.65; margin-bottom: 1.5rem; }
+.fsim-controls { display: grid; gap: 1.25rem; margin-bottom: 2rem; }
+.fsim-controls label, .fsim-month-label { display: flex; flex-direction: column; gap: .5rem; font-size: .875rem; font-weight: 600; }
+.fsim-controls select { min-height: 3.5rem; padding: .75rem; background: #fffcf5; color: var(--home-ink); border: 1px solid var(--home-outline); border-radius: .75rem; }
+.fsim-controls label > span { font-size: .75rem; font-weight: 400; color: var(--home-muted); line-height: 1.65; }
+.fsim-page input[type=range] { width: 100%; min-height: 3rem; accent-color: var(--home-action); cursor: pointer; }
+.fsim-page h2 { font-size: 1rem; line-height: 1.5; font-weight: 650; margin: 0 0 .5rem; }
+.fsim-chart-section > p { font-size: .8125rem; line-height: 1.65; }
+.fsim-legend { display: flex; flex-wrap: wrap; gap: .5rem 1rem; padding: 0; list-style: none; font-size: .75rem; }
+.fsim-legend li { display: flex; align-items: center; gap: .5rem; }
+.fsim-legend i { width: 1.5rem; border-top: 2px solid var(--home-ink); }
+.fsim-legend .is-p10 { border-color: var(--home-action); border-top-style: dashed; }
+.fsim-legend .is-p90 { border-top-style: dotted; }
+.fsim-chart { width: 100%; min-width: 0; }
+.fsim-chart svg { display: block; overflow: visible; }
+.fsim-chart text { font: .75rem 'Lokavest Onest', system-ui, sans-serif; fill: #46566a; }
+.fsim-gridline { stroke: #dbcdb7; stroke-width: 1; }
+.fsim-band { fill: #f5ce6a; fill-opacity: .55; }
+.fsim-zero { stroke: #46566a; stroke-width: 1; }
+.fsim-line { fill: none; stroke: #1d3450; stroke-width: 2; }
+.fsim-p10 { stroke: #bc3925; stroke-dasharray: 6 4; }
+.fsim-p90 { stroke-dasharray: 1 5; stroke-linecap: round; }
+.fsim-p50 { stroke-width: 2.5; }
+.fsim-cursor { stroke: #8c8272; stroke-width: 1; stroke-dasharray: 3 3; }
+.fsim-point { fill: #1d3450; }
+.fsim-month-label { margin-top: 1.25rem; }
+.fsim-inspector { background: #f5ce6a; border-radius: 1rem; padding: 1.25rem; margin: .75rem 0 2rem; display: grid; gap: 1rem; }
+.fsim-inspector dt { font-size: .75rem; }
+.fsim-inspector dd { font-size: 1rem; font-weight: 650; margin: .25rem 0 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.fsim-metrics { display: grid; gap: 1.5rem; }
+.fsim-metrics section { border-bottom: 1px solid var(--home-outline); padding-bottom: 1.5rem; min-width: 0; }
+.fsim-metrics p { font-size: .8125rem; line-height: 1.65; }
+.fsim-metrics .fsim-value { font-size: 1rem; font-weight: 650; margin: .75rem 0; }
+.fsim-concern { font-weight: 600; }
+.fsim-table, .fsim-method { margin-top: 1.5rem; font-size: .8125rem; line-height: 1.65; }
+.fsim-page summary { min-height: 3rem; padding-block: .75rem; cursor: pointer; font-weight: 600; }
+.fsim-page summary:focus-visible { outline: 2px solid var(--home-ink); outline-offset: 4px; }
+.fsim-table-scroll { overflow-x: auto; }
+.fsim-table-scroll:focus-visible { outline: 2px solid var(--home-ink); outline-offset: 4px; }
+.fsim-page table { width: 100%; border-collapse: collapse; font-size: .75rem; font-variant-numeric: tabular-nums; }
+.fsim-page td, .fsim-page th { padding: .75rem; border-bottom: 1px solid var(--home-outline); text-align: right; white-space: nowrap; }
+.fsim-page caption { text-align: left; padding-block: .75rem; }
+.fsim-method ul { padding-left: 1.25rem; }
+.fsim-method li + li { margin-top: .75rem; }
+.fsim-actions { max-width: 40rem; display: grid; gap: .75rem; margin-top: 2rem; }
+.fsim-actions .fh-caption { margin: 0; }
+.fsim-actions > p { font-size: .8125rem; line-height: 1.65; }
+.fsim-error { color: #82271c; background: #f9e2d9; border-radius: .75rem; padding: 1rem; }
+.fsim-home { min-height: 3rem; display: flex; align-items: center; text-decoration: underline !important; font-size: .875rem; }
+.fsim-page + .fh-delete-action { margin-top: 2rem; }
+@media (min-width: 48rem) { .fsim-controls { grid-template-columns: 1fr 2fr; gap: 2rem; } .fsim-inspector { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 60rem) { .fsim-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; } }

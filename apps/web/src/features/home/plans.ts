@@ -1,5 +1,9 @@
 import type { BusinessType } from '@framing/scoring';
 import { isSalesAssumptions, type SalesAssumptions } from './sales';
+import { isCostAssumptions, type CostAssumptions } from './costs';
+import { isFundingAssumptions, type FundingAssumptions } from './funding';
+import type { PlanReview } from './review';
+import { isCashSettings, type CashSettings } from './cash-engine';
 
 export type Coordinate = { lat: number; lng: number };
 export function isCoordinate(value: unknown): value is Coordinate {
@@ -20,11 +24,6 @@ export type LocationSignalSnapshot = {
   headline: string;
 };
 
-export type CostSource = 'contoh' | 'literatur' | 'manual';
-export type PlanCostItem = { id: string; label: string; amount: number; defaultAmount: number; source: CostSource; reference?: string };
-export type CostAssumptions = { investment: PlanCostItem[]; fixed: PlanCostItem[]; cogsRate: number; defaultCogsRate: number };
-export type CapitalAssumptions = { equity: number; loan: number; ratePct: number; tenorMonths: number; horizonMonths: 12 | 18 | 24 };
-
 export type Plan = {
   id: string;
   name: string;
@@ -42,7 +41,9 @@ export type Plan = {
   sales?: SalesAssumptions;
   signal?: LocationSignalSnapshot;
   costs?: CostAssumptions;
-  capital?: CapitalAssumptions;
+  funding?: FundingAssumptions;
+  review?: PlanReview;
+  cashSettings?: CashSettings;
   /** Fixed per plan so the same inputs always give the same chart. */
   seed?: number;
 };
@@ -62,7 +63,7 @@ export function readPlans(key: string): Plan[] {
       && item.step >= 1 && item.step <= 6 && !item.example
       && (item.rent === undefined || (typeof item.rent === 'number' && Number.isFinite(item.rent) && item.rent >= 0))
       && (item.operating === undefined || (typeof item.operating === 'number' && Number.isFinite(item.operating) && item.operating >= 0)))
-      .map((item) => ({ ...item, businessType: isBusinessType(item.businessType) ? item.businessType : undefined, signal: isSignal(item.signal) ? item.signal : undefined, costs: isCosts(item.costs) ? item.costs : undefined, capital: isCapital(item.capital) ? item.capital : undefined, seed: Number.isInteger(item.seed) ? item.seed : undefined, coordinates: isCoordinate(item.coordinates) ? item.coordinates : undefined, locationConfirmed: item.locationConfirmed === true && isCoordinate(item.coordinates), sales: isSalesAssumptions(item.sales) ? item.sales : undefined }));
+      .map((item) => ({ ...item, businessType: isBusinessType(item.businessType) ? item.businessType : undefined, signal: isSignal(item.signal) ? item.signal : undefined, seed: Number.isInteger(item.seed) ? item.seed : undefined, cashSettings: isCashSettings(item.cashSettings) ? item.cashSettings : undefined, coordinates: isCoordinate(item.coordinates) ? item.coordinates : undefined, locationConfirmed: item.locationConfirmed === true && isCoordinate(item.coordinates), sales: isSalesAssumptions(item.sales) ? item.sales : undefined, costs: isCostAssumptions(item.costs) ? item.costs : undefined, funding: isFundingAssumptions(item.funding) ? item.funding.usesLoan ? item.funding : { ownCapital: item.funding.ownCapital, usesLoan: false } : undefined }));
   } catch { return []; }
 }
 
@@ -79,21 +80,4 @@ function isSignal(v: unknown): v is LocationSignalSnapshot {
   const s = v as LocationSignalSnapshot;
   return finite(s.demandFit) && finite(s.saturationRatio) && finite(s.confidence) && finite(s.score) && finite(s.equivalentCompetitors) && finite(s.facilityCount)
     && Array.isArray(s.scoreRange) && s.scoreRange.length === 2 && s.scoreRange.every(finite) && typeof s.headline === 'string';
-}
-function isCostItem(v: unknown): v is PlanCostItem {
-  if (!v || typeof v !== 'object') return false;
-  const i = v as PlanCostItem;
-  return typeof i.id === 'string' && typeof i.label === 'string' && finite(i.amount) && i.amount >= 0 && finite(i.defaultAmount) && ['contoh', 'literatur', 'manual'].includes(i.source);
-}
-export function isCosts(v: unknown): v is CostAssumptions {
-  if (!v || typeof v !== 'object') return false;
-  const c = v as CostAssumptions;
-  return Array.isArray(c.investment) && c.investment.every(isCostItem) && Array.isArray(c.fixed) && c.fixed.every(isCostItem)
-    && finite(c.cogsRate) && c.cogsRate >= 0 && c.cogsRate <= 0.95 && finite(c.defaultCogsRate);
-}
-export function isCapital(v: unknown): v is CapitalAssumptions {
-  if (!v || typeof v !== 'object') return false;
-  const c = v as CapitalAssumptions;
-  return finite(c.equity) && c.equity >= 0 && finite(c.loan) && c.loan >= 0 && finite(c.ratePct) && c.ratePct >= 0 && c.ratePct <= 100
-    && Number.isInteger(c.tenorMonths) && c.tenorMonths >= 0 && c.tenorMonths <= 120 && [12, 18, 24].includes(c.horizonMonths);
 }

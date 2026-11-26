@@ -1,0 +1,34 @@
+.ff-funding-step { max-width: 64rem; margin-inline: auto; }
+.ff-funding-step > progress { margin-bottom: 1.25rem; }
+.ff-context { display: grid; gap: .25rem; font-size: .875rem; line-height: 1.6; margin: 0 0 1.5rem; overflow-wrap: anywhere; }
+.ff-context span { color: var(--home-muted); }
+.ff-workspace { display: grid; gap: 1.5rem; align-items: start; }
+.ff-inputs, .ff-results { min-width: 0; }
+.lokavest-home .ff-loan-choice { flex-direction: row; align-items: center; gap: .75rem; min-height: 3rem; padding: .75rem; border: 1px solid var(--home-outline); border-radius: .75rem; cursor: pointer; }
+.lokavest-home .ff-loan-choice input { width: 1.25rem; min-height: 1.25rem; height: 1.25rem; margin: 0; padding: 0; flex-shrink: 0; accent-color: var(--home-action); }
+.lokavest-home .ff-loan-choice > span { color: var(--home-ink); font-size: .875rem; font-weight: 600; }
+.ff-choice-hint { color: var(--home-muted); font-size: .75rem; line-height: 1.6; margin: -.75rem 0 0; }
+.lokavest-home .ff-loan-fields { border: 0; border-radius: 0; padding: 0; margin: .5rem 0 0; gap: 1.25rem; }
+.lokavest-home .ff-loan-fields legend { padding: 0; font-size: 1rem; margin-bottom: 1rem; font-weight: 650; }
+.ff-method { color: var(--home-muted); font-size: .8125rem; line-height: 1.65; margin: 0; }
+.ff-summary { background: #f5ce6a; border-radius: 1rem; padding: 1.5rem; }
+.ff-summary h2 { font-size: 1rem; line-height: 1.5; font-weight: 650; margin: 0 0 1.5rem; }
+.ff-investment { font-size: .8125rem; line-height: 1.65; margin: 0 0 1rem; }
+.ff-investment strong { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ff-investment a { display: flex; min-height: 3rem; align-items: center; text-decoration: underline; }
+.ff-example { font-size: .75rem; line-height: 1.65; margin: 0 0 1.25rem; }
+.ff-breakdown { margin: 0; }
+.ff-breakdown > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; padding-block: .5rem; font-size: .8125rem; line-height: 1.65; }
+.ff-breakdown dt { flex-basis: 45%; flex-grow: 1; }
+.ff-breakdown dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ff-breakdown .ff-total { border-top: 1px solid #8c8272; font-weight: 650; margin-top: .5rem; padding-top: 1rem; }
+.ff-balance-note, .ff-empty { font-size: .8125rem; line-height: 1.65; margin: 1rem 0; }
+.ff-repayment { margin-top: 1.5rem; }
+.ff-repayment h3 { font-size: .875rem; line-height: 1.5; font-weight: 650; margin: 0 0 .5rem; }
+.ff-caveat { font-size: .75rem; line-height: 1.65; margin: 1.5rem 0 0; }
+.ff-actions { display: grid; gap: .75rem; margin-top: 1.5rem; }
+.ff-actions .fh-caption { margin: 0; }
+.ff-error, .ff-saved { font-size: .8125rem; line-height: 1.65; margin: 0; }
+.ff-error { color: #82271c; background: #f9e2d9; padding: 1rem; border-radius: .75rem; }
+.ff-funding-step + .fh-delete-action { margin-top: 2rem; }
+@media (min-width: 60rem) { .ff-workspace { grid-template-columns: 1.2fr 1fr; gap: 3rem; } }

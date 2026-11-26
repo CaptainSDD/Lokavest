@@ -51,8 +51,8 @@ createRoot(root).render(
             <Route path="/beranda/rencana/:id/biaya" element={<HomePage />} />
             <Route path="/beranda/rencana/:id/modal" element={<HomePage />} />
             <Route path="/beranda/rencana/:id/tinjau" element={<HomePage />} />
-            <Route path="/beranda/rencana/:id/hasil" element={<HomePage />} />
-            <Route path="/beranda/rencana/:id/bandingkan" element={<HomePage />} />
+            <Route path="/beranda/rencana/:id/simulasi" element={<HomePage />} />
+            <Route path="/beranda/rencana/:id/identitas" element={<HomePage />} />
             <Route path="/beranda/baru" element={<HomePage />} />
             <Route path="/beranda/akun" element={<HomePage />} />
             <Route element={<AppRouteStyles />}>

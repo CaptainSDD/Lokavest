@@ -194,6 +194,30 @@ antarmuka hasil build lokal.
 
 ## Data dan Asumsi
 
+Simulasi arus kas lokal tersedia setelah asumsi ditinjau. Model menjalankan 1.500
+jalur selama 12 atau 24 bulan, dengan grafik P10/P50/P90, slider perubahan
+pelanggan, peluang kas menyentuh nol/negatif, titik impas operasional, dan
+perkiraan balik modal investasi. Batas distribusi pelanggan berasal dari input,
+bukan prediksi permintaan lokasi. Metode dan biaya yang belum dimodelkan dijelaskan
+di halaman. Hasil adalah proyeksi model, belum rekomendasi modal aman.
+
+Langkah Tinjau Asumsi merangkum data tersimpan dari identitas sampai pendanaan,
+menyediakan tautan edit, serta menandai isian yang belum lengkap. Pengguna dapat
+menyimpan konfirmasi tinjauan; perubahan asumsi akan meminta pemeriksaan ulang.
+Ringkasan tetap berstatus draft dan perhitungannya belum merupakan simulasi arus kas.
+
+Langkah Modal & Pinjaman mencatat modal sendiri dan pinjaman opsional. Ringkasan
+menampilkan total dana, kebutuhan investasi awal, sisa atau kekurangan dana,
+serta estimasi cicilan anuitas dari bunga tahunan dan tenor. Asumsi bunga dan
+biaya yang belum dihitung ditampilkan di halaman. Pendanaan tersimpan di draft
+lokal dan belum merupakan rekomendasi modal aman atau persetujuan pinjaman.
+
+Biaya Usaha kini memisahkan investasi awal, HPP per transaksi, dan biaya tetap
+bulanan. Ringkasan menampilkan omzet, HPP, biaya tetap, serta laba/rugi operasional
+untuk asumsi sepi dan ramai. Investasi awal dicatat terpisah; hasil operasional
+belum memasukkan pajak, bunga, atau penyusutan. Bantuan biaya memakai contoh
+berlabel, bukan harga pasar. Angka dapat diubah dan disimpan ke draft lokal.
+
 Alur draft kini mencakup identitas usaha, konfirmasi lokasi, dan perkiraan
 penjualan, lalu berlanjut ke isian biaya. Perkiraan penjualan menampilkan rentang
 omzet bulanan dari harga rata-rata per transaksi, pelanggan harian, dan hari buka.
