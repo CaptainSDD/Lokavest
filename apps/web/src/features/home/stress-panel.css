@@ -1,0 +1,10 @@
+.fstress { margin-bottom: 1.5rem; }
+.fstress h3 { font-size: .9375rem; font-weight: 650; margin: 0 0 .5rem; }
+.fstress-tornado-section { background: #FFFFFF; border: 1px dashed #264879; border-radius: 8px; padding: 1.25rem; }
+.fstress-tornado { margin: 0; }
+.fstress-tornado svg { display: block; overflow: visible; }
+.fstress-tornado text { font: .75rem 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', monospace; fill: #264879; }
+.fstress-tornado text.fstress-label { font-family: 'Lokavest Onest', system-ui, sans-serif; fill: #142033; font-size: .8125rem; }
+.fstress-tornado text.fstress-value { fill: #142033; font-weight: 600; }
+.fstress-worse { fill: #D65C41; } .fstress-better { fill: #1F8A70; }
+.fstress-base { stroke: #1B3769; stroke-width: 1.5; stroke-dasharray: 4 3; }
