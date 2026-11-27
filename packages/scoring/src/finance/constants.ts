@@ -4,6 +4,17 @@ import type { CategoryTemplate, CostItem } from './types.js';
 // Every figure below is `contoh`: an illustrative Semarang-scale starting point
 // with no cited source. Replace an item's source with `literatur` + `reference`
 // only when a real citation exists; the UI shows the label either way.
+//
+// Conventions that keep the templates from counting a cost twice:
+// - Rent is a monthly fixed cost from month 1. The investment holds only a
+//   refundable security deposit (2 months' rent), never rent paid in advance,
+//   which the monthly rent line would charge again.
+// - Initial stock is working capital: sales are replenished out of COGS, so the
+//   cash stays tied up in stock for the whole horizon and belongs in the
+//   investment. COGS (`cogsRate`) covers only the goods actually sold.
+// - Staff costs assume full-time workers paid roughly Rp3,5 juta a month each,
+//   about the Semarang city minimum wage. The owner's own time is not paid, so
+//   operating profit is what the owner keeps for their work and capital.
 
 const c = (id: string, label: string, amount: number): CostItem => ({ id, label, amount, source: 'contoh' });
 
@@ -12,52 +23,52 @@ export const CATEGORY_TEMPLATES: Record<BusinessType, CategoryTemplate> = {
     businessType: 'beverages',
     label: 'Minuman / kedai kopi',
     price: 22_000,
-    cogsRate: 0.38,
+    cogsRate: 0.4,
     daysPerMonth: 28,
-    capacityPerDay: 90,
+    capacityPerDay: 80,
     baseRampMonths: 4,
     investment: [
       c('equipment', 'Mesin kopi, grinder, dan peralatan bar', 18_000_000),
       c('fitout', 'Renovasi dan furnitur', 12_000_000),
-      c('deposit', 'Sewa dibayar di muka (6 bulan)', 12_000_000),
+      c('deposit', 'Deposit jaminan sewa (2 bulan)', 5_000_000),
       c('stock', 'Stok awal bahan', 3_000_000),
       c('permit', 'Perizinan dan promosi pembukaan', 2_000_000),
     ],
-    fixed: [c('rent', 'Sewa tempat', 2_000_000), c('staff', 'Gaji karyawan', 3_600_000), c('utility', 'Listrik, air, internet', 900_000), c('other', 'Lain-lain', 500_000)],
+    fixed: [c('rent', 'Sewa tempat', 2_500_000), c('staff', 'Gaji 1 karyawan + tenaga paruh waktu', 5_000_000), c('utility', 'Listrik, air, internet', 1_200_000), c('other', 'Lain-lain (pemasaran, perawatan)', 800_000)],
   },
   food: {
     businessType: 'food',
     label: 'Warung makan / makanan cepat saji',
     price: 20_000,
-    cogsRate: 0.45,
+    cogsRate: 0.5,
     daysPerMonth: 28,
-    capacityPerDay: 100,
+    capacityPerDay: 90,
     baseRampMonths: 3,
     investment: [
       c('equipment', 'Kompor, etalase, dan peralatan dapur', 10_000_000),
       c('fitout', 'Renovasi dan meja kursi', 8_000_000),
-      c('deposit', 'Sewa dibayar di muka (6 bulan)', 9_000_000),
+      c('deposit', 'Deposit jaminan sewa (2 bulan)', 4_000_000),
       c('stock', 'Stok awal bahan', 3_000_000),
       c('permit', 'Perizinan dan promosi pembukaan', 1_500_000),
     ],
-    fixed: [c('rent', 'Sewa tempat', 1_500_000), c('staff', 'Gaji karyawan', 3_000_000), c('utility', 'Listrik, air, gas', 800_000), c('other', 'Lain-lain', 400_000)],
+    fixed: [c('rent', 'Sewa tempat', 2_000_000), c('staff', 'Gaji 1 karyawan + tenaga paruh waktu', 5_000_000), c('utility', 'Listrik, air, gas', 1_200_000), c('other', 'Lain-lain', 600_000)],
   },
   laundry: {
     businessType: 'laundry',
     label: 'Laundry',
-    price: 35_000,
-    cogsRate: 0.2,
+    price: 30_000,
+    cogsRate: 0.25,
     daysPerMonth: 28,
     capacityPerDay: 35,
     baseRampMonths: 5,
     investment: [
       c('equipment', 'Mesin cuci, pengering, dan setrika', 30_000_000),
       c('fitout', 'Renovasi dan rak', 5_000_000),
-      c('deposit', 'Sewa dibayar di muka (6 bulan)', 9_000_000),
+      c('deposit', 'Deposit jaminan sewa (2 bulan)', 4_000_000),
       c('stock', 'Deterjen dan pewangi awal', 1_000_000),
       c('permit', 'Perizinan dan promosi pembukaan', 1_500_000),
     ],
-    fixed: [c('rent', 'Sewa tempat', 1_500_000), c('staff', 'Gaji karyawan', 2_400_000), c('utility', 'Listrik, air', 1_200_000), c('other', 'Lain-lain', 400_000)],
+    fixed: [c('rent', 'Sewa tempat', 2_000_000), c('staff', 'Gaji 1 karyawan', 3_500_000), c('utility', 'Listrik, air', 1_500_000), c('other', 'Lain-lain (servis mesin, plastik)', 500_000)],
   },
   stationery: {
     businessType: 'stationery',
@@ -65,16 +76,16 @@ export const CATEGORY_TEMPLATES: Record<BusinessType, CategoryTemplate> = {
     price: 15_000,
     cogsRate: 0.55,
     daysPerMonth: 26,
-    capacityPerDay: 70,
+    capacityPerDay: 80,
     baseRampMonths: 4,
     investment: [
       c('equipment', 'Mesin fotokopi dan printer', 22_000_000),
       c('fitout', 'Etalase dan rak ATK', 4_000_000),
-      c('deposit', 'Sewa dibayar di muka (6 bulan)', 9_000_000),
+      c('deposit', 'Deposit jaminan sewa (2 bulan)', 4_000_000),
       c('stock', 'Stok awal ATK dan kertas', 6_000_000),
       c('permit', 'Perizinan dan promosi pembukaan', 1_000_000),
     ],
-    fixed: [c('rent', 'Sewa tempat', 1_500_000), c('staff', 'Gaji karyawan', 2_400_000), c('utility', 'Listrik, internet', 600_000), c('other', 'Servis mesin dan lain-lain', 500_000)],
+    fixed: [c('rent', 'Sewa tempat', 2_000_000), c('staff', 'Gaji 1 karyawan', 3_500_000), c('utility', 'Listrik, internet', 900_000), c('other', 'Servis mesin dan lain-lain', 600_000)],
   },
   minimarket: {
     businessType: 'minimarket',
@@ -82,50 +93,50 @@ export const CATEGORY_TEMPLATES: Record<BusinessType, CategoryTemplate> = {
     price: 35_000,
     cogsRate: 0.8,
     daysPerMonth: 30,
-    capacityPerDay: 150,
+    capacityPerDay: 160,
     baseRampMonths: 6,
     investment: [
       c('equipment', 'Rak, kasir, dan pendingin', 35_000_000),
       c('fitout', 'Renovasi dan penataan', 10_000_000),
-      c('deposit', 'Sewa dibayar di muka (12 bulan)', 36_000_000),
+      c('deposit', 'Deposit jaminan sewa (2 bulan)', 7_000_000),
       c('stock', 'Stok awal barang', 50_000_000),
       c('permit', 'Perizinan dan promosi pembukaan', 3_000_000),
     ],
-    fixed: [c('rent', 'Sewa tempat', 3_000_000), c('staff', 'Gaji karyawan', 5_400_000), c('utility', 'Listrik, air, internet', 2_000_000), c('other', 'Lain-lain', 800_000)],
+    fixed: [c('rent', 'Sewa tempat', 3_500_000), c('staff', 'Gaji 2 karyawan', 7_000_000), c('utility', 'Listrik, air, internet', 2_500_000), c('other', 'Lain-lain', 1_000_000)],
   },
   salon: {
     businessType: 'salon',
     label: 'Salon / barbershop',
-    price: 60_000,
-    cogsRate: 0.15,
+    price: 50_000,
+    cogsRate: 0.2,
     daysPerMonth: 28,
     capacityPerDay: 18,
     baseRampMonths: 5,
     investment: [
       c('equipment', 'Kursi, cermin, dan alat potong/rias', 12_000_000),
       c('fitout', 'Renovasi dan dekorasi', 8_000_000),
-      c('deposit', 'Sewa dibayar di muka (6 bulan)', 9_000_000),
+      c('deposit', 'Deposit jaminan sewa (2 bulan)', 4_000_000),
       c('stock', 'Produk dan bahan awal', 2_500_000),
       c('permit', 'Perizinan dan promosi pembukaan', 1_500_000),
     ],
-    fixed: [c('rent', 'Sewa tempat', 1_500_000), c('staff', 'Gaji/bagi hasil kapster', 3_000_000), c('utility', 'Listrik, air', 700_000), c('other', 'Lain-lain', 400_000)],
+    fixed: [c('rent', 'Sewa tempat', 2_000_000), c('staff', 'Gaji/bagi hasil kapster', 4_500_000), c('utility', 'Listrik, air', 900_000), c('other', 'Lain-lain', 500_000)],
   },
   pharmacy: {
     businessType: 'pharmacy',
     label: 'Apotek',
     price: 60_000,
-    cogsRate: 0.72,
+    cogsRate: 0.75,
     daysPerMonth: 30,
-    capacityPerDay: 60,
+    capacityPerDay: 70,
     baseRampMonths: 7,
     investment: [
       c('equipment', 'Rak obat, pendingin, dan kasir', 20_000_000),
       c('fitout', 'Renovasi dan penataan', 10_000_000),
-      c('deposit', 'Sewa dibayar di muka (12 bulan)', 36_000_000),
+      c('deposit', 'Deposit jaminan sewa (2 bulan)', 7_000_000),
       c('stock', 'Stok awal obat', 40_000_000),
       c('permit', 'Perizinan (SIA, apoteker) dan pembukaan', 8_000_000),
     ],
-    fixed: [c('rent', 'Sewa tempat', 3_000_000), c('staff', 'Gaji apoteker dan asisten', 7_000_000), c('utility', 'Listrik, internet', 900_000), c('other', 'Lain-lain', 700_000)],
+    fixed: [c('rent', 'Sewa tempat', 3_500_000), c('staff', 'Gaji apoteker dan asisten', 8_500_000), c('utility', 'Listrik, internet', 1_200_000), c('other', 'Lain-lain', 800_000)],
   },
 };
 

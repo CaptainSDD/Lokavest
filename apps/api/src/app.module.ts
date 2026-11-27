@@ -9,6 +9,7 @@ import { validateEnv } from './config/env';
 import { FirebaseModule } from './firebase/firebase.module';
 import { HealthController } from './health.controller';
 import { LocationModule } from './location/location.module';
+import { PlansModule } from './plans/plans.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { LocationModule } from './location/location.module';
     LocationModule,
     AnalysisModule,
     AuthModule,
+    PlansModule,
   ],
   controllers: [HealthController],
   providers: [

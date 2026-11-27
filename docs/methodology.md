@@ -633,6 +633,22 @@ to talk them into a location the underlying data does not support.
 > Score of 81/100 yields an estimated range of 67–83. The location is worth
 > considering, with subscription packages and a pickup service recommended.
 
+### Financial indicators: ROI, Profit Margin, Margin of Safety
+
+Part of the financial simulation (full definitions in [finance.md](finance.md)).
+Operating profit = revenue × (1 − COGS) − fixed costs, before loan instalments,
+summed over the horizon (12, 18 or 24 months). Computed for every Monte Carlo run,
+then summarised as P10 / P50 / P90; P50 is the headline (moderate) value.
+
+- **ROI** = Σ operating profit ÷ initial investment.
+- **Profit Margin** = Σ operating profit ÷ Σ revenue.
+- **Margin of Safety** = (steady-state monthly revenue − break-even monthly revenue) ÷ steady-state monthly revenue,
+  with break-even revenue = (fixed costs + instalment) ÷ (1 − COGS). Negative means projected sales are below break-even.
+
+Zero denominators, NaN and Infinity give "not available" (`null`), never 0%.
+Hand-checked reference cases are in `packages/scoring/test/finance-metrics.test.ts`.
+Estimates rest on assumed, uncalibrated parameters, so they are not empirical probabilities.
+
 ---
 
 ## Confidence Score and warnings

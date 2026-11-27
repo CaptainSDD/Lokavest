@@ -1,7 +1,8 @@
 import { MONTE_CARLO } from './constants.js';
+import { aggregateMetrics, runMetrics } from './metrics.js';
 import { monthlyInstallment, totalInterest } from './loan.js';
 import { createRng, normal, percentile, triangular } from './rng.js';
-import type { FinanceInput, FinanceResult, MonthPercentiles, ScenarioMonths, Shocks } from './types.js';
+import type { FinanceInput, FinanceResult, MonthPercentiles, RunMetrics, ScenarioMonths, Shocks } from './types.js';
 
 const NO_SHOCK: Shocks = { sales: 1, fixedCost: 1, extraRampMonths: 0 };
 
@@ -65,6 +66,9 @@ export function runSimulation(input: FinanceInput): FinanceResult {
   const paybacks = new Float64Array(runs);
   let cashOuts = 0;
   let reached = 0;
+  const perRun: RunMetrics[] = [];
+  const grossRate = 1 - input.cogsRate;
+  const breakEvenRevenue = grossRate > 0 ? (fixed + installment) / grossRate : Infinity;
 
   for (let r = 0; r < runs; r++) {
     const level = triangular(rng, low, mode, high);
@@ -72,6 +76,8 @@ export function runSimulation(input: FinanceInput): FinanceResult {
     let balance = openingCash;
     let cumulativeOperating = 0;
     let payback = Infinity;
+    let totalRevenue = 0;
+    let totalOperating = 0;
     let wentNegative = false;
     for (let m = 1; m <= months; m++) {
       const noise = Math.max(0, 1 + MONTE_CARLO.monthlyNoiseSd * normal(rng));
@@ -79,6 +85,8 @@ export function runSimulation(input: FinanceInput): FinanceResult {
       const revenue = customers * input.daysPerMonth * input.price * priceFactor;
       const operating = revenue * (1 - input.cogsRate) - fixed;
       const debt = m <= input.tenorMonths ? installment : 0;
+      totalRevenue += revenue;
+      totalOperating += operating;
       balance += operating - debt;
       cumulativeOperating += operating;
       if (balance < 0) wentNegative = true;
@@ -88,6 +96,15 @@ export function runSimulation(input: FinanceInput): FinanceResult {
     if (wentNegative) cashOuts++;
     if (payback !== Infinity) reached++;
     paybacks[r] = payback;
+    perRun.push(
+      runMetrics({
+        totalOperatingProfit: totalOperating,
+        totalRevenue,
+        initialInvestment: input.initialInvestment,
+        projectedMonthlyRevenue: level * input.daysPerMonth * input.price * priceFactor,
+        breakEvenMonthlyRevenue: breakEvenRevenue,
+      }),
+    );
   }
 
   const curve: MonthPercentiles[] = balances.map((values, i) => {
@@ -113,6 +130,7 @@ export function runSimulation(input: FinanceInput): FinanceResult {
     cashOutProbability: cashOuts / runs,
     paybackReachedProbability: reached / runs,
     payback,
+    metrics: aggregateMetrics(perRun),
     months: curve,
   };
 }

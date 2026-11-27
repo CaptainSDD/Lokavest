@@ -110,6 +110,8 @@ export interface FinanceResult {
   /** Share of runs that recover the initial investment within the horizon. */
   paybackReachedProbability: number;
   payback: ScenarioMonths;
+  /** ROI, Profit Margin and Margin of Safety across runs. See `docs/finance.md`. */
+  metrics: SimulationMetrics;
   months: MonthPercentiles[];
 }
 
@@ -127,4 +129,41 @@ export interface SensitivityBar {
   better: number | null;
   /** Spread used to sort, treating "not paid back" as horizon + 1. */
   swing: number;
+}
+
+/** What one simulation run contributes to ROI, Profit Margin and Margin of Safety. */
+export interface RunMetricsInput {
+  /** Σ over the horizon of revenue × (1 − COGS) − fixed costs, Rp, before loan instalments. */
+  totalOperatingProfit: number;
+  /** Σ revenue over the horizon, Rp. */
+  totalRevenue: number;
+  initialInvestment: number;
+  /** Steady-state monthly revenue (no ramp-up, no monthly noise), Rp. */
+  projectedMonthlyRevenue: number;
+  /** Monthly revenue at which gross margin pays fixed costs and the instalment, Rp. */
+  breakEvenMonthlyRevenue: number;
+}
+
+/** Ratios (0.25 = 25%). `null` = not computable, shown as "tidak tersedia", never as 0. */
+export interface RunMetrics {
+  roi: number | null;
+  profitMargin: number | null;
+  marginOfSafety: number | null;
+}
+
+export interface MetricSpread {
+  /** Conservative. */
+  p10: number | null;
+  /** Moderate: the headline value. */
+  p50: number | null;
+  /** Optimistic. */
+  p90: number | null;
+  /** Share of runs where the metric could be computed, 0–1. */
+  computableShare: number;
+}
+
+export interface SimulationMetrics {
+  roi: MetricSpread;
+  profitMargin: MetricSpread;
+  marginOfSafety: MetricSpread;
 }

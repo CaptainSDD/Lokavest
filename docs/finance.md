@@ -45,6 +45,33 @@ Keluaran: kas bulanan P10 (konservatif), P50 (moderat), P90 (optimistis).
 
 Balik modal skenario konservatif membaca persentil ke-90 bulan (lambat), bukan P10.
 
+### ROI, Profit Margin, Margin of Safety (US-10)
+
+Dihitung per simulasi (`packages/scoring/src/finance/metrics.ts`), lalu diringkas
+sebagai P10 / P50 / P90 di `FinanceResult.metrics`. Nilai utama di halaman hasil
+adalah **P50 (skenario moderat)**. Semua berupa rasio (0,25 = 25%); pembulatan
+hanya di tampilan.
+
+Laba operasional = `omzet × (1 − HPP) − biaya tetap` per bulan, sebelum angsuran
+pinjaman (basis yang sama dengan balik modal). Total dijumlahkan selama horizon
+(12, 18, atau 24 bulan).
+
+| Metrik | Rumus | Tidak tersedia (`null`) bila |
+|---|---|---|
+| ROI | Σ laba operasional ÷ investasi awal | investasi awal ≤ 0 |
+| Profit Margin | Σ laba operasional ÷ Σ omzet | omzet ≤ 0 |
+| Margin of Safety | (omzet bulanan proyeksi − omzet bulanan impas) ÷ omzet bulanan proyeksi | omzet proyeksi ≤ 0, atau titik impas tak terhingga (HPP 100%) |
+
+- Omzet proyeksi = tingkat penjualan simulasi × hari buka × harga × faktor harga,
+  pada kondisi mapan (tanpa ramp-up dan derau bulanan).
+- Omzet impas = `(biaya tetap + angsuran) ÷ (1 − HPP)`, sama dengan titik impas
+  pelanggan/hari dikali harga dan hari buka. Nilai negatif berarti proyeksi di bawah impas.
+- Pembagian nol, NaN, dan Infinity menghasilkan `null`, bukan 0%. Ringkasan P10/P50/P90
+  hanya memakai simulasi yang bisa dihitung; `computableShare` menunjukkan porsinya.
+  Bila tak ada yang bisa dihitung, semua persentil `null` dan UI menulis "tidak tersedia".
+- Uji tekanan memakai fungsi yang sama, jadi sebelum/sesudah dapat dibandingkan.
+- Batas: ROI memakai laba sebelum angsuran, tidak mencakup pajak, depresiasi, atau inflasi (di luar MVP).
+
 ## Uji tekanan dan sensitivitas
 
 - Preset: penjualan −30%, biaya tetap +20%, ramp-up +3 bulan. Memakai benih yang
