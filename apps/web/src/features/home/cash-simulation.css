@@ -49,7 +49,7 @@
 .fsim-error { color: #142033; background: #F6F8FB; border-radius: 4px; padding: 1rem; }
 .fsim-home { min-height: 3rem; display: flex; align-items: center; text-decoration: underline !important; font-size: .875rem; }
 .fsim-page + .fh-delete-action { margin-top: 2rem; }
-@media (min-width: 48rem) { .fsim-controls { grid-template-columns: 1fr 2fr; gap: 2rem; } .fsim-inspector { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 48rem) { .fsim-controls { grid-template-columns: 1fr 2fr; gap: 2rem; } .fsim-sliders { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fsim-inspector { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 60rem) { .fsim-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; } }
 
 .fsim-chart-section, .fsim-metrics section, .fsim-table, .fsim-method { background: #FFFFFF; border: 1px dashed #264879; border-radius: 8px; padding: 1.25rem; }
@@ -58,3 +58,7 @@
 .fsim-value { font-family: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', monospace; font-weight: 550; }
 .fsim-band { fill: #D7E3F0; fill-opacity: 1; }
 .fsim-chart-section { margin-bottom: 1.5rem; } .fsim-metrics { margin-bottom: 1.5rem; }
+.fsim-metrics-intro { font-size: .8125rem; line-height: 1.65; margin: 0 0 1rem; }
+.fsim-sliders { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+.fsim-controls .fsim-sliders { grid-column: 1 / -1; }
+@media (min-width: 48rem) { .fsim-sliders { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

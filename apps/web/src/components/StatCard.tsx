@@ -1,0 +1,42 @@
+import { useId, useState, type ReactNode } from 'react';
+import './stat-card.css';
+
+export type StatTone = 'good' | 'warn' | 'bad' | 'neutral';
+
+export type StatCardProps = {
+  label: string;
+  value: string;
+  /** Technical definition, opened from the "i" button. */
+  tooltip: string;
+  /** One plain-language line under the number. */
+  interpretation: string;
+  /** Short status chip. The text carries the meaning; colour only reinforces it. */
+  chip?: string;
+  tone?: StatTone;
+  /** Dimmed styling for values the engine could not compute. */
+  unavailable?: boolean;
+  rows?: { label: string; value: string }[];
+  note?: ReactNode;
+};
+
+/** A single headline number with its definition and reading. */
+export function StatCard({ label, value, tooltip, interpretation, chip, tone = 'neutral', unavailable = false, rows, note }: StatCardProps) {
+  const [open, setOpen] = useState(false);
+  const tipId = useId();
+  return <article className={`stat-card is-${tone}${unavailable ? ' is-unavailable' : ''}`}>
+    <header className="stat-card-head">
+      <h3>{label}</h3>
+      <span className="stat-card-tip">
+        <button type="button" className="stat-card-info" aria-label={`Arti ${label}`} aria-expanded={open} aria-describedby={open ? tipId : undefined}
+          onClick={() => setOpen((v) => !v)} onBlur={() => setOpen(false)} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}
+          onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>i</button>
+        {open && <span role="tooltip" id={tipId} className="stat-card-tooltip">{tooltip}</span>}
+      </span>
+    </header>
+    {chip && <span className="stat-card-chip">{chip}</span>}
+    <p className="stat-card-value">{value}</p>
+    <p className="stat-card-reading">{interpretation}</p>
+    {rows && <dl className="stat-card-rows">{rows.map((r) => <div key={r.label}><dt>{r.label}</dt><dd>{r.value}</dd></div>)}</dl>}
+    {note && <p className="stat-card-note">{note}</p>}
+  </article>;
+}

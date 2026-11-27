@@ -46,6 +46,8 @@ export type Plan = {
   cashSettings?: CashSettings;
   /** Fixed per plan so the same inputs always give the same chart. */
   seed?: number;
+  /** Epoch milliseconds of the last save. Absent on plans saved before this field existed. */
+  updatedAt?: number;
 };
 
 export const examplePlans: Plan[] = [
@@ -63,7 +65,7 @@ export function readPlans(key: string): Plan[] {
       && item.step >= 1 && item.step <= 6 && !item.example
       && (item.rent === undefined || (typeof item.rent === 'number' && Number.isFinite(item.rent) && item.rent >= 0))
       && (item.operating === undefined || (typeof item.operating === 'number' && Number.isFinite(item.operating) && item.operating >= 0)))
-      .map((item) => ({ ...item, businessType: isBusinessType(item.businessType) ? item.businessType : undefined, signal: isSignal(item.signal) ? item.signal : undefined, seed: Number.isInteger(item.seed) ? item.seed : undefined, cashSettings: isCashSettings(item.cashSettings) ? item.cashSettings : undefined, coordinates: isCoordinate(item.coordinates) ? item.coordinates : undefined, locationConfirmed: item.locationConfirmed === true && isCoordinate(item.coordinates), sales: isSalesAssumptions(item.sales) ? item.sales : undefined, costs: isCostAssumptions(item.costs) ? item.costs : undefined, funding: isFundingAssumptions(item.funding) ? item.funding.usesLoan ? item.funding : { ownCapital: item.funding.ownCapital, usesLoan: false } : undefined }));
+      .map((item) => ({ ...item, businessType: isBusinessType(item.businessType) ? item.businessType : undefined, signal: isSignal(item.signal) ? item.signal : undefined, seed: Number.isInteger(item.seed) ? item.seed : undefined, updatedAt: finite(item.updatedAt) && item.updatedAt >= 0 ? item.updatedAt : undefined, cashSettings: isCashSettings(item.cashSettings) ? item.cashSettings : undefined, coordinates: isCoordinate(item.coordinates) ? item.coordinates : undefined, locationConfirmed: item.locationConfirmed === true && isCoordinate(item.coordinates), sales: isSalesAssumptions(item.sales) ? item.sales : undefined, costs: isCostAssumptions(item.costs) ? item.costs : undefined, funding: isFundingAssumptions(item.funding) ? item.funding.usesLoan ? item.funding : { ownCapital: item.funding.ownCapital, usesLoan: false } : undefined }));
   } catch { return []; }
 }
 

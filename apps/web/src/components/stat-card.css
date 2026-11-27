@@ -1,0 +1,22 @@
+.stat-card { position: relative; display: flex; flex-direction: column; gap: .5rem; min-width: 0; padding: 1.25rem; background: #FFFFFF; border: 1px dashed #264879; border-radius: 8px; color: #1B3769; }
+.stat-card-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.stat-card-head h3 { margin: 0; font-size: .875rem; font-weight: 650; }
+.stat-card-tip { position: relative; }
+.stat-card-info { width: 2rem; height: 2rem; border: 1px solid #264879; border-radius: 50%; background: transparent; color: #1B3769; font: italic 600 .8125rem 'Geist Mono Variable', ui-monospace, monospace; cursor: pointer; }
+.stat-card-info:focus-visible { outline: 2px solid #1B3769; outline-offset: 3px; }
+.stat-card-tooltip { position: absolute; z-index: 5; right: 0; top: calc(100% + .375rem); width: min(18rem, 70vw); padding: .75rem; border-radius: 8px; background: #142033; color: #F6F8FB; font-size: .75rem; line-height: 1.6; font-weight: 400; }
+.stat-card-chip { align-self: flex-start; padding: .125rem .5rem; border-radius: 999px; border: 1px solid currentColor; font-size: .6875rem; font-weight: 650; }
+.stat-card.is-good .stat-card-chip { background: #D7E3F0; color: #1F8A70; border-color: #1F8A70; }
+.stat-card.is-warn .stat-card-chip { background: #FBF0DB; color: #142033; border-color: #E3A13B; }
+.stat-card.is-bad .stat-card-chip { background: #FBE8E3; color: #9A3A24; border-color: #D65C41; }
+.stat-card.is-neutral .stat-card-chip { background: #F6F8FB; color: #264879; border-color: #264879; }
+.stat-card-value { margin: 0; font: 650 1.375rem/1.3 'Geist Mono Variable', ui-monospace, monospace; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stat-card.is-unavailable .stat-card-value { font-size: 1rem; color: #264879; }
+.stat-card-reading, .stat-card-note { margin: 0; font-size: .8125rem; line-height: 1.65; color: #142033; }
+.stat-card-note { font-size: .75rem; color: #264879; }
+.stat-card-rows { display: grid; gap: .25rem; margin: .25rem 0 0; font-size: .8125rem; }
+.stat-card-rows div { display: flex; justify-content: space-between; gap: .75rem; padding-block: .25rem; border-bottom: 1px solid #D7E3F0; }
+.stat-card-rows dt { color: #264879; } .stat-card-rows dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.stat-card-grid { display: grid; gap: 1rem; grid-template-columns: 1fr; margin-bottom: 1.5rem; }
+@media (min-width: 40rem) { .stat-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 60rem) { .stat-card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

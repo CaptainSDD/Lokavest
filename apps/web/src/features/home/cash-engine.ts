@@ -6,11 +6,17 @@ import { isFundingAssumptions, type FundingAssumptions } from './funding';
 export type CashInput = { sales: SalesAssumptions; costs: CostAssumptions; funding: FundingAssumptions };
 export type CashHorizon = 12 | 18 | 24;
 export type CashSettings = { version: 1; months: CashHorizon; salesChange: number; seed: number; snapshot: string };
+/** What-if sliders on top of the saved assumptions, in percent. Not saved with the plan. */
+export type CashScenario = { priceChange?: number; fixedChange?: number };
+export const PRICE_CHANGE_RANGE = { min: -30, max: 30, step: 5 } as const;
+export const FIXED_CHANGE_RANGE = { min: -30, max: 30, step: 5 } as const;
 export type CashMonth = { month: number; p10: number; p50: number; p90: number };
 /** Runs per simulation: the engine default, so the wizard and `packages/scoring` agree. */
 export const CASH_PATHS: number = MONTE_CARLO.defaultRuns;
 export const CASH_SEED = 2601124;
 export const CASH_HORIZONS: readonly CashHorizon[] = [12, 18, 24];
+
+function isScenarioValue(value: number | undefined, range: { min: number; max: number }) { return value === undefined || (Number.isInteger(value) && value >= range.min && value <= range.max); }
 
 export function isCashSettings(value: unknown): value is CashSettings {
   if (!value || typeof value !== 'object') return false;
@@ -24,15 +30,18 @@ export function isCashSettings(value: unknown): value is CashSettings {
  * conversion is HPP: the wizard stores Rp per transaction, the engine a share
  * of revenue, so `cogsRate = HPP ÷ price` (unrounded).
  */
-export function toFinanceInput(input: CashInput, settings: Pick<CashSettings, 'months' | 'salesChange' | 'seed'>, runs = CASH_PATHS): FinanceInput {
+export function toFinanceInput(input: CashInput, settings: Pick<CashSettings, 'months' | 'salesChange' | 'seed'> & CashScenario, runs = CASH_PATHS): FinanceInput {
   const { sales, costs, funding } = input;
+  const priceFactor = 1 + (settings.priceChange ?? 0) / 100;
+  const fixedFactor = 1 + (settings.fixedChange ?? 0) / 100;
+  const price = sales.price * priceFactor;
   return {
     customersLow: sales.customersLow,
     customersHigh: sales.customersHigh,
-    price: sales.price,
-    cogsRate: costs.hpp / sales.price,
+    price,
+    cogsRate: costs.hpp / price, // HPP stays Rp per transaction, so a price change moves the share
     daysPerMonth: sales.days,
-    fixedMonthly: fixedKeys.reduce((sum, key) => sum + costs[key], 0),
+    fixedMonthly: fixedKeys.reduce((sum, key) => sum + costs[key], 0) * fixedFactor,
     initialInvestment: investmentKeys.reduce((sum, key) => sum + costs[key], 0),
     equity: funding.ownCapital,
     loanPrincipal: funding.usesLoan ? funding.principal : 0,
@@ -52,9 +61,9 @@ export function toFinanceInput(input: CashInput, settings: Pick<CashSettings, 'm
  * the initial investment. `issues` lists what makes the plan unfit to run
  * (for example a capital shortfall); the caller decides whether to block.
  */
-export function simulateCash(input: CashInput, settings: Pick<CashSettings, 'months' | 'salesChange' | 'seed'>, paths = CASH_PATHS) {
+export function simulateCash(input: CashInput, settings: Pick<CashSettings, 'months' | 'salesChange' | 'seed'> & CashScenario, paths = CASH_PATHS) {
   if (!isSalesAssumptions(input.sales) || !isCostAssumptions(input.costs) || !isFundingAssumptions(input.funding)
-    || !isCashSettings({ ...settings, version: 1, snapshot: '' }) || !Number.isInteger(paths) || paths < 1 || paths > 10000) throw new Error('INVALID_CASH_INPUT');
+    || !isCashSettings({ ...settings, version: 1, snapshot: '' }) || !isScenarioValue(settings.priceChange, PRICE_CHANGE_RANGE) || !isScenarioValue(settings.fixedChange, FIXED_CHANGE_RANGE) || !Number.isInteger(paths) || paths < 1 || paths > 10000) throw new Error('INVALID_CASH_INPUT');
   const financeInput = toFinanceInput(input, settings, paths);
   const result: FinanceResult = runSimulation(financeInput);
   const opening = result.openingCash;

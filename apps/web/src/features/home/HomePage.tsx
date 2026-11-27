@@ -1,8 +1,11 @@
-import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, NavLink, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { signOutUser } from '../../lib/auth';
 import { useAuthState } from '../auth/useAuthState';
 import { examplePlans, readPlans, writePlans, type Plan } from './plans';
+import { stampPlan } from './plan-state';
+import { savedResult } from './result-metrics';
+import MetricCards from './MetricCards';
 import { CATEGORY_OPTIONS, categoryLabel } from './finance-plan';
 import { Logo } from '../site/Logo';
 import './home.css';
@@ -63,11 +66,12 @@ function HomeWorkspace({ storageKey, email, signedIn, configured }: { storageKey
   useEffect(() => { if (id && plan) { setRecentId(id); try { localStorage.setItem(`${storageKey}:recent`, id); } catch { /* Reading remains available without storage. */ } } }, [id, storageKey]);
   useEffect(() => { document.title = `${plan?.name ?? (isAccount ? 'Akun' : isList ? 'Rencana usaha' : isNew ? 'Rencana baru' : 'Beranda')} — Lokavest`; setNotice(typeof location.state?.notice === 'string' ? location.state.notice : ''); document.getElementById('home-main')?.focus({ preventScroll: true }); window.scrollTo(0, 0); }, [location.pathname]);
 
-  function save(value: Plan) {
+  function save(input: Plan) {
+    const value = stampPlan(input);
     const next = [value, ...localPlans.filter((item) => item.id !== value.id)];
     if (!writePlans(storageKey, next)) { setNotice('Draft belum tersimpan. Penyimpanan perangkat tidak tersedia. Coba izinkan penyimpanan browser.'); return false; }
     setLocalPlans(next);
-    setNotice('Draft tersimpan di perangkat ini.');
+    setNotice(value.status === 'simulated' ? 'Simulasi tersimpan di perangkat ini.' : 'Draft tersimpan di perangkat ini.');
     return true;
   }
 
@@ -99,7 +103,7 @@ function HomeWorkspace({ storageKey, email, signedIn, configured }: { storageKey
           </section>
         </> : isNew ? <>
           <section className="fh-first-plan"><p className="fh-step-label">Langkah 1 dari 6 · Identitas usaha</p><progress value={1} max={6} aria-label="Langkah 1 dari 6" /><PageHeading title="Usaha apa yang ingin kamu rencanakan?" description="Mulai dari idemu. Detailnya bisa kamu lengkapi sambil jalan." /><FirstPlanForm onContinue={(value) => { if (save(value)) navigate(`${base}/rencana/${value.id}`, { state: { notice: 'Identitas usaha tersimpan. Lengkapi lokasi usahamu.' } }); }} onSkip={(value) => { if (value && !save(value)) return; navigate(base, { state: value ? { notice: 'Isianmu tersimpan sebagai draft. Lanjutkan kapan saja.' } : null }); }} /></section>
-        </> : id ? plan ? plan.step === 6 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/tinjau`} replace /> : plan.step === 5 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/modal`} replace /> : plan.step === 4 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/biaya`} replace /> : plan.step === 3 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/penjualan`} replace /> : plan.step === 2 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/lokasi`} replace /> : <>
+        </> : id ? plan ? plan.step === 6 && !plan.example && plan.status !== 'simulated' ? <Navigate to={`${base}/rencana/${plan.id}/tinjau`} replace /> : plan.step === 5 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/modal`} replace /> : plan.step === 4 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/biaya`} replace /> : plan.step === 3 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/penjualan`} replace /> : plan.step === 2 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/lokasi`} replace /> : <>
           <Back />
           <div className="fh-detail-heading"><Badge plan={plan} /><h1>{plan.name}</h1><p className="fh-location"><Icon name="pin" />{plan.location || 'Lokasi belum diisi'}</p></div>
           {plan.status === 'draft' && !plan.example && <DeleteDraft plan={plan} onDelete={() => deleteDraft(plan)} />}
@@ -129,7 +133,7 @@ function Back() { return <Link className="fh-back" to={`${base}/rencana`}><Icon 
 function PageHeading({ title, description }: { title: React.ReactNode; description: string }) { return <div className="fh-heading"><h1>{title}</h1><p>{description}</p></div>; }
 function Badge({ plan }: { plan: Plan }) { return <div className="fh-badges"><span className={`fh-badge ${plan.status === 'draft' ? 'is-draft' : ''}`}>{plan.status === 'draft' ? 'Draft' : 'Sudah disimulasikan'}</span>{plan.example && <span className="fh-example">Contoh</span>}</div>; }
 function PlanRow({ plan }: { plan: Plan }) { return <Link className="fh-plan-row" to={`${base}/rencana/${plan.id}`}><div><Badge plan={plan} /><h3>{plan.name}</h3><p>{plan.location || 'Lokasi belum diisi'}</p><span className="fh-row-action">{plan.status === 'draft' ? `Lanjutkan · ${steps[plan.step - 1]}` : 'Lihat ringkasan hasil'}</span></div><Icon name="arrow" /></Link>; }
-function RecentPlan({ plan }: { plan: Plan }) { return <article className="fh-recent"><Badge plan={plan} /><h2>{plan.name}</h2><p className="fh-location"><Icon name="pin" />{plan.location || 'Lokasi belum diisi'}</p>{plan.status === 'simulated' ? <><dl className="fh-metrics"><div><dt>Modal awal</dt><dd>Rp45 juta</dd></div><div><dt>Balik modal</dt><dd>18–24 <small>bulan</small></dd></div></dl><p className="fh-caption">Ilustrasi hasil · bukan perhitungan usaha nyata</p></> : <div className="fh-recent-progress"><p>Langkah {plan.step} dari 6 — {steps[plan.step - 1]}</p><progress value={plan.step} max="6" aria-label="Kemajuan draft" /></div>}<Link className="fh-primary" to={`${base}/rencana/${plan.id}`}>{plan.status === 'draft' ? 'Lanjutkan rencana' : 'Lihat hasil rencana'}<Icon name="arrow" /></Link></article>; }
+function RecentPlan({ plan }: { plan: Plan }) { return <article className="fh-recent"><Badge plan={plan} /><h2>{plan.name}</h2><p className="fh-location"><Icon name="pin" />{plan.location || 'Lokasi belum diisi'}</p>{plan.status === 'simulated' ? <RecentResult plan={plan} /> : <div className="fh-recent-progress"><p>Langkah {plan.step} dari 6 — {steps[plan.step - 1]}</p><progress value={plan.step} max="6" aria-label="Kemajuan draft" /></div>}<Link className="fh-primary" to={`${base}/rencana/${plan.id}`}>{plan.status === 'draft' ? 'Lanjutkan rencana' : 'Lihat hasil rencana'}<Icon name="arrow" /></Link></article>; }
 
 function DeleteDraft({ plan, onDelete }: { plan: Plan; onDelete: () => boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -200,7 +204,23 @@ function DraftEditor({ plan, onSave }: { plan?: Plan; onSave: (plan: Plan) => bo
   </form>;
 }
 
+function RecentResult({ plan }: { plan: Plan }) {
+  const saved = useMemo(() => savedResult(plan), [plan]);
+  if (!saved) return <p className="fh-caption">{plan.example ? 'Rencana contoh · belum ada angka hasil.' : 'Hasil belum bisa ditampilkan. Buka rencana untuk menjalankan simulasi lagi.'}</p>;
+  const { result, horizon } = saved;
+  return <><dl className="fh-metrics"><div><dt>Investasi awal</dt><dd>{money(result.investment)}</dd></div><div><dt>Balik modal (moderat)</dt><dd>{result.medianPayback === null ? <small>Belum dalam {horizon} bulan</small> : <>{result.medianPayback} <small>bulan</small></>}</dd></div></dl><p className="fh-caption">Estimasi berdasarkan asumsi tersimpan, bukan jaminan hasil.</p></>;
+}
+
 function Results({ plan, onEdit }: { plan: Plan; onEdit: () => void }) {
-  const [full, setFull] = useState(false);
-  return <div className="fh-results"><p className="fh-notice">Semua angka berikut adalah contoh untuk mengenalkan tampilan hasil. Belum dihitung dari lokasi atau biaya usaha.</p><section className="fh-panel"><h2>Gambaran rencanamu</h2><dl className="fh-result-metrics"><div><dt>Modal awal</dt><dd>Rp45 juta</dd></div><div><dt>Perkiraan balik modal</dt><dd>18–24 bulan</dd></div><div><dt>Peluang kas habis</dt><dd>12% <small>dalam 24 bulan</small></dd></div></dl><p className="fh-muted">Peluang kas habis menunjukkan seberapa sering kas menjadi negatif dalam skenario simulasi.</p></section><section className="fh-chart"><h2>Proyeksi kas</h2><p>Ilustrasi saldo kas median · juta rupiah</p><div className="fh-bars" role="img" aria-label="Contoh saldo kas: bulan 1 sebesar 18 juta, bulan 6 sebesar 10 juta, bulan 12 sebesar 16 juta, bulan 18 sebesar 30 juta, bulan 24 sebesar 48 juta">{[[1,18],[6,10],[12,16],[18,30],[24,48]].map(([month,value]) => <div key={month}><span>{value}</span><i style={{ height: `${value! * 2}px` }} /><small>B{month}</small></div>)}</div><p className="fh-caption">B = bulan sejak usaha dibuka</p></section><button className="fh-primary" type="button" onClick={() => setFull(!full)} aria-expanded={full} aria-controls="result-details">{full ? 'Tutup penjelasan hasil' : 'Lihat penjelasan hasil'}<Icon name="arrow" /></button>{full && <section className="fh-panel" id="result-details"><h2>Baca hasil dengan utuh</h2><p>Balik modal adalah saat akumulasi arus kas menutup investasi awal. Titik impas operasional adalah saat pendapatan menutup biaya operasional; keduanya berbeda.</p><p>Hasil final nantinya mencakup rentang kas P10/P50/P90, sensitivitas dan uji tekanan. Pada contoh {plan.name} ini, analisis tersebut belum dijalankan.</p></section>}<button className="fh-secondary" type="button" onClick={onEdit}>Salin untuk mengubah asumsi<Icon name="plus" /></button><p className="fh-caption">Simulasi ulang dan unduh PDF akan tersedia setelah mesin perhitungan siap.</p></div>;
+  const saved = useMemo(() => savedResult(plan), [plan]);
+  const base = `${'/beranda'}/rencana/${plan.id}`;
+  return <div className="fh-results">
+    {saved ? <>
+      <p className="fh-notice">Hasil di bawah dihitung dari asumsi yang kamu simpan ({saved.horizon} bulan). Ini estimasi berdasarkan asumsi, bukan jaminan hasil usaha.</p>
+      <MetricCards result={saved.result} horizon={saved.horizon} />
+      <Link className="fh-primary" to={`${base}/simulasi`}>Buka simulasi lengkap<Icon name="arrow" /></Link>
+    </> : <p className="fh-notice">{plan.example ? 'Ini rencana contoh untuk mengenalkan tampilan. Belum ada angka hasil; buat rencanamu sendiri untuk melihat hasil yang dihitung.' : 'Hasil belum bisa ditampilkan karena simulasi belum disimpan atau asumsi sudah berubah.'}</p>}
+    {!plan.example && !saved && <Link className="fh-primary" to={`${base}/simulasi`}>Jalankan simulasi<Icon name="arrow" /></Link>}
+    <button className="fh-secondary" type="button" onClick={onEdit}>Salin untuk mengubah asumsi<Icon name="plus" /></button>
+  </div>;
 }

@@ -62,3 +62,39 @@ it('rejects invalid horizons and inputs and handles nonpositive margins', () => 
   expect(noMargin.breakEvenCustomers).toBeNull();
   expect(noMargin.issues.length).toBeGreaterThan(0);
 });
+
+it('moves price and fixed costs with the what-if sliders, keeping HPP in Rupiah per transaction', () => {
+  const up = toFinanceInput(input, { ...settings, priceChange: 10, fixedChange: -20 });
+  expect(up.price).toBeCloseTo(22000, 6);
+  expect(up.cogsRate).toBeCloseTo(5000 / 22000, 10);
+  expect(up.fixedMonthly).toBeCloseTo(400000, 6);
+  const base = toFinanceInput(input, settings);
+  expect(base.price).toBe(20000);
+  expect(toFinanceInput(input, { ...settings, priceChange: 0, fixedChange: 0 })).toEqual(base);
+});
+
+it('changes the result, including payback and break-even, when a slider moves, and stays reproducible', () => {
+  const base = simulateCash(input, settings, 200);
+  const cheap = simulateCash(input, { ...settings, priceChange: -30 }, 200);
+  const dear = simulateCash(input, { ...settings, priceChange: 30 }, 200);
+  expect(dear.months[12]!.p50).toBeGreaterThan(base.months[12]!.p50);
+  expect(cheap.months[12]!.p50).toBeLessThan(base.months[12]!.p50);
+  expect(dear.breakEvenCustomersExact!).toBeLessThan(base.breakEvenCustomersExact!);
+  const heavy = simulateCash(input, { ...settings, fixedChange: 30 }, 200);
+  expect(heavy.breakEvenCustomersExact!).toBeGreaterThan(base.breakEvenCustomersExact!);
+  expect(heavy.finance.metrics.roi.p50!).toBeLessThan(base.finance.metrics.roi.p50!);
+  expect(simulateCash(input, { ...settings, priceChange: 30 }, 200)).toEqual(dear);
+  // payback is part of the same result object, so it is recomputed on every slider move
+  expect(dear.payback.moderate === null || base.payback.moderate === null || dear.payback.moderate <= base.payback.moderate).toBe(true);
+});
+
+it('rejects what-if values outside the slider ranges', () => {
+  expect(() => simulateCash(input, { ...settings, priceChange: 31 }, 10)).toThrow('INVALID_CASH_INPUT');
+  expect(() => simulateCash(input, { ...settings, fixedChange: 2.5 }, 10)).toThrow('INVALID_CASH_INPUT');
+});
+
+it('re-simulates fast enough for live sliders (PRD KPI #2: 300 ms)', () => {
+  const start = performance.now();
+  for (let i = 0; i < 5; i++) simulateCash(input, { months: 24, salesChange: 0, seed: 42, priceChange: i * 5 });
+  expect((performance.now() - start) / 5).toBeLessThan(300);
+});
