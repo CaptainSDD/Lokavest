@@ -45,7 +45,7 @@ export function SiteHeader({ items, active }: { items: NavItem[]; active: string
   </header>;
 }
 
-export function SiteFooter() {
+export function SiteFooter({ active }: { active: boolean }) {
   return <footer className="lv-footer" aria-labelledby="lv-footer-title">
     <h2 id="lv-footer-title" className="sr-only">Lokavest</h2>
     <div className="lv-footer-frame">
@@ -58,7 +58,7 @@ export function SiteFooter() {
         </div>
       </div>
       <p className="lv-footer-note">Hasil Lokavest adalah perkiraan dari asumsi yang kamu isi, bukan jaminan untung. Tetap survei lokasi dan cek perizinan sebelum membuka usaha. Data peta © OpenStreetMap contributors (ODbL) dan Overture Maps.</p>
-      <div className="lv-wave"><WaveCanvas /></div>
+      <div className="lv-wave"><WaveCanvas active={active} /></div>
     </div>
   </footer>;
 }

@@ -158,6 +158,7 @@ seksi gelap; teks di atasnya tetap kontras ≥ 4.5:1.
 - Grafik piksel (bar dari kotak-kotak): kotak 10–14px, celah 2px; hover kolom memunculkan
   angka bulan itu.
 - Selalu ada alternatif teks: `role="img"` + label, dan tabel per bulan di `<details>`.
+- Grafik piksel wajib bersumbu: sumbu tegak berlabel nilai (`+Rp86 jt`, `Rp0 · NOL`, `−Rp34 jt`) dengan garis nol tebal, sumbu datar berlabel bulan, dan keterangan "di atas garis nol = kamu punya uang tunai; di bawah = kas minus".
 
 ### Formulir (masuk/daftar dan wizard)
 - Label di atas input, 14px, bobot 550.
@@ -166,10 +167,16 @@ seksi gelap; teks di atasnya tetap kontras ≥ 4.5:1.
 - Pesan error di bawah input, `--lv-danger`, diawali ikon, diumumkan `role="alert"`.
 
 ### Footer situs (pola Isidor)
+- **Menempel langsung di bawah section terakhir**, tanpa jarak. Footer berada di alur halaman, jadi
+  tertutup (di luar layar) sampai pengguna menggulir ke dasar; baris © muncul pertama tepat di bawah
+  section terakhir, lalu garis gelombang. Tinggi `clamp(28rem, 84svh, 50rem)`.
 - Bingkai putus-putus; baris: © kiri, logo tengah, tag tautan kanan.
-- Di bawahnya kanvas **garis gelombang** setinggi ±60vh: garis vertikal tipis
-  (`--lv-on-dark-muted`) yang melengkung mengikuti kursor; tepi atas bergradasi dari
-  `--lv-brand` ke `--lv-text`; wordmark "Lokavest" raksasa terbentuk dari lengkungan garis.
+- Kanvas **garis gelombang** mengisi sisa tinggi: garis vertikal rapat (7px) yang mengalir ke
+  **kanan** otomatis di atas beberapa gelombang acak berfrekuensi berbeda. Garis bertetangga
+  berfase hampir sama sehingga tidak bersilangan. Saat kursor digerakkan, **riak seperti air**
+  menyebar dari kursor dan memudar pelan setelah kursor pergi. Tulisan "Lokavest" raksasa terbentuk
+  dari garis yang meredup. Tepi atas bergradasi dari `#1B3769` ke `#142033`.
+- Kanvas hanya menggambar saat footer terlihat; di bawah "kurangi animasi" digambar satu frame diam.
 
 ## 6. Gerak
 
@@ -180,7 +187,7 @@ seksi gelap; teks di atasnya tetap kontras ≥ 4.5:1.
 | Shuffle teks | ±400ms (12 frame) | linear | hover, pergantian Masuk/Daftar |
 | Muncul saat terlihat | 600ms | `cubic-bezier(.2,.7,.2,1)` | `IntersectionObserver`, sekali |
 | Angka berhitung | 1200ms | ease-out | saat terlihat |
-| Selam hero | mengikuti scroll (±340svh) | — | Hero `sticky`: spiral membesar ke inti (0–50%), panel gelap melebar ke layar penuh, lalu lingkaran terang dari inti membuka bagian berikutnya (45–80%). Hanya `opacity`, `transform`, dan `clip-path` yang dianimasikan lewat variabel CSS `--dive` dan `--reveal`; tanpa render ulang React per frame |
+| Selam hero | mengikuti scroll (±520svh, sengaja pelan) | — | Hero `sticky`, tiga tahap berurutan yang tidak tumpang tindih. **1 (0–22%)**: panel gelap melebar sampai layar penuh sambil teks hero memudar bertahap (`opacity = 1 − --dive`). **2 (22–62%)**: teks spiral terus membesar, belum ada lingkaran. **3 (62–93%)**: lingkaran terang tumbuh dari tengah, sudah berisi cuplikan bagian berikutnya (diperbesar lalu mengecil), pelan lalu cepat (`radius = reveal·150px + reveal³·82vmax`) sampai masuk ke "Banyak usaha tutup…". 93–99%: struk menyala. Hanya `opacity`, `transform`, dan `clip-path` yang dianimasikan lewat `--dive`, `--reveal`, `--reveal3`; tanpa render ulang React per frame |
 
 Kanvas berjalan dengan `requestAnimationFrame` dan berhenti saat tidak terlihat. Aturan performa: kanvas tidak pernah di-resize saat scroll (dipotong dengan `clip-path`), huruf digambar dari atlas bitmap (bukan `fillText`), lapisan statis di-cache, dan DPR dibatasi 1.5. Target: median frame ≤ 10 ms, 95% frame ≤ 17 ms saat scroll di laptop i5/Ryzen 5.
 `prefers-reduced-motion: reduce`: semua gerak berhenti, kanvas menggambar satu frame diam,

@@ -105,15 +105,18 @@
 
 /* Pinned dive: everything below is composited (opacity, clip-path) and driven by --dive / --reveal. */
 @media (min-width: 64rem) {
-  .lv-hero.is-dive { height: 340svh; }
+  .lv-hero.is-dive { height: 520svh; }
   .lv-hero.is-dive .lv-hero-stage { position: sticky; top: var(--lv-header); height: calc(100svh - var(--lv-header)); min-height: 0; overflow: hidden; display: block; contain: layout paint; }
-  .lv-hero.is-dive .lv-hero-copy { position: absolute; inset: 0 50% 0 0; opacity: calc(1 - var(--dive) * 1.7); transform: translate3d(calc(var(--dive) * -6%), 0, 0); will-change: opacity, transform; pointer-events: auto; }
+  .lv-hero.is-dive .lv-hero-copy { position: absolute; inset: 0 50% 0 0; opacity: calc(1 - var(--dive)); transform: translate3d(calc(var(--dive) * -6%), 0, 0); will-change: opacity, transform; pointer-events: auto; }
   .lv-hero.is-dive .lv-hero-stage[data-open='true'] .lv-hero-copy { visibility: hidden; }
   .lv-hero.is-dive .lv-hero-panel { position: absolute; inset: 0; min-height: 0; clip-path: inset(0 0 0 calc(50% * (1 - var(--dive)))); will-change: clip-path; }
   .lv-hero.is-dive .lv-hero-panel-tag { opacity: calc(1 - var(--dive) * 2); }
-  .lv-hero.is-dive .lv-pin-reveal { display: block; position: absolute; inset: 0; background: var(--lv-bg); clip-path: circle(calc(78px + var(--reveal) * 82vmax) at 50% 50%); visibility: hidden; will-change: clip-path; overflow: hidden; }
+  .lv-hero.is-dive .lv-pin-reveal { display: block; position: absolute; inset: 0; background: var(--lv-bg); clip-path: circle(calc(var(--reveal) * 150px + var(--reveal3) * 82vmax) at 50% 50%); visibility: hidden; will-change: clip-path; overflow: hidden; }
   .lv-hero.is-dive .lv-hero-stage[data-open='true'] .lv-pin-reveal { visibility: visible; }
-  .lv-hero.is-dive .lv-pin-reveal .lv-problem { padding-block: clamp(1rem, 4vh, 2.5rem); height: 100%; display: grid; align-content: center; }
+  .lv-hero.is-dive .lv-pin-reveal .lv-problem { padding-block: clamp(1rem, 4vh, 2.5rem); height: 100%; display: grid; align-content: center; transform: scale(calc(1 + (1 - var(--reveal3)) * 1.15 * (1 - var(--reveal)))); transform-origin: 66% 50%; will-change: transform; }
+  .lv-hero.is-dive .lv-pin-reveal .lv-problem-grid { grid-template-columns: 1fr 1fr; gap: 0; }
+  .lv-hero.is-dive .lv-pin-reveal .lv-problem-copy { padding-right: 2.5rem; }
+  .lv-hero.is-dive .lv-pin-reveal .lv-receipt { margin-left: 2.5rem; }
 }
 
 /* Problem: big counter + receipt */
@@ -148,6 +151,8 @@
 
 /* Try: pixel simulation */
 .lv-section-head { display: grid; gap: 1.25rem; margin-bottom: 3rem; }
+.lv-section-head.is-centered { justify-items: center; text-align: center; }
+.lv-section-head.is-centered .lv-lead { margin-inline: auto; }
 .lv-sim { display: grid; gap: 2rem; background: var(--lv-card); border: 1px solid var(--lv-line); border-radius: 8px; padding: clamp(1.25rem, 3vw, 2.5rem); }
 .lv-sim-controls { display: grid; gap: 1.5rem; align-content: start; }
 .lv-slider { display: grid; gap: .5rem; }
@@ -161,17 +166,25 @@
 .lv-sim-metrics dt { font-family: var(--lv-mono); font-size: .6875rem; text-transform: uppercase; letter-spacing: .04em; color: var(--lv-muted); }
 .lv-sim-metrics dd { font-size: clamp(1.125rem, 2.2vw, 1.5rem); font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .lv-sim-metrics dd.is-success { color: var(--lv-success); } .lv-sim-metrics dd.is-warning { color: #142033; } .lv-sim-metrics dd.is-danger { color: #142033; }
-.lv-pixels { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; padding: .75rem; background: var(--lv-bg); border-radius: 4px; touch-action: pan-y; }
-.lv-pixcol { display: grid; grid-auto-rows: minmax(10px, 1fr); gap: 2px; cursor: crosshair; }
-.lv-pixcol span { aspect-ratio: 1; border-radius: 1px; background: rgb(20 32 51 / .05); transition: background-color .25s var(--lv-ease); }
-.lv-pixcol span.is-band { background: var(--lv-soft); }
-.lv-pixcol span.is-solid { background: var(--lv-brand); }
-.lv-pixcol span.is-neg { background: var(--lv-danger); }
-.lv-pixcol span.is-zero { box-shadow: 0 -2px 0 0 var(--lv-text); }
-.lv-pixcol small { font-family: var(--lv-mono); font-size: .6875rem; text-align: center; color: var(--lv-muted); }
-.lv-pixcol.is-hover span.is-band { background: #D7E3F0; }
-.lv-pixcol.is-hover span.is-solid { background: var(--lv-brand-hover); }
-.lv-pixcol.is-hover small { color: var(--lv-text); font-weight: 600; }
+.lv-pixwrap { background: var(--lv-bg); border-radius: 4px; padding: .75rem .75rem .5rem; }
+.lv-pixels { display: grid; grid-template-columns: minmax(3.25rem, auto) repeat(12, 1fr); gap: 2px 4px; touch-action: pan-y; }
+.lv-ylabel { font-family: var(--lv-mono); font-size: .6875rem; line-height: 1; color: var(--lv-muted); text-align: right; padding-right: .375rem; align-self: start; white-space: nowrap; }
+.lv-ylabel.is-zero { color: var(--lv-text); font-weight: 600; }
+.lv-ylabel.is-bottom { align-self: end; }
+.lv-ylabel.is-mid { align-self: center; }
+.lv-cell { aspect-ratio: 1.7 / 1; border-radius: 1px; background: rgb(20 32 51 / .05); cursor: crosshair; transition: background-color .25s var(--lv-ease); }
+.lv-cell.is-band { background: var(--lv-soft); }
+.lv-cell.is-solid { background: var(--lv-brand); }
+.lv-cell.is-neg { background: var(--lv-danger); }
+.lv-cell.is-zero { box-shadow: 0 -2px 0 0 var(--lv-text); }
+.lv-cell.is-hover.is-band { background: #b9cde3; }
+.lv-cell.is-hover.is-solid { background: var(--lv-brand-hover); }
+.lv-xlabel { font-family: var(--lv-mono); font-size: .6875rem; text-align: center; color: var(--lv-muted); padding-top: .25rem; }
+.lv-xlabel.is-hover { color: var(--lv-text); font-weight: 600; }
+.lv-xtitle { grid-column: 1 / -1; font-family: var(--lv-mono); font-size: .6875rem; color: var(--lv-muted); text-align: center; padding-top: .125rem; letter-spacing: .04em; }
+.lv-axis-note { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-family: var(--lv-mono); font-size: .75rem; color: var(--lv-text); }
+.lv-axis-note b { font-weight: 600; }
+.lv-axis-note .is-plus { color: var(--lv-brand); } .lv-axis-note .is-minus { color: #b2442b; }
 .lv-sim-read { font-family: var(--lv-mono); font-size: .8125rem; min-height: 2.6em; }
 .lv-legend-row { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; font-size: .75rem; color: var(--lv-muted); font-family: var(--lv-mono); }
 .lv-legend-row i { display: inline-block; width: 10px; height: 10px; border-radius: 1px; margin-right: .25rem; vertical-align: -1px; }
@@ -225,14 +238,15 @@
 .lv-final .lv-split > span { background: var(--lv-on-dark); color: var(--lv-text); }
 .lv-final .lv-split:is(:hover, :focus-visible) > span { background: var(--lv-soft); }
 
-/* Footer (Isidor pattern) */
-.lv-footer { background: var(--lv-text); color: var(--lv-on-dark); padding-top: 2.5rem; }
-.lv-footer-frame { max-width: 90rem; margin-inline: auto; border-inline: 1px dashed var(--lv-on-dark-muted); }
+/* Footer (Isidor pattern): part of the page flow, so its top row sits directly under the last section */
+.lv-site { --lv-footer-h: clamp(28rem, 84svh, 50rem); }
+.lv-footer { position: relative; height: var(--lv-footer-h); background: var(--lv-text); color: var(--lv-on-dark); display: flex; flex-direction: column; }
+.lv-footer-frame { flex: 1; min-height: 0; width: 100%; max-width: 90rem; margin-inline: auto; border-inline: 1px dashed var(--lv-on-dark-muted); display: flex; flex-direction: column; }
 .lv-footer-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; padding: 1rem clamp(1rem, 3vw, 1.5rem); border-block: 1px dashed var(--lv-on-dark-muted); font-size: .875rem; color: var(--lv-on-dark-muted); }
 .lv-footer-row > a { color: var(--lv-on-dark); }
 .lv-footer-links { display: flex; justify-content: flex-end; gap: .375rem; }
-.lv-footer-note { padding: 1rem clamp(1rem, 3vw, 1.5rem); font-size: .8125rem; color: var(--lv-on-dark-muted); max-width: 70ch; }
-.lv-wave { position: relative; height: clamp(18rem, 60vh, 38rem); }
+.lv-footer-note { padding: .75rem clamp(1rem, 3vw, 1.5rem); font-size: .75rem; color: var(--lv-on-dark-muted); max-width: 70ch; }
+.lv-wave { position: relative; flex: 1; min-height: 0; }
 @media (max-width: 40rem) { .lv-footer-row { grid-template-columns: 1fr; justify-items: start; } .lv-footer-links { justify-content: flex-start; } }
 
 @media (prefers-reduced-motion: reduce) {

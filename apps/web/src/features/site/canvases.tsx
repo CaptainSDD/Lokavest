@@ -21,7 +21,7 @@ const SPIRAL_TEXT = 'LOKASI · PELANGGAN · MODAL · BALIK MODAL · LOKAVEST · 
 const MONO = '"Geist Mono Variable", ui-monospace, monospace';
 
 /** Written by the hero on scroll, read by the canvas every frame. No React state involved. */
-export type SpiralState = { dive: number; reveal: number };
+export type SpiralState = { dive: number; zoom: number; reveal: number };
 
 type Ring = { r: number; size: number; dir: 1 | -1; speed: number; fade: number; n: number; cos: Float32Array; sin: Float32Array; glyph: Uint8Array };
 type Atlas = { img: HTMLCanvasElement; cw: number; ch: number; index: Map<string, number> };
@@ -44,10 +44,10 @@ function buildAtlas(): Atlas {
 
 function buildRings(atlas: Atlas): Ring[] {
   const rings: Ring[] = [];
-  for (let k = 0; k < 46; k++) {
-    const r = 44 + k * 44;
-    const size = 9 + k * 0.9;
-    const n = Math.max(8, Math.floor((2 * Math.PI * r) / (size * 0.72)));
+  for (let k = 0; k < 72; k++) {
+    const r = 30 + k * 27;
+    const size = 8 + k * 0.55;
+    const n = Math.max(8, Math.floor((2 * Math.PI * r) / (size * 0.86)));
     const cos = new Float32Array(n), sin = new Float32Array(n), glyph = new Uint8Array(n);
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2;
@@ -57,7 +57,7 @@ function buildRings(atlas: Atlas): Ring[] {
       // 255 marks a gap or a space: broken-print look without per-frame randomness.
       glyph[i] = gap - Math.floor(gap) < 0.3 || ch === ' ' ? 255 : atlas.index.get(ch) ?? 255;
     }
-    rings.push({ r, size, dir: k % 2 === 0 ? 1 : -1, speed: 0.00004 * (1 + 30 / (k + 3)), fade: Math.min(1, 0.35 + k * 0.05), n, cos, sin, glyph });
+    rings.push({ r, size, dir: k % 2 === 0 ? 1 : -1, speed: 0.00005 * (1 + 26 / (k + 3)), fade: Math.min(1, 0.4 + k * 0.03), n, cos, sin, glyph });
   }
   return rings;
 }
@@ -78,9 +78,10 @@ export function SpiralCanvas({ state }: { state: MutableRefObject<SpiralState> }
     const dpr = ctx.canvas.width / Math.max(1, w);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-    const dive = st.dive;
-    const eased = 1 - Math.pow(1 - dive, 2);
-    const scale = 1 + eased * 2;
+    // The text keeps zooming for most of the scroll (zoom); the panel widens earlier (dive).
+    const zoom = 1 - Math.pow(1 - st.zoom, 2);
+    const eased = 1 - Math.pow(1 - st.dive, 2);
+    const scale = 1 + zoom * 2.6;
     const cx = w * (0.75 - 0.25 * eased), cy = h / 2;
     // Distance range from the centre to the viewport, so rings that miss it are skipped whole.
     const dx = Math.max(0, -cx, cx - w), dy = Math.max(0, -cy, cy - h);
@@ -109,11 +110,7 @@ export function SpiralCanvas({ state }: { state: MutableRefObject<SpiralState> }
       }
     }
     ctx.globalAlpha = 1;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.beginPath();
-    ctx.fillStyle = '#D7E3F0';
-    ctx.arc(cx, cy, 26 * scale, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
   });
   return <canvas ref={canvas} className="lv-canvas" aria-hidden="true" />;
 }
@@ -191,51 +188,77 @@ export function PixelField({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
 }
 
 /**
- * Isidor-style footer: thin vertical lines that sway, bend away from the pointer,
- * and spell the wordmark where they kink.
+ * Isidor-style footer: vertical lines that flow to the right on layered random waves,
+ * ripple away from the pointer, and spell the wordmark where they dim.
+ * It only draws while `active` (the footer is being revealed).
  */
-export function WaveCanvas({ word = 'Lokavest' }: { word?: string }) {
+export function WaveCanvas({ word = 'Lokavest', active }: { word?: string; active: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const pointer = usePointer(canvas);
+  const activeRef = useRef(active);
+  activeRef.current = active;
   const mask = useRef<{ w: number; h: number; data: Uint8ClampedArray } | null>(null);
+  const ripple = useRef({ x: 0, y: 0, e: 0 });
   useCanvasLoop(canvas, (ctx, w, h, t) => {
-    if (!mask.current || mask.current.w !== Math.round(w) || mask.current.h !== Math.round(h)) {
+    if (t !== 0 && !activeRef.current) return; // t is 0 only for the single frame drawn under reduced motion
+    const W = Math.max(1, Math.round(w)), H = Math.max(1, Math.round(h));
+    if (!mask.current || mask.current.w !== W || mask.current.h !== H) {
       const off = document.createElement('canvas');
-      off.width = Math.max(1, Math.round(w)); off.height = Math.max(1, Math.round(h));
+      off.width = W; off.height = H;
       const o = off.getContext('2d');
       if (o) {
-        o.fillStyle = '#142033';
-        const size = Math.min(w / (word.length * 0.56), h * 0.6);
-        o.font = `600 ${size}px "Geist Variable", system-ui, sans-serif`;
+        o.fillStyle = '#000';
         o.textAlign = 'center'; o.textBaseline = 'alphabetic';
-        o.fillText(word, w / 2, h * 0.92);
-        mask.current = { w: off.width, h: off.height, data: o.getImageData(0, 0, off.width, off.height).data };
+        o.font = '700 100px "Geist Variable", system-ui, sans-serif';
+        const size = Math.min((100 * W * 0.9) / Math.max(1, o.measureText(word).width), H * 0.62);
+        o.font = `700 ${size}px "Geist Variable", system-ui, sans-serif`;
+        o.fillText(word, W / 2, H * 0.97);
+        mask.current = { w: W, h: H, data: o.getImageData(0, 0, W, H).data };
       }
     }
-    const grad = ctx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, '#1B3769'); grad.addColorStop(0.35, '#142033'); grad.addColorStop(1, '#142033');
+    const step = 7;
+    const n = Math.ceil(W / step) + 1;
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#1B3769'); grad.addColorStop(0.3, '#142033'); grad.addColorStop(1, '#142033');
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
-    const p = pointer.current;
-    const m = mask.current;
-    ctx.lineWidth = 1;
-    for (let x0 = 4; x0 < w; x0 += 9) {
-      ctx.beginPath();
-      for (let y = 0; y <= h; y += 6) {
-        let x = x0 + Math.sin(y * 0.011 + t * 0.0007 + x0 * 0.013) * (6 + (y / h) * 10);
-        if (p.active) {
-          const d = Math.hypot(p.x - x0, p.y - y);
-          if (d < 180) x += ((x0 - p.x) / (d + 1)) * (180 - d) * 0.35;
+    ctx.fillRect(0, 0, W, H);
+    const p = pointer.current, rp = ripple.current, m = mask.current;
+    if (p.active) { rp.x = p.x; rp.y = p.y; }
+    rp.e += ((p.active ? 1 : 0) - rp.e) * 0.06; // ripples fade out slowly after the pointer leaves
+    const bright = new Path2D(), dim = new Path2D();
+    for (let i = 0; i < n; i++) {
+      const x0 = i * step + 3;
+      // Neighbouring lines share almost the same phase, so they flow together and never cross;
+      // the randomness comes from several incommensurate waves and a slowly varying amplitude.
+      const am = 1 + 0.3 * Math.sin(x0 * 0.0037 + 1.3) + 0.15 * Math.sin(x0 * 0.0113);
+      let prevDim: boolean | null = null;
+      for (let y = 0; y <= H; y += 6) {
+        const env = 0.3 + 0.7 * Math.min(1, y / (H * 0.5));
+        let x = x0
+          + 24 * am * env * Math.sin(0.011 * x0 - t * 0.00042 + y * 0.0034)
+          + 13 * am * env * Math.sin(0.027 * x0 - t * 0.00078 + y * 0.012 + 1.7)
+          + 6 * env * Math.sin(0.047 * x0 - t * 0.0012 + y * 0.021 + 4.1)
+          + 7 * env * Math.sin(y * 0.006 + t * 0.0003);
+        if (rp.e > 0.01) {
+          const d = Math.hypot(x0 - rp.x, y - rp.y);
+          if (d < 320) x += rp.e * 12 * Math.exp(-d / 120) * Math.sin(d * 0.06 - t * 0.011);
         }
+        let isDim = false;
         if (m) {
-          const mx = Math.min(m.w - 1, Math.max(0, Math.round(x0))), my = Math.min(m.h - 1, Math.max(0, Math.round(y)));
-          if ((m.data[(my * m.w + mx) * 4 + 3] ?? 0) > 120) x += 7;
+          // The glyph is read at the line's resting column, so the letters stay legible while the line sways.
+          const mx = Math.min(m.w - 1, Math.max(0, Math.round(x0))), my = Math.min(m.h - 1, Math.max(0, y));
+          isDim = (m.data[(my * m.w + mx) * 4 + 3] ?? 0) > 120;
         }
-        if (y === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        const path = isDim ? dim : bright;
+        if (prevDim === isDim) path.lineTo(x, y);
+        else { path.moveTo(x, y); prevDim = isDim; }
       }
-      ctx.strokeStyle = 'rgba(215,227,240,.55)';
-      ctx.stroke();
     }
+    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = 'rgba(215,227,240,.72)';
+    ctx.stroke(bright);
+    ctx.strokeStyle = 'rgba(215,227,240,.06)';
+    ctx.stroke(dim);
   });
   return <canvas ref={canvas} className="lv-canvas" aria-hidden="true" />;
 }

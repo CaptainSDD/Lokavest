@@ -49,17 +49,29 @@ export function PixelSim() {
         <div><dt>Balik modal</dt><dd>{result.medianPayback === null ? 'Belum dalam 12 bln' : `Bulan ${result.medianPayback}`}</dd></div>
         <div><dt>Titik impas</dt><dd>{result.breakEvenCustomers === null ? 'Tidak tercapai' : `${result.breakEvenCustomers} org/hari`}</dd></div>
       </div>
-      <div className="lv-pixels" role="img" aria-label={`Saldo kas contoh selama 12 bulan. Bulan 12: P10 ${rupiah(months[11]!.p10)}, P50 ${rupiah(months[11]!.p50)}, P90 ${rupiah(months[11]!.p90)}.`} onPointerLeave={() => setHover(null)}>
-        {months.map((m, i) => <div key={m.month} className={`lv-pixcol ${hover === i ? 'is-hover' : ''}`} onPointerEnter={() => setHover(i)}>
+      <div className="lv-pixwrap">
+        <div className="lv-pixels" role="img" aria-label={`Saldo kas contoh selama 12 bulan. Sumbu tegak: saldo kas dalam jutaan rupiah, dari ${rupiah(-ROWS_DOWN * unit)} sampai ${rupiah(ROWS_UP * unit)}. Sumbu datar: bulan ke-1 sampai 12. Bulan 12: P10 ${rupiah(months[11]!.p10)}, P50 ${rupiah(months[11]!.p50)}, P90 ${rupiah(months[11]!.p90)}.`} onPointerLeave={() => setHover(null)}>
           {Array.from({ length: ROWS_UP + ROWS_DOWN }, (_, r) => {
-            const level = (ROWS_UP - r - 0.5) * unit;
-            const inBand = level <= m.p90 && level >= m.p10;
-            const solid = m.p50 >= 0 ? level >= 0 && level <= m.p50 : level < 0 && level >= m.p50;
-            return <span key={r} className={`${solid ? (level < 0 ? 'is-neg' : 'is-solid') : inBand ? 'is-band' : ''} ${r === ROWS_UP ? 'is-zero' : ''}`} />;
+            const jt = (n: number) => `${n < 0 ? '−' : '+'}Rp${Math.round(Math.abs(n) / 1_000_000)} jt`;
+            const label = r === 0 ? jt(ROWS_UP * unit) : r === Math.round(ROWS_UP / 2) ? jt((ROWS_UP / 2) * unit) : r === ROWS_UP ? 'Rp0 · NOL' : r === ROWS_UP + ROWS_DOWN - 1 ? jt(-ROWS_DOWN * unit) : '';
+            const cls = r === ROWS_UP ? 'is-zero' : r === ROWS_UP + ROWS_DOWN - 1 ? 'is-bottom' : r === Math.round(ROWS_UP / 2) ? 'is-mid' : '';
+            return [
+              <span key={`y${r}`} className={`lv-ylabel ${cls}`} aria-hidden="true">{label}</span>,
+              ...months.map((m, i) => {
+                const level = (ROWS_UP - r - 0.5) * unit;
+                const inBand = level <= m.p90 && level >= m.p10;
+                const solid = m.p50 >= 0 ? level >= 0 && level <= m.p50 : level < 0 && level >= m.p50;
+                const tone = solid ? (level < 0 ? 'is-neg' : 'is-solid') : inBand ? 'is-band' : '';
+                return <span key={`${r}-${m.month}`} className={`lv-cell ${tone} ${r === ROWS_UP ? 'is-zero' : ''} ${hover === i ? 'is-hover' : ''}`} onPointerEnter={() => setHover(i)} />;
+              }),
+            ];
           })}
-          <small>{m.month}</small>
-        </div>)}
+          <span className="lv-ylabel" aria-hidden="true" />
+          {months.map((m, i) => <span key={`x${m.month}`} className={`lv-xlabel ${hover === i ? 'is-hover' : ''}`} aria-hidden="true">{m.month}</span>)}
+          <span className="lv-xtitle" aria-hidden="true">BULAN KE- (SETELAH USAHA BUKA)</span>
+        </div>
       </div>
+      <p className="lv-axis-note"><span className="is-plus"><b>+</b> di atas garis nol: kamu punya uang tunai</span><span className="is-minus"><b>−</b> di bawah garis nol: kas minus, perlu dana tambahan</span></p>
       {shown && <p className="lv-sim-read" aria-live="polite"><b>Bulan {shown.month}</b> · kas tengah (P50) {rupiah(shown.p50)} · rentang {rupiah(shown.p10)} s.d. {rupiah(shown.p90)}</p>}
       <p className="lv-legend-row"><i className="is-solid" />Kas tengah (P50) <i className="is-band" />Rentang P10–P90 <i className="is-neg" />Kas minus</p>
     </div>

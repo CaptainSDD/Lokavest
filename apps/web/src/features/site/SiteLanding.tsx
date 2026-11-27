@@ -30,6 +30,19 @@ function useActiveSection(ids: string[]): string | null {
   return active;
 }
 
+/** True while the element is on screen (unlike useInView, which latches). */
+function useVisibleNow(ref: React.RefObject<Element | null>): boolean {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === 'undefined') { setVisible(true); return; }
+    const io = new IntersectionObserver(([e]) => setVisible(e?.isIntersecting ?? false), { rootMargin: '120px 0px 0px 0px' });
+    io.observe(node);
+    return () => io.disconnect();
+  }, [ref]);
+  return visible;
+}
+
 /** 0 when the element's top reaches the viewport top, 1 when its bottom does. */
 function useScrollProgress(ref: React.RefObject<HTMLElement | null>, onChange: (p: number) => void) {
   const cb = useRef(onChange);
@@ -54,13 +67,14 @@ function useScrollProgress(ref: React.RefObject<HTMLElement | null>, onChange: (
 
 export function SiteLanding() {
   const active = useActiveSection(NAV.map((n) => n.id));
+  const spacer = useRef<HTMLDivElement>(null);
+  const footerActive = useVisibleNow(spacer);
   useEffect(() => { document.title = 'Lokavest — Hitung dulu, buka usaha kemudian'; }, []);
   return <div className="lv-site">
     <a className="lv-skip" href="#cara-kerja">Lewati ke isi</a>
     <SiteHeader items={NAV} active={active} />
     <main>
       <Hero />
-      <Problem />
       <HowItWorks />
       <TrySection />
       <Features />
@@ -68,7 +82,7 @@ export function SiteLanding() {
       <Faq />
       <FinalCta />
     </main>
-    <SiteFooter />
+    <div ref={spacer}><SiteFooter active={footerActive} /></div>
   </div>;
 }
 
@@ -111,7 +125,7 @@ function Hero() {
   const dive = useDive();
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const spiral = useRef<SpiralState>({ dive: 0, reveal: 0 });
+  const spiral = useRef<SpiralState>({ dive: 0, zoom: 0, reveal: 0 });
   const [lit, setLit] = useState(-1);
   const litRef = useRef(-1);
 
@@ -124,13 +138,19 @@ function Hero() {
       if (!el || !node) return;
       const box = el.getBoundingClientRect();
       const p = clamp01(-box.top / Math.max(1, box.height - window.innerHeight));
-      const d = clamp01(p / 0.5);
-      const r = clamp01((p - 0.45) / 0.35);
-      spiral.current.dive = d; spiral.current.reveal = r;
+      // Three stages that never overlap, so each one is seen finishing before the next begins:
+      //   1. 0–22%   the dark panel widens until it fills the screen (hero copy fades with it)
+      //   2. 22–62%  the text keeps zooming; no circle yet
+      //   3. 62–93%  the circle grows from the centre until it fills the screen
+      const d = clamp01(p / 0.22);
+      const z = clamp01((p - 0.22) / 0.4);
+      const r = clamp01((p - 0.62) / 0.31);
+      spiral.current.dive = d; spiral.current.zoom = z; spiral.current.reveal = r;
       node.style.setProperty('--dive', d.toFixed(3));
       node.style.setProperty('--reveal', r.toFixed(3));
+      node.style.setProperty('--reveal3', (r * r * r).toFixed(4));
       node.dataset.open = r > 0 ? 'true' : 'false';
-      const next = Math.floor(clamp01((p - 0.75) / 0.2) * (RECEIPT.length + 1)) - 1;
+      const next = Math.floor(clamp01((p - 0.93) / 0.06) * (RECEIPT.length + 1)) - 1;
       if (next !== litRef.current) { litRef.current = next; setLit(next); }
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(apply); };
@@ -217,7 +237,7 @@ function HowItWorks() {
 function TrySection() {
   return <section id="coba" className="lv-section lv-try" aria-labelledby="coba-title">
     <div className="lv-container">
-      <Reveal className="lv-section-head"><p className="lv-eyebrow">COBA SEKARANG · TANPA AKUN</p><h2 id="coba-title">Geser, lalu lihat kasmu bergerak.</h2><p className="lv-lead">Ini laundry contoh. Ubah jumlah pelanggan, harga, atau modal, dan lihat 12 bulan ke depan dihitung ulang seketika. Arahkan kursor ke kolom untuk membaca tiap bulan.</p></Reveal>
+      <Reveal className="lv-section-head is-centered"><p className="lv-eyebrow">COBA SEKARANG · TANPA AKUN</p><h2 id="coba-title">Geser, lalu lihat kasmu bergerak.</h2><p className="lv-lead">Ini laundry contoh. Ubah jumlah pelanggan, harga, atau modal, dan lihat 12 bulan ke depan dihitung ulang seketika. Arahkan kursor ke kolom untuk membaca tiap bulan.</p></Reveal>
       <PixelSim />
     </div>
   </section>;
