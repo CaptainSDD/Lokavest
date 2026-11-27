@@ -22,6 +22,10 @@ export interface FinanceSummary {
   paybackOptimistic: number | null;
   /** Whole percent, 0–100. */
   cashOutPct: number;
+  /** Moderate (P50) ROI, Profit Margin and Margin of Safety as percent (25 = 25%). `null` = not computable. */
+  roiPct: number | null;
+  profitMarginPct: number | null;
+  marginOfSafetyPct: number | null;
   endCashP10: number;
   endCashP50: number;
   endCashP90: number;
@@ -48,6 +52,12 @@ export function formatMoney(value: number): string {
   return `${sign}Rp${id.format(v)}`;
 }
 
+/** "12,5%" / "−3%" / "tidak tersedia". */
+function pctText(value: number | null): string {
+  if (value === null || !Number.isFinite(value)) return 'tidak tersedia';
+  return `${value < 0 ? '−' : ''}${id.format(Math.abs(value))}%`;
+}
+
 function paybackText(months: number | null, horizon: number): string {
   return months === null ? `tidak balik modal dalam ${horizon} bulan` : `balik modal di bulan ke-${months}`;
 }
@@ -66,6 +76,7 @@ export function buildFinanceNarrative(s: FinanceSummary): FinanceNarrative {
     `Skenario moderat ${paybackText(s.paybackModerate, s.horizonMonths)}; skenario konservatif ${paybackText(s.paybackConservative, s.horizonMonths)}; skenario optimistis ${paybackText(s.paybackOptimistic, s.horizonMonths)}.`,
     `Peluang kas habis ${s.cashOutPct}% dalam ${s.horizonMonths} bulan.`,
     `Titik impas sekitar ${id.format(s.breakEvenCustomersPerDay)} pelanggan per hari, sedangkan perkiraan tengahmu ${id.format(s.medianCustomersPerDay)} pelanggan per hari.`,
+    `Pada skenario moderat, ROI (laba operasi dibanding investasi) ${pctText(s.roiPct)}, Profit Margin (bagian omzet yang jadi laba operasi) ${pctText(s.profitMarginPct)}, dan Margin of Safety (seberapa jauh penjualan boleh turun sebelum impas) ${pctText(s.marginOfSafetyPct)}.`,
     s.hasLocationData && s.locationScore !== undefined
       ? `Skor lokasi ${Math.round(s.locationScore)} dengan keyakinan data ${Math.round(s.confidence ?? 0)}.`
       : 'Perkiraan ini tanpa data lokasi, jadi pelanggan sepenuhnya berasal dari isianmu.',
@@ -117,7 +128,7 @@ export function allowedNumbers(s: FinanceSummary): Set<string> {
   const values: (number | null | undefined)[] = [
     s.horizonMonths, s.locationScore, s.confidence, s.initialInvestment, s.openingCash, s.monthlyInstallment,
     s.breakEvenCustomersPerDay, s.medianCustomersPerDay, s.paybackConservative, s.paybackModerate, s.paybackOptimistic,
-    s.cashOutPct, s.endCashP10, s.endCashP50, s.endCashP90,
+    s.cashOutPct, s.roiPct, s.profitMarginPct, s.marginOfSafetyPct, s.endCashP10, s.endCashP50, s.endCashP90,
     ...s.stress.flatMap((t) => [t.paybackModerate, t.cashOutPct]),
   ];
   for (const v of values) if (typeof v === 'number' && Number.isFinite(v)) for (const n of numberVariants(v)) allowed.add(n);

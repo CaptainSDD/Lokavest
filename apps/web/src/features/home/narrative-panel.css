@@ -1,0 +1,11 @@
+.fnarr { margin-bottom: 1.5rem; background: #FFFFFF; border: 1px solid #264879; border-radius: 8px; padding: 1.25rem; }
+.fnarr h2 { margin-top: 0; }
+.fnarr h3 { font-size: .9375rem; font-weight: 650; margin: 1rem 0 .5rem; }
+.fnarr p, .fnarr li { line-height: 1.65; }
+.fnarr-label { display: inline-block; font-size: .8125rem; font-weight: 600; padding: .25rem .625rem; border-radius: 6px; margin: 0 0 .5rem; }
+.fnarr-label.is-ai { background: #E4F3EE; color: #14614E; }
+.fnarr-label.is-template { background: #EAEFF7; color: #1B3769; }
+.fnarr-status { font-size: .875rem; color: #264879; margin: 0; }
+.fnarr-error { font-size: .875rem; margin: 0 0 .5rem; color: #8F2F17; }
+.fnarr-retry { font: inherit; background: none; border: 0; padding: 0; color: #1B3769; text-decoration: underline; cursor: pointer; }
+.fnarr-disclaimer { font-size: .8125rem; margin: 1rem 0 0; color: #264879; }

@@ -113,6 +113,8 @@ export type OpportunitiesRequest = z.infer<typeof opportunitiesRequestSchema>;
 const money = z.number().finite().min(-1e13).max(1e13);
 const month = z.number().int().min(1).max(24).nullable();
 const pct = z.number().int().min(0).max(100);
+/** ROI / Profit Margin / Margin of Safety as percent; may be negative or above 100. `null` = not computable. */
+const ratioPct = z.number().finite().min(-1e6).max(1e6).nullable();
 
 /** Numbers the simulation already produced; the endpoint explains them, never recalculates. */
 export const financeNarrativeRequestSchema = z
@@ -131,6 +133,9 @@ export const financeNarrativeRequestSchema = z
     paybackModerate: month,
     paybackOptimistic: month,
     cashOutPct: pct,
+    roiPct: ratioPct,
+    profitMarginPct: ratioPct,
+    marginOfSafetyPct: ratioPct,
     endCashP10: money,
     endCashP50: money,
     endCashP90: money,

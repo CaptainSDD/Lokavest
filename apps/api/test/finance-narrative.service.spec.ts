@@ -8,6 +8,7 @@ const summary: FinanceSummary = {
   initialInvestment: 46_500_000, openingCash: 3_500_000, monthlyInstallment: 0,
   breakEvenCustomersPerDay: 14.2, medianCustomersPerDay: 22,
   paybackConservative: 16, paybackModerate: 11, paybackOptimistic: 8, cashOutPct: 12,
+  roiPct: 35.5, profitMarginPct: 18, marginOfSafetyPct: null,
   endCashP10: 5_000_000, endCashP50: 42_000_000, endCashP90: 80_000_000,
   stress: [{ label: 'Penjualan turun 30%', paybackModerate: null, cashOutPct: 61 }],
 };
@@ -38,6 +39,13 @@ describe('FinanceNarrativeService', () => {
     const out = await service('k').explain(summary);
     expect(out.generatedBy).toBe('template');
     expect(out.summary).toContain('Peluang kas habis 12%');
+  });
+
+  it('accepts ROI from the summary but rejects a made-up ROI', async () => {
+    groq({ headline: 'ROI 35,5%', summary: 'Profit Margin 18%.', risks: ['Kas negatif 12%.'], nextSteps: ['Cek sewa.'] });
+    expect((await service('k').explain(summary)).generatedBy).toBe('ai');
+    groq({ headline: 'ROI 77%', summary: 'Ok.', risks: ['Rendah.'], nextSteps: ['Lanjut.'] });
+    expect((await service('k').explain(summary)).generatedBy).toBe('template');
   });
 
   it('falls back on a promise of profit, a malformed body, or a failed request', async () => {
