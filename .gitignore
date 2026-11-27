@@ -62,3 +62,6 @@ CLAUDE.local.md
 lokabis-99a3a-firebase-adminsdk-fbsvc-2611e852c0.json
 .impeccable/hook.cache.json
 .impeccable/live/cache/
+
+# Design reference captures (local evidence for apps/web/DESIGN.md)
+.firecrawl/

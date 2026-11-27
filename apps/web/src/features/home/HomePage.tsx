@@ -4,6 +4,7 @@ import { signOutUser } from '../../lib/auth';
 import { useAuthState } from '../auth/useAuthState';
 import { examplePlans, readPlans, writePlans, type Plan } from './plans';
 import { CATEGORY_OPTIONS, categoryLabel } from './finance-plan';
+import { Logo } from '../site/Logo';
 import './home.css';
 
 const base = '/beranda';
@@ -85,7 +86,7 @@ function HomeWorkspace({ storageKey, email, signedIn, configured }: { storageKey
 
   return <div className="lokavest-home">
     <div className="fh-shell">
-      <header className="fh-header">{isNew ? <span className="fh-brand">lokavest<span>.</span></span> : <Link to={base} className="fh-brand" aria-label="Lokavest, beranda">lokavest<span>.</span></Link>}{isNew ? <button className="fh-skip" type="submit" form="first-plan-form" name="action" value="skip" formNoValidate>Nanti saja</button> : <Link to={`${base}/akun`} className="fh-account" aria-label="Buka akun"><Icon name="user" /></Link>}</header>
+      <header className="fh-header">{isNew ? <span className="fh-brand"><Logo /></span> : <Link to={base} className="fh-brand" aria-label="Lokavest, beranda"><Logo /></Link>}{isNew ? <button className="fh-skip" type="submit" form="first-plan-form" name="action" value="skip" formNoValidate>Nanti saja</button> : <Link to={`${base}/akun`} className="fh-account" aria-label="Buka akun"><Icon name="user" /></Link>}</header>
       <main id="home-main" tabIndex={-1} className={isLocation || isSales || isCosts || isFunding || isReview || isSimulation ? 'fl-page' : isAccount || isNew || id ? 'fh-detail' : undefined}>
         {!isNew && <p className="fh-preview">Pratinjau · draft tersimpan di perangkat ini</p>}
         {notice && <p className="fh-notice" role="status">{notice}</p>}

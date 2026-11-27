@@ -16,37 +16,37 @@ import type { Tone } from './band-color';
 
 /** The light-theme tone ramp from styles.css, inlined because `var(--tone-*)` cannot resolve here. */
 export const TONE_INK: Record<Tone, string> = {
-  excellent: '#059669',
-  good: '#0d9488',
-  fair: '#ca8a04',
-  poor: '#ea580c',
-  bad: '#dc2626',
-  neutral: '#94a3b8',
+  excellent: '#1F8A70',
+  good: '#1B3769',
+  fair: '#264879',
+  poor: '#D65C41',
+  bad: '#142033',
+  neutral: '#D7E3F0',
 };
 
 export const TONE_WASH: Record<Tone, string> = {
-  excellent: '#d1fae5',
-  good: '#ccfbf1',
-  fair: '#fef9c3',
-  poor: '#ffedd5',
-  bad: '#fee2e2',
-  neutral: '#f1f5f9',
+  excellent: '#D7E3F0',
+  good: '#D7E3F0',
+  fair: '#D7E3F0',
+  poor: '#E3A13B',
+  bad: '#D7E3F0',
+  neutral: '#F6F8FB',
 };
 
 export const TONE_TEXT: Record<Tone, string> = {
-  excellent: '#064e3b',
-  good: '#104f4b',
-  fair: '#713f12',
-  poor: '#7c2d12',
-  bad: '#7f1d1d',
-  neutral: '#334155',
+  excellent: '#142033',
+  good: '#1B3769',
+  fair: '#1B3769',
+  poor: '#142033',
+  bad: '#142033',
+  neutral: '#142033',
 };
 
-export const INK = '#14213d';
-export const MUTED = '#64748b';
-export const RULE = '#e2e8f0';
-export const TRACK = '#eef2f7';
-export const BRAND = '#0f766e';
+export const INK = '#142033';
+export const MUTED = '#142033';
+export const RULE = '#F6F8FB';
+export const TRACK = '#F6F8FB';
+export const BRAND = '#1B3769';
 
 export function escapeHtml(value: string | number): string {
   return String(value)
@@ -54,7 +54,7 @@ export function escapeHtml(value: string | number): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
+    .replace(/'/g, '&#1B3769;');
 }
 
 const clamp = (value: number, min = 0, max = 100) => Math.max(min, Math.min(max, value));
@@ -185,7 +185,7 @@ export function scaleMeter(steps: readonly string[], activeIndex: number, tone: 
     .map((step, index) => {
       const active = index === activeIndex;
       return `<span class="meter-step" style="background:${active ? TONE_INK[tone] : TRACK};color:${
-        active ? '#ffffff' : MUTED
+        active ? '#FFFFFF' : MUTED
       }">${escapeHtml(step)}</span>`;
     })
     .join('');

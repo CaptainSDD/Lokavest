@@ -25,9 +25,9 @@ const PICK_MARKER_STYLE: CSSProperties = {
   width: 22,
   height: 22,
   borderRadius: '50%',
-  border: '4px solid #ffffff',
+  border: '4px solid #FFFFFF',
   background: PICK_COLOR,
-  boxShadow: '0 1px 4px rgba(15, 23, 42, 0.45)',
+  boxShadow: '0 1px 4px rgb(20 32 51 / 0.45)',
 };
 
 // Only used while comparing two sites: the letter needs room and centring that
@@ -38,7 +38,7 @@ const PICK_MARKER_LABEL_STYLE: CSSProperties = {
   placeItems: 'center',
   width: 26,
   height: 26,
-  color: '#ffffff',
+  color: '#FFFFFF',
   fontSize: 'var(--text-2xs)',
   fontWeight: 700,
   lineHeight: 1,
@@ -227,7 +227,7 @@ const GOOGLE_DASHED_LINE = [
   {
     icon: {
       path: 'M 0,-1 0,1',
-      strokeColor: '#dc2626',
+      strokeColor: '#D65C41',
       strokeOpacity: 0.95,
       strokeWeight: 3,
       scale: 2,
@@ -242,7 +242,7 @@ function CoverageOverlay() {
     <>
       <Polygon
         paths={[GOOGLE_MASK_OUTER_RING, [...SEMARANG_BOUNDARY].reverse()]}
-        fillColor="#475569"
+        fillColor="#264879"
         fillOpacity={0.38}
         strokeOpacity={0}
         clickable={false}

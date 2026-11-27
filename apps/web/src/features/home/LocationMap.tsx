@@ -6,7 +6,7 @@ import type { Coordinate } from './plans';
 import type { CurrentPosition } from './location-services';
 
 const pin = divIcon({ className: 'fl-business-pin', iconSize: [40, 48], iconAnchor: [20, 45],
-  html: '<svg width="40" height="48" viewBox="0 0 40 48" xmlns="http://www.w3.org/2000/svg"><path d="M20 45S4 28 4 19a16 16 0 1 1 32 0c0 9-16 26-16 26Z" fill="#bc3925" stroke="#fff8ea" stroke-width="3"/><circle cx="20" cy="19" r="5" fill="#fff8ea"/></svg>' });
+  html: '<svg width="40" height="48" viewBox="0 0 40 48" xmlns="http://www.w3.org/2000/svg"><path d="M20 45S4 28 4 19a16 16 0 1 1 32 0c0 9-16 26-16 26Z" fill="#1B3769" stroke="#F6F8FB" stroke-width="3"/><circle cx="20" cy="19" r="5" fill="#F6F8FB"/></svg>' });
 const defaultCenter: Coordinate = { lat: -6.9932, lng: 110.4203 };
 
 export default function LocationMap({ point, currentPosition, onPick }: { point: Coordinate | null; currentPosition: CurrentPosition | null; onPick: (point: Coordinate) => void }) {
@@ -16,7 +16,7 @@ export default function LocationMap({ point, currentPosition, onPick }: { point:
     <MapContainer className="fl-map" center={point ?? defaultCenter} zoom={point ? 16 : 13} minZoom={3} maxZoom={19} scrollWheelZoom={false} attributionControl={false}>
       <TileLayer ref={tiles} url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} eventHandlers={{ tileerror: () => setFailed(true), tileload: () => setFailed(false) }} />
       <MapInteraction point={point} onPick={onPick} />
-      {currentPosition && <><Circle center={currentPosition.point} radius={currentPosition.accuracy} pathOptions={{ color: '#1d3450', fillColor: '#1d3450', fillOpacity: .1, weight: 1 }} /><CircleMarker center={currentPosition.point} radius={6} pathOptions={{ color: '#fff8ea', fillColor: '#1d3450', fillOpacity: 1, weight: 2 }} /></>}
+      {currentPosition && <><Circle center={currentPosition.point} radius={currentPosition.accuracy} pathOptions={{ color: '#1B3769', fillColor: '#1B3769', fillOpacity: .1, weight: 1 }} /><CircleMarker center={currentPosition.point} radius={6} pathOptions={{ color: '#F6F8FB', fillColor: '#1B3769', fillOpacity: 1, weight: 2 }} /></>}
       {point && <BusinessMarker point={point} onPick={onPick} />}
     </MapContainer>
     {failed && <p className="fl-tile-error" role="status">Peta belum termuat. Periksa koneksi. <button type="button" onClick={() => { setFailed(false); tiles.current?.redraw(); }}>Coba lagi</button></p>}

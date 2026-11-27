@@ -52,7 +52,7 @@ const FACILITY_GROUPS = [
   {
     id: 'demand',
     label: 'Penarik pelanggan',
-    color: '#2563eb',
+    color: '#1B3769',
     kinds: new Set<FacilityKind>([
       'campus',
       'school',
@@ -68,7 +68,7 @@ const FACILITY_GROUPS = [
   {
     id: 'competitor',
     label: 'Usaha sejenis & pesaing',
-    color: '#dc2626',
+    color: '#142033',
     kinds: new Set<FacilityKind>([
       'cafe',
       'bubble_tea',
@@ -91,12 +91,12 @@ const FACILITY_GROUPS = [
   {
     id: 'support',
     label: 'Fasilitas pendukung',
-    color: '#7c3aed',
+    color: '#1B3769',
     kinds: new Set<FacilityKind>(['atm', 'bank', 'marketplace', 'place_of_worship', 'clinic', 'parking']),
   },
 ] as const;
 
-const FALLBACK_COLOR = '#94a3b8';
+const FALLBACK_COLOR = '#D7E3F0';
 
 function facilityColor(kind: FacilityKind): string {
   return FACILITY_GROUPS.find((group) => group.kinds.has(kind))?.color ?? FALLBACK_COLOR;
@@ -113,8 +113,8 @@ function pickedPin(label?: 'A' | 'B') {
   // introducing a second colour: the pin itself stays exactly as it was.
   const face =
     label === undefined
-      ? '<circle cx="14" cy="13" r="4.2" fill="#ffffff"/>'
-      : `<circle cx="14" cy="13" r="6.6" fill="#ffffff"/>
+      ? '<circle cx="14" cy="13" r="4.2" fill="#FFFFFF"/>'
+      : `<circle cx="14" cy="13" r="6.6" fill="#FFFFFF"/>
          <text x="14" y="13.4" text-anchor="middle" dominant-baseline="central"
                font-size="9" font-weight="700" fill="${PICK_COLOR}">${label}</text>`;
   return divIcon({
@@ -124,7 +124,7 @@ function pickedPin(label?: 'A' | 'B') {
     html: `<span class="picked-pin-pulse" aria-hidden="true"></span>
   <svg width="36" height="46" viewBox="0 0 28 36" xmlns="http://www.w3.org/2000/svg">
     <path d="M14 34.5S25.5 20.5 25.5 13a11.5 11.5 0 1 0-23 0C2.5 20.5 14 34.5 14 34.5Z"
-          fill="${PICK_COLOR}" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+          fill="${PICK_COLOR}" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
     ${face}
   </svg>`,
     iconSize: [36, 46],
@@ -305,7 +305,7 @@ function CoverageOverlay() {
         positions={LEAFLET_MASK_RINGS}
         pathOptions={{
           stroke: false,
-          fillColor: '#475569',
+          fillColor: '#264879',
           fillOpacity: 0.38,
           fillRule: 'evenodd',
           interactive: false,
@@ -313,7 +313,7 @@ function CoverageOverlay() {
       />
       <Polyline
         positions={LEAFLET_BOUNDARY}
-        pathOptions={{ color: '#dc2626', opacity: 0.95, weight: 3, dashArray: '5 7', interactive: false }}
+        pathOptions={{ color: '#142033', opacity: 0.95, weight: 3, dashArray: '5 7', interactive: false }}
       />
     </>
   );
@@ -335,7 +335,7 @@ function FacilityMarkers({ facilities }: { facilities: readonly PoiFacility[] })
             center={[facility.lat, facility.lng]}
             radius={4}
             pathOptions={{
-              color: '#ffffff',
+              color: '#FFFFFF',
               weight: 1,
               fillColor: facilityColor(facility.kind),
               fillOpacity: 0.85,

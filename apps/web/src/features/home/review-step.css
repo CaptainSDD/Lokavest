@@ -14,18 +14,18 @@
 .fr-review-step dt { flex-basis: 48%; flex-grow: 1; }
 .fr-review-step dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .fr-review-step .fr-note { font-size: .75rem; line-height: 1.65; margin-top: .875rem; }
-.fr-review-group .fr-example { font-size: .75rem; padding: .75rem; background: #f9e5ae; border-radius: .75rem; margin-bottom: .75rem; }
+.fr-review-group .fr-example { font-size: .75rem; padding: .75rem; background: #D7E3F0; border-radius: 4px; margin-bottom: .75rem; }
 .fr-coordinates { font-variant-numeric: tabular-nums; }
-.fr-calculation { background: #f5ce6a; border-radius: 1rem; padding: 1.5rem; margin-top: 2rem; }
+.fr-calculation { background: #D7E3F0; border-radius: 8px; padding: 1.5rem; margin-top: 2rem; }
 .fr-calculation > p { font-size: .8125rem; line-height: 1.65; }
 .fr-calculation-grid { display: grid; gap: 1.5rem; }
-.fr-calculation-grid dl > div:last-child { font-weight: 650; border-top: 1px solid #8c8272; padding-top: .75rem; margin-top: .25rem; }
+.fr-calculation-grid dl > div:last-child { font-weight: 650; border-top: 1px solid #D7E3F0; padding-top: .75rem; margin-top: .25rem; }
 .fr-concern { font-weight: 600; }
 .fr-review-actions { max-width: 40rem; display: grid; gap: .75rem; margin-top: 2rem; }
 .fr-ack { display: flex; align-items: flex-start; gap: .75rem; min-height: 3rem; padding: .75rem 0; font-size: .875rem; line-height: 1.65; cursor: pointer; }
 .fr-ack input { width: 1.25rem; height: 1.25rem; margin: .125rem 0 0; flex-shrink: 0; accent-color: var(--home-action); }
 .fr-review-actions .fh-caption { margin: 0; }
-.fr-error, .fr-missing { padding: 1rem; background: #f9e2d9; color: #82271c; border-radius: .75rem; font-size: .8125rem; line-height: 1.65; }
+.fr-error, .fr-missing { padding: 1rem; background: #F6F8FB; color: #142033; border-radius: 4px; font-size: .8125rem; line-height: 1.65; }
 .fr-missing { margin-bottom: 1.5rem; }
 .fr-missing ul { padding: 0; margin: .75rem 0 0; list-style: none; }
 .fr-missing a { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3rem; text-decoration: underline; }

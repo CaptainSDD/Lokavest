@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { OnboardingDiagram } from './OnboardingDiagrams';
-import { completeOnboarding, hasCompletedOnboarding, ONBOARDING_STEPS, stepIndex } from './progress';
+import { Logo } from '../site/Logo';
+import { completeOnboarding, ONBOARDING_STEPS, stepIndex } from './progress';
 import './onboarding.css';
 
 const SCREENS = [
@@ -21,11 +22,6 @@ const SCREENS = [
     description: 'Simulasikan arus kas dan waktu balik modal. Pahami risiko dari asumsi yang bisa kamu ubah.',
   },
 ] as const;
-
-export function LokavestEntry() {
-  const [completed] = useState(hasCompletedOnboarding);
-  return completed ? <Navigate to="/login" replace /> : <Onboarding />;
-}
 
 export function Onboarding() {
   const [params, setParams] = useSearchParams();
@@ -65,7 +61,7 @@ export function Onboarding() {
                 <Arrow direction="back" />
               </button>
             )}
-            <span className="onboarding-brand">Lokavest<span aria-hidden="true">.</span></span>
+            <span className="onboarding-brand"><Logo /></span>
           </div>
           <button className="onboarding-skip" type="button" onClick={finish}>Lewati</button>
         </header>

@@ -13,15 +13,15 @@ export const DEFAULT_MAP_ZOOM = 11.7;
 
 /** Distance zones, drawn largest first so the smaller rings sit on top. */
 export const ZONE_RINGS = [
-  { zone: 'C', from: ZONE_LIMITS_METERS.b, to: ZONE_LIMITS_METERS.c, color: '#64748b' },
-  { zone: 'B', from: ZONE_LIMITS_METERS.a, to: ZONE_LIMITS_METERS.b, color: '#0d9488' },
-  { zone: 'A', from: 0, to: ZONE_LIMITS_METERS.a, color: '#0f766e' },
+  { zone: 'C', from: ZONE_LIMITS_METERS.b, to: ZONE_LIMITS_METERS.c, color: '#142033' },
+  { zone: 'B', from: ZONE_LIMITS_METERS.a, to: ZONE_LIMITS_METERS.b, color: '#142033' },
+  { zone: 'A', from: 0, to: ZONE_LIMITS_METERS.a, color: '#142033' },
 ] as const;
 
 export type ZoneRing = (typeof ZONE_RINGS)[number];
 export type ZoneName = ZoneRing['zone'];
 
-export const PICK_COLOR = '#b91c1c';
+export const PICK_COLOR = '#D65C41';
 
 /** Which band the pointer is inside, if any. Drives both the fill and the label. */
 export type ZoneHover = ZoneName | null;

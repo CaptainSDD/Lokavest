@@ -21,18 +21,18 @@ kebutuhan modal, waktu balik modal, dan risiko kas habis.
 
 ### Proposed Solution
 
-Lokavest menggabungkan mesin analisis lokasi yang sudah ada (lima indikator)
-dengan simulator keuangan Monte Carlo. Hasilnya berupa rentang proyeksi kas,
-titik impas, waktu balik modal, dan peluang kas habis. Semua asumsi dapat
-ditelusuri dan diubah pengguna.
+Lokavest menggabungkan mesin analisis lokasi berbasis lima indikator dengan simulator keuangan Monte Carlo. 
+Hasil analisis mencakup rentang proyeksi kas, titik impas, waktu balik modal, peluang kas habis, 
+Return on Investment (ROI), Profit Margin, dan Margin of Safety. 
+Seluruh parameter dan asumsi perhitungan dapat ditelusuri serta disesuaikan oleh pengguna.
 
 ### Success Criteria
 
 KPI teknis:
 
-1. **Kebenaran hitung.** Titik impas, balik modal, dan arus kas deterministik
-   cocok dengan hitungan manual (spreadsheet acuan) dalam toleransi ±1% untuk
-   7 kasus uji, satu per kategori.
+1. **Kebenaran hitung.** Titik impas, balik modal, arus kas deterministik, Return on Investment (ROI), Profit Margin, dan 
+    Margin of Safety sesuai dengan hasil perhitungan manual menggunakan spreadsheet acuan dalam toleransi ±1% untuk 
+    tujuh kasus uji, masing-masing mewakili satu kategori usaha. Untuk
 2. **Responsivitas.** 1.000 run Monte Carlo × 24 bulan selesai dalam ≤ 300 ms di
    browser (Chrome, laptop i5/Ryzen 5). Grafik ikut berubah ≤ 100 ms setelah
    slider dilepas.
@@ -48,6 +48,15 @@ KPI pengguna, diuji dengan 5–10 calon pelaku UMKM:
 6. Skor SUS (System Usability Scale) rata-rata ≥ 70.
 7. ≥ 80% peserta dapat menjelaskan arti "peluang kas habis" dengan kata-kata
    sendiri setelah membaca halaman hasil.
+
+KPI tambahan, untuk dashboard dan akun:
+
+8. **Sinkronisasi.** Rencana yang disimpan di satu perangkat muncul di perangkat
+   lain setelah masuk dan memuat ulang, tanpa rencana hilang atau terhapus yang
+   muncul kembali, diuji pada 5 skenario (baru, edit, hapus, konflik, offline).
+9. **Dashboard.** Halaman `/beranda` dengan 10 rencana tersimulasi selesai dirender
+   dalam ≤ 1,5 detik di laptop i5/Ryzen 5, dan semua kartu menampilkan angka yang
+   sama dengan halaman hasil rencana itu.
 
 ---
 
@@ -71,7 +80,8 @@ makan/cepat saji), `stationery` (fotokopi/percetakan/ATK), `minimarket`, `salon`
 ### Alur pengguna
 
 ```
-Beranda → [1] Identitas usaha (nama + 1 dari 7 kategori)
+Beranda (dashboard ringkasan, US-14)
+        → [1] Identitas usaha (nama + 1 dari 7 kategori)
         → [2] Lokasi: pilih titik di peta Semarang → analisis lokasi (API)
         → [3] Penjualan: rentang pelanggan/hari dari lokasi, bisa ditimpa
         → [4] Biaya: template kategori (investasi awal, HPP, biaya tetap), bisa ditimpa
@@ -172,13 +182,31 @@ fasilitas sekitar so that saya tidak menebak dari nol.*
 
 #### US-10 · Titik impas, balik modal, peluang kas habis [W]
 
-- **Titik impas operasional**: transaksi per hari agar omzet = HPP + biaya tetap
-  + angsuran.
-- **Waktu balik modal**: bulan pertama kas kumulatif ≥ investasi awal, ditampilkan
-  untuk P10/P50/P90. Jika tidak tercapai, tampilkan **"tidak balik modal dalam N
-  bulan"** secara eksplisit, bukan angka kosong.
-- **Peluang kas habis**: % run yang saldo kasnya < 0 di bulan mana pun dalam
-  horizon.
+As a calon wirausaha, I want to mengetahui tingkat pengembalian investasi, profitabilitas, batas aman penjualan, waktu balik modal, dan risiko kehabisan kas so that saya dapat mengevaluasi kelayakan finansial usaha tanpa memerlukan pengetahuan akuntansi.
+
+Acceptance Criteria
+
+- Titik impas (Break-Even Point): jumlah transaksi minimum per hari agar pendapatan mampu menutup HPP, biaya tetap, dan angsuran pinjaman.
+
+- Waktu balik modal (Payback Period): periode yang diperlukan hingga akumulasi arus kas yang relevan mampu mengembalikan investasi awal. Hasil ditampilkan untuk kondisi konservatif, moderat, dan optimistis. Apabila tidak tercapai, sistem menampilkan keterangan "tidak balik modal dalam N bulan".
+
+- Peluang kas habis (Cash Depletion Probability): persentase simulasi yang menghasilkan saldo kas negatif pada periode analisis.
+
+- Return on Investment (ROI): persentase akumulasi laba operasional terhadap total investasi awal selama horizon simulasi 12, 18, atau 24 bulan. Sistem mencantumkan periode pengukuran dan basis perhitungan ROI.
+
+- Profit Margin: persentase laba operasional terhadap total pendapatan pada periode yang dianalisis. Apabila pendapatan bernilai nol, sistem menampilkan keterangan bahwa margin keuntungan tidak dapat dihitung.
+
+- Margin of Safety: persentase selisih antara proyeksi penjualan dan penjualan pada titik impas kas terhadap proyeksi penjualan. Nilai negatif menunjukkan bahwa proyeksi penjualan belum mencapai titik impas. Apabila penjualan bernilai nol atau titik impas tidak dapat dicapai, sistem menampilkan keterangan yang sesuai.
+
+Ketiga indikator tambahan ditampilkan berdasarkan skenario moderat sebagai nilai utama pada halaman hasil.
+
+Seluruh indikator diperbarui ketika pengguna mengubah parameter simulasi melalui slider atau input manual.
+
+Setiap indikator dilengkapi interpretasi dalam bahasa Indonesia sederhana dan definisi teknis melalui tooltip.
+
+Seluruh nilai dihasilkan oleh mesin perhitungan finansial, bukan oleh LLM.
+
+Seluruh hasil bersifat estimatif dan bergantung pada parameter serta asumsi simulasi yang digunakan.
 
 #### US-11 · Sensitivitas dan uji tekanan [W]
 
@@ -187,14 +215,19 @@ fasilitas sekitar so that saya tidak menebak dari nol.*
   berdampingan.
 - Diagram sensitivitas (tornado) menunjukkan variabel mana yang paling menggeser
   waktu balik modal P50 pada perubahan ±20%.
+- Setiap preset uji tekanan menampilkan perubahan ROI, Profit Margin, dan Margin of Safety sebelum dan sesudah perubahan parameter.
+- Sistem memberikan interpretasi mengenai dampak perubahan penjualan, biaya tetap, dan durasi ramp-up 
+  terhadap profitabilitas serta batas aman penjualan.
 
 #### US-12 · Penjelasan LLM dan ringkasan PDF [W]
 
 - Penjelasan dalam bahasa Indonesia sederhana, dibuat dari hasil hitung yang
   sudah final.
-- PDF berisi identitas usaha, lokasi dan skor, asumsi beserta sumbernya, grafik
-  P10/P50/P90, metrik US-10, hasil uji tekanan, penjelasan, dan disclaimer
-  estimatif.
+- PDF berisi identitas usaha, lokasi dan skor, asumsi beserta sumbernya, grafik P10/P50/P90, 
+  seluruh metrik US-10 termasuk ROI, Profit Margin, dan Margin of Safety, hasil uji tekanan, 
+  interpretasi finansial, serta disclaimer estimatif. Penjelasan hasil analisis menggunakan bahasa Indonesia 
+  sederhana yang menjelaskan tingkat pengembalian investasi, persentase keuntungan, dan batas 
+  aman penjualan berdasarkan hasil perhitungan sistem.
 - PDF dibuat di sisi klien, memakai ulang `report-export.ts`, ukuran ≤ 2 MB.
 
 #### US-13 · Bandingkan dua lokasi dari sisi balik modal [T, masuk MVP]
@@ -210,6 +243,54 @@ biaya yang sama so that saya tahu lokasi mana yang lebih cepat balik modal.*
   bulan. Jika selisihnya lebih kecil, sistem menyatakan "setara dalam
   ketidakpastian".
 
+#### US-14 · Dashboard ringkasan rencana [W]
+
+*As a calon wirausaha dengan beberapa ide usaha, I want to melihat semua rencanaku
+dalam satu layar so that saya bisa menilai mana yang paling layak tanpa membuka
+satu per satu.*
+
+- Halaman `/beranda` menampilkan dashboard bila pengguna punya minimal satu
+  rencana; tanpa rencana, tampil ajakan membuat rencana pertama.
+- Empat kartu ringkasan: jumlah rencana (tersimulasi vs draft), rata-rata balik
+  modal skenario moderat, peluang kas habis tertinggi beserta nama rencananya, dan
+  total investasi awal.
+- Grafik arus kas P10/P50/P90 untuk rencana terpilih, dengan tooltip per bulan
+  (konservatif, moderat, optimistis) dan tabel angka per bulan sebagai alternatif
+  teks.
+- Donat rincian investasi awal rencana terpilih, dengan legenda nilai per item dan
+  tautan ke langkah biaya.
+- Dua kartu wawasan dari hasil hitung (bukan dari model bahasa): ringkasan hasil
+  dan satu risiko utama beserta langkah berikutnya.
+- Tabel rencana terbaru: jenis, modal awal, balik modal, peluang kas habis, dan
+  status. Draft menampilkan langkah terakhir yang diselesaikan.
+- Pengguna dapat berganti rencana terpilih tanpa memuat ulang halaman.
+- Semua angka berasal dari simulasi rencana itu sendiri; tidak ada angka contoh.
+  Rencana contoh bawaan tidak ikut dihitung.
+- Layout satu kolom di layar sempit, tanpa gulir horizontal pada halaman.
+
+#### US-15 · Rencana tersimpan di akun [W]
+
+*As a calon wirausaha, I want to rencanaku tersimpan di akunku so that saya bisa
+melanjutkannya dari perangkat lain dan tidak kehilangannya.*
+
+- Pengguna yang sudah masuk: rencana dimuat dari akun, digabung dengan rencana di
+  perangkat, dan setiap simpanan dikirim ke akun di latar belakang.
+- Bila perangkat dan akun berbeda untuk rencana yang sama, salinan dengan
+  `updatedAt` terbaru menang; bila sama, salinan akun menang.
+- Rencana yang dihapus tidak muncul kembali, walau penghapusan ke akun gagal
+  karena jaringan; penghapusan dicoba ulang pada pemuatan berikutnya.
+- Aplikasi tetap berfungsi tanpa akun atau tanpa jaringan dengan penyimpanan
+  perangkat sebagai salinan kerja. Status ditampilkan jelas: "Tersimpan di
+  akunmu", "Menyinkronkan ke akun…", "Belum tersinkron, dicoba lagi nanti", atau
+  "Tersimpan di perangkat ini".
+- Rencana contoh tidak pernah disinkronkan.
+- Batas 50 rencana per akun. Rencana ke-51 ditolak dengan pesan yang jelas.
+- Rencana hanya dapat dibaca dan ditulis oleh pemiliknya lewat API dengan token
+  login yang diverifikasi; aturan Firestore menolak semua akses langsung dari
+  klien.
+- Data yang disimpan divalidasi di server: kunci tak dikenal dibuang dan setiap
+  angka dibatasi rentangnya.
+
 ### Non-Goals (MVP)
 
 - Aplikasi Android/APK dan pengujian pada perangkat.
@@ -218,7 +299,9 @@ biaya yang sama so that saya tahu lokasi mana yang lebih cepat balik modal.*
 - Wilayah di luar Kota Semarang. Contoh Malang/Surabaya dihapus dari UI.
 - Pencatatan transaksi, pembukuan, persediaan, dan operasional usaha (sesuai
   Batasan 1.6.4 proposal).
-- Sinkronisasi rencana ke cloud. Draft tetap di `localStorage`.
+- Sinkronisasi waktu nyata antarperangkat, penyuntingan bersama, dan berbagi
+  rencana antarakun. Sinkronisasi ke akun hanya terjadi saat memuat dan saat
+  menyimpan (US-15).
 - Pajak, depresiasi, dan inflasi.
 - Routing jarak jalan dan data banjir InaRISK (lihat [roadmap.md](roadmap.md)).
 
@@ -264,7 +347,8 @@ apps/web (React 19 + Vite)                     apps/api (NestJS 11)
 ┌──────────────────────────────┐   HTTP   ┌──────────────────────────────┐
 │ Wizard /beranda (6 langkah)  │ ───────► │ /analysis  (sudah ada)       │
 │ Hasil + slider + PDF         │ ◄─────── │ /finance/narrative (baru)    │
-│ Monte Carlo di browser ──┐   │          │ Groq + template cadangan     │
+│ Dashboard ringkasan          │          │ Groq + template cadangan     │
+│ Monte Carlo di browser ──┐   │          │ /plans (baru) → Firestore    │
 └──────────────────────────┼───┘          └──────────────┬───────────────┘
                            ▼                             ▼
               packages/scoring (TypeScript murni, tanpa I/O)
@@ -275,25 +359,45 @@ apps/web (React 19 + Vite)                     apps/api (NestJS 11)
 
 - **Modul baru `packages/scoring/src/finance/`** mengikuti aturan paket: tanpa
   dependensi runtime, tanpa I/O, dan semua konstanta di satu file.
+  - **Financial Metrics**: Modul `metrics` mencakup perhitungan titik impas,
+  balik modal, peluang kas habis, Return on Investment (ROI), Profit Margin,
+  dan Margin of Safety.
+- **ROI**: Persentase akumulasi laba operasional terhadap total investasi awal
+  selama horizon simulasi.
+- **Profit Margin**: Persentase laba operasional terhadap total pendapatan
+  selama horizon simulasi.
+- **Margin of Safety**: Persentase selisih antara proyeksi penjualan dan
+  penjualan pada titik impas kas terhadap proyeksi penjualan pada periode
+  yang sama.
+- Ketiga indikator tambahan dihitung pada setiap run Monte Carlo dan
+  diagregasi menggunakan median (P50).
+- Perhitungan menangani kondisi keuntungan, kerugian, pembagi bernilai nol,
+  dan titik impas yang tidak dapat dicapai. Nilai yang tidak dapat dihitung
+  tidak ditampilkan sebagai 0%.
 - **RNG**: PRNG ber-seed yang ditulis di paket (mis. mulberry32), bukan
   `Math.random`.
 - **Simulasi di browser** supaya slider responsif dan API tidak terbebani. API
   hanya dipakai untuk data lokasi dan narasi.
 - **Penyimpanan rencana**: tipe `Plan` di `apps/web/src/features/home/plans.ts`
-  diperluas dengan `analysis`, `costs`, `capital`, `simulation`, dan `seed`.
-  Validasi saat baca tetap dipertahankan.
+  diperluas dengan `signal`, `costs`, `capital`, `seed`, dan `updatedAt`.
+  Validasi saat baca tetap dipertahankan. `localStorage` adalah salinan kerja;
+  untuk pengguna yang sudah masuk, akun di `users/{uid}/plans/{planId}` adalah
+  salinan jangka panjang. Penggabungan memakai `updatedAt` (US-15).
+- **Dashboard** menghitung ulang simulasi tiap rencana di browser (500 run per
+  rencana) dan tidak menyimpan hasilnya, jadi tidak ada angka usang.
 
 ### Integration Points
 
 | Integrasi | Status | Catatan |
 |---|---|---|
-| `POST /api/v1/analysis` | Ada | Dipanggil dari langkah lokasi wizard; saat ini belum dipanggil |
-| `POST /api/v1/compare-locations` | Ada | Skor dua lokasi untuk US-13; balik modal dihitung di klien |
-| `POST /api/v1/finance/narrative` | Baru | Zod schema, throttling sama dengan `/analysis` |
+| `POST /api/v1/analysis` | Ada | Dipanggil dari langkah lokasi wizard; butuh login |
+| `POST /api/v1/compare-locations` | Ada | Tidak dipakai US-13: skor kedua lokasi sudah tersimpan di rencana, balik modal dihitung di klien |
+| `POST /api/v1/finance/narrative` | Baru | Zod schema, throttling 10 per menit |
+| `GET/PUT/DELETE /api/v1/plans` | Baru | Rencana milik pemanggil (US-15); token diverifikasi, Zod, batas 50 rencana, edit terbaru menang |
 | Geoapify / Overpass / snapshot OSM | Ada | Sumber POI; snapshot menjaga demo saat jaringan gagal |
 | Photon geocoder | Ada | Pencarian alamat di langkah lokasi |
 | Firebase Auth | Ada | Login email/Google; app tetap jalan jika tidak dikonfigurasi |
-| Firestore | Ada | Hanya cache POI dan profil; rencana tidak disimpan di sini (MVP) |
+| Firestore | Ada | Cache POI, profil, dan rencana pengguna (`users/{uid}/plans`); semua lewat Admin SDK, klien ditolak aturan |
 | Hosting | TBD | `architecture.md` menyebut Firebase Hosting + Cloud Run; perlu konfirmasi tim |
 
 ### Security & Privacy
@@ -302,8 +406,9 @@ apps/web (React 19 + Vite)                     apps/api (NestJS 11)
   variabel `VITE_*` yang boleh masuk bundle.
 - Payload ke LLM hanya berisi angka hasil dan kategori usaha: tanpa nama usaha,
   alamat, email, atau UID.
-- Data rencana keuangan tidak dikirim ke server kecuali ringkasan untuk narasi.
-  Rencana tersimpan di `localStorage` per UID.
+- Rencana tersimpan di `localStorage` per UID. Untuk pengguna yang sudah masuk,
+  rencana juga dikirim ke akunnya sendiri (US-15) dan ke LLM hanya berupa
+  ringkasan angka (bagian 3). Rencana tidak dapat dibaca akun lain.
 - Semua input API divalidasi Zod di batas server. Input wizard divalidasi di klien
   (rentang angka, bilangan bulat, batas atas).
 - Setiap halaman hasil dan PDF memuat disclaimer: hasil bersifat estimatif dan
@@ -328,10 +433,10 @@ apps/web (React 19 + Vite)                     apps/api (NestJS 11)
 
 | Fase | Waktu | Isi |
 |---|---|---|
-| **Sprint 1** | 26–27 Nov | `finance/` + test; wizard 7 kategori; langkah biaya, modal, tinjau; hasil Monte Carlo + slider |
+| **Sprint 1** | 26–27 Nov | `finance/` + test; wizard 7 kategori; langkah biaya, modal, tinjau; hasil Monte Carlo + slider; dashboard ringkasan (US-14); rencana tersimpan di akun (US-15) |
 | **Sprint 2** | 27–28 Nov | Integrasi `/analysis` ke wizard (US-1–4); uji tekanan; narasi LLM; PDF keuangan; perbandingan dua lokasi |
 | **Sprint 3 / MVP** | 28–30 Nov | UI/UX, aksesibilitas, uji pengguna, deployment, README, video demo |
-| **v1.1** | Setelah lomba | Risiko lokasi → hari tutup; rekomendasi modal aman (ambang peluang kas habis); cek kesehatan bulanan; sinkronisasi rencana ke Firestore |
+| **v1.1** | Setelah lomba | Risiko lokasi → hari tutup; rekomendasi modal aman (ambang peluang kas habis); cek kesehatan bulanan; berbagi rencana dan sinkronisasi waktu nyata |
 | **v2.0** | TBD | Aplikasi Android (Capacitor); InaRISK; routing jaringan jalan; kalibrasi model dengan data UMKM nyata |
 
 ### Technical Risks
@@ -344,6 +449,8 @@ apps/web (React 19 + Vite)                     apps/api (NestJS 11)
 | Overpass/Geoapify lambat atau gagal saat demo | Langkah lokasi gagal | Snapshot OSM untuk area demo; fallback input manual |
 | Groq gagal, lambat, atau mengarang angka | Penjelasan salah | Validasi angka + template cadangan; timeout 8 detik |
 | Monte Carlo lambat di HP kelas bawah | Slider tersendat | Kurangi run saat slider digeser (mis. 200), lalu jalankan 1.000 run saat dilepas |
+| Dua perangkat mengedit rencana yang sama sebelum sempat sinkron | Edit lama tertimpa | Edit dengan `updatedAt` terbaru menang; server menolak menimpa salinan yang lebih baru; batas 50 rencana |
+| Penyimpanan akun gagal atau Firebase tidak dikonfigurasi | Rencana tidak tersinkron | Salinan kerja tetap di perangkat; status "Belum tersinkron" ditampilkan; dicoba ulang saat dimuat |
 | Nama paket `@framing/*`, ID Android `id.framing.app`, kunci localStorage lama, dan nama repo GitHub masih memakai Framing | Tidak terlihat pengguna, tetapi tidak seragam | Sengaja dipertahankan; ganti hanya bersama migrasi |
 
 ---

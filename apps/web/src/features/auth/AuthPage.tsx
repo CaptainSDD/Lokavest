@@ -170,7 +170,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
     <AuthSheet>
       <section className="lokavest-auth-content">
         <div className="lokavest-auth-mark" aria-hidden="true">
-          <svg width="30" height="30" viewBox="0 0 32 32" fill="none"><path d="M9 25V7h16v5H14v3h9v5h-9v5Z" fill="currentColor" /></svg>
+          <svg width="30" height="30" viewBox="0 0 32 32" fill="none"><path d="M9 7v18h14" stroke="currentColor" strokeWidth="3.4" strokeLinecap="square" /><rect x="15" y="11" width="3" height="3" fill="#E3A13B" /></svg>
         </div>
         <h1>{success ? mode === 'reset' ? 'Cek kotak masukmu.' : 'Akunmu sudah siap.' : mode === 'signup' ? <>Mulai langkah<br />usahamu.</> : mode === 'reset' ? <>Lupa kata sandi?<br />Kita bantu.</> : <>Selamat datang<br />kembali.</>}</h1>
         <p className="lokavest-auth-deck">

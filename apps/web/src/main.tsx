@@ -1,13 +1,15 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { RouteFallback } from './components/RouteFallback';
-import { LokavestEntry, Onboarding } from './features/onboarding/Onboarding';
+import { Onboarding } from './features/onboarding/Onboarding';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
 import './styles.css?landing';
 
 // Keep the first-launch experience independent of the map and auth bundles.
-const LandingPage = lazy(() => import('./features/landing/LandingPage').then((module) => ({ default: module.LandingPage })));
+const SiteLanding = lazy(() => import('./features/site/SiteLanding').then((module) => ({ default: module.SiteLanding })));
 const AppRouteStyles = lazy(() =>
   import('./AppRouteStyles').then((module) => ({ default: module.AppRouteStyles })),
 );
@@ -34,9 +36,9 @@ createRoot(root).render(
       <BrowserRouter>
         <Suspense fallback={<RouteFallback />}>
           <Routes>
-            <Route path="/" element={<LokavestEntry />} />
+            <Route path="/" element={<SiteLanding />} />
             <Route path="/onboarding" element={<Onboarding />} />
-            <Route path="/tentang" element={<LandingPage />} />
+            <Route path="/tentang" element={<Navigate to="/" replace />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
             <Route path="/register" element={<SignupPage />} />

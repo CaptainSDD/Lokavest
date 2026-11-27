@@ -51,9 +51,9 @@ export function LeafletOpportunityMarkers({ cells, onAnalysePoint }: Opportunity
             center={[view.cell.lat, view.cell.lng]}
             radius={view.isBest ? 10 : 8}
             pathOptions={{
-              color: '#ffffff',
+              color: '#FFFFFF',
               weight: view.isBest ? 2.5 : 1.5,
-              fillColor: view.fillColor ?? '#94a3b8',
+              fillColor: view.fillColor ?? '#D7E3F0',
               fillOpacity: view.fillColor === null ? 0.45 : 0.9,
             }}
             interactive={clickable}
@@ -93,9 +93,9 @@ export function GoogleOpportunityMarkers({ cells, onAnalysePoint }: OpportunityM
                   width: size,
                   height: size,
                   borderRadius: '50%',
-                  border: `${view.isBest ? 3 : 2}px solid #ffffff`,
-                  background: view.fillColor ?? '#94a3b8',
-                  boxShadow: '0 1px 4px rgba(15, 23, 42, 0.45)',
+                  border: `${view.isBest ? 3 : 2}px solid #FFFFFF`,
+                  background: view.fillColor ?? '#D7E3F0',
+                  boxShadow: '0 1px 4px rgb(20 32 51 / 0.45)',
                   cursor: clickable ? 'pointer' : 'default',
                 }}
               />

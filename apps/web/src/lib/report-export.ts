@@ -554,7 +554,7 @@ const STYLES = `
   .bar-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
   .bar-label { font-weight: 650; font-size: 9.5pt; }
   .bar-value { font-weight: 700; font-size: 9.5pt; white-space: nowrap; }
-  .bar-track { position: relative; height: 9px; margin-top: 3px; background: #eef2f7; border-radius: 999px; overflow: hidden; }
+  .bar-track { position: relative; height: 9px; margin-top: 3px; background: #F6F8FB; border-radius: 999px; overflow: hidden; }
   .bar-fill { display: block; height: 100%; border-radius: 999px; }
   .bar-note { margin: 2px 0 0; font-size: 8pt; color: ${MUTED}; }
 
@@ -567,9 +567,9 @@ const STYLES = `
   .meter { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; margin: 4px 0 8px; }
   .meter-step { padding: 4px 2px; text-align: center; font-size: 8pt; font-weight: 650; border-radius: 3px; }
 
-  .notice { padding: 8px 10px; background: #fef9c3; border-left: 3px solid #ca8a04; font-size: 9pt; }
+  .notice { padding: 8px 10px; background: #D7E3F0; border-left: 3px solid #E3A13B; font-size: 9pt; }
   .warn-list { margin: 4px 0; }
-  .tag { display: inline-block; margin: 0 2px 2px 0; padding: 1px 7px; background: #f1f5f9; border-radius: 999px; font-size: 8pt; }
+  .tag { display: inline-block; margin: 0 2px 2px 0; padding: 1px 7px; background: #F6F8FB; border-radius: 999px; font-size: 8pt; }
 
   .report-footer { margin-top: 24px; padding-top: 10px; border-top: 1px solid ${INK}; font-size: 8.5pt; color: ${MUTED}; }
   .disclaimer { font-style: italic; }
@@ -601,8 +601,8 @@ ${footer(analysis.dataSource, analysis.modelVersion)}
 /** Shown while the chapters behind their own endpoints are still being collected. */
 export const PREPARING_HTML = `<!doctype html>
 <html lang="id"><head><meta charset="utf-8"><title>Menyiapkan laporan…</title>
-<style>body{margin:0;display:grid;place-items:center;height:100vh;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#14213d}
-p{color:#64748b}h1{font-size:15pt;color:#0f766e;letter-spacing:.08em}</style></head>
+<style>body{margin:0;display:grid;place-items:center;height:100vh;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1B3769}
+p{color:#142033}h1{font-size:15pt;color:#142033;letter-spacing:.08em}</style></head>
 <body><div><h1>Lokavest</h1><p>Menyiapkan laporan lengkap…</p></div></body></html>`;
 
 export function writeReport(target: Window, data: ReportData): void {

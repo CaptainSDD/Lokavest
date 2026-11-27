@@ -8,29 +8,29 @@
 .fc-help > p:last-child { font-size: .75rem; line-height: 1.6; color: var(--home-muted); margin: .5rem 0 0; }
 .fc-help button { width: 100%; }
 .fc-example, .fc-legacy, .fc-help-status { margin: 0; font-size: .8125rem; line-height: 1.6; }
-.fc-example { padding: 1rem; background: #f9e5ae; border-radius: .75rem; }
+.fc-example { padding: 1rem; background: #D7E3F0; border-radius: 4px; }
 .lokavest-home .fc-group { min-width: 0; border: 0; padding: 0; border-radius: 0; margin: 1rem 0 0; gap: 1.25rem; }
 .lokavest-home .fc-group legend { font-size: 1rem; font-weight: 650; padding: 0; }
 .fc-group > p { margin: .5rem 0 0; font-size: .8125rem; line-height: 1.65; color: var(--home-muted); }
-.fc-summary { background: #f5ce6a; border-radius: 1rem; padding: 1.5rem; }
+.fc-summary { background: #D7E3F0; border-radius: 8px; padding: 1.5rem; }
 .fc-summary h2 { font-size: 1rem; line-height: 1.5; font-weight: 650; margin: 0 0 1.5rem; }
 .fc-investment { margin-bottom: 1.5rem; }
 .fc-summary h3 { font-size: .875rem; font-weight: 650; line-height: 1.5; margin: 0 0 .5rem; }
 .fc-investment > p { font-size: 1rem; font-weight: 650; margin: 0 0 .5rem; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .fc-investment > span { font-size: .75rem; line-height: 1.6; display: block; }
-.fc-sales-note { border-block: 1px solid #8c8272; padding-block: 1rem; margin: 0 0 1.5rem; font-size: .75rem; line-height: 1.65; }
+.fc-sales-note { border-block: 1px solid #D7E3F0; padding-block: 1rem; margin: 0 0 1.5rem; font-size: .75rem; line-height: 1.65; }
 .fc-sales-note a { text-decoration: underline; display: inline-flex; align-items: center; min-height: 3rem; }
 .fc-scenario + .fc-scenario { margin-top: 1.5rem; }
 .fc-scenario dl { margin: 0; }
 .fc-scenario dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .5rem; font-size: .8125rem; line-height: 1.65; padding-block: .375rem; }
 .fc-scenario dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.fc-scenario .fc-profit { font-weight: 650; border-top: 1px solid #8c8272; margin-top: .375rem; padding-top: .75rem; }
+.fc-scenario .fc-profit { font-weight: 650; border-top: 1px solid #D7E3F0; margin-top: .375rem; padding-top: .75rem; }
 .fc-empty { font-size: .875rem; line-height: 1.65; }
 .fc-formula { font-size: .8125rem; line-height: 1.65; margin: 1.5rem 0 .75rem; }
 .fc-caveat { font-size: .75rem; line-height: 1.65; margin: 0; }
 .fc-actions { display: grid; gap: .75rem; margin-top: 1.5rem; }
 .fc-actions .fh-caption { margin: 0; }
-.fc-error { background: #f9e2d9; color: #82271c; padding: 1rem; border-radius: .75rem; }
+.fc-error { background: #F6F8FB; color: #142033; padding: 1rem; border-radius: 4px; }
 .fc-error, .fc-saved { font-size: .8125rem; line-height: 1.65; margin: 0; }
 .fc-costs-step + .fh-delete-action { margin-top: 2rem; }
 @media (min-width: 60rem) { .fc-workspace { grid-template-columns: 1.2fr 1fr; gap: 3rem; } }
