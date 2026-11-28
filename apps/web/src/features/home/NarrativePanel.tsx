@@ -15,7 +15,7 @@ type State = { status: 'loading' } | { status: 'ready'; narrative: FinanceNarrat
  * never waits for it: the numbers above are already shown, and when the server
  * or the model fails the same deterministic template is built in the browser.
  */
-export default function NarrativePanel({ plan, input, settings, result, horizon }: { plan: Plan; input: CashInput; settings: StressSettings; result: CashResult; horizon: number }) {
+export default function NarrativePanel({ plan, input, settings, result, horizon, onShown }: { plan: Plan; input: CashInput; settings: StressSettings; result: CashResult; horizon: number; onShown?: (narrative: FinanceNarrative | null) => void }) {
   const idToken = useIdToken();
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<State>({ status: 'loading' });
@@ -25,6 +25,9 @@ export default function NarrativePanel({ plan, input, settings, result, horizon 
     return buildFinanceSummary({ category: plan.category, signal: plan.signal, sales: input.sales, salesChange, result, horizon, stress });
   }, [plan.category, plan.signal, input.sales, input.costs, input.funding, months, salesChange, seed, priceChange, fixedChange, result, horizon]);
   const key = summary === null ? '' : JSON.stringify(summary);
+  // Lets the PDF export use exactly the explanation on screen (null while loading).
+  const hasSummary = summary !== null;
+  useEffect(() => { onShown?.(!hasSummary || state.status === 'loading' ? null : state.narrative); }, [onShown, hasSummary, state]);
 
   useEffect(() => {
     if (summary === null) return;

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import type { FinanceNarrative } from '@framing/scoring';
 import { Link } from 'react-router-dom';
 import type { Plan } from './plans';
 import { isReviewCurrent, reviewSnapshot } from './review';
@@ -8,6 +9,7 @@ import CashChart from './CashChart';
 import MetricCards from './MetricCards';
 import StressPanel from './StressPanel';
 import NarrativePanel from './NarrativePanel';
+import { buildFinanceReportData, writeFinanceReport } from './finance-report';
 import './cash-simulation.css';
 
 const money = (value: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: Math.abs(value) > 0 && Math.abs(value) < 1 ? 4 : 0 }).format(value);
@@ -22,6 +24,8 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
   const [month, setMonth] = useState<number>(previous?.months ?? 24);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
+  const [shownNarrative, setShownNarrative] = useState<FinanceNarrative | null>(null);
+  const [exportError, setExportError] = useState('');
   const ready = isReviewCurrent(plan);
   const seed = previous?.seed ?? CASH_SEED;
   const result = useMemo(() => ready && plan.sales && plan.costs && plan.funding ? simulateCash({ sales: plan.sales, costs: plan.costs, funding: plan.funding }, { months: horizon, salesChange, seed, priceChange, fixedChange }) : null, [ready, plan.sales, plan.costs, plan.funding, horizon, salesChange, seed, priceChange, fixedChange]);
@@ -30,6 +34,16 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
   if (result.issues.length > 0) return <section className="fsim-page"><h1>Simulasi belum bisa dijalankan</h1><p>Perbaiki asumsi berikut agar hasilnya bermakna:</p><ul>{result.issues.map((issue) => <li key={issue}>{issue}</li>)}</ul><Link className="fh-primary" to={`${base}/modal`}>Ubah modal dan pinjaman<Arrow /></Link><Link className="fh-secondary" to={`${base}/biaya`}>Ubah biaya usaha</Link></section>;
   const selected = result.months[Math.min(month, horizon)]!;
   function changed() { setSaved(false); setError(''); }
+  function exportPdf() {
+    // Built synchronously, so the window opens inside the click and is not blocked.
+    const target = window.open('', '_blank');
+    if (target === null) { setExportError('Browser memblokir jendela laporan. Izinkan pop-up untuk situs ini lalu coba lagi.'); return; }
+    target.opener = null;
+    try {
+      writeFinanceReport(target, buildFinanceReportData({ plan, input: { sales: plan.sales!, costs: plan.costs!, funding: plan.funding! }, settings: { months: horizon, salesChange, seed, priceChange, fixedChange }, result: result!, shown: shownNarrative }));
+      setExportError('');
+    } catch { target.close(); setExportError('Laporan gagal disiapkan. Coba lagi.'); }
+  }
   function save() {
     if (!onSave({ ...plan, status: 'simulated', cashSettings: { version: 1, months: horizon, salesChange, seed, snapshot } })) { setError('Pengaturan simulasi belum tersimpan. Izinkan penyimpanan browser lalu coba lagi. Hasil di layar tetap bisa diperiksa.'); return; }
     setSaved(true); setError('');
@@ -58,7 +72,8 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
     <p className="fsim-metrics-intro">Kas diperiksa pada akhir bulan; kekurangan di tengah bulan belum dihitung. Balik modal diukur dari akumulasi arus operasi, bukan dari dana modal atau pinjaman.</p>
     {/* US-11 mounting point: stress presets + tornado. Later result sections go after this line. */}
     <StressPanel input={{ sales: plan.sales!, costs: plan.costs!, funding: plan.funding! }} settings={{ months: horizon, salesChange, seed, priceChange, fixedChange }} result={result} horizon={horizon} />
-    <NarrativePanel plan={plan} input={{ sales: plan.sales!, costs: plan.costs!, funding: plan.funding! }} settings={{ months: horizon, salesChange, seed, priceChange, fixedChange }} result={result} horizon={horizon} />
+    <NarrativePanel plan={plan} input={{ sales: plan.sales!, costs: plan.costs!, funding: plan.funding! }} settings={{ months: horizon, salesChange, seed, priceChange, fixedChange }} result={result} horizon={horizon} onShown={setShownNarrative} />
+    <section className="fsim-export" aria-labelledby="export-heading"><h2 id="export-heading">Laporan PDF</h2><p className="fsim-metrics-intro">Unduh ringkasan keuangan lengkap: metrik, uji tekanan, dan penjelasan. Di jendela cetak, pilih “Simpan sebagai PDF”. Isinya mengikuti skenario slider yang sedang aktif.</p><button className="fh-secondary" type="button" onClick={exportPdf}>Unduh laporan PDF</button>{exportError && <p className="fsim-error" role="alert">{exportError}</p>}</section>
     <details className="fsim-table"><summary>Lihat angka setiap bulan</summary><div className="fsim-table-scroll" tabIndex={0} role="region" aria-label="Tabel saldo kas per bulan"><table><caption>Saldo kas dari {CASH_PATHS.toLocaleString('id-ID')} jalur simulasi</caption><thead><tr><th scope="col">Bulan</th><th scope="col">Konservatif (P10)</th><th scope="col">Moderat (P50)</th><th scope="col">Optimistis (P90)</th></tr></thead><tbody>{result.months.map((item) => <tr key={item.month}><th scope="row">{item.month}</th><td>{money(item.p10)}</td><td>{money(item.p50)}</td><td>{money(item.p90)}</td></tr>)}</tbody></table></div></details>
     <details className="fsim-method"><summary>Asumsi dan batas perhitungan</summary><ul><li>Monte Carlo di browser dengan mesin yang sama seperti di paket perhitungan Lokavest (<code>packages/scoring</code>): {CASH_PATHS.toLocaleString('id-ID')} jalur dengan benih tetap, jadi input yang sama selalu memberi hasil yang sama.</li><li>Tiap jalur menarik satu tingkat pelanggan dari distribusi segitiga pada rentang sepi–ramai (nilai tengah paling sering muncul), satu faktor harga (normal, simpangan 5%), lalu derau bulanan 8%. Tingkat penjualan ditarik sekali per jalur agar ketidakpastian tidak hilang karena dirata-rata antarbulan.</li><li>Ramp-up: {plan.sales?.rampMonths ? `penjualan mulai dari 40% lalu naik merata sampai normal dalam ${plan.sales.rampMonths} bulan, dari analisis lokasi` : 'tidak ada, karena rentang pelanggan tidak berasal dari analisis lokasi'}. Uji perubahan pelanggan mengalikan rentang tersebut; uji harga dan biaya tetap mengubah harga jual dan total biaya tetap (HPP per transaksi tetap).</li><li>Kas awal = modal sendiri + pinjaman − peralatan − renovasi − deposit. Deposit tidak dikembalikan selama horizon ini.</li><li>Setiap bulan: kas ditambah omzet × (1 − HPP ÷ harga), lalu dikurangi biaya tetap dan cicilan. Cicilan anuitas berhenti sesuai tenor; bunga 0% didukung. Semua transaksi diasumsikan langsung tunai dan HPP langsung dibayar.</li><li>Belum ada tren, musim, risiko hari tutup, pajak, penyusutan, tambahan modal, atau penjualan aset. Jalur diteruskan meski kas negatif untuk memperlihatkan kebutuhan dana, bukan berarti usaha bisa beroperasi tanpa dana.</li><li>Balik modal adalah saat akumulasi arus operasi pertama kali menutup investasi awal, bukan jaminan akan tetap tertutup pada bulan berikutnya. Peluang kas habis dan balik modal berbeda ukuran.</li><li>Hasil belum menjadi rekomendasi modal aman, penilaian kredit, atau pengganti pemeriksaan asumsi usaha.</li></ul></details>
     <div className="fsim-actions">{error && <p className="fsim-error" role="alert">{error}</p>}{saved && <p role="status">Simulasi tersimpan. Rencana ini sekarang berstatus “Sudah disimulasikan”.</p>}<button className="fh-primary" type="button" onClick={save}>Simpan pengaturan simulasi<Arrow /></button><Link className="fh-secondary" to={`${base}/tinjau`}>Ubah asumsi rencana</Link><Link className="fsim-home" to="/beranda">Kembali ke Beranda</Link><p className="fh-caption">Yang disimpan adalah horizon dan skenario. Hasil dihitung ulang secara konsisten saat dibuka. Jika asumsi diubah, status kembali menjadi draft sampai simulasi disimpan lagi.</p></div>

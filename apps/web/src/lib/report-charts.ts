@@ -191,3 +191,63 @@ export function scaleMeter(steps: readonly string[], activeIndex: number, tone: 
     .join('');
   return `<div class="meter">${cells}</div>`;
 }
+
+export interface RangeMonth {
+  month: number;
+  p10: number;
+  p50: number;
+  p90: number;
+}
+
+const compactRupiah = (value: number) =>
+  new Intl.NumberFormat('id-ID', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
+
+/**
+ * Cash balance over time: the P10–P90 band with the P50 line, in rupiah.
+ * Hand-built SVG like the other figures here. The zero line is always drawn so a
+ * negative balance is visible as such.
+ */
+export function cashRangeChart(months: readonly RangeMonth[]): string {
+  if (months.length < 2) return '<p class="muted">Tidak tersedia.</p>';
+  const width = 640;
+  const height = 260;
+  const left = 64;
+  const right = width - 14;
+  const top = 14;
+  const bottom = height - 30;
+  const min = Math.min(0, ...months.map((m) => m.p10));
+  const max = Math.max(0, ...months.map((m) => m.p90));
+  const span = max - min || 1;
+  const low = min < 0 ? min - span * 0.06 : 0;
+  const high = max + span * 0.06;
+  const x = (i: number) => left + (i / (months.length - 1)) * (right - left);
+  const y = (v: number) => bottom - ((v - low) / (high - low)) * (bottom - top);
+  const line = (key: 'p10' | 'p50' | 'p90') =>
+    months.map((m, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(m[key]).toFixed(1)}`).join(' ');
+  const band = `${line('p90')} ${[...months]
+    .reverse()
+    .map((m, i) => `L${x(months.length - 1 - i).toFixed(1)},${y(m.p10).toFixed(1)}`)
+    .join(' ')} Z`;
+  const ticks = [min, (min + max) / 2, max].filter((v, i, all) => all.indexOf(v) === i);
+  const grid = ticks
+    .map(
+      (v) =>
+        `<line x1="${left}" x2="${right}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="${RULE}" stroke-width="1" />
+         <text x="${left - 8}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="${MUTED}">${escapeHtml(compactRupiah(v))}</text>`,
+    )
+    .join('');
+  const last = months.length - 1;
+  const xLabels = [0, Math.round(last / 2), last]
+    .map((i) => `<text x="${x(i).toFixed(1)}" y="${height - 10}" text-anchor="middle" font-size="9" fill="${MUTED}">B${months[i]!.month}</text>`)
+    .join('');
+  return `<svg class="cash-range" viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="Rentang saldo kas ${last} bulan: konservatif P10, moderat P50, optimistis P90">
+    ${grid}
+    <path d="${band}" fill="${BRAND}" fill-opacity="0.10" />
+    <line x1="${left}" x2="${right}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" stroke="${INK}" stroke-width="1" stroke-dasharray="3 3" />
+    <path d="${line('p10')}" fill="none" stroke="#D65C41" stroke-width="1.6" stroke-dasharray="5 3" />
+    <path d="${line('p90')}" fill="none" stroke="#1F8A70" stroke-width="1.6" stroke-dasharray="2 3" />
+    <path d="${line('p50')}" fill="none" stroke="${BRAND}" stroke-width="2.4" />
+    ${xLabels}
+  </svg>
+  <div class="stack-keys"><span class="key"><i style="background:#D65C41"></i>Konservatif (P10)</span><span class="key"><i style="background:${BRAND}"></i>Moderat (P50)</span><span class="key"><i style="background:#1F8A70"></i>Optimistis (P90)</span><span class="key">Garis putus-putus hitam = kas nol</span></div>`;
+}

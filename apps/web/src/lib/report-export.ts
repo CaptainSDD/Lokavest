@@ -498,7 +498,7 @@ function footer(dataSource: DataSource, modelVersion: string): string {
 
 /* ── Document ──────────────────────────────────────────────────────────── */
 
-const STYLES = `
+export const STYLES = `
   @page { size: A4; margin: 14mm; }
   /* Charts are the point of this document, and browsers drop background colours
      when printing unless told otherwise. */

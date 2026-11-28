@@ -62,3 +62,4 @@
 .fsim-sliders { display: grid; gap: 1rem; grid-template-columns: 1fr; }
 .fsim-controls .fsim-sliders { grid-column: 1 / -1; }
 @media (min-width: 48rem) { .fsim-sliders { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.fsim-export { max-width: 40rem; display: grid; gap: .75rem; margin-top: 2rem; }
