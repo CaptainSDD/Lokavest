@@ -1,5 +1,4 @@
 import { useEffect, useRef, type MutableRefObject } from 'react';
-import { ICONS, type IconName } from './icons';
 import { useCanvasLoop } from './motion';
 
 type Pointer = { x: number; y: number; active: boolean };
@@ -18,24 +17,16 @@ function usePointer(canvas: React.RefObject<HTMLCanvasElement | null>): MutableR
   return pointer;
 }
 
-const FIELD_ICONS: IconName[] = ['store', 'coin', 'pin', 'minimarket', 'calendar', 'chart', 'person', 'wallet', 'receipt', 'laundry', 'beverages', 'food', 'stationery', 'salon', 'pharmacy'];
-const CELL = 92, ICON = 26, DOT = 23, REACH = 170;
-
-/** Deterministic 0–1 noise per cell, so the pattern is the same on every visit. */
-const hash = (a: number, b: number) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
-
-type FieldIcon = { x: number; y: number; path: Path2D };
+const DOT = 23, REACH = 170;
 
 /**
- * "Planning paper": a dot grid with small line icons of things a business plan weighs
- * (shop, money, location, customers, calendar). Painted once into a cached bitmap; icons
- * near the pointer are redrawn brighter and slightly larger. Nothing redraws while idle.
+ * "Planning paper": a quiet dot grid. Painted once into a cached bitmap; dots near the pointer
+ * are redrawn brighter and larger (the nearest in amber). Nothing redraws while idle.
  */
 export function BlueprintField() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const pointer = usePointer(canvas);
-  const base = useRef<{ img: HTMLCanvasElement; key: string; icons: FieldIcon[] } | null>(null);
-  const paths = useRef<Map<IconName, Path2D> | null>(null);
+  const base = useRef<{ img: HTMLCanvasElement; key: string } | null>(null);
   const painted = useRef('');
   useCanvasLoop(canvas, (ctx, w, h) => {
     const dpr = ctx.canvas.width / Math.max(1, w);
@@ -44,49 +35,32 @@ export function BlueprintField() {
     const key = `${size}|${p.active ? `${Math.round(p.x / 4)},${Math.round(p.y / 4)}` : 'off'}`;
     if (key === painted.current) return;
     painted.current = key;
-    if (!paths.current) paths.current = new Map(FIELD_ICONS.map((n) => [n, new Path2D(ICONS[n])]));
     if (!base.current || base.current.key !== size) {
       const img = document.createElement('canvas');
       img.width = ctx.canvas.width; img.height = ctx.canvas.height;
       const g = img.getContext('2d')!;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g.fillStyle = 'rgba(246,248,251,.09)';
+      g.fillStyle = 'rgba(246,248,251,.1)';
       for (let y = DOT / 2; y < h; y += DOT) for (let x = DOT / 2; x < w; x += DOT) g.fillRect(x - 0.6, y - 0.6, 1.2, 1.2);
-      const icons: FieldIcon[] = [];
-      const rows = Math.ceil(h / CELL) + 1, cols = Math.ceil(w / CELL) + 1;
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-        if (hash(r, c) > 0.42) continue;
-        const name = FIELD_ICONS[Math.floor(hash(c + 9, r + 3) * FIELD_ICONS.length)]!;
-        const x = c * CELL + (r % 2 ? CELL / 2 : 0) + (hash(r + 1, c) - 0.5) * 18;
-        const y = r * CELL + (hash(r, c + 1) - 0.5) * 18;
-        icons.push({ x, y, path: paths.current.get(name)! });
-      }
-      g.strokeStyle = 'rgba(215,227,240,.13)';
-      g.lineCap = 'round'; g.lineJoin = 'round';
-      for (const icon of icons) drawIcon(g, icon, 1, dpr);
-      base.current = { img, key: size, icons };
+      base.current = { img, key: size };
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     ctx.drawImage(base.current.img, 0, 0);
     if (!p.active) return;
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    for (const icon of base.current.icons) {
-      const d = Math.hypot(p.x - icon.x, p.y - icon.y);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const c0 = Math.max(0, Math.floor((p.x - REACH) / DOT)), c1 = Math.ceil((p.x + REACH) / DOT);
+    const r0 = Math.max(0, Math.floor((p.y - REACH) / DOT)), r1 = Math.ceil((p.y + REACH) / DOT);
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+      const x = DOT / 2 + c * DOT, y = DOT / 2 + r * DOT;
+      const d = Math.hypot(p.x - x, p.y - y);
       if (d >= REACH) continue;
-      const near = 1 - d / REACH;
-      ctx.strokeStyle = near > 0.72 ? '#E3A13B' : `rgba(215,227,240,${(0.15 + near * 0.6).toFixed(2)})`;
-      drawIcon(ctx, icon, 1 + near * 0.3, dpr);
+      const near = 1 - d / REACH, size2 = 1.2 + near * 2.4;
+      ctx.fillStyle = near > 0.75 ? '#E3A13B' : `rgba(215,227,240,${(0.15 + near * 0.6).toFixed(2)})`;
+      ctx.fillRect(x - size2 / 2, y - size2 / 2, size2, size2);
     }
   });
   return <canvas ref={canvas} className="lv-canvas" aria-hidden="true" />;
-}
-
-function drawIcon(g: CanvasRenderingContext2D, icon: FieldIcon, scale: number, dpr: number) {
-  const k = (ICON / 24) * scale;
-  g.setTransform(dpr * k, 0, 0, dpr * k, dpr * (icon.x - 12 * k), dpr * (icon.y - 12 * k));
-  g.lineWidth = 1.5;
-  g.stroke(icon.path);
 }
 
 type Burst = { x: number; y: number; t0: number };

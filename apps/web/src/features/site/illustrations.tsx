@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { Icon, type IconName } from './icons';
+import { Icon } from './icons';
 
 /**
  * Small mock-UI illustrations (highseat pattern): each one shows what a step or a term
@@ -10,61 +10,8 @@ import { Icon, type IconName } from './icons';
 
 const v = (vars: Record<string, string | number>) => vars as CSSProperties;
 
-const CATEGORIES: [IconName, string][] = [
-  ['laundry', 'Laundry'], ['beverages', 'Kopi'], ['food', 'Warung'], ['stationery', 'Fotokopi'],
-  ['minimarket', 'Minimarket'], ['salon', 'Salon'], ['pharmacy', 'Apotek'],
-];
-
 function Chip({ children, tone = 'light', className = '' }: { children: React.ReactNode; tone?: 'light' | 'warm'; className?: string }) {
   return <span className={`lv-float-chip is-${tone} ${className}`}>{children}</span>;
-}
-
-export function MockCategories() {
-  return <div className="lv-mock-cats">
-    {CATEGORIES.map(([icon, label], i) => <span key={icon} className={`lv-mock-cat ${i === 0 ? 'is-picked' : ''}`} style={v({ '--i': i })}><Icon name={icon} size={14} />{label}</span>)}
-  </div>;
-}
-
-export function MockMap() {
-  return <div className="lv-mock-map">
-    <svg viewBox="0 0 240 120" aria-hidden="true">
-      <path d="M0 70 L240 52 M0 20 L240 100 M60 0 L90 120 M170 0 L150 120 M0 104 L120 86" className="lv-mm-road is-major" />
-      <path d="M30 0 L40 120 M120 0 L126 120 M200 0 L214 120 M0 40 L240 30 M0 88 L240 80" className="lv-mm-road" />
-    </svg>
-    <span className="lv-mock-pin"><Icon name="pin" size={26} /></span>
-  </div>;
-}
-
-export function MockCustomers() {
-  return <div className="lv-mock-range">
-    <div className="lv-mr-people">{Array.from({ length: 10 }, (_, i) => <Icon key={i} name="person" size={16} className={i >= 3 && i < 7 ? 'is-on' : ''} />)}</div>
-    <div className="lv-mr-track"><span className="lv-mr-band" /><i style={v({ '--at': '30%' })} /><i style={v({ '--at': '70%' })} /></div>
-    <div className="lv-mr-scale"><span>0</span><span>SEPI</span><span>RAMAI</span><span>40</span></div>
-  </div>;
-}
-
-export function MockCosts() {
-  const rows: [string, string][] = [['Mesin cuci', 'Rp18 jt'], ['Sewa / bulan', 'Rp1,5 jt'], ['Listrik / bulan', 'Rp600 rb']];
-  return <div className="lv-mock-costs">
-    {rows.map(([k, val], i) => <div key={k} className="lv-mc-row" style={v({ '--i': i })}><span>{k}</span><span className="lv-dots" aria-hidden="true" /><b>{val}</b></div>)}
-  </div>;
-}
-
-export function MockFunding() {
-  return <div className="lv-mock-fund">
-    <div className="lv-mf-bar"><span className="lv-mf-own" /><span className="lv-mf-loan" /></div>
-    <div className="lv-mf-legend"><span><i className="is-own" />Uang sendiri 70%</span><span><i className="is-loan" />Pinjaman 30%</span></div>
-  </div>;
-}
-
-export function MockFan() {
-  return <div className="lv-mock-fan">
-    <svg viewBox="0 0 240 110" aria-hidden="true">
-      <path d="M10 70 C 70 60, 140 30, 230 12 L230 92 C 140 92, 70 84, 10 70 Z" className="lv-mfan-band" />
-      <path d="M10 70 C 70 70, 140 52, 230 46" className="lv-mfan-mid lv-draw" pathLength={1} />
-      <path d="M0 74 H240" className="lv-mfan-zero" />
-    </svg>
-  </div>;
 }
 
 /* ——— Istilah ——— */

@@ -148,11 +148,19 @@ Kotak bergaris putus-putus dengan baris mono `LABEL ........ NILAI`. Baris menya
 satu saat di-scroll (latar `--lv-text`, teks terang), meniru struk contentarchitecture.
 
 ### Kertas rencana (latar "Cara kerja")
-Kanvas `BlueprintField`: kisi titik seperti kertas denah plus ikon garis kecil bertema usaha
-(toko, koin, pin, keranjang, kalender, grafik, orang, dompet, dan tujuh ikon kategori) dengan
-alfa rendah. Ikon di dekat kursor menyala dan membesar sedikit; yang paling dekat berwarna
-`--lv-warning`. Bitmap dasar di-cache, tidak ada gambar ulang saat kursor diam. Ikon berasal dari
-`icons.tsx` (string path 24×24 yang sama untuk SVG dan `Path2D`).
+Kanvas `BlueprintField`: kisi titik tenang seperti kertas denah, tanpa ikon atau elemen melayang.
+Titik di dekat kursor menyala dan membesar; yang paling dekat berwarna `--lv-warning`. Bitmap
+dasar di-cache, tidak ada gambar ulang saat kursor diam.
+
+### Cara kerja: satu jalan, enam perhentian
+Bukan grid kartu. Satu jalan (badan jalan `--lv-soft` 10%, marka putus-putus) menurun zig-zag di
+tengah; jalur `--lv-warning` tergambar mengikuti scroll dan titik oranye "rencanamu" berjalan di
+atasnya (posisi dari `getPointAtLength`, ditulis langsung ke DOM). Perhentian menyala saat titik
+sampai: gambar dari 38% ke penuh, aksen berubah dari biru muda ke oranye, nomor terisi. Satu cerita
+dengan angka contoh simulator: toko laundry, potongan peta dengan bundaran Simpang Lima, orang
+berjalan ke toko (12–28/hari), nota biaya awal (Rp25 jt), tumpukan tabungan vs pinjaman, grafik
+dengan bendera balik modal bulan 9. Gambar adalah SVG buatan sendiri dengan satu sistem garis
+(`HowRoad.tsx`). Di layar < 56rem jalan lurus di kiri, gambar di atas teks.
 
 ### Pola highseat (Cara kerja, Istilah, footer)
 - **Badge pill**: `.lv-pill`, mono huruf besar, sudut penuh.

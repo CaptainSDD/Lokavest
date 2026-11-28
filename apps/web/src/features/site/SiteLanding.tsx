@@ -5,7 +5,8 @@ import '@fontsource-variable/geist-mono';
 import { BlueprintField } from './canvases';
 import { HeroMap, type MapState } from './HeroMap';
 import { Icon, type IconName } from './icons';
-import { MockCategories, MockCosts, MockCustomers, MockFan, MockFunding, MockMap, VizBreakEven, VizCashOut, VizFan, VizPayback } from './illustrations';
+import { HowRoad } from './HowRoad';
+import { VizBreakEven, VizCashOut, VizFan, VizPayback } from './illustrations';
 import { CountUp, Odometer, Reveal, Shuffle, usePrefersReducedMotion } from './motion';
 import { PixelSim } from './PixelSim';
 import { Arrow, SiteFooter, SiteHeader, type NavItem } from './SiteChrome';
@@ -229,24 +230,12 @@ function Problem({ pinned = false, lit: litExternal = -1 }: { pinned?: boolean; 
   </section>;
 }
 
-const STEPS: { icon: IconName; title: string; line: string; Mock: () => React.ReactElement }[] = [
-  { icon: 'store', title: 'Pilih jenis usaha', line: 'Tujuh jenis, dari laundry sampai apotek.', Mock: MockCategories },
-  { icon: 'pin', title: 'Tandai lokasinya', line: 'Klik titik calon tokomu di peta Semarang.', Mock: MockMap },
-  { icon: 'person', title: 'Perkirakan pembeli', line: 'Rentang pembeli per hari, dari lokasimu.', Mock: MockCustomers },
-  { icon: 'receipt', title: 'Catat biaya', line: 'Belum tahu angkanya? Mulai dari contoh.', Mock: MockCosts },
-  { icon: 'wallet', title: 'Atur modal', line: 'Uang sendiri, pinjaman, dan cicilannya.', Mock: MockFunding },
-  { icon: 'chart', title: 'Lihat masa depan kas', line: 'Kapan balik modal, seberapa aman kasmu.', Mock: MockFan },
-];
-
 function HowItWorks() {
   return <section id="cara-kerja" className="lv-section lv-dark lv-how" aria-labelledby="cara-kerja-title">
     <BlueprintField />
     <div className="lv-container lv-how-inner">
       <Reveal className="lv-hs-head is-centered"><span className="lv-pill is-on-dark">Cara kerja</span><h2 id="cara-kerja-title">Dari ide jadi rencana.<br /><span className="lv-dim">Enam langkah, tanpa rumus.</span></h2></Reveal>
-      <ol className="lv-how-grid">{STEPS.map(({ icon, title, line, Mock }, i) => <Reveal as="li" key={title} delay={(i % 3) * 80} className="lv-how-card">
-        <div className="lv-mock" aria-hidden="true"><Mock /></div>
-        <div className="lv-feature-row"><span className="lv-icon-box"><Icon name={icon} /></span><div><h3><span className="lv-step-n">{i + 1}</span>{title}</h3><p>{line}</p></div></div>
-      </Reveal>)}</ol>
+      <HowRoad />
     </div>
   </section>;
 }
