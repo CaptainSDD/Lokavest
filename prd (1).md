@@ -87,7 +87,7 @@ Beranda (dashboard ringkasan, US-14)
         → [4] Biaya: template kategori (investasi awal, HPP, biaya tetap), bisa ditimpa
         → [5] Modal: modal sendiri, pinjaman, bunga, tenor
         → [6] Tinjau asumsi → Jalankan simulasi
-        → Hasil: grafik P10/P50/P90 + slider, metrik, uji tekanan, penjelasan LLM
+        → Hasil: grafik P10/P50/P90 + slider, metrik, uji tekanan, penjelasan hasil dan urutan saran AI
         → Unduh PDF  /  Bandingkan dengan lokasi lain
 ```
 
@@ -219,10 +219,11 @@ Seluruh hasil bersifat estimatif dan bergantung pada parameter serta asumsi simu
 - Sistem memberikan interpretasi mengenai dampak perubahan penjualan, biaya tetap, dan durasi ramp-up 
   terhadap profitabilitas serta batas aman penjualan.
 
-#### US-12 · Penjelasan LLM dan ringkasan PDF [W]
+#### US-12 · Penjelasan hasil, saran AI, dan ringkasan PDF [W]
 
-- Penjelasan dalam bahasa Indonesia sederhana, dibuat dari hasil hitung yang
-  sudah final.
+- Server menyusun penjelasan dalam bahasa Indonesia sederhana dari hasil hitung
+  final. AI mengurutkan risiko dan langkah berikutnya yang telah disusun server.
+  Penjelasan tetap tersedia dengan urutan bawaan ketika AI tidak tersedia.
 - PDF berisi identitas usaha, lokasi dan skor, asumsi beserta sumbernya, grafik P10/P50/P90, 
   seluruh metrik US-10 termasuk ROI, Profit Margin, dan Margin of Safety, hasil uji tekanan, 
   interpretasi finansial, serta disclaimer estimatif. Penjelasan hasil analisis menggunakan bahasa Indonesia 
@@ -313,28 +314,28 @@ melanjutkannya dari perangkat lain dan tidak kehilangannya.*
 
 | Kebutuhan | Pemakaian |
 |---|---|
-| Groq API, `llama-3.1-8b-instant` (sudah ada) | Penjelasan hasil keuangan; dipanggil dari `apps/api`, kunci hanya di server |
-| Template deterministik | Cadangan saat Groq tidak dikonfigurasi, lambat (> `GROQ_TIMEOUT_MS`), atau keluarannya tidak valid |
-| Endpoint baru `POST /api/v1/finance/narrative` | Menerima ringkasan hasil simulasi (angka saja, tanpa identitas pengguna) dan mengembalikan `{ headline, summary, risks, nextSteps }` |
+| Groq API, `llama-3.1-8b-instant` | Mengurutkan risiko dan langkah berikutnya. Panggilan dan kunci berada di server. |
+| Template deterministik | Menyusun judul, ringkasan, risiko, dan saran dari hasil hitung. Urutan bawaan dipakai ketika Groq tidak tersedia atau keluarannya tidak valid. |
+| `POST /api/v1/finance/narrative` | Menerima angka hasil dan ID kategori serta preset yang dikenali. Mengembalikan `{ headline, summary, risks, nextSteps, generatedBy }`. |
 
-Aturan: **LLM hanya menjelaskan.** LLM tidak boleh menghitung, mengubah, atau
-menambah angka. Semua angka berasal dari mesin deterministik dan simulasi.
+Model mengembalikan dua daftar indeks. Server memilih kalimat berdasarkan
+indeks tersebut. Isi kalimat, tanda, satuan, dan nilai selalu berasal dari
+hasil simulasi dan template deterministik.
 
 ### Evaluation Strategy
 
-1. **Validasi angka otomatis.** Validasi ini belum ada di `narrative.service.ts`
-   saat ini dan wajib ditambahkan. Ekstrak setiap angka dari keluaran LLM. Jika
-   ada angka yang tidak ada di input (setelah normalisasi format Rp/%/bulan),
-   tolak keluaran dan pakai template.
+1. **Validasi urutan dan isi.** Setiap daftar harus memuat semua indeks yang sah
+   tepat sekali. Jika bentuk, panjang, atau indeks tidak valid, pakai urutan
+   bawaan. Pastikan judul, ringkasan, dan setiap kalimat tetap identik setelah
+   pengurutan sehingga angka, tanda, satuan, dan skenario terjaga.
 2. **Golden set.** 20 kasus (7 kategori × kondisi sehat/berisiko/tidak balik
    modal). Kriteria lulus:
-   - 100% lolos validasi angka, atau jatuh ke template;
+   - 100% menjaga angka dan makna hasil hitung, termasuk ketika memakai urutan bawaan;
    - ≥ 90% menyebut status balik modal dengan benar, termasuk "tidak balik modal";
    - 0 kasus berisi janji keuntungan ("pasti untung", "dijamin").
 3. **Keterbacaan.** Rata-rata kalimat ≤ 20 kata dan tidak ada istilah P10/P50/P90
    tanpa penjelasan. Diperiksa manual pada golden set.
-4. **Latensi.** p95 ≤ 8 detik. Lewat dari itu, template dipakai dan UI tidak
-   menunggu lebih lama.
+4. **Latensi.** Target p95 Groq ≤ 8 detik. UI menampilkan urutan bawaan sejak awal. Server memakai urutan itu ketika permintaan melebihi timeout.
 
 ---
 
@@ -383,8 +384,8 @@ apps/web (React 19 + Vite)                     apps/api (NestJS 11)
   Validasi saat baca tetap dipertahankan. `localStorage` adalah salinan kerja;
   untuk pengguna yang sudah masuk, akun di `users/{uid}/plans/{planId}` adalah
   salinan jangka panjang. Penggabungan memakai `updatedAt` (US-15).
-- **Dashboard** menghitung ulang simulasi tiap rencana di browser (500 run per
-  rencana) dan tidak menyimpan hasilnya, jadi tidak ada angka usang.
+- **Dashboard** menghitung ulang simulasi di browser dengan seed dan jumlah run
+  yang sama dengan halaman hasil. Angka dihitung dari pengaturan rencana yang tersimpan.
 
 ### Integration Points
 
@@ -404,11 +405,11 @@ apps/web (React 19 + Vite)                     apps/api (NestJS 11)
 
 - Kunci Groq, Geoapify, Google Places, dan Firebase Admin hanya di server. Hanya
   variabel `VITE_*` yang boleh masuk bundle.
-- Payload ke LLM hanya berisi angka hasil dan kategori usaha: tanpa nama usaha,
-  alamat, email, atau UID.
+- Payload ke LLM berisi ringkasan angka, label kategori dan preset yang baku,
+  serta saran deterministik. Nama usaha, alamat, email, dan UID dikecualikan.
 - Rencana tersimpan di `localStorage` per UID. Untuk pengguna yang sudah masuk,
-  rencana juga dikirim ke akunnya sendiri (US-15) dan ke LLM hanya berupa
-  ringkasan angka (bagian 3). Rencana tidak dapat dibaca akun lain.
+  rencana juga dikirim ke akunnya sendiri (US-15). Akses rencana dibatasi pada
+  akun pemilik.
 - Semua input API divalidasi Zod di batas server. Input wizard divalidasi di klien
   (rentang angka, bilangan bulat, batas atas).
 - Setiap halaman hasil dan PDF memuat disclaimer: hasil bersifat estimatif dan
@@ -447,7 +448,7 @@ apps/web (React 19 + Vite)                     apps/api (NestJS 11)
 | Template biaya tanpa sumber yang memadai | Kredibilitas di mata juri | Wajib sumber atau label "contoh" (US-5); kumpulkan sumber sebelum Sprint 2 |
 | Waktu 4 hari | Fitur terpotong | MoSCoW: US-13 dipotong pertama jika Sprint 2 molor |
 | Overpass/Geoapify lambat atau gagal saat demo | Langkah lokasi gagal | Snapshot OSM untuk area demo; fallback input manual |
-| Groq gagal, lambat, atau mengarang angka | Penjelasan salah | Validasi angka + template cadangan; timeout 8 detik |
+| Groq gagal, lambat, atau mengirim urutan yang tidak valid | Prioritas saran tidak tersedia | Validasi indeks dan urutan bawaan; timeout 8 detik |
 | Monte Carlo lambat di HP kelas bawah | Slider tersendat | Kurangi run saat slider digeser (mis. 200), lalu jalankan 1.000 run saat dilepas |
 | Dua perangkat mengedit rencana yang sama sebelum sempat sinkron | Edit lama tertimpa | Edit dengan `updatedAt` terbaru menang; server menolak menimpa salinan yang lebih baru; batas 50 rencana |
 | Penyimpanan akun gagal atau Firebase tidak dikonfigurasi | Rencana tidak tersinkron | Salinan kerja tetap di perangkat; status "Belum tersinkron" ditampilkan; dicoba ulang saat dimuat |

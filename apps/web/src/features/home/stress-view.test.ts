@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { runSimulation } from '@framing/scoring';
 import { toFinanceInput, simulateCash, type CashInput } from './cash-engine';
-import { buildStress, paybackChange, ratioChange, readStress, type StressMetrics } from './stress-view';
+import { buildStress, paybackChange, ratioChange, readStress, stressMetricRows, type StressMetrics } from './stress-view';
 
 const input: CashInput = { sales: { price: 20000, customersLow: 10, customersHigh: 14, days: 25, source: 'manual' }, costs: { equipment: 1000000, renovation: 0, deposit: 0, hpp: 5000, rent: 1500000, wages: 0, utilities: 0, internet: 0, other: 0, source: 'manual' }, funding: { ownCapital: 3000000, usesLoan: false } };
 import type { CashScenario, CashSettings } from './cash-engine';
@@ -47,8 +47,17 @@ it('formats changes and never turns an unavailable metric into 0', () => {
 });
 
 it('reads each preset in plain Indonesian', () => {
-  const m = (o: Partial<StressMetrics>): StressMetrics => ({ payback: 6, cashOut: 0.05, roi: 0.5, profitMargin: 0.2, marginOfSafety: 0.3, ...o });
+  const m = (o: Partial<StressMetrics>): StressMetrics => ({ breakEven: 4, payback: 6, cashOut: 0.05, roi: 0.5, profitMargin: 0.2, marginOfSafety: 0.3, ...o });
   expect(readStress('sales-30', m({}), m({ marginOfSafety: -0.1, cashOut: 0.5 }), 12)).toContain('di bawah titik impas');
   expect(readStress('fixed-20', m({}), m({ profitMargin: -0.1 }), 12)).toContain('merugi');
   expect(readStress('ramp-3', m({}), m({ payback: null }), 12)).toContain('belum kembali dalam 12 bulan');
+});
+
+it('shows the impact of costs on the minimum daily transactions and keeps unavailable thresholds explicit', () => {
+  const [sales, fixed, ramp] = run().scenarios;
+  expect(stressMetricRows(sales!, 12)[0]).toEqual({ label: 'Titik impas', value: '4 transaksi/hari \u2192 4 transaksi/hari' });
+  expect(stressMetricRows(fixed!, 12)[0]?.value).toBe('4 transaksi/hari \u2192 5 transaksi/hari');
+  expect(stressMetricRows(ramp!, 12)[0]?.value).toBe('4 transaksi/hari \u2192 4 transaksi/hari');
+  expect(stressMetricRows({ ...fixed!, after: { ...fixed!.after, breakEven: null } }, 12)[0]?.value)
+    .toBe('4 transaksi/hari \u2192 Tidak tersedia');
 });

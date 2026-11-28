@@ -1,11 +1,11 @@
-import { MONTE_CARLO, runSimulation, validateFinanceInput, type FinanceInput, type FinanceResult } from '@framing/scoring';
+import { FINANCE_MODEL_VERSION, MONTE_CARLO, runSimulation, validateFinanceInput, type FinanceInput, type FinanceResult } from '@framing/scoring';
 import { isSalesAssumptions, type SalesAssumptions } from './sales';
 import { fixedKeys, investmentKeys, isCostAssumptions, type CostAssumptions } from './costs';
 import { isFundingAssumptions, type FundingAssumptions } from './funding';
 
 export type CashInput = { sales: SalesAssumptions; costs: CostAssumptions; funding: FundingAssumptions };
 export type CashHorizon = 12 | 18 | 24;
-export type CashSettings = { version: 1; months: CashHorizon; salesChange: number; seed: number; snapshot: string };
+export type CashSettings = { version: 1; modelVersion?: string; months: CashHorizon; salesChange: number; seed: number; snapshot: string };
 /** What-if sliders on top of the saved assumptions, in percent. Not saved with the plan. */
 export type CashScenario = { priceChange?: number; fixedChange?: number };
 export const PRICE_CHANGE_RANGE = { min: -30, max: 30, step: 5 } as const;
@@ -21,7 +21,7 @@ function isScenarioValue(value: number | undefined, range: { min: number; max: n
 export function isCashSettings(value: unknown): value is CashSettings {
   if (!value || typeof value !== 'object') return false;
   const s = value as CashSettings;
-  return s.version === 1 && CASH_HORIZONS.includes(s.months) && Number.isInteger(s.salesChange) && s.salesChange >= -50 && s.salesChange <= 50
+  return s.version === 1 && (s.modelVersion ?? '1') === FINANCE_MODEL_VERSION && CASH_HORIZONS.includes(s.months) && Number.isInteger(s.salesChange) && s.salesChange >= -50 && s.salesChange <= 50
     && Number.isInteger(s.seed) && s.seed >= 0 && s.seed <= 0xffffffff && typeof s.snapshot === 'string';
 }
 
@@ -63,7 +63,7 @@ export function toFinanceInput(input: CashInput, settings: Pick<CashSettings, 'm
  */
 export function simulateCash(input: CashInput, settings: Pick<CashSettings, 'months' | 'salesChange' | 'seed'> & CashScenario, paths = CASH_PATHS) {
   if (!isSalesAssumptions(input.sales) || !isCostAssumptions(input.costs) || !isFundingAssumptions(input.funding)
-    || !isCashSettings({ ...settings, version: 1, snapshot: '' }) || !isScenarioValue(settings.priceChange, PRICE_CHANGE_RANGE) || !isScenarioValue(settings.fixedChange, FIXED_CHANGE_RANGE) || !Number.isInteger(paths) || paths < 1 || paths > 10000) throw new Error('INVALID_CASH_INPUT');
+    || !isCashSettings({ ...settings, version: 1, modelVersion: FINANCE_MODEL_VERSION, snapshot: '' }) || !isScenarioValue(settings.priceChange, PRICE_CHANGE_RANGE) || !isScenarioValue(settings.fixedChange, FIXED_CHANGE_RANGE) || !Number.isInteger(paths) || paths < 1 || paths > 10000) throw new Error('INVALID_CASH_INPUT');
   const financeInput = toFinanceInput(input, settings, paths);
   const result: FinanceResult = runSimulation(financeInput);
   const opening = result.openingCash;

@@ -2,6 +2,7 @@ import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query, Req, UseGuard
 import { Throttle } from '@nestjs/throttler';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { type AuthenticatedRequest, VerifyTokenGuard } from '../auth/verify-token.guard';
+import { ProviderQuotaGuard } from '../common/provider-quota.guard';
 import { AnalysisService } from './analysis.service';
 import { FinanceNarrativeService } from './finance-narrative.service';
 import {
@@ -32,7 +33,7 @@ const SCORING_LIMIT = { default: { limit: 30, ttl: 60_000 } };
  * where that is actually enforced, rather than merely assumed.
  */
 @Controller()
-@UseGuards(VerifyTokenGuard)
+@UseGuards(VerifyTokenGuard, ProviderQuotaGuard)
 export class AnalysisController {
   constructor(
     private readonly analysis: AnalysisService,

@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { Plan } from './plans';
 import { isSalesAssumptions } from './sales';
-import { costKeys, investmentKeys, fixedKeys, initialCostFields, exampleCosts, isCostAssumptions, costSummary, type CostKey, type CostAssumptions } from './costs';
+import { costKeys, investmentKeys, fixedKeys, initialCostFields, categoryCostDefaults, costSource, isCostAssumptions, costSummary, type CostKey, type CostAssumptions } from './costs';
 import './costs-step.css';
 
 const money = (value: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value);
@@ -20,21 +20,23 @@ const fields: Record<CostKey, { label: string; hint?: string }> = {
 
 export default function CostsStep({ plan, onSave }: { plan: Plan; onSave: (plan: Plan) => boolean }) {
   const [values, setValues] = useState(() => initialCostFields(plan));
-  const [source, setSource] = useState<CostAssumptions['source']>(plan.costs?.source ?? 'manual');
+  const [defaults, setDefaults] = useState(plan.costs?.defaults ?? {});
+  const example = categoryCostDefaults(plan.businessType, plan.category);
+  const legacyExample = plan.costs?.source === 'example' && !plan.costs.defaults;
+  const source = Object.keys(defaults).length > 0 || legacyExample ? 'example' : 'manual';
   const [helped, setHelped] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
   const errorRef = useRef<HTMLParagraphElement>(null);
   const navigate = useNavigate();
-  const costs = { ...Object.fromEntries(costKeys.map((key) => [key, Number(values[key])])), source } as CostAssumptions;
+  const costs = { ...Object.fromEntries(costKeys.map((key) => [key, Number(values[key])])), source, ...(legacyExample && Object.keys(defaults).length === 0 ? {} : { defaults }) } as CostAssumptions;
   const complete = costKeys.every((key) => values[key].trim() !== '') && isCostAssumptions(costs);
   const summary = complete && isSalesAssumptions(plan.sales) ? costSummary(costs, plan.sales) : null;
   const investment = investmentKeys.every((key) => values[key].trim() !== '' && Number.isInteger(Number(values[key])) && Number(values[key]) >= 0 && Number(values[key]) <= 1_000_000_000_000)
     ? investmentKeys.reduce((sum, key) => sum + Number(values[key]), 0) : null;
   function help() {
-    const example = exampleCosts(plan.category);
     const blank = costKeys.filter((key) => !values[key].trim());
-    if (blank.length) { setValues((previous) => ({ ...previous, ...Object.fromEntries(blank.map((key) => [key, String(example[key])])) })); setSource('example'); setSaved(false); }
+    if (blank.length) { setValues((previous) => ({ ...previous, ...Object.fromEntries(blank.map((key) => [key, String(example[key])])) })); setDefaults((previous) => ({ ...previous, ...Object.fromEntries(blank.map((key) => [key, example[key]])) })); setSaved(false); }
     setHelped(true); setError('');
   }
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -51,9 +53,18 @@ export default function CostsStep({ plan, onSave }: { plan: Plan; onSave: (plan:
   }
   function field(key: CostKey) {
     const info = fields[key];
-    return <label key={key} htmlFor={`cost-${key}`}>{info.label}<input id={`cost-${key}`} type="number" inputMode="numeric" min="0" max={key === 'hpp' ? 1000000000 : 1000000000000} step="1" required value={values[key]} onChange={(event) => { setValues({ ...values, [key]: event.target.value }); setSaved(false); setError(''); }} placeholder="Isi 0 jika tidak ada" aria-describedby={info.hint ? `cost-${key}-hint` : undefined} />{info.hint && <span id={`cost-${key}-hint`}>{info.hint}</span>}</label>;
+    return <div className="fc-cost-field" key={key}><label htmlFor={`cost-${key}`}>{info.label}<input id={`cost-${key}`} type="number" inputMode="numeric" min="0" max={key === 'hpp' ? 1000000000 : 1000000000000} step="1" required value={values[key]} onChange={(event) => { setValues({ ...values, [key]: event.target.value }); setSaved(false); setError(''); }} placeholder="Isi 0 jika tidak ada" aria-describedby={info.hint ? `cost-${key}-hint` : undefined} />{info.hint && <span id={`cost-${key}-hint`}>{info.hint}</span>}<span>{costSource(costs, key)}</span></label>
+      <button className="fh-field-reset" type="button" aria-label={'Kembalikan ke default ' + info.label}
+        disabled={values[key] !== '' && defaults[key] !== undefined && Number(values[key]) === defaults[key]}
+        onClick={() => {
+          const value = defaults[key] ?? example[key];
+          setDefaults({ ...defaults, [key]: value });
+          setValues({ ...values, [key]: String(value) });
+          setSaved(false);
+        }}>Kembalikan ke default</button>
+    </div>;
   }
-  if (!plan.locationConfirmed || !isSalesAssumptions(plan.sales)) return <section className="fc-costs-step"><h1>Lengkapi perkiraan penjualan dulu</h1><p>Ringkasan biaya membutuhkan lokasi yang dikonfirmasi dan perkiraan penjualan yang tersimpan.</p><Link className="fh-primary" to={`/beranda/rencana/${plan.id}/penjualan`}>Ke perkiraan penjualan<Arrow /></Link></section>;
+  if (!plan.locationConfirmed || plan.salesNeedsReview || !isSalesAssumptions(plan.sales)) return <section className="fc-costs-step"><h1>Lengkapi perkiraan penjualan dulu</h1><p>Ringkasan biaya membutuhkan lokasi yang dikonfirmasi dan perkiraan penjualan yang tersimpan.</p><Link className="fh-primary" to={`/beranda/rencana/${plan.id}/penjualan`}>Ke perkiraan penjualan<Arrow /></Link></section>;
   return <section className="fc-costs-step">
     <Link className="fh-back" to={`/beranda/rencana/${plan.id}/penjualan`}><Arrow back />Kembali ke penjualan</Link>
     <p className="fh-step-label">Langkah 4 dari 6 · Biaya usaha</p><progress value={4} max={6} aria-label="Langkah 4 dari 6" />

@@ -221,6 +221,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
               <button className="lokavest-auth-primary" type="submit" disabled={busy || (!available && !previewLogin)}>
                 <span>{pending === 'email' ? 'Memproses…' : createdUser !== null ? 'Selesaikan profil' : mode === 'signup' ? 'Buat akun' : mode === 'reset' ? 'Kirim tautan pemulihan' : 'Masuk'}</span><ForwardArrow />
               </button>
+              {mode === 'login' && <Link className="lokavest-auth-guest" to="/mulai">Lanjut tanpa akun</Link>}
             </form>
             <p className="lokavest-auth-switch">
               {mode === 'signup' ? <>Sudah punya akun? <Link to="/login">Masuk</Link></> : mode === 'reset' ? <Link to="/login">Kembali ke halaman masuk</Link> : <>Belum punya akun? <Link to="/signup">Daftar</Link></>}

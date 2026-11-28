@@ -1,5 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import type { FinanceSummary } from '@framing/scoring';
+import { financeNarrativeRequestSchema } from '../src/analysis/schemas';
 import { FinanceNarrativeService } from '../src/analysis/finance-narrative.service';
 import type { Env } from '../src/config/env';
 
@@ -29,31 +30,36 @@ describe('FinanceNarrativeService', () => {
     expect(spy).not.toHaveBeenCalled();
   });
 
-  it('accepts a model text that only uses known numbers', async () => {
-    groq({ headline: 'Balik modal di bulan ke-11', summary: 'Peluang kas habis 12%.', risks: ['Kas negatif 12%.'], nextSteps: ['Cek harga sewa.'] });
-    expect((await service('k').explain(summary)).generatedBy).toBe('ai');
+  it('lets the model rank advice while all text and numbers come from the template', async () => {
+    groq({ risks: [1, 0], nextSteps: [2, 0, 1] });
+    const base = await service().explain(summary);
+    const ranked = await service('k').explain(summary);
+    expect(ranked).toEqual({
+      ...base, generatedBy: 'ai', risks: [base.risks[1], base.risks[0]], nextSteps: [base.nextSteps[2], base.nextSteps[0], base.nextSteps[1]],
+    });
   });
 
-  it('falls back when the model invents a number', async () => {
-    groq({ headline: 'Balik modal di bulan ke-9', summary: 'Aman.', risks: ['Rendah.'], nextSteps: ['Lanjut.'] });
-    const out = await service('k').explain(summary);
-    expect(out.generatedBy).toBe('template');
-    expect(out.summary).toContain('Peluang kas habis 12%');
-  });
-
-  it('accepts ROI from the summary but rejects a made-up ROI', async () => {
-    groq({ headline: 'ROI 35,5%', summary: 'Profit Margin 18%.', risks: ['Kas negatif 12%.'], nextSteps: ['Cek sewa.'] });
-    expect((await service('k').explain(summary)).generatedBy).toBe('ai');
-    groq({ headline: 'ROI 77%', summary: 'Ok.', risks: ['Rendah.'], nextSteps: ['Lanjut.'] });
+  it.each([
+    { summary: 'ROI positif 35,5%, peluang kas negatif 11%.' },
+    { risks: [0, 0], nextSteps: [0, 1, 2] },
+    { risks: [0, 9], nextSteps: [0, 1, 2] },
+    { risks: [0], nextSteps: [0, 1, 2] },
+  ])('uses the template if Groq returns an invalid ranking', async (ranking) => {
+    groq(ranking);
     expect((await service('k').explain(summary)).generatedBy).toBe('template');
   });
 
-  it('falls back on a promise of profit, a malformed body, or a failed request', async () => {
-    groq({ headline: 'Pasti untung', summary: 'ok', risks: ['x'], nextSteps: ['y'] });
-    expect((await service('k').explain(summary)).generatedBy).toBe('template');
-    groq({ headline: 1 });
-    expect((await service('k').explain(summary)).generatedBy).toBe('template');
+  it('uses the template on failed requests', async () => {
     jest.spyOn(global, 'fetch').mockRejectedValue(new Error('down'));
     expect((await service('k').explain(summary)).generatedBy).toBe('template');
   });
+});
+
+
+it('accepts canonical category and preset IDs only', () => {
+  const { categoryLabel: _category, stress: _stress, ...numeric } = summary;
+  const payload = { ...numeric, businessType: 'laundry', stress: [{ id: 'sales-30', paybackModerate: null, cashOutPct: 61 }] };
+  expect(financeNarrativeRequestSchema.parse(payload)).toMatchObject({ categoryLabel: 'Laundry', stress: [{ label: 'Penjualan turun 30%' }] });
+  expect(financeNarrativeRequestSchema.safeParse({ ...payload, businessType: 'Budi, Jl Melati' }).success).toBe(false);
+  expect(financeNarrativeRequestSchema.safeParse({ ...payload, stress: [{ ...payload.stress[0], label: 'Bebas menulis' }] }).success).toBe(false);
 });

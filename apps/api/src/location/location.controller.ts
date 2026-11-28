@@ -1,5 +1,6 @@
 import { Controller, Get, Logger, Optional, Query, UseGuards } from '@nestjs/common';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
+import { ProviderQuotaGuard } from '../common/provider-quota.guard';
 import { VerifyTokenGuard } from '../auth/verify-token.guard';
 import { GeoapifyClient } from '../geoapify/geoapify.client';
 import type { GeoapifyReverseResult } from '../geoapify/geoapify-place';
@@ -16,7 +17,7 @@ export class LocationController {
   ) {}
 
   @Get('location')
-  @UseGuards(VerifyTokenGuard)
+  @UseGuards(VerifyTokenGuard, ProviderQuotaGuard)
   async location(@Query(new ZodValidationPipe(locationQuerySchema)) query: LocationQuery) {
     let result: GeoapifyReverseResult | null = null;
     let eligibility: LocationEligibility = { status: 'unknown' };

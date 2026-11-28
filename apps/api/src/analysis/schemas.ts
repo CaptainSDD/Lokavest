@@ -1,4 +1,4 @@
-import { ANALYSIS_RADIUS_METERS, BUSINESS_TYPES, type BusinessType } from '@framing/scoring';
+import { ANALYSIS_RADIUS_METERS, BUSINESS_TYPES, CATEGORY_TEMPLATES, STRESS_PRESETS, type BusinessType } from '@framing/scoring';
 import { z } from 'zod';
 
 /** Lokavest's OpenStreetMap tag mapping and categories are designed for Indonesia. */
@@ -119,8 +119,8 @@ const ratioPct = z.number().finite().min(-1e6).max(1e6).nullable();
 /** Numbers the simulation already produced; the endpoint explains them, never recalculates. */
 export const financeNarrativeRequestSchema = z
   .object({
-    categoryLabel: z.string().min(1).max(60),
-    horizonMonths: z.number().int().min(12).max(24),
+    businessType,
+    horizonMonths: z.union([z.literal(12), z.literal(18), z.literal(24)]),
     hasLocationData: z.boolean(),
     locationScore: z.number().min(0).max(100).optional(),
     confidence: z.number().min(0).max(100).optional(),
@@ -139,8 +139,13 @@ export const financeNarrativeRequestSchema = z
     endCashP10: money,
     endCashP50: money,
     endCashP90: money,
-    stress: z.array(z.object({ label: z.string().min(1).max(80), paybackModerate: month, cashOutPct: pct }).strict()).max(6),
+    stress: z.array(z.object({ id: z.enum(['sales-30', 'fixed-20', 'ramp-3']), paybackModerate: month, cashOutPct: pct }).strict()).max(3),
   })
-  .strict();
+  .strict()
+  .transform(({ businessType: type, stress, ...summary }) => ({
+    ...summary,
+    categoryLabel: CATEGORY_TEMPLATES[type].label,
+    stress: stress.map(({ id, ...result }) => ({ ...result, label: STRESS_PRESETS.find((preset) => preset.id === id)!.label })),
+  }));
 
 export type FinanceNarrativeRequest = z.infer<typeof financeNarrativeRequestSchema>;

@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { Plan } from './plans';
 import { CATEGORY_TEMPLATES, DEMAND_MODEL, estimateCustomers } from '@framing/scoring';
-import { exampleSales, isSalesAssumptions, monthlyRevenue, type SalesAssumptions } from './sales';
+import { exampleSales, isSalesAssumptions, monthlyRevenue, salesSource, type SalesAssumptions, type SalesKey } from './sales';
 import './sales-step.css';
 
 const money = (value: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value);
@@ -10,24 +10,28 @@ const number = (value: number) => new Intl.NumberFormat('id-ID').format(value);
 
 export default function SalesStep({ plan, onSave }: { plan: Plan; onSave: (plan: Plan) => boolean }) {
   const [price, setPrice] = useState(String(plan.sales?.price ?? ''));
-  const [low, setLow] = useState(String(plan.sales?.customersLow ?? ''));
-  const [high, setHigh] = useState(String(plan.sales?.customersHigh ?? ''));
+  const [low, setLow] = useState(String(plan.salesNeedsReview ? '' : plan.sales?.customersLow ?? ''));
+  const [high, setHigh] = useState(String(plan.salesNeedsReview ? '' : plan.sales?.customersHigh ?? ''));
   const [days, setDays] = useState(String(plan.sales?.days ?? ''));
-  const [source, setSource] = useState<SalesAssumptions['source']>(plan.sales?.source ?? 'manual');
+  const [source, setSource] = useState<SalesAssumptions['source']>(plan.salesNeedsReview ? 'manual' : plan.sales?.source ?? 'manual');
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
   const [helped, setHelped] = useState(false);
+  const [defaults, setDefaults] = useState(plan.sales?.defaults ?? {});
   const [ramp, setRamp] = useState<number | undefined>(plan.sales?.rampMonths);
   const template = plan.businessType ? CATEGORY_TEMPLATES[plan.businessType] : undefined;
   const estimate = plan.businessType && plan.signal ? estimateCustomers(plan.businessType, plan.signal) : undefined;
   const navigate = useNavigate();
   const errorRef = useRef<HTMLParagraphElement>(null);
-  const assumptions: SalesAssumptions = { price: Number(price), customersLow: Number(low), customersHigh: Number(high), days: Number(days), source, ...(ramp === undefined ? {} : { rampMonths: ramp }) };
+  const assumptions: SalesAssumptions = { price: Number(price), customersLow: Number(low), customersHigh: Number(high), days: Number(days), source, ...(Object.keys(defaults).length > 0 ? { defaults } : {}), ...(ramp === undefined ? {} : { rampMonths: ramp }) };
   const complete = [price, low, high, days].every((value) => value.trim() !== '') && isSalesAssumptions(assumptions);
   const revenue = complete ? monthlyRevenue(assumptions) : null;
   function help() {
     const example = exampleSales(plan.category);
     if (template) { example.price = template.price; example.days = template.daysPerMonth; }
+    const inputs = { price, customersLow: low, customersHigh: high, days };
+    const empty = (Object.keys(inputs) as SalesKey[]).filter((key) => !inputs[key]);
+    setDefaults((previous) => ({ ...previous, ...Object.fromEntries(empty.map((key) => [key, { value: example[key], source: 'example' }])) }));
     let filled = false;
     if (!price) { setPrice(String(example.price)); filled = true; }
     if (!low) { setLow(String(example.customersLow)); filled = true; }
@@ -39,9 +43,41 @@ export default function SalesStep({ plan, onSave }: { plan: Plan; onSave: (plan:
   function fromLocation() {
     if (!estimate || !template) return;
     setLow(String(estimate.low)); setHigh(String(estimate.high)); setSource('lokasi'); setRamp(estimate.rampMonths);
+    setDefaults((previous) => ({
+      ...previous,
+      customersLow: { value: estimate.low, source: 'lokasi' },
+      customersHigh: { value: estimate.high, source: 'lokasi' },
+      ...(!price ? { price: { value: template.price, source: 'example' } } : {}),
+      ...(!days ? { days: { value: template.daysPerMonth, source: 'example' } } : {}),
+    }));
     if (!price) setPrice(String(template.price));
     if (!days) setDays(String(template.daysPerMonth));
     setSaved(false); setError(''); setHelped(false);
+  }
+  function resetField(key: SalesKey) {
+    const example = { ...exampleSales(plan.category), ...(template ? { price: template.price, days: template.daysPerMonth } : {}) };
+    const fromMap = estimate && (key === 'customersLow' || key === 'customersHigh');
+    const baseline = defaults[key] ?? (fromMap
+      ? { value: key === 'customersLow' ? estimate.low : estimate.high, source: 'lokasi' as const }
+      : { value: example[key], source: 'example' as const });
+    const setters = { price: setPrice, customersLow: setLow, customersHigh: setHigh, days: setDays };
+    setters[key](String(baseline.value));
+    const next = { ...defaults, [key]: baseline };
+    setDefaults(next);
+    const nextLow = key === 'customersLow' ? baseline.value : Number(low);
+    const nextHigh = key === 'customersHigh' ? baseline.value : Number(high);
+    const bothFromMap = next.customersLow?.source === 'lokasi' && next.customersHigh?.source === 'lokasi'
+      && nextLow === next.customersLow.value && nextHigh === next.customersHigh.value;
+    setSource(bothFromMap ? 'lokasi' : Object.values(next).some((entry) => entry.source === 'example') ? 'example' : 'manual');
+    setRamp(bothFromMap ? estimate?.rampMonths : undefined);
+    setSaved(false);
+  }
+  function origin(key: SalesKey, label: string) {
+    return <div className="fh-field-origin"><span>{salesSource(assumptions, key)}</span>
+      <button type="button" className="fh-field-reset" aria-label={'Kembalikan ke default ' + label}
+        disabled={Boolean(({ price, customersLow: low, customersHigh: high, days })[key]) && defaults[key]?.value === assumptions[key]}
+        onClick={() => resetField(key)}>Kembalikan ke default</button>
+    </div>;
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -51,7 +87,7 @@ export default function SalesStep({ plan, onSave }: { plan: Plan; onSave: (plan:
     }
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
     const next = submitter instanceof HTMLButtonElement && submitter.value === 'next';
-    if (!onSave({ ...plan, sales: assumptions, step: Math.max(plan.step, next ? 4 : 3) })) {
+    if (!onSave({ ...plan, sales: assumptions, salesNeedsReview: false, step: Math.max(plan.step, next ? 4 : 3) })) {
       setError('Perkiraan belum tersimpan. Izinkan penyimpanan browser lalu coba lagi. Isianmu tetap ada di halaman ini.');
       requestAnimationFrame(() => errorRef.current?.focus()); return;
     }
@@ -72,12 +108,12 @@ export default function SalesStep({ plan, onSave }: { plan: Plan; onSave: (plan:
         {helped && <p className="fs-help-result" role="status">{source === 'example' ? 'Contoh awal sudah diisi. Sesuaikan dengan rencana usahamu.' : 'Semua isian sudah terisi. Kamu bisa mengubahnya langsung.'}</p>}
         {source === 'lokasi' && <p className="fs-example">Pelanggan diisi dari analisis lokasi. Jika kamu mengubah angkanya, label berganti menjadi manual.</p>}
         {source === 'example' && <p className="fs-example">Menggunakan contoh awal, termasuk jika sudah kamu ubah. Angka ini bukan hasil analisis lokasi atau patokan usaha sejenis.</p>}
-        <label htmlFor="sales-price">Harga jual rata-rata per transaksi (Rp)<input id="sales-price" type="number" inputMode="numeric" min="1" max="1000000000" step="1" required value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Misalnya, 20000" aria-describedby="sales-price-hint" /><span id="sales-price-hint">Rata-rata total belanja dalam satu transaksi, bukan harga satu barang.</span></label>
+        <label htmlFor="sales-price">Harga jual rata-rata per transaksi (Rp)<input id="sales-price" type="number" inputMode="numeric" min="1" max="1000000000" step="1" required value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Misalnya, 20000" aria-describedby="sales-price-hint" /><span id="sales-price-hint">Rata-rata total belanja dalam satu transaksi, bukan harga satu barang.</span></label>{origin('price', 'harga jual')}
         <fieldset className="fs-customers"><legend>Pelanggan per hari</legend><p id="sales-customers-hint">Gunakan rentang untuk mewakili hari sepi sampai ramai. Diasumsikan satu pelanggan bertransaksi satu kali per hari.</p><div className="fs-customer-fields">
-          <label htmlFor="sales-low">Saat sepi<input id="sales-low" type="number" inputMode="numeric" min="0" max="100000" step="1" required value={low} onChange={(e) => { setLow(e.target.value); if (source === 'lokasi') setSource('manual'); }} placeholder="Misalnya, 10" aria-describedby="sales-customers-hint sales-order-hint" /></label>
-          <label htmlFor="sales-high">Saat ramai<input id="sales-high" type="number" inputMode="numeric" min="0" max="100000" step="1" required value={high} onChange={(e) => { setHigh(e.target.value); if (source === 'lokasi') setSource('manual'); }} placeholder="Misalnya, 30" aria-describedby="sales-customers-hint sales-order-hint" /></label>
+          <label htmlFor="sales-low">Saat sepi<input id="sales-low" type="number" inputMode="numeric" min="0" max="100000" step="1" required value={low} onChange={(e) => { setLow(e.target.value); if (source === 'lokasi') { setSource('manual'); setRamp(undefined); } }} placeholder="Misalnya, 10" aria-describedby="sales-customers-hint sales-order-hint" /></label>{origin('customersLow', 'pelanggan saat sepi')}
+          <label htmlFor="sales-high">Saat ramai<input id="sales-high" type="number" inputMode="numeric" min="0" max="100000" step="1" required value={high} onChange={(e) => { setHigh(e.target.value); if (source === 'lokasi') { setSource('manual'); setRamp(undefined); } }} placeholder="Misalnya, 30" aria-describedby="sales-customers-hint sales-order-hint" /></label>{origin('customersHigh', 'pelanggan saat ramai')}
         </div><p id="sales-order-hint">Angka saat ramai harus sama atau lebih besar daripada saat sepi.</p></fieldset>
-        <label htmlFor="sales-days">Hari buka per bulan<input id="sales-days" type="number" inputMode="numeric" min="1" max="31" step="1" required value={days} onChange={(e) => setDays(e.target.value)} placeholder="Misalnya, 26" /><span>Masukkan 1–31 hari, setelah memperhitungkan hari libur.</span></label>
+        <label htmlFor="sales-days">Hari buka per bulan<input id="sales-days" type="number" inputMode="numeric" min="1" max="31" step="1" required value={days} onChange={(e) => setDays(e.target.value)} placeholder="Misalnya, 26" /><span>Masukkan 1–31 hari, setelah memperhitungkan hari libur.</span></label>{origin('days', 'hari buka')}
       </div>
       <div className="fs-result-column">
         <section className="fs-revenue" aria-labelledby="sales-revenue-title"><h2 id="sales-revenue-title">Gambaran omzet bulanan</h2><p>Omzet adalah pendapatan penjualan sebelum dikurangi biaya.</p>

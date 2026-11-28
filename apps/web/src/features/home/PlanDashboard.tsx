@@ -1,0 +1,108 @@
+import { useMemo, useState, type CSSProperties } from 'react';
+import { Link } from 'react-router-dom';
+import CashChart from './CashChart';
+import { investmentKeys } from './costs';
+import { type Plan } from './plans';
+import { savedResult, buildMetricCards } from './result-metrics';
+import './cash-simulation.css';
+import './plan-dashboard.css';
+
+const money = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
+const percent = new Intl.NumberFormat('id-ID', { style: 'percent', maximumFractionDigits: 1 });
+const number = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
+const colors = ['#1B3769', '#438996', '#AD6D21'];
+const costNames = { equipment: 'Peralatan', renovation: 'Renovasi', deposit: 'Deposit' };
+const steps = ['Identitas', 'Lokasi', 'Penjualan', 'Biaya', 'Modal', 'Tinjau'];
+
+export function PlanDashboard({ plans, recentId }: { plans: Plan[]; recentId: string | null }) {
+  const rows = useMemo(() => plans.filter((plan) => !plan.example).map((plan) => ({ plan, saved: savedResult(plan) })), [plans]);
+  const simulations = rows.flatMap(({ plan, saved }) => saved ? [{ plan, ...saved }] : []);
+  const [selectedId, setSelectedId] = useState(recentId);
+  const [activeMonth, setActiveMonth] = useState<number | null>(null);
+  const selected = simulations.find(({ plan }) => plan.id === selectedId) ?? simulations[0];
+  const month = selected ? Math.min(activeMonth ?? selected.horizon, selected.horizon) : 0;
+  const balance = selected?.result.months[month];
+  const reached = simulations.flatMap(({ result }) => result.investment > 0 && result.medianPayback !== null ? [result.medianPayback] : []);
+  const average = reached.length ? reached.reduce((sum, value) => sum + value, 0) / reached.length : null;
+  const riskiest = simulations.reduce<(typeof simulations)[number] | null>((highest, candidate) =>
+    !highest || candidate.result.depletedProbability > highest.result.depletedProbability ? candidate : highest, null);
+  const withCosts = rows.filter(({ plan }) => plan.costs);
+  const total = withCosts.reduce((sum, { plan }) => sum + investmentKeys.reduce((cost, key) => cost + (plan.costs?.[key] ?? 0), 0), 0);
+  const metric = selected ? buildMetricCards(selected.result, selected.horizon).find((card) => card.id === 'payback') : undefined;
+  const recent = rows.find(({ plan }) => plan.id === recentId) ?? rows[0];
+  const costItems = investmentKeys.map((key, index) => ({ label: costNames[key], value: selected?.plan.costs?.[key] ?? 0, color: colors[index]! }));
+  let position = 0;
+  const wedges = selected && selected.result.investment > 0 ? costItems.map(({ color, value }) => {
+    const start = position;
+    position += value / selected.result.investment * 100;
+    return color + ' ' + start + '% ' + position + '%';
+  }) : [];
+  return <div className="fhd">
+    <section aria-labelledby="dashboard-heading">
+      <h2 id="dashboard-heading">Ringkasan rencana</h2>
+      <dl className="fhd-overview">
+        <div><dt>Jumlah rencana</dt><dd>{rows.length}<small>{simulations.length} tersimulasi · {rows.length - simulations.length} draft</small></dd></div>
+        <div><dt>Rata-rata balik modal</dt><dd>{average === null ? 'Tidak tersedia' : number.format(average) + ' bulan'}<small>{reached.length} rencana mencapai balik modal P50</small></dd></div>
+        <div><dt>Risiko kas habis tertinggi</dt><dd>{riskiest ? percent.format(riskiest.result.depletedProbability) : 'Tidak tersedia'}{riskiest && <small>{riskiest.plan.name}</small>}</dd></div>
+        <div><dt>Total investasi awal</dt><dd>{withCosts.length ? money.format(total) : 'Tidak tersedia'}{withCosts.length > 0 && <small>Dari biaya yang sudah diisi</small>}</dd></div>
+      </dl>
+    </section>
+    {selected && balance ? <section aria-labelledby="dashboard-cash-heading">
+      <div className="fhd-section-header">
+        <h2 id="dashboard-cash-heading">Proyeksi rencana</h2>
+        <label>Pilih rencana<select value={selected.plan.id} onChange={(event) => { setSelectedId(event.target.value); setActiveMonth(null); }}>
+          {simulations.map(({ plan }) => <option key={plan.id} value={plan.id}>{plan.name}</option>)}
+        </select></label>
+      </div>
+      <div className="fhd-projection">
+        <div className="fhd-panel">
+          <h3>Saldo kas bulanan</h3>
+          <CashChart months={selected.result.months} selected={month} onInspect={setActiveMonth} />
+          <label className="fsim-month-label">Bulan {month}<input type="range" min={0} max={selected.horizon} value={month} onChange={(event) => setActiveMonth(Number(event.target.value))} /></label>
+          <dl className="fsim-inspector">
+            <div><dt>Konservatif (P10)</dt><dd>{money.format(balance.p10)}</dd></div>
+            <div><dt>Moderat (P50)</dt><dd>{money.format(balance.p50)}</dd></div>
+            <div><dt>Optimistis (P90)</dt><dd>{money.format(balance.p90)}</dd></div>
+          </dl>
+          <details className="fsim-table">
+            <summary>Lihat angka bulanan</summary>
+            <table className="fhd-table"><caption className="fhd-sr-only">Saldo kas tiap bulan dalam rupiah</caption>
+              <thead><tr><th scope="col">Bulan</th><th scope="col">P10</th><th scope="col">P50</th><th scope="col">P90</th></tr></thead>
+              <tbody>{selected.result.months.map(({ month, p10, p50, p90 }) => <tr key={month}>
+                <th scope="row">{month}</th><td>{money.format(p10)}</td><td>{money.format(p50)}</td><td>{money.format(p90)}</td>
+              </tr>)}</tbody>
+            </table>
+          </details>
+        </div>
+        <div className="fhd-panel">
+          <h3>Rincian investasi awal</h3>
+          {wedges.length > 0 && <div className="fhd-donut" aria-hidden="true" style={{ '--wedges': wedges.join(', ') } as CSSProperties} />}
+          <p className="fhd-total">{money.format(selected.result.investment)}</p>
+          <dl className="fhd-costs">{costItems.map(({ label, value, color }) => <div key={label}>
+            <dt><i aria-hidden="true" style={{ backgroundColor: color }} />{label}</dt><dd>{money.format(value)}</dd>
+          </div>)}</dl>
+          <Link className="fh-secondary" to={'/beranda/rencana/' + selected.plan.id + '/biaya'}>Lihat biaya usaha</Link>
+        </div>
+      </div>
+      <div className="fhd-insights">
+        <article className="fhd-panel"><h3>Ringkasan hasil</h3><p>{metric?.interpretation}</p><Link to={'/beranda/rencana/' + selected.plan.id}>Buka hasil simulasi</Link></article>
+        <article className="fhd-panel"><h3>Risiko utama</h3><p>{percent.format(selected.result.depletedProbability)} skenario mengalami saldo kas negatif. {selected.result.depletedProbability > 0 ? 'Uji penurunan penjualan dan cek cadangan kas.' : 'Uji biaya yang lebih tinggi untuk memeriksa ketahanan kas.'}</p></article>
+      </div>
+    </section> : <p className="fh-notice">Jalankan simulasi pertama untuk melihat proyeksi kas dan risiko.</p>}
+    <section aria-labelledby="dashboard-plans-heading">
+      <div className="fhd-section-header"><h2 id="dashboard-plans-heading">Rencana terbaru</h2><Link to="/beranda/rencana">Lihat semua</Link></div>
+      {recent?.plan.status === 'draft' && <p><Link className="fhd-text-link" to={'/beranda/rencana/' + recent.plan.id}>Lanjutkan {recent.plan.name}</Link></p>}
+      <table className="fhd-table fhd-plans" role="table"><caption className="fhd-sr-only">Rencana terbaru beserta hasil dan statusnya</caption>
+        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Rencana</th><th scope="col" role="columnheader">Jenis</th><th scope="col" role="columnheader">Investasi awal</th><th scope="col" role="columnheader">Balik modal P50</th><th scope="col" role="columnheader">Peluang kas habis</th><th scope="col" role="columnheader">Status</th></tr></thead>
+        <tbody role="rowgroup">{rows.slice(0, 10).map(({ plan, saved }) => <tr key={plan.id} role="row">
+          <th scope="row" role="rowheader"><Link to={'/beranda/rencana/' + plan.id}>{plan.name}</Link></th>
+          <td role="cell"><span className="fhd-mobile-label" aria-hidden="true">Jenis usaha</span>{plan.category || '\u2014'}</td>
+          <td role="cell"><span className="fhd-mobile-label" aria-hidden="true">Investasi awal</span>{plan.costs ? money.format(investmentKeys.reduce((sum, key) => sum + plan.costs![key], 0)) : '\u2014'}</td>
+          <td role="cell"><span className="fhd-mobile-label" aria-hidden="true">Balik modal P50</span>{saved && saved.result.investment > 0 ? saved.result.medianPayback === null ? 'Belum dalam ' + saved.horizon + ' bulan' : saved.result.medianPayback + ' bulan' : '\u2014'}</td>
+          <td role="cell"><span className="fhd-mobile-label" aria-hidden="true">Peluang kas habis</span>{saved ? percent.format(saved.result.depletedProbability) : '\u2014'}</td>
+          <td role="cell"><span className="fhd-mobile-label" aria-hidden="true">Status</span>{saved ? 'Tersimulasi' : 'Draft · ' + steps[Math.max(0, plan.step - 2)]}</td>
+        </tr>)}</tbody>
+      </table>
+    </section>
+  </div>;
+}

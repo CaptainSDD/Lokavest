@@ -2,12 +2,17 @@ import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type { Firestore } from 'firebase-admin/firestore';
 import { ApiError } from '../common/errors';
 import { FIRESTORE } from '../firebase/firebase.module';
-import { MAX_PLANS_PER_USER, type PlanPayload } from './schemas';
+import { MAX_PLANS_PER_USER, readPlanPayload, type PlanPayload } from './schemas';
 
 export interface PutPlanResult {
   /** false when the account already held a newer edit of this plan; `plan` is then the stored one. */
   applied: boolean;
   plan: PlanPayload;
+}
+
+export interface PlansSnapshot {
+  plans: PlanPayload[];
+  deletedIds: string[];
 }
 
 /**
@@ -17,22 +22,26 @@ export interface PutPlanResult {
  * name another user's plans.
  *
  * Each document holds `{ name, updatedAt, json }`. The plan itself is kept as a
- * JSON string: its shape belongs to the web client and changes with it, and
- * Firestore rejects some field names (`__x__`) that arbitrary nested keys
- * could contain.
+ * JSON string validated by the plan schema when written and cleaned on read.
  */
 @Injectable()
 export class PlansService {
   constructor(@Inject(FIRESTORE) private readonly firestore: Firestore | null) {}
 
-  async list(uid: string): Promise<PlanPayload[]> {
+  async list(uid: string): Promise<PlansSnapshot> {
     const snapshot = await this.plansOf(uid).get();
     const plans: PlanPayload[] = [];
+    const deletedIds: string[] = [];
     for (const doc of snapshot.docs) {
-      const plan = parseStored(doc.data());
+      const data = doc.data();
+      if (typeof data.deletedId === 'string') {
+        deletedIds.push(data.deletedId);
+        continue;
+      }
+      const plan = parseStored(data);
       if (plan !== null) plans.push(plan);
     }
-    return plans.sort((a, b) => b.updatedAt - a.updatedAt);
+    return { plans: plans.sort((a, b) => b.updatedAt - a.updatedAt), deletedIds };
   }
 
   async put(uid: string, plan: PlanPayload): Promise<PutPlanResult> {
@@ -43,12 +52,17 @@ export class PlansService {
     return firestore.runTransaction(async (transaction) => {
       const existing = await transaction.get(ref);
       if (existing.exists) {
-        const stored = parseStored(existing.data());
-        // Newest edit wins; an equal timestamp is the same edit sent again.
-        if (stored !== null && stored.updatedAt > plan.updatedAt) return { applied: false, plan: stored };
+        const data = existing.data();
+        if (data?.deletedId !== undefined) {
+          throw new ApiError(HttpStatus.GONE, 'PLAN_DELETED', 'Rencana ini sudah dihapus dari akun.');
+        }
+        const stored = parseStored(data);
+        if (stored !== null && stored.updatedAt >= plan.updatedAt) return { applied: false, plan: stored };
       } else {
-        const all = await transaction.get(collection.select('updatedAt'));
-        if (all.size >= MAX_PLANS_PER_USER) throw planLimitReached();
+        const all = await transaction.get(collection.select('deletedId'));
+        if (all.docs.filter((doc) => doc.data().deletedId === undefined).length >= MAX_PLANS_PER_USER) {
+          throw planLimitReached();
+        }
       }
       transaction.set(ref, { name: plan.name, updatedAt: plan.updatedAt, json: JSON.stringify(plan) });
       return { applied: true, plan };
@@ -57,7 +71,7 @@ export class PlansService {
 
   /** Idempotent: deleting a plan that is not there still succeeds. */
   async remove(uid: string, planId: string): Promise<void> {
-    await this.plansOf(uid).doc(planId).delete();
+    await this.plansOf(uid).doc(planId).set({ deletedId: planId });
   }
 
   private plansOf(uid: string) {
@@ -80,11 +94,7 @@ function parseStored(data: unknown): PlanPayload | null {
   try {
     const json = (data as { json?: unknown } | undefined)?.json;
     if (typeof json !== 'string') return null;
-    const plan: unknown = JSON.parse(json);
-    if (typeof plan !== 'object' || plan === null) return null;
-    const { id, name, updatedAt } = plan as Record<string, unknown>;
-    if (typeof id !== 'string' || typeof name !== 'string' || typeof updatedAt !== 'number') return null;
-    return plan as PlanPayload;
+    return readPlanPayload(JSON.parse(json));
   } catch {
     return null;
   }

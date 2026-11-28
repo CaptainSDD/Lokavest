@@ -39,6 +39,7 @@ export type Plan = {
   rent?: number;
   operating?: number;
   sales?: SalesAssumptions;
+  salesNeedsReview?: boolean;
   signal?: LocationSignalSnapshot;
   costs?: CostAssumptions;
   funding?: FundingAssumptions;
@@ -55,22 +56,39 @@ export const examplePlans: Plan[] = [
   { id: 'contoh-laundry', name: 'Laundry', category: 'Laundry', businessType: 'laundry', location: 'Banyumanik, Semarang', status: 'draft', step: 4, example: true, rent: 1500000, operating: 2500000 },
 ];
 
-export function readPlans(key: string): Plan[] {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
-    if (!Array.isArray(value)) return [];
-    return value.filter((item): item is Plan => typeof item === 'object' && item !== null
+export function parsePlans(value: unknown): Plan[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is Plan => typeof item === 'object' && item !== null
       && typeof item.id === 'string' && typeof item.name === 'string' && typeof item.category === 'string'
       && typeof item.location === 'string' && (item.status === 'draft' || item.status === 'simulated') && Number.isInteger(item.step)
       && item.step >= 1 && item.step <= 6 && !item.example
       && (item.rent === undefined || (typeof item.rent === 'number' && Number.isFinite(item.rent) && item.rent >= 0))
       && (item.operating === undefined || (typeof item.operating === 'number' && Number.isFinite(item.operating) && item.operating >= 0)))
       .map((item) => ({ ...item, businessType: isBusinessType(item.businessType) ? item.businessType : undefined, signal: isSignal(item.signal) ? item.signal : undefined, seed: Number.isInteger(item.seed) ? item.seed : undefined, updatedAt: finite(item.updatedAt) && item.updatedAt >= 0 ? item.updatedAt : undefined, cashSettings: isCashSettings(item.cashSettings) ? item.cashSettings : undefined, coordinates: isCoordinate(item.coordinates) ? item.coordinates : undefined, locationConfirmed: item.locationConfirmed === true && isCoordinate(item.coordinates), sales: isSalesAssumptions(item.sales) ? item.sales : undefined, costs: isCostAssumptions(item.costs) ? item.costs : undefined, funding: isFundingAssumptions(item.funding) ? item.funding.usesLoan ? item.funding : { ownCapital: item.funding.ownCapital, usesLoan: false } : undefined }));
-  } catch { return []; }
 }
 
-export function writePlans(key: string, plans: Plan[]): boolean {
-  try { localStorage.setItem(key, JSON.stringify(plans)); return true; }
+export type PlanStore = { plans: Plan[]; pendingDeletes: string[] };
+
+export function readPlanStore(key: string): PlanStore {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
+    if (Array.isArray(value)) return { plans: parsePlans(value), pendingDeletes: [] };
+    const store = value as Partial<PlanStore> | null;
+    return {
+      plans: parsePlans(store?.plans),
+      pendingDeletes: Array.isArray(store?.pendingDeletes)
+        ? store.pendingDeletes.filter((id) => typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id))
+        : [],
+    };
+  } catch { return { plans: [], pendingDeletes: [] }; }
+}
+
+export function readPlans(key: string): Plan[] {
+  return readPlanStore(key).plans;
+}
+
+export function writePlanStore(key: string, store: PlanStore): boolean {
+  try { localStorage.setItem(key, JSON.stringify(store)); return true; }
   catch { return false; }
 }
 

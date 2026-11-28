@@ -922,3 +922,23 @@ Two aspects of this contract are deliberate and worth flagging:
    [methodology.md](methodology.md#the-constraint-that-makes-this-honest) —
    fabricated demographics are unrepresentable in the type system, not merely
    discouraged.
+
+
+## Rencana keuangan dan narasi
+
+- `GET /api/v1/plans` mengembalikan `plans`, `deletedIds`, dan `serverTime` dalam
+  milidetik epoch untuk UID dari token. Web memakai waktu server sebagai acuan
+  untuk menyimpan edit berikutnya.
+- `PUT /api/v1/plans/:id` menerima rencana dengan `schemaVersion: 1`. Timestamp
+  terbaru menang, dan salinan akun menang jika waktunya sama. Server membatasi
+  rentang angka dan membuang kunci yang tidak dikenal, termasuk di asumsi
+  bersarang dan snapshot tinjauan. Respons memuat
+  `applied` dan `plan`. Akun dapat menyimpan hingga 50 rencana aktif. ID yang sudah
+  dihapus mengembalikan `410 PLAN_DELETED`.
+- `DELETE /api/v1/plans/:id` menyimpan penanda penghapusan sehingga perangkat
+  dengan salinan lama tidak memunculkan kembali rencana itu. Permintaan ulang
+  aman.
+- `POST /api/v1/finance/narrative` menerima angka hasil, `businessType`, dan
+  `stress[].id` dari `sales-30`, `fixed-20`, atau `ramp-3`. AI dapat mengurutkan
+  saran yang disusun dari hasil simulasi. Respons memakai bentuk yang sama
+  ketika layanan AI menggunakan urutan bawaan.

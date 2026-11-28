@@ -65,3 +65,7 @@ lokabis-99a3a-firebase-adminsdk-fbsvc-2611e852c0.json
 
 # Design reference captures (local evidence for apps/web/DESIGN.md)
 .firecrawl/
+
+# Local browser test output
+/test-results/
+/playwright-report/

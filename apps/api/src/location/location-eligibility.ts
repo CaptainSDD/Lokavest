@@ -53,6 +53,7 @@ export function classifyLocation(result: GeoapifyReverseResult | null): Location
 }
 
 const CACHE_MS = 10 * 60_000;
+const MAX_LOOKUPS = 2_000;
 
 /** Shared reverse-geocode lookup and surface eligibility gate for all routes. */
 @Injectable()
@@ -65,7 +66,13 @@ export class LocationEligibilityService {
   async lookup(point: LatLng): Promise<LocationLookup> {
     const key = `${point.lat.toFixed(6)},${point.lng.toFixed(6)}`;
     const cached = this.cache.get(key);
-    if (cached !== undefined && cached.expiresAt > Date.now()) return cached.value;
+    if (cached !== undefined) {
+      this.cache.delete(key);
+      if (cached.expiresAt > Date.now()) {
+        this.cache.set(key, cached);
+        return cached.value;
+      }
+    }
 
     let result: GeoapifyReverseResult | null = null;
     try {
@@ -77,6 +84,10 @@ export class LocationEligibilityService {
     }
     const value = { result, eligibility: classifyLocation(result) };
     this.cache.set(key, { expiresAt: Date.now() + CACHE_MS, value });
+    if (this.cache.size > MAX_LOOKUPS) {
+      const oldest = this.cache.keys().next().value;
+      if (oldest !== undefined) this.cache.delete(oldest);
+    }
     return value;
   }
 

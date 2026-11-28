@@ -17,7 +17,7 @@ export class PlansController {
 
   @Get()
   async list(@Req() request: AuthenticatedRequest) {
-    return { plans: await this.plans.list(request.uid) };
+    return { ...(await this.plans.list(request.uid)), serverTime: Date.now() };
   }
 
   @Put(':id')

@@ -94,7 +94,6 @@ class FakePlacesClient {
 }
 
 /** Response bodies are asserted field by field, so they are read untyped. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const readJson = (response: Response): Promise<any> => response.json();
 
 describe('API (end to end, fake Overpass)', () => {

@@ -1,5 +1,5 @@
 import { SENSITIVITY_STEP, STRESS_PRESETS } from './constants.js';
-import { deterministicPayback, runSimulation } from './simulate.js';
+import { runSimulation } from './simulate.js';
 import type { FinanceInput, SensitivityBar, StressOutcome } from './types.js';
 
 /** Runs each stress preset with the same seed as the base case, so differences are the shock, not luck. */
@@ -13,8 +13,7 @@ export function stressTests(input: FinanceInput): StressOutcome[] {
 
 /**
  * Tornado data: payback month with each variable 20% worse and 20% better,
- * largest swing first. Deterministic (median path), so it is cheap enough to
- * recompute while a slider moves.
+ * largest swing first. Each variation uses the same seed and run count.
  */
 export function sensitivity(input: FinanceInput): SensitivityBar[] {
   const step = SENSITIVITY_STEP;
@@ -39,8 +38,8 @@ export function sensitivity(input: FinanceInput): SensitivityBar[] {
   const miss = input.horizonMonths + 1;
   return variables
     .map((v) => {
-      const worse = deterministicPayback(scale(v.id, v.worse));
-      const better = deterministicPayback(scale(v.id, v.better));
+      const worse = runSimulation(scale(v.id, v.worse)).payback.moderate;
+      const better = runSimulation(scale(v.id, v.better)).payback.moderate;
       return { id: v.id, label: v.label, worse, better, swing: (worse ?? miss) - (better ?? miss) };
     })
     .sort((a, b) => b.swing - a.swing);

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import type { Plan } from './plans';
 import { reviewSnapshot } from './review';
-import { hasCurrentSimulation, stampPlan } from './plan-state';
+import { hasCurrentSimulation, invalidateLocationSignal, stampPlan } from './plan-state';
 import { buildMetricCards, savedResult, UNAVAILABLE } from './result-metrics';
 import { simulateCash } from './cash-engine';
 
@@ -71,4 +71,32 @@ it('says payback was not reached within the horizon', () => {
   const card = buildMetricCards({ ...result, payback: { conservative: null, moderate: null, optimistic: 5 } }, horizon).find((c) => c.id === 'payback')!;
   expect(card.value).toBe('Belum balik modal dalam 12 bulan');
   expect(card.rows![2]!.value).toBe('Bulan 5');
+});
+
+
+it('requires reviewing location-derived sales when the point or category changes', () => {
+  const plan: Plan = {
+    id: 'old', name: 'Kopi', category: 'Minuman', location: 'Semarang', step: 6, status: 'simulated',
+    sales: { price: 20000, customersLow: 15, customersHigh: 30, days: 26, source: 'lokasi', rampMonths: 4,
+      defaults: { customersLow: { value: 15, source: 'lokasi' }, price: { value: 20000, source: 'example' } } },
+  };
+  const next = invalidateLocationSignal(plan);
+  expect(next.status).toBe('draft');
+  expect(next.salesNeedsReview).toBe(true);
+  expect(next.sales?.rampMonths).toBeUndefined();
+  expect(next.sales?.defaults).toEqual({ price: { value: 20000, source: 'example' } });
+});
+
+
+it('accepts a saved simulation after the API reorders the assumptions without changing their values', () => {
+  const unordered = JSON.stringify(JSON.parse(reviewSnapshot(simulated)), (_key, value) =>
+    value && typeof value === 'object' && !Array.isArray(value) ? Object.fromEntries(Object.entries(value).reverse()) : value);
+  const synced = {
+    ...simulated,
+    review: { ...simulated.review!, snapshot: unordered },
+    cashSettings: { ...simulated.cashSettings!, snapshot: unordered },
+  };
+  expect(hasCurrentSimulation(synced)).toBe(true);
+  expect(savedResult(synced)).not.toBeNull();
+  expect(savedResult({ ...synced, location: 'Titik lain' })).toBeNull();
 });

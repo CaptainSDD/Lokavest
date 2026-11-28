@@ -1,9 +1,7 @@
 /**
  * Plain-language reading of a finished simulation.
  *
- * The numbers all come from the engine. The template here is the fallback
- * and the source of truth for which numbers a model-written text may mention;
- * `narrativeNumbersAreGrounded` rejects any text that introduces another one.
+ * All claims and values come from the calculated summary.
  */
 
 export interface FinanceSummary {
@@ -99,59 +97,15 @@ export function buildFinanceNarrative(s: FinanceSummary): FinanceNarrative {
   return { headline, summary, risks, nextSteps, generatedBy: 'template' };
 }
 
-/** Digits of every number in `text`, normalised ("1.200.000" → "1200000", "1,5" → "1.5"). */
-export function extractNumbers(text: string): string[] {
-  const found = text.match(/\d[\d.,]*/g) ?? [];
-  return found.map((raw) => {
-    const trimmed = raw.replace(/[.,]+$/, '');
-    // Thousands separators: dot groups of exactly three digits.
-    const noThousands = /^\d{1,3}(\.\d{3})+$/.test(trimmed) ? trimmed.replace(/\./g, '') : trimmed;
-    return noThousands.replace(',', '.');
-  });
+function sameLines(a: string[], b: string[]): boolean {
+  return JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
 }
 
-function numberVariants(value: number): string[] {
-  const out = new Set<string>();
-  const add = (n: number) => out.add(String(Math.round(n * 10) / 10));
-  add(value);
-  add(Math.abs(value));
-  add(Math.abs(value) / 1_000);
-  add(Math.abs(value) / 1_000_000);
-  add(Math.abs(value) / 1_000_000_000);
-  out.add(String(Math.round(Math.abs(value))));
-  return [...out];
-}
-
-/** Every number a text about this summary may mention. */
-export function allowedNumbers(s: FinanceSummary): Set<string> {
-  const allowed = new Set<string>();
-  const values: (number | null | undefined)[] = [
-    s.horizonMonths, s.locationScore, s.confidence, s.initialInvestment, s.openingCash, s.monthlyInstallment,
-    s.breakEvenCustomersPerDay, s.medianCustomersPerDay, s.paybackConservative, s.paybackModerate, s.paybackOptimistic,
-    s.cashOutPct, s.roiPct, s.profitMarginPct, s.marginOfSafetyPct, s.endCashP10, s.endCashP50, s.endCashP90,
-    ...s.stress.flatMap((t) => [t.paybackModerate, t.cashOutPct]),
-  ];
-  for (const v of values) if (typeof v === 'number' && Number.isFinite(v)) for (const n of numberVariants(v)) allowed.add(n);
-  // Numbers inside the stress labels ("penjualan turun 30%") are facts too.
-  for (const t of s.stress) for (const n of extractNumbers(t.label)) allowed.add(n);
-  for (const n of extractNumbers(buildFinanceNarrative(s).summary)) allowed.add(n);
-  return allowed;
-}
-
-/** True when `text` mentions no number outside the summary's facts. */
-export function narrativeNumbersAreGrounded(text: string, s: FinanceSummary): boolean {
-  const allowed = allowedNumbers(s);
-  return extractNumbers(text).every((n) => allowed.has(n) || allowed.has(String(Number(n))));
-}
-
-const PROMISES = /\b(pasti|dijamin|menjamin|tanpa risiko|bebas risiko|100% (untung|aman))\b/i;
-/** Rejects confident promises of profit; the simulation never gives one. */
-export function hasPromise(text: string): boolean {
-  return PROMISES.test(text);
-}
-
-/** Checks a whole narrative: numbers grounded, no promises. */
-export function narrativeIsSafe(n: Pick<FinanceNarrative, 'headline' | 'summary' | 'risks' | 'nextSteps'>, s: FinanceSummary): boolean {
-  const text = [n.headline, n.summary, ...n.risks, ...n.nextSteps].join(' ');
-  return narrativeNumbersAreGrounded(text, s) && !hasPromise(text);
+/** A remote narrative can reorder advice, with every claim preserved verbatim. */
+export function narrativeIsSafe(n: FinanceNarrative, s: FinanceSummary): boolean {
+  const expected = buildFinanceNarrative(s);
+  return n.headline === expected.headline && n.summary === expected.summary
+    && Array.isArray(n.risks) && sameLines(n.risks, expected.risks)
+    && Array.isArray(n.nextSteps) && sameLines(n.nextSteps, expected.nextSteps)
+    && (n.generatedBy === 'ai' || n.generatedBy === 'template');
 }

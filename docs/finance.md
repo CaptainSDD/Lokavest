@@ -80,15 +80,16 @@ pinjaman (basis yang sama dengan balik modal). Total dijumlahkan selama horizon
 
 ## Penjelasan LLM
 
-`POST /api/v1/finance/narrative` menerima angka hasil, bukan rencana. Teks model
-dipakai hanya jika:
+`POST /api/v1/finance/narrative` menerima angka dan ID kategori serta preset yang
+dibatasi skema. Model bahasa mengembalikan urutan indeks untuk risiko dan langkah
+berikutnya. Server menyusun setiap kalimat, angka, dan interpretasi dari hasil
+simulasi. Setiap indeks harus muncul tepat sekali. Jika layanan gagal, saran
+tampil dengan urutan bawaan.
 
-1. semua angkanya ada di ringkasan (`narrativeNumbersAreGrounded`), dan
-2. tidak berisi janji untung ("pasti", "dijamin", …).
-
-Jika tidak, template deterministik yang dipakai. Batas pemeriksaan: angka
-dicocokkan tanpa memperhatikan satuan, jadi "5 bulan" lolos bila "Rp5 juta" ada
-di ringkasan.
+Halaman hasil, narasi, dan PDF memakai skenario yang sama. Uji tekanan dan
+sensitivitas berjalan di Web Worker jika tersedia. Diagram sensitivitas memakai
+balik modal P50 dari simulasi dengan seed dan jumlah run yang sama untuk setiap
+variasi ±20%. Versi model dicantumkan pada pengaturan tersimpan dan PDF.
 
 ## Data biaya
 

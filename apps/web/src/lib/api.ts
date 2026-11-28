@@ -1,3 +1,4 @@
+import { STRESS_PRESETS } from '@framing/scoring';
 import type { BusinessType, ComponentWeights, FinanceNarrative, FinanceSummary, LatLng, OperatorOptions } from '@framing/scoring';
 import type {
   AnalysisResponse,
@@ -90,6 +91,23 @@ function authHeader(idToken: string): Record<string, string> {
   return { authorization: `Bearer ${idToken}` };
 }
 
+export function fetchAccountPlans(token: string, signal: AbortSignal) {
+  return request<{ plans: unknown; deletedIds?: string[]; serverTime?: number }>('/plans', { headers: authHeader(token), signal });
+}
+
+export function saveAccountPlan<T extends { id: string }>(token: string, plan: T, signal: AbortSignal) {
+  return request<{ applied: boolean; plan: unknown }>('/plans/' + encodeURIComponent(plan.id), {
+    method: 'PUT',
+    headers: { ...authHeader(token), 'content-type': 'application/json' },
+    body: JSON.stringify({ ...plan, schemaVersion: 1 }),
+    signal,
+  });
+}
+
+export function deleteAccountPlan(token: string, id: string, signal: AbortSignal) {
+  return request('/plans/' + encodeURIComponent(id), { method: 'DELETE', headers: authHeader(token), signal });
+}
+
 // `googleMap` tells the API the results are shown on a Google map, the only case in which it may use Google data.
 // Every analysis route now requires sign-in — `idToken` proves who the caller is, the same way it already did for `fetchProfile`.
 
@@ -110,8 +128,10 @@ export function fetchAnalysis(
 }
 
 /** Asks the API to explain a finished simulation. The numbers are sent already computed; it never recalculates them. */
-export function fetchFinanceNarrative(idToken: string, summary: FinanceSummary, signal?: AbortSignal) {
-  return postJson<FinanceNarrative>('/finance/narrative', summary, signal, authHeader(idToken));
+export function fetchFinanceNarrative(idToken: string, businessType: BusinessType, summary: FinanceSummary, signal?: AbortSignal) {
+  const { categoryLabel: _category, stress, ...values } = summary;
+  const presets = stress.map(({ label, ...result }) => ({ ...result, id: STRESS_PRESETS.find((preset) => preset.label === label)?.id }));
+  return postJson<FinanceNarrative>('/finance/narrative', { ...values, businessType, stress: presets }, signal, authHeader(idToken));
 }
 
 export function fetchRecommendation(idToken: string, point: LatLng, googleMap: boolean, signal?: AbortSignal) {

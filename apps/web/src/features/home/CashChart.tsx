@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { CashMonth } from './cash-engine';
 
-export default function CashChart({ months, selected }: { months: CashMonth[]; selected: number }) {
+export default function CashChart({ months, selected, onInspect }: { months: CashMonth[]; selected: number; onInspect?: (month: number) => void }) {
   const container = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(640);
   const id = useId();
@@ -22,7 +22,12 @@ export default function CashChart({ months, selected }: { months: CashMonth[]; s
       {[min, (min + max) / 2, max].filter((value, index, all) => all.indexOf(value) === index).map((value) => <g key={value}><line x1={left} x2={right} y1={y(value)} y2={y(value)} className="fsim-gridline" /><text x={left - 10} y={y(value) + 4} textAnchor="end">{label(value)}</text></g>)}
       <path d={band} className="fsim-band" /><line x1={left} x2={right} y1={y(0)} y2={y(0)} className="fsim-zero" />
       <path d={line('p10')} className="fsim-line fsim-p10" /><path d={line('p90')} className="fsim-line fsim-p90" /><path d={line('p50')} className="fsim-line fsim-p50" />
-      <line x1={x(selected)} x2={x(selected)} y1={top} y2={bottom} className="fsim-cursor" /><circle cx={x(selected)} cy={y(current.p50)} r="4" className="fsim-point" />
+      {onInspect && <rect x={left} y={top} width={right - left} height={bottom - top} fill="transparent"
+        onPointerMove={(event) => {
+          const rect = event.currentTarget.getBoundingClientRect();
+          onInspect(Math.min(months.length - 1, Math.max(0, Math.round((event.clientX - rect.left) / rect.width * (months.length - 1)))));
+        }} />}
+      <line pointerEvents="none" x1={x(selected)} x2={x(selected)} y1={top} y2={bottom} className="fsim-cursor" /><circle pointerEvents="none" cx={x(selected)} cy={y(current.p50)} r="4" className="fsim-point" />
       {[0, (months.length - 1) / 2, months.length - 1].map((month) => <text key={month} x={x(month)} y="288" textAnchor="middle">B{month}</text>)}
     </svg>
   </div>;

@@ -1,3 +1,4 @@
+import { ProviderQuotaGuard } from '../common/provider-quota.guard';
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
 import { PoiModule } from '../poi/poi.module';
@@ -8,7 +9,7 @@ import { LocationEligibilityService } from './location-eligibility';
 @Module({
   imports: [PoiModule, AuthModule],
   controllers: [LocationController],
-  providers: [LocationEligibilityService],
+  providers: [ProviderQuotaGuard, LocationEligibilityService],
   exports: [LocationEligibilityService],
 })
 export class LocationModule {}

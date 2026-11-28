@@ -67,10 +67,10 @@ function routeStyles(): Plugin {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [routeStyles(), react()],
   // `.env` lives at the repository root and is shared with the API.
-  envDir: '../../',
+  envDir: mode === 'browser-test' ? false : '../../',
   server: { port: 5173, strictPort: true },
   build: {
     rollupOptions: {
@@ -95,4 +95,4 @@ export default defineConfig({
     },
   },
   test: { environment: 'node', include: ['src/**/*.test.ts'] },
-});
+}));

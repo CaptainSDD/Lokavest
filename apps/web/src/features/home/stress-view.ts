@@ -1,11 +1,11 @@
-import { deterministicPayback, sensitivity, stressTests, type FinanceResult, type SensitivityBar } from '@framing/scoring';
+import { sensitivity, stressTests, type FinanceResult, type SensitivityBar } from '@framing/scoring';
 import { toFinanceInput, type CashInput, type CashSettings, type CashScenario } from './cash-engine';
 import { UNAVAILABLE } from './result-metrics';
 
 export type StressSettings = Pick<CashSettings, 'months' | 'salesChange' | 'seed'> & CashScenario;
 
-/** The five numbers compared before and after a stress, all from the same engine result. */
-export type StressMetrics = { payback: number | null; cashOut: number; roi: number | null; profitMargin: number | null; marginOfSafety: number | null };
+/** The metrics compared before and after a stress, all from the same engine result. */
+export type StressMetrics = { breakEven: number | null; payback: number | null; cashOut: number; roi: number | null; profitMargin: number | null; marginOfSafety: number | null };
 export type StressScenario = { id: string; label: string; before: StressMetrics; after: StressMetrics; reading: string; tone: 'good' | 'warn' | 'bad' };
 export type StressView = { scenarios: StressScenario[]; bars: SensitivityBar[]; basePayback: number | null; horizon: number };
 
@@ -14,7 +14,15 @@ const points = (delta: number) => `${new Intl.NumberFormat('id-ID', { maximumFra
 const monthText = (value: number | null, horizon: number) => value === null ? `belum dalam ${horizon} bln` : `bulan ${value}`;
 
 export function metricsOf(result: FinanceResult): StressMetrics {
-  return { payback: result.payback.moderate, cashOut: result.cashOutProbability, roi: result.metrics.roi.p50, profitMargin: result.metrics.profitMargin.p50, marginOfSafety: result.metrics.marginOfSafety.p50 };
+  const threshold = result.breakEvenCustomersPerDay;
+  return {
+    breakEven: Number.isFinite(threshold) ? Math.ceil(threshold) : null,
+    payback: result.payback.moderate,
+    cashOut: result.cashOutProbability,
+    roi: result.metrics.roi.p50,
+    profitMargin: result.metrics.profitMargin.p50,
+    marginOfSafety: result.metrics.marginOfSafety.p50,
+  };
 }
 
 /** "12% → 40% (+28 poin)" for a ratio metric, or "Tidak tersedia" when either side could not be computed. */
@@ -27,6 +35,18 @@ export function paybackChange(before: number | null, after: number | null, horiz
   const text = `${monthText(before, horizon)} → ${monthText(after, horizon)}`;
   if (before !== null && after !== null) return `${text} (${after === before ? 'tetap' : `${after > before ? '+' : '−'}${Math.abs(after - before)} bln`})`;
   return text;
+}
+
+export function stressMetricRows({ before, after }: StressScenario, horizon: number) {
+  const transactions = (count: number | null) => count === null ? UNAVAILABLE : count.toLocaleString('id-ID') + ' transaksi/hari';
+  return [
+    { label: 'Titik impas', value: transactions(before.breakEven) + ' \u2192 ' + transactions(after.breakEven) },
+    { label: 'Balik modal', value: paybackChange(before.payback, after.payback, horizon) },
+    { label: 'Peluang kas habis', value: ratioChange(before.cashOut, after.cashOut) },
+    { label: 'ROI', value: ratioChange(before.roi, after.roi) },
+    { label: 'Profit Margin', value: ratioChange(before.profitMargin, after.profitMargin) },
+    { label: 'Margin of Safety', value: ratioChange(before.marginOfSafety, after.marginOfSafety) },
+  ];
 }
 
 const toneOf = (cashOut: number): StressScenario['tone'] => cashOut < 0.1 ? 'good' : cashOut < 0.3 ? 'warn' : 'bad';
@@ -63,7 +83,7 @@ export function readStress(id: string, before: StressMetrics, after: StressMetri
  * plan. Same seed as the base case, so differences are the shock, not luck.
  */
 export function buildStress(input: CashInput, settings: StressSettings, base: FinanceResult): StressView {
-  const raw = toFinanceInput(input, { ...settings, salesChange: 0 });
+  const raw = toFinanceInput(input, { ...settings, salesChange: 0 }, base.runs);
   const factor = 1 + settings.salesChange / 100;
   const financeInput = { ...raw, customersLow: raw.customersLow * factor, customersHigh: raw.customersHigh * factor };
   const before = metricsOf(base);
@@ -72,5 +92,5 @@ export function buildStress(input: CashInput, settings: StressSettings, base: Fi
     const after = metricsOf(outcome.result);
     return { id: outcome.id, label: outcome.label, before, after, reading: readStress(outcome.id, before, after, horizon), tone: toneOf(after.cashOut) };
   });
-  return { scenarios, bars: sensitivity(financeInput), basePayback: deterministicPayback(financeInput), horizon };
+  return { scenarios, bars: sensitivity(financeInput), basePayback: base.payback.moderate, horizon };
 }

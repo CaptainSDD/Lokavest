@@ -17,13 +17,19 @@
     "dev:api": "npm run build -w @framing/scoring && npm run dev -w @framing/api",
     "build": "npm run build --workspaces --if-present",
     "test": "npm run build -w @framing/scoring && npm run test --workspaces --if-present",
-    "lint": "npm run lint --workspaces --if-present",
+    "lint": "eslint apps/api apps/web/src packages/scoring",
     "typecheck": "npm run build -w @framing/scoring && npm run typecheck --workspaces --if-present",
     "mobile:sync": "npm run sync -w @framing/mobile",
     "mobile:open": "npm run open -w @framing/mobile",
-    "mobile:apk": "npm run apk:debug -w @framing/mobile"
+    "mobile:apk": "npm run apk:debug -w @framing/mobile",
+    "test:browser": "npm run build -w @framing/scoring && playwright test"
   },
   "devDependencies": {
-    "concurrently": "^9.2.4"
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
+    "@typescript-eslint/parser": "^8.74.0",
+    "concurrently": "^9.2.4",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1"
   }
 }

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { RouteErrorBoundary } from './components/RouteErrorBoundary';
 import { RouteFallback } from './components/RouteFallback';
 import { Onboarding } from './features/onboarding/Onboarding';
 import '@fontsource-variable/geist';
@@ -34,6 +35,7 @@ createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
+        <RouteErrorBoundary>
         <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/" element={<SiteLanding />} />
@@ -46,15 +48,10 @@ createRoot(root).render(
             <Route path="/beranda" element={<HomePage />} />
             <Route path="/mulai" element={<HomePage entry />} />
             <Route path="/beranda/contoh" element={<HomePage />} />
+            <Route path="/beranda/bandingkan" element={<HomePage />} />
             <Route path="/beranda/rencana" element={<HomePage />} />
             <Route path="/beranda/rencana/:id" element={<HomePage />} />
-            <Route path="/beranda/rencana/:id/lokasi" element={<HomePage />} />
-            <Route path="/beranda/rencana/:id/penjualan" element={<HomePage />} />
-            <Route path="/beranda/rencana/:id/biaya" element={<HomePage />} />
-            <Route path="/beranda/rencana/:id/modal" element={<HomePage />} />
-            <Route path="/beranda/rencana/:id/tinjau" element={<HomePage />} />
-            <Route path="/beranda/rencana/:id/simulasi" element={<HomePage />} />
-            <Route path="/beranda/rencana/:id/identitas" element={<HomePage />} />
+            <Route path="/beranda/rencana/:id/:step" element={<HomePage />} />
             <Route path="/beranda/baru" element={<HomePage />} />
             <Route path="/beranda/akun" element={<HomePage />} />
             <Route element={<AppRouteStyles />}>
@@ -67,6 +64,7 @@ createRoot(root).render(
             </Route>
           </Routes>
         </Suspense>
+        </RouteErrorBoundary>
       </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>,

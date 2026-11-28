@@ -428,3 +428,23 @@ you plan to demo, so those answers come from Firestore during judging.
 | Notice: "Business counts from Google Maps could not be loaded" | Google rejected or failed the count requests | The API log gives the reason. `403 PERMISSION_DENIED`: Places Aggregate API not enabled, billing not linked, or excluded by the key's API restriction. `429 RESOURCE_EXHAUSTED`: quota reached |
 | Notice: "Google Maps business counts are not set up on the server" | The web app has a browser key, but the API has no `GOOGLE_PLACES_API_KEY` | Set it and restart the API |
 | The Google map says "This page can't load Google Maps correctly" | Browser key rejected | Check that the key's website restriction includes the page's origin, that Maps JavaScript API is enabled, and that billing is linked |
+
+
+## Pemeriksaan rilis web
+
+Jalankan `npm run lint`, `npm run typecheck`, `npm test`, dan `npm run build`.
+Untuk pengujian browser, jalankan `npx playwright install chromium` lalu
+`npm run test:browser`. Tetapkan `LOKAVEST_BROWSER_CHANNEL=msedge` untuk memakai
+Microsoft Edge yang sudah terpasang. Pengujian membuka loopback dan memakai
+konfigurasi web tanpa kredensial. Artefak PDF dan tangkapan layar tersimpan di
+`test-results/`.
+
+Di produksi, tetapkan `TRUST_PROXY_HOPS` sesuai jumlah hop tepercaya yang
+benar-benar dipakai deployment dan verifikasi alamat klien pada ingress. API
+juga membatasi panggilan analisis per UID lintas instans saat Firestore aktif.
+Aktifkan TTL Firestore untuk field `expiresAt` di collection group
+`analysisQuota` agar dokumen kuota kedaluwarsa dibersihkan.
+
+Tetapkan `VITE_GEOCODER_BASE_URL` ke instans Photon yang Anda kelola jika
+pencarian alamat memerlukan jaminan kapasitas. Peta dan koordinat manual tetap
+tersedia saat pencarian alamat gagal.
