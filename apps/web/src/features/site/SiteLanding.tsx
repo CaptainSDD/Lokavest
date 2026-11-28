@@ -2,7 +2,10 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
-import { PixelField, SpiralCanvas, type SpiralState } from './canvases';
+import { BlueprintField } from './canvases';
+import { HeroMap, type MapState } from './HeroMap';
+import { Icon, type IconName } from './icons';
+import { MockCategories, MockCosts, MockCustomers, MockFan, MockFunding, MockMap, VizBreakEven, VizCashOut, VizFan, VizPayback } from './illustrations';
 import { CountUp, Odometer, Reveal, Shuffle, usePrefersReducedMotion } from './motion';
 import { PixelSim } from './PixelSim';
 import { Arrow, SiteFooter, SiteHeader, type NavItem } from './SiteChrome';
@@ -30,17 +33,20 @@ function useActiveSection(ids: string[]): string | null {
   return active;
 }
 
-/** True while the element is on screen (unlike useInView, which latches). */
-function useVisibleNow(ref: React.RefObject<Element | null>): boolean {
-  const [visible, setVisible] = useState(false);
+/**
+ * True once the element's top has reached the bottom of the screen, and for as long as it stays
+ * above it (anything scrolled past still counts), unlike useInView, which latches.
+ */
+function useReached(ref: React.RefObject<Element | null>): boolean {
+  const [reached, setReached] = useState(false);
   useEffect(() => {
     const node = ref.current;
-    if (!node || typeof IntersectionObserver === 'undefined') { setVisible(true); return; }
-    const io = new IntersectionObserver(([e]) => setVisible(e?.isIntersecting ?? false), { rootMargin: '120px 0px 0px 0px' });
+    if (!node || typeof IntersectionObserver === 'undefined') { setReached(true); return; }
+    const io = new IntersectionObserver(([e]) => setReached(e?.isIntersecting ?? false), { rootMargin: '100000px 0px 120px 0px' });
     io.observe(node);
     return () => io.disconnect();
   }, [ref]);
-  return visible;
+  return reached;
 }
 
 /** 0 when the element's top reaches the viewport top, 1 when its bottom does. */
@@ -67,13 +73,15 @@ function useScrollProgress(ref: React.RefObject<HTMLElement | null>, onChange: (
 
 export function SiteLanding() {
   const active = useActiveSection(NAV.map((n) => n.id));
-  const spacer = useRef<HTMLDivElement>(null);
-  const footerActive = useVisibleNow(spacer);
+  // The wave is pinned behind the page and so always "on screen"; what matters is whether the
+  // page has been lifted off it, i.e. whether the end of the page is in view.
+  const end = useRef<HTMLDivElement>(null);
+  const footerActive = useReached(end);
   useEffect(() => { document.title = 'Lokavest — Hitung dulu, buka usaha kemudian'; }, []);
   return <div className="lv-site">
     <a className="lv-skip" href="#cara-kerja">Lewati ke isi</a>
     <SiteHeader items={NAV} active={active} />
-    <main>
+    <main className="lv-main">
       <Hero />
       <HowItWorks />
       <TrySection />
@@ -82,7 +90,8 @@ export function SiteLanding() {
       <Faq />
       <FinalCta />
     </main>
-    <div ref={spacer}><SiteFooter active={footerActive} /></div>
+    <div ref={end} className="lv-page-end" aria-hidden="true" />
+    <SiteFooter active={footerActive} />
   </div>;
 }
 
@@ -91,13 +100,13 @@ function SplitCta({ to, left, right }: { to: string; left: string; right: string
 }
 
 const RECEIPT = [
-  ['SEWA DIBAYAR DI MUKA', '6–12 BULAN SEKALIGUS'],
-  ['DEPOSIT TEMPAT', 'UANG TERTAHAN'],
-  ['STOK AWAL', 'SEBELUM PEMBELI DATANG'],
-  ['BULAN-BULAN SEPI DI AWAL', 'PELANGGAN BELUM KENAL'],
-  ['GAJI SAAT SEPI', 'TETAP DIBAYAR'],
+  ['SEWA TEMPAT', 'DIBAYAR 6–12 BULAN DI DEPAN'],
+  ['UANG JAMINAN SEWA', 'DITAHAN PEMILIK TEMPAT'],
+  ['BELANJA BARANG PERTAMA', 'SEBELUM ADA PEMBELI'],
+  ['BULAN AWAL MASIH SEPI', 'ORANG BELUM KENAL TOKOMU'],
+  ['GAJI KARYAWAN', 'TETAP DIBAYAR WALAU SEPI'],
   ['CICILAN PINJAMAN', 'TIAP BULAN, LAKU ATAU TIDAK'],
-  ['PESAING DI GANG SEBELAH', 'MEMBAGI PEMBELI'],
+  ['TOKO SEJENIS DI DEKATMU', 'PEMBELI JADI TERBAGI'],
 ] as const;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -117,20 +126,21 @@ function useDive(): boolean {
 
 /**
  * Hero, then the problem section inside the same pinned stage (contentarchitecture pattern):
- * scrolling zooms the spiral into its core, the dark panel widens to the full screen, and a
- * light circle opens from the core to reveal the next section. All scroll work writes CSS
- * variables and a ref directly, with no React re-render per frame.
+ * the dark map panel widens to the full screen, a search spreads from Simpang Lima along the
+ * roads, stops, the places it found appear, and a light circle opens from the square to
+ * reveal the next section. All scroll work writes CSS variables and a ref directly, with no
+ * React re-render per frame.
  */
 function Hero() {
   const dive = useDive();
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const spiral = useRef<SpiralState>({ dive: 0, zoom: 0, reveal: 0 });
+  const map = useRef<MapState>({ dive: 1, bfs: 1, pins: 1, reveal: 0 });
   const [lit, setLit] = useState(-1);
   const litRef = useRef(-1);
 
   useEffect(() => {
-    if (!dive) return;
+    if (!dive) { map.current = { dive: 1, bfs: 1, pins: 1, reveal: 0 }; return; }
     let frame = 0;
     const apply = () => {
       frame = 0;
@@ -138,19 +148,24 @@ function Hero() {
       if (!el || !node) return;
       const box = el.getBoundingClientRect();
       const p = clamp01(-box.top / Math.max(1, box.height - window.innerHeight));
-      // Three stages that never overlap, so each one is seen finishing before the next begins:
-      //   1. 0–22%   the dark panel widens until it fills the screen (hero copy fades with it)
-      //   2. 22–62%  the text keeps zooming; no circle yet
-      //   3. 62–93%  the circle grows from the centre until it fills the screen
-      const d = clamp01(p / 0.22);
-      const z = clamp01((p - 0.22) / 0.4);
-      const r = clamp01((p - 0.62) / 0.31);
-      spiral.current.dive = d; spiral.current.zoom = z; spiral.current.reveal = r;
+      // Stages never overlap, so each one is seen finishing before the next begins:
+      //   0–12%   the map panel widens until it fills the screen (hero copy fades with it)
+      //   18–50%  the search spreads from Simpang Lima along the roads
+      //   50–56%  the search has stopped
+      //   56–70%  the places it found appear one by one
+      //   72–87%  the circle grows from the square until it fills the screen
+      //   88–99%  the receipt lights row by row
+      const d = clamp01(p / 0.12);
+      const b = clamp01((p - 0.18) / 0.32);
+      const pins = clamp01((p - 0.56) / 0.14);
+      const r = clamp01((p - 0.72) / 0.15);
+      map.current = { dive: d, bfs: b, pins, reveal: r };
       node.style.setProperty('--dive', d.toFixed(3));
+      node.style.setProperty('--pins', pins.toFixed(3));
       node.style.setProperty('--reveal', r.toFixed(3));
       node.style.setProperty('--reveal3', (r * r * r).toFixed(4));
       node.dataset.open = r > 0 ? 'true' : 'false';
-      const next = Math.floor(clamp01((p - 0.93) / 0.06) * (RECEIPT.length + 1)) - 1;
+      const next = Math.floor(clamp01((p - 0.88) / 0.11) * (RECEIPT.length + 1)) - 1;
       if (next !== litRef.current) { litRef.current = next; setLit(next); }
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(apply); };
@@ -174,8 +189,7 @@ function Hero() {
           <p className="lv-scroll-cue"><span className="lv-cue-ring" aria-hidden="true" />SCROLL UNTUK MENYELAM</p>
         </div>
         <div className="lv-hero-panel">
-          <SpiralCanvas state={spiral} />
-          <div className="lv-hero-panel-tag" aria-hidden="true"><span>LOKASI</span><span>×</span><span>INVESTASI</span></div>
+          <HeroMap state={map} />
         </div>
         {dive && <div className="lv-pin-reveal"><Problem pinned lit={lit} /></div>}
       </div>
@@ -191,7 +205,8 @@ function Problem({ pinned = false, lit: litExternal = -1 }: { pinned?: boolean; 
     if (pinned) return;
     const box = receipt.current?.getBoundingClientRect();
     if (!box) return;
-    const p = clamp01((window.innerHeight * 0.85 - box.top) / (box.height + window.innerHeight * 0.3));
+    // Rows light only once the whole receipt is well inside the screen, and slowly.
+    const p = clamp01((window.innerHeight * 0.6 - box.top) / (box.height * 0.9 + window.innerHeight * 0.15));
     setLitSelf(Math.floor(p * (RECEIPT.length + 1)) - 1);
   });
   const lit = pinned ? litExternal : litSelf;
@@ -206,30 +221,32 @@ function Problem({ pinned = false, lit: litExternal = -1 }: { pinned?: boolean; 
         <p className="lv-source">Sumber: Sistem Informasi Usaha Mikro (Si UMI), Dinas Koperasi dan Usaha Mikro Kota Semarang.</p>
       </Wrap>
       <div className="lv-receipt" ref={receipt} aria-label="Biaya yang sering lupa dihitung">
-        <div className="lv-receipt-head"><span>YANG SERING LUPA DIHITUNG</span><span>SEBELUM BUKA</span></div>
+        <div className="lv-receipt-head"><span>BIAYA YANG SERING TERLUPA</span><span>SEBELUM BUKA</span></div>
         <ul>{RECEIPT.map(([label, note], i) => <li key={label} className={i <= lit ? 'is-lit' : ''}><span>{label}</span><span className="lv-dots" aria-hidden="true" /><span>{note}</span></li>)}</ul>
-        <div className="lv-receipt-foot"><span>SEMUANYA DIHITUNG OLEH</span><span>LOKAVEST</span></div>
+        <div className="lv-receipt-foot"><span>LOKAVEST MENGHITUNG</span><span>SEMUANYA</span></div>
       </div>
     </div>
   </section>;
 }
 
-const STEPS = [
-  ['001 / PILIH JENIS USAHA', 'Laundry, kedai kopi, warung makan, fotokopi dan ATK, minimarket, salon atau barbershop, atau apotek. Tiap jenis punya pola biaya dan pembeli sendiri.'],
-  ['002 / TANDAI TITIKNYA', 'Pilih lokasi di peta Kota Semarang. Lokavest membaca fasilitas di sekitarnya: kampus, kantor, permukiman, akses jalan, pesaing, dan risiko seperti dekat sungai.'],
-  ['003 / PERKIRAKAN PEMBELI', 'Dari hasil lokasi, Lokavest memberi rentang pelanggan per hari, saat sepi sampai ramai. Kamu bebas mengubahnya sesuai pengamatanmu.'],
-  ['004 / CATAT BIAYANYA', 'Mesin, renovasi, deposit, harga pokok per transaksi, sewa, gaji, listrik. Belum tahu angkanya? Mulai dari contoh, lalu sesuaikan.'],
-  ['005 / ATUR MODAL', 'Berapa uangmu sendiri, berapa pinjaman, bunga, dan tenornya. Cicilan bulanan langsung terhitung.'],
-  ['006 / LIHAT MASA DEPAN KASMU', 'Lokavest menjalankan 1.500 kemungkinan untuk 12 atau 24 bulan ke depan. Hasilnya: rentang saldo kas, kapan balik modal, dan peluang kas habis.'],
-] as const;
+const STEPS: { icon: IconName; title: string; line: string; Mock: () => React.ReactElement }[] = [
+  { icon: 'store', title: 'Pilih jenis usaha', line: 'Tujuh jenis, dari laundry sampai apotek.', Mock: MockCategories },
+  { icon: 'pin', title: 'Tandai lokasinya', line: 'Klik titik calon tokomu di peta Semarang.', Mock: MockMap },
+  { icon: 'person', title: 'Perkirakan pembeli', line: 'Rentang pembeli per hari, dari lokasimu.', Mock: MockCustomers },
+  { icon: 'receipt', title: 'Catat biaya', line: 'Belum tahu angkanya? Mulai dari contoh.', Mock: MockCosts },
+  { icon: 'wallet', title: 'Atur modal', line: 'Uang sendiri, pinjaman, dan cicilannya.', Mock: MockFunding },
+  { icon: 'chart', title: 'Lihat masa depan kas', line: 'Kapan balik modal, seberapa aman kasmu.', Mock: MockFan },
+];
 
 function HowItWorks() {
   return <section id="cara-kerja" className="lv-section lv-dark lv-how" aria-labelledby="cara-kerja-title">
-    <PixelField />
+    <BlueprintField />
     <div className="lv-container lv-how-inner">
-      <Reveal><p className="lv-eyebrow is-on-dark">CARA KERJA · ENAM LANGKAH</p><h2 id="cara-kerja-title">Dari ide di kepala jadi rencana yang bisa dihitung.</h2></Reveal>
-      <ol className="lv-steps">{STEPS.map(([title, body], i) => <Reveal as="li" key={title} delay={i * 60} className={`lv-step is-${i % 3}`}><h3>{title}</h3><p>{body}</p></Reveal>)}</ol>
-      <p className="lv-hint is-on-dark">Gerakkan kursor di atas huruf-huruf ini. Setiap kata adalah hal yang Lokavest timbang.</p>
+      <Reveal className="lv-hs-head is-centered"><span className="lv-pill is-on-dark">Cara kerja</span><h2 id="cara-kerja-title">Dari ide jadi rencana.<br /><span className="lv-dim">Enam langkah, tanpa rumus.</span></h2></Reveal>
+      <ol className="lv-how-grid">{STEPS.map(({ icon, title, line, Mock }, i) => <Reveal as="li" key={title} delay={(i % 3) * 80} className="lv-how-card">
+        <div className="lv-mock" aria-hidden="true"><Mock /></div>
+        <div className="lv-feature-row"><span className="lv-icon-box"><Icon name={icon} /></span><div><h3><span className="lv-step-n">{i + 1}</span>{title}</h3><p>{line}</p></div></div>
+      </Reveal>)}</ol>
     </div>
   </section>;
 }
@@ -263,26 +280,21 @@ function Features() {
   </section>;
 }
 
-const TERMS = [
-  { id: 'p', tab: 'P10 · P50 · P90', title: 'Tiga garis, tiga kemungkinan.', body: 'P50 adalah kemungkinan tengah: separuh simulasi lebih baik, separuh lebih buruk. P10 adalah kondisi berat: hanya 1 dari 10 simulasi yang lebih buruk. P90 adalah kondisi bagus: hanya 1 dari 10 yang lebih baik. Rencanakan modalmu dengan melihat P10.', bars: [3, 6, 9] },
-  { id: 'impas', tab: 'TITIK IMPAS', title: 'Jumlah pembeli supaya tidak rugi.', body: 'Berapa pelanggan per hari yang kamu butuhkan agar omzet menutup harga pokok dan biaya tetap bulanan. Di bawah angka ini, usaha rugi di hari biasa.', bars: [4, 4, 9] },
-  { id: 'balik', tab: 'BALIK MODAL', title: 'Bulan ketika modal awalmu kembali.', body: 'Saat keuntungan yang terkumpul sudah menutup semua biaya sebelum buka: mesin, renovasi, deposit. Bisa juga "belum balik modal" dalam 12 atau 24 bulan, dan Lokavest akan bilang terus terang.', bars: [2, 5, 8] },
-  { id: 'habis', tab: 'PELUANG KAS HABIS', title: 'Seberapa sering uangmu menyentuh nol.', body: 'Dari 1.500 simulasi, berapa persen yang saldo kasnya sempat nol atau minus. 30% artinya kira-kira 3 dari 10 kemungkinan masa depan, kamu perlu dana tambahan.', bars: [7, 3, 1] },
-] as const;
+const TERMS: { icon: IconName; title: string; line: string; picture: string; Viz: () => React.ReactElement }[] = [
+  { icon: 'chart', title: 'P10 · P50 · P90', line: 'Tiga kemungkinan kasmu: berat, tengah, dan bagus.', picture: 'Tiga garis kas melebar ke kanan: P90 kondisi bagus di atas, P50 tengah, P10 kondisi berat di bawah.', Viz: VizFan },
+  { icon: 'scale', title: 'Titik impas', line: 'Pembeli minimal per hari supaya tidak rugi.', picture: 'Dua puluh ikon orang; 14 pertama adalah titik impas, sisanya keuntungan.', Viz: VizBreakEven },
+  { icon: 'calendar', title: 'Balik modal', line: 'Bulan ketika modal awalmu sudah kembali.', picture: 'Kolom keuntungan terkumpul naik tiap bulan dan melewati garis modal awal di bulan 8.', Viz: VizPayback },
+  { icon: 'wallet', title: 'Peluang kas habis', line: 'Seberapa sering uangmu sempat menyentuh nol.', picture: 'Sepuluh dompet, tiga di antaranya kosong: peluang kas habis 30%.', Viz: VizCashOut },
+];
 
 function Glossary() {
-  const [current, setCurrent] = useState(0);
-  const term = TERMS[current]!;
   return <section id="istilah" className="lv-section lv-glossary" aria-labelledby="istilah-title">
-    <div className="lv-container lv-glossary-grid">
-      <Reveal><p className="lv-eyebrow">ISTILAH</p><h2 id="istilah-title">Empat angka yang perlu kamu pahami.</h2><p className="lv-lead">Tidak perlu belajar akuntansi. Cukup kenali empat angka ini, dan kamu bisa membaca hasil Lokavest sendiri.</p></Reveal>
-      <div className="lv-terms">
-        <div role="tablist" aria-label="Istilah" className="lv-term-tabs">{TERMS.map((t, i) => <button key={t.id} id={`tab-${t.id}`} role="tab" type="button" aria-selected={i === current} aria-controls={`panel-${t.id}`} tabIndex={i === current ? 0 : -1} className="lv-tagbtn is-light" onClick={() => setCurrent(i)} onKeyDown={(e) => { if (e.key === 'ArrowRight') setCurrent((current + 1) % TERMS.length); if (e.key === 'ArrowLeft') setCurrent((current + TERMS.length - 1) % TERMS.length); }}><Shuffle text={t.tab} /></button>)}</div>
-        <div role="tabpanel" id={`panel-${term.id}`} aria-labelledby={`tab-${term.id}`} className="lv-term-panel" key={term.id}>
-          <div className="lv-term-bars" aria-hidden="true">{term.bars.map((h, i) => <span key={i}>{Array.from({ length: 10 }, (_, k) => <i key={k} className={9 - k < h ? 'is-on' : ''} />)}</span>)}</div>
-          <h3>{term.title}</h3><p>{term.body}</p>
-        </div>
-      </div>
+    <div className="lv-container">
+      <Reveal className="lv-hs-head is-centered"><span className="lv-pill">Istilah</span><h2 id="istilah-title">Empat angka.<br /><span className="lv-dim">Itu saja yang perlu kamu baca.</span></h2></Reveal>
+      <ul className="lv-term-grid">{TERMS.map(({ icon, title, line, picture, Viz }, i) => <Reveal as="li" key={title} delay={(i % 2) * 80} className="lv-term-card">
+        <div className="lv-viz" role="img" aria-label={picture}><Viz /></div>
+        <div className="lv-feature-row"><span className="lv-icon-box"><Icon name={icon} /></span><div><h3>{title}</h3><p>{line}</p></div></div>
+      </Reveal>)}</ul>
     </div>
   </section>;
 }

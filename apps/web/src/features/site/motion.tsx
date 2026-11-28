@@ -132,7 +132,10 @@ export function useCanvasLoop(canvas: RefObject<HTMLCanvasElement | null>, draw:
       const dpr = Math.min(1.5, window.devicePixelRatio || 1);
       const box = node.getBoundingClientRect();
       width = box.width; height = box.height;
-      node.width = Math.max(1, Math.round(width * dpr)); node.height = Math.max(1, Math.round(height * dpr));
+      const cw = Math.max(1, Math.round(width * dpr)), ch = Math.max(1, Math.round(height * dpr));
+      // Setting width/height clears the bitmap even when unchanged, which would erase canvases
+      // that skip redrawing while nothing moves. Only touch them on a real size change.
+      if (node.width !== cw || node.height !== ch) { node.width = cw; node.height = ch; }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (reduced) drawRef.current(ctx, width, height, 0);
     };

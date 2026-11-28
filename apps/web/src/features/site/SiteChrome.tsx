@@ -45,20 +45,30 @@ export function SiteHeader({ items, active }: { items: NavItem[]; active: string
   </header>;
 }
 
+const FOOTER_PAGE = [['cara-kerja', 'Cara kerja'], ['coba', 'Coba'], ['fitur', 'Fitur'], ['istilah', 'Istilah'], ['tanya', 'Tanya']] as const;
+const FOOTER_ACCOUNT = [['/login', 'Masuk'], ['/signup', 'Daftar'], ['/mulai', 'Mulai simulasi']] as const;
+
+/**
+ * Highseat-style link columns that sit right under the last section, then the wave wordmark,
+ * which stays pinned to the bottom of the screen behind the page (curtain): scrolling down
+ * lifts the page off it, scrolling up covers it again. `active` = the link block is on screen.
+ */
 export function SiteFooter({ active }: { active: boolean }) {
-  return <footer className="lv-footer" aria-labelledby="lv-footer-title">
-    <h2 id="lv-footer-title" className="sr-only">Lokavest</h2>
-    <div className="lv-footer-frame">
-      <div className="lv-footer-row">
-        <p>© 2026 Lokavest · Kota Semarang</p>
-        <a href="#beranda" aria-label="Lokavest, ke atas"><Logo size={24} /></a>
-        <div className="lv-footer-links">
+  return <>
+    <footer className="lv-footer" aria-labelledby="lv-footer-title">
+      <h2 id="lv-footer-title" className="sr-only">Lokavest</h2>
+      <div className="lv-footer-frame">
+        <nav className="lv-footer-cols" aria-label="Tautan footer">
+          <div><p>Halaman</p><ul>{FOOTER_PAGE.map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}</ul></div>
+          <div><p>Akun</p><ul>{FOOTER_ACCOUNT.map(([to, label]) => <li key={to}><Link to={to}>{label}</Link></li>)}</ul></div>
+        </nav>
+        <div className="lv-footer-row">
+          <p>© 2026 Lokavest</p>
           <a href="#beranda" className="lv-tagbtn"><Shuffle text="KE ATAS" /></a>
-          <Link to="/login" className="lv-tagbtn"><Shuffle text="MASUK" /></Link>
         </div>
       </div>
-      <p className="lv-footer-note">Hasil Lokavest adalah perkiraan dari asumsi yang kamu isi, bukan jaminan untung. Tetap survei lokasi dan cek perizinan sebelum membuka usaha. Data peta © OpenStreetMap contributors (ODbL) dan Overture Maps.</p>
-      <div className="lv-wave"><WaveCanvas active={active} /></div>
-    </div>
-  </footer>;
+    </footer>
+    {/* A sibling of the footer, not a child: sticky needs the whole page as its containing block. */}
+    <div className="lv-wave" aria-hidden="true"><div className="lv-wave-frame"><WaveCanvas active={active} /></div></div>
+  </>;
 }

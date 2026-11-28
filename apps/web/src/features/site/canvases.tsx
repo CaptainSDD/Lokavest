@@ -1,4 +1,5 @@
 import { useEffect, useRef, type MutableRefObject } from 'react';
+import { ICONS, type IconName } from './icons';
 import { useCanvasLoop } from './motion';
 
 type Pointer = { x: number; y: number; active: boolean };
@@ -17,180 +18,84 @@ function usePointer(canvas: React.RefObject<HTMLCanvasElement | null>): MutableR
   return pointer;
 }
 
-const SPIRAL_TEXT = 'LOKASI · PELANGGAN · MODAL · BALIK MODAL · LOKAVEST · ';
-const MONO = '"Geist Mono Variable", ui-monospace, monospace';
+const FIELD_ICONS: IconName[] = ['store', 'coin', 'pin', 'minimarket', 'calendar', 'chart', 'person', 'wallet', 'receipt', 'laundry', 'beverages', 'food', 'stationery', 'salon', 'pharmacy'];
+const CELL = 92, ICON = 26, DOT = 23, REACH = 170;
 
-/** Written by the hero on scroll, read by the canvas every frame. No React state involved. */
-export type SpiralState = { dive: number; zoom: number; reveal: number };
+/** Deterministic 0–1 noise per cell, so the pattern is the same on every visit. */
+const hash = (a: number, b: number) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 
-type Ring = { r: number; size: number; dir: 1 | -1; speed: number; fade: number; n: number; cos: Float32Array; sin: Float32Array; glyph: Uint8Array };
-type Atlas = { img: HTMLCanvasElement; cw: number; ch: number; index: Map<string, number> };
-
-const ATLAS_FONT = 64;
-
-/** Every glyph drawn once; the ring loop then only blits, which is far cheaper than fillText. */
-function buildAtlas(): Atlas {
-  const chars = [...new Set(SPIRAL_TEXT)].filter((c) => c !== ' ');
-  const cw = 44, ch = 84;
-  const img = document.createElement('canvas');
-  img.width = cw * chars.length; img.height = ch;
-  const g = img.getContext('2d')!;
-  g.font = `450 ${ATLAS_FONT}px ${MONO}`;
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#F6F8FB';
-  const index = new Map<string, number>();
-  chars.forEach((c, i) => { index.set(c, i); g.fillText(c, cw * i + cw / 2, ch / 2); });
-  return { img, cw, ch, index };
-}
-
-function buildRings(atlas: Atlas): Ring[] {
-  const rings: Ring[] = [];
-  for (let k = 0; k < 72; k++) {
-    const r = 30 + k * 27;
-    const size = 8 + k * 0.55;
-    const n = Math.max(8, Math.floor((2 * Math.PI * r) / (size * 0.86)));
-    const cos = new Float32Array(n), sin = new Float32Array(n), glyph = new Uint8Array(n);
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2;
-      cos[i] = Math.cos(a); sin[i] = Math.sin(a);
-      const gap = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
-      const ch = SPIRAL_TEXT[(i + k * 5) % SPIRAL_TEXT.length]!;
-      // 255 marks a gap or a space: broken-print look without per-frame randomness.
-      glyph[i] = gap - Math.floor(gap) < 0.3 || ch === ' ' ? 255 : atlas.index.get(ch) ?? 255;
-    }
-    rings.push({ r, size, dir: k % 2 === 0 ? 1 : -1, speed: 0.00005 * (1 + 26 / (k + 3)), fade: Math.min(1, 0.4 + k * 0.03), n, cos, sin, glyph });
-  }
-  return rings;
-}
+type FieldIcon = { x: number; y: number; path: Path2D };
 
 /**
- * Rings of text turning in alternate directions around a light core, drawn on one
- * full-width canvas. The hero narrows it with clip-path, so it is never resized
- * while scrolling. Each frame only visible glyphs are blitted from a pre-rendered atlas.
+ * "Planning paper": a dot grid with small line icons of things a business plan weighs
+ * (shop, money, location, customers, calendar). Painted once into a cached bitmap; icons
+ * near the pointer are redrawn brighter and slightly larger. Nothing redraws while idle.
  */
-export function SpiralCanvas({ state }: { state: MutableRefObject<SpiralState> }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const cache = useRef<{ atlas: Atlas; rings: Ring[] } | null>(null);
-  useCanvasLoop(canvas, (ctx, w, h, t) => {
-    const st = state.current;
-    if (st.reveal >= 0.995) return; // fully covered by the light circle
-    if (!cache.current) { const atlas = buildAtlas(); cache.current = { atlas, rings: buildRings(atlas) }; }
-    const { atlas, rings } = cache.current;
-    const dpr = ctx.canvas.width / Math.max(1, w);
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-    // The text keeps zooming for most of the scroll (zoom); the panel widens earlier (dive).
-    const zoom = 1 - Math.pow(1 - st.zoom, 2);
-    const eased = 1 - Math.pow(1 - st.dive, 2);
-    const scale = 1 + zoom * 2.6;
-    const cx = w * (0.75 - 0.25 * eased), cy = h / 2;
-    // Distance range from the centre to the viewport, so rings that miss it are skipped whole.
-    const dx = Math.max(0, -cx, cx - w), dy = Math.max(0, -cy, cy - h);
-    const minD = Math.hypot(dx, dy);
-    const maxD = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy));
-    const fadeAll = 1 - eased * 0.45;
-    for (let k = 0; k < rings.length; k++) {
-      const ring = rings[k]!;
-      const R = ring.r * scale, size = ring.size * scale;
-      if (R + size < minD) continue;
-      if (R - size > maxD) break;
-      const spin = ring.dir * t * ring.speed;
-      const rc = Math.cos(spin), rs = Math.sin(spin);
-      const s = (size / ATLAS_FONT) * dpr;
-      ctx.globalAlpha = ring.fade * fadeAll;
-      for (let i = 0; i < ring.n; i++) {
-        const g = ring.glyph[i]!;
-        if (g === 255) continue;
-        const bc = ring.cos[i]!, bs = ring.sin[i]!;
-        const cosA = bc * rc - bs * rs, sinA = bs * rc + bc * rs;
-        const x = cx + R * cosA, y = cy + R * sinA;
-        if (x < -size || x > w + size || y < -size || y > h + size) continue;
-        // Rotation of a glyph standing on the ring: angle a + 90deg.
-        ctx.setTransform(-sinA * s, cosA * s, -cosA * s, -sinA * s, x * dpr, y * dpr);
-        ctx.drawImage(atlas.img, g * atlas.cw, 0, atlas.cw, atlas.ch, -atlas.cw / 2, -atlas.ch / 2, atlas.cw, atlas.ch);
-      }
-    }
-    ctx.globalAlpha = 1;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-  });
-  return <canvas ref={canvas} className="lv-canvas" aria-hidden="true" />;
-}
-
-const FIELD_WORDS = ['LOKASI', 'PELANGGAN', 'PESAING', 'MODAL', 'SEWA', 'HPP', 'KAS', 'P50', 'BALIK MODAL', 'TITIK IMPAS', 'PINJAMAN', 'SEMARANG', 'RISIKO', 'OMZET'];
-const FIELD_CW = 9.5, FIELD_RH = 16, FIELD_REACH = 130;
-
-/**
- * A field of small mono words. The whole field is painted once into a cached bitmap;
- * each frame only the few hundred characters near the pointer are redrawn, brighter
- * and reshuffled. When the pointer is away nothing is redrawn at all.
- */
-export function PixelField({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
+export function BlueprintField() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const pointer = usePointer(canvas);
-  const stream = useRef<string>('');
-  const base = useRef<{ img: HTMLCanvasElement; key: string } | null>(null);
+  const base = useRef<{ img: HTMLCanvasElement; key: string; icons: FieldIcon[] } | null>(null);
+  const paths = useRef<Map<IconName, Path2D> | null>(null);
   const painted = useRef('');
-  if (!stream.current) {
-    let s = '';
-    for (let i = 0; i < 600; i++) s += FIELD_WORDS[(i * 7 + (i >> 2)) % FIELD_WORDS.length] + ' · ';
-    stream.current = s;
-  }
-  const ink = tone === 'dark' ? '246,248,251' : '20,32,51';
-  // Eight alpha steps, built once, so the hot loop never formats a colour string.
-  const inks = Array.from({ length: 8 }, (_, i) => `rgba(${ink},${(0.18 + (i / 7) * 0.77).toFixed(2)})`);
   useCanvasLoop(canvas, (ctx, w, h) => {
-    const text = stream.current;
     const dpr = ctx.canvas.width / Math.max(1, w);
     const p = pointer.current;
-    const key = `${ctx.canvas.width}x${ctx.canvas.height}|${p.active ? `${Math.round(p.x / 6)},${Math.round(p.y / 6)}` : 'off'}`;
+    const size = `${ctx.canvas.width}x${ctx.canvas.height}`;
+    const key = `${size}|${p.active ? `${Math.round(p.x / 4)},${Math.round(p.y / 4)}` : 'off'}`;
     if (key === painted.current) return;
     painted.current = key;
-    if (!base.current || base.current.key !== `${ctx.canvas.width}x${ctx.canvas.height}`) {
+    if (!paths.current) paths.current = new Map(FIELD_ICONS.map((n) => [n, new Path2D(ICONS[n])]));
+    if (!base.current || base.current.key !== size) {
       const img = document.createElement('canvas');
       img.width = ctx.canvas.width; img.height = ctx.canvas.height;
       const g = img.getContext('2d')!;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g.font = `450 11px ${MONO}`; g.textBaseline = 'top';
-      g.fillStyle = `rgba(${ink},.1)`;
-      const cols = Math.ceil(w / FIELD_CW), rows = Math.ceil(h / FIELD_RH);
-      for (let r = 0; r < rows; r++) {
-        const offset = (r * 37) % text.length;
-        for (let c = 0; c < cols; c++) { const ch = text[(offset + c) % text.length]!; if (ch !== ' ') g.fillText(ch, c * FIELD_CW, r * FIELD_RH); }
+      g.fillStyle = 'rgba(246,248,251,.09)';
+      for (let y = DOT / 2; y < h; y += DOT) for (let x = DOT / 2; x < w; x += DOT) g.fillRect(x - 0.6, y - 0.6, 1.2, 1.2);
+      const icons: FieldIcon[] = [];
+      const rows = Math.ceil(h / CELL) + 1, cols = Math.ceil(w / CELL) + 1;
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        if (hash(r, c) > 0.42) continue;
+        const name = FIELD_ICONS[Math.floor(hash(c + 9, r + 3) * FIELD_ICONS.length)]!;
+        const x = c * CELL + (r % 2 ? CELL / 2 : 0) + (hash(r + 1, c) - 0.5) * 18;
+        const y = r * CELL + (hash(r, c + 1) - 0.5) * 18;
+        icons.push({ x, y, path: paths.current.get(name)! });
       }
-      base.current = { img, key: `${ctx.canvas.width}x${ctx.canvas.height}` };
+      g.strokeStyle = 'rgba(215,227,240,.13)';
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      for (const icon of icons) drawIcon(g, icon, 1, dpr);
+      base.current = { img, key: size, icons };
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     ctx.drawImage(base.current.img, 0, 0);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!p.active) return;
-    ctx.font = `450 11px ${MONO}`; ctx.textBaseline = 'top';
-    const c0 = Math.max(0, Math.floor((p.x - FIELD_REACH) / FIELD_CW)), c1 = Math.ceil((p.x + FIELD_REACH) / FIELD_CW);
-    const r0 = Math.max(0, Math.floor((p.y - FIELD_REACH) / FIELD_RH)), r1 = Math.ceil((p.y + FIELD_REACH) / FIELD_RH);
-    for (let r = r0; r <= r1; r++) {
-      const offset = (r * 37) % text.length;
-      for (let c = c0; c <= c1; c++) {
-        const x = c * FIELD_CW, y = r * FIELD_RH;
-        const d = Math.hypot(p.x - x, p.y - y);
-        if (d >= FIELD_REACH) continue;
-        let ch = text[(offset + c) % text.length]!;
-        if (ch === ' ') continue;
-        const near = 1 - d / FIELD_REACH;
-        if (near > 0.55 && Math.random() < 0.25) ch = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[Math.floor(Math.random() * 36)]!;
-        ctx.clearRect(x, y, FIELD_CW, FIELD_RH);
-        ctx.fillStyle = inks[Math.min(inks.length - 1, Math.floor(near * inks.length))]!;
-        ctx.fillText(ch, x, y);
-      }
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const icon of base.current.icons) {
+      const d = Math.hypot(p.x - icon.x, p.y - icon.y);
+      if (d >= REACH) continue;
+      const near = 1 - d / REACH;
+      ctx.strokeStyle = near > 0.72 ? '#E3A13B' : `rgba(215,227,240,${(0.15 + near * 0.6).toFixed(2)})`;
+      drawIcon(ctx, icon, 1 + near * 0.3, dpr);
     }
-    // Force a repaint next frame while the pointer stays active, so letters keep shuffling.
-    painted.current = '';
   });
   return <canvas ref={canvas} className="lv-canvas" aria-hidden="true" />;
 }
 
+function drawIcon(g: CanvasRenderingContext2D, icon: FieldIcon, scale: number, dpr: number) {
+  const k = (ICON / 24) * scale;
+  g.setTransform(dpr * k, 0, 0, dpr * k, dpr * (icon.x - 12 * k), dpr * (icon.y - 12 * k));
+  g.lineWidth = 1.5;
+  g.stroke(icon.path);
+}
+
+type Burst = { x: number; y: number; t0: number };
+const RIPPLE = { speed: 0.3, wavelength: 46, crests: 5, life: 2000, minMove: 80, max: 2 } as const;
+
 /**
- * Isidor-style footer: vertical lines that flow to the right on layered random waves,
- * ripple away from the pointer, and spell the wordmark where they dim.
- * It only draws while `active` (the footer is being revealed).
+ * Isidor-style footer: vertical lines that flow to the right on layered waves and spell the
+ * wordmark where they dim. Hovering sends out one burst of five ripples that then settles;
+ * the pointer must move on before another burst starts. It only draws while `active`.
  */
 export function WaveCanvas({ word = 'Lokavest', active }: { word?: string; active: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -198,7 +103,7 @@ export function WaveCanvas({ word = 'Lokavest', active }: { word?: string; activ
   const activeRef = useRef(active);
   activeRef.current = active;
   const mask = useRef<{ w: number; h: number; data: Uint8ClampedArray } | null>(null);
-  const ripple = useRef({ x: 0, y: 0, e: 0 });
+  const bursts = useRef<Burst[]>([]);
   useCanvasLoop(canvas, (ctx, w, h, t) => {
     if (t !== 0 && !activeRef.current) return; // t is 0 only for the single frame drawn under reduced motion
     const W = Math.max(1, Math.round(w)), H = Math.max(1, Math.round(h));
@@ -216,15 +121,25 @@ export function WaveCanvas({ word = 'Lokavest', active }: { word?: string; activ
         mask.current = { w: W, h: H, data: o.getImageData(0, 0, W, H).data };
       }
     }
+    const p = pointer.current, m = mask.current;
+    const list = bursts.current;
+    if (p.active && t !== 0) {
+      const last = list[list.length - 1];
+      if (!last || Math.hypot(p.x - last.x, p.y - last.y) >= RIPPLE.minMove) {
+        list.push({ x: p.x, y: p.y, t0: t });
+        if (list.length > RIPPLE.max) list.shift();
+      }
+    }
+    // A burst is over once its last crest has travelled out and faded.
+    while (list.length && t - list[0]!.t0 > RIPPLE.life) list.shift();
+    const packet = RIPPLE.wavelength * RIPPLE.crests;
+
     const step = 7;
     const n = Math.ceil(W / step) + 1;
     const grad = ctx.createLinearGradient(0, 0, 0, H);
     grad.addColorStop(0, '#1B3769'); grad.addColorStop(0.3, '#142033'); grad.addColorStop(1, '#142033');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
-    const p = pointer.current, rp = ripple.current, m = mask.current;
-    if (p.active) { rp.x = p.x; rp.y = p.y; }
-    rp.e += ((p.active ? 1 : 0) - rp.e) * 0.06; // ripples fade out slowly after the pointer leaves
     const bright = new Path2D(), dim = new Path2D();
     for (let i = 0; i < n; i++) {
       const x0 = i * step + 3;
@@ -239,9 +154,12 @@ export function WaveCanvas({ word = 'Lokavest', active }: { word?: string; activ
           + 13 * am * env * Math.sin(0.027 * x0 - t * 0.00078 + y * 0.012 + 1.7)
           + 6 * env * Math.sin(0.047 * x0 - t * 0.0012 + y * 0.021 + 4.1)
           + 7 * env * Math.sin(y * 0.006 + t * 0.0003);
-        if (rp.e > 0.01) {
-          const d = Math.hypot(x0 - rp.x, y - rp.y);
-          if (d < 320) x += rp.e * 12 * Math.exp(-d / 120) * Math.sin(d * 0.06 - t * 0.011);
+        for (const b of list) {
+          const age = t - b.t0;
+          const u = age * RIPPLE.speed - Math.hypot(x0 - b.x, y - b.y);
+          if (u <= 0 || u >= packet) continue; // outside the five crests
+          const fade = 1 - age / RIPPLE.life;
+          x += 12 * fade * Math.sin(Math.PI * u / packet) * Math.sin((2 * Math.PI * u) / RIPPLE.wavelength);
         }
         let isDim = false;
         if (m) {
