@@ -30,4 +30,4 @@
 .fr-missing ul { padding: 0; margin: .75rem 0 0; list-style: none; }
 .fr-missing a { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3rem; text-decoration: underline; }
 .fr-review-step + .fh-delete-action { margin-top: 2rem; }
-@media (min-width: 60rem) { .fr-review-grid, .fr-calculation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container work-panel (min-width: 44rem) { .fr-review-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fr-calculation-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

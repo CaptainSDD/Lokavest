@@ -491,9 +491,8 @@ input {
 }
 
 .brand-logo {
-  display: block;
-  height: 2.25rem;
-  width: auto;
+  display: inline-flex;
+  align-items: center;
 }
 
 /* Dark mode, over the map. The wordmark is dark navy artwork on transparency,

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { COMPONENT_KEYS, type ComponentWeights } from '@framing/scoring';
-import lokavestLogo from '../../assets/lokavest-logo.svg';
+import { Logo } from '../site/Logo';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { ConstellationField } from '../../components/ConstellationField';
 import { signOutUser } from '../../lib/auth';
@@ -60,7 +60,7 @@ export function ProfilePage() {
 
       <header className="landing-nav sheet-nav account-nav">
         <Link className="landing-nav-brand" to="/app" aria-label="Lokavest, ke peta analisis">
-          <img src={lokavestLogo} alt="" width={132} height={44} />
+          <Logo size={40} />
         </Link>
 
         <div className="landing-nav-pill">

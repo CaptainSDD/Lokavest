@@ -4,6 +4,7 @@ import type { Plan } from './plans';
 import { isCostAssumptions, investmentKeys } from './costs';
 import { isSalesAssumptions } from './sales';
 import { fundingSummary, isFundingAssumptions, type FundingAssumptions } from './funding';
+import { DraftButton, Limits, PlanStepper, StepActions } from './StepChrome';
 import './funding-step.css';
 
 const money = (value: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: Math.abs(value) > 0 && Math.abs(value) < 1 ? 4 : 0 }).format(value);
@@ -31,14 +32,11 @@ export default function FundingStep({ plan, onSave }: { plan: Plan; onSave: (pla
     if (!onSave({ ...plan, funding, step: Math.max(plan.step, next ? 6 : 5) })) { setError('Pendanaan belum tersimpan. Izinkan penyimpanan browser lalu coba lagi. Isianmu tetap ada di halaman ini.'); requestAnimationFrame(() => errorRef.current?.focus()); return; }
     setSaved(true); setError('');
     if (next) navigate(`/beranda/rencana/${plan.id}/tinjau`, { state: { notice: 'Pendanaan tersimpan. Periksa seluruh asumsi rencanamu.' } });
-    if (submitter instanceof HTMLButtonElement && submitter.value === 'home') navigate('/beranda', { state: { notice: 'Modal dan pinjaman tersimpan. Lanjutkan rencanamu kapan saja.' } });
   }
-  if (!plan.locationConfirmed || !isSalesAssumptions(plan.sales) || investment === null) return <section className="ff-funding-step"><h1>Lengkapi biaya usaha dulu</h1><p>Simpan lokasi, penjualan, dan biaya agar kebutuhan investasi awal bisa dibandingkan dengan danamu.</p><Link className="fh-primary" to={`/beranda/rencana/${plan.id}/biaya`}>Ke biaya usaha<Arrow /></Link></section>;
+  if (!plan.locationConfirmed || plan.salesNeedsReview || !isSalesAssumptions(plan.sales) || investment === null) return <section className="ff-funding-step"><h1>Lengkapi biaya usaha dulu</h1><p>Simpan lokasi, penjualan, dan biaya agar kebutuhan investasi awal bisa dibandingkan dengan danamu.</p><Link className="fh-primary" to={`/beranda/rencana/${plan.id}/biaya`}>Ke biaya usaha<Arrow /></Link></section>;
   return <section className="ff-funding-step">
-    <Link className="fh-back" to={`/beranda/rencana/${plan.id}/biaya`}><Arrow back />Kembali ke biaya</Link>
-    <p className="fh-step-label">Langkah 5 dari 6 · Modal dan pinjaman</p><progress value={5} max={6} aria-label="Langkah 5 dari 6" />
+    <PlanStepper plan={plan} current={5} />
     <div className="fh-heading"><h1>Dari mana modal usahamu?</h1><p>Catat dana yang tersedia, lalu lihat sisanya setelah kebutuhan investasi awal.</p></div>
-    <p className="ff-context"><strong>{plan.name}</strong><span>{plan.location}</span></p>
     <form className="ff-workspace" onSubmit={submit} onChange={() => { setSaved(false); setError(''); }}>
       <div className="fh-form ff-inputs">
         <label htmlFor="funding-own">Modal sendiri (Rp)<input id="funding-own" type="number" inputMode="numeric" min="0" max="1000000000000" step="1" required value={own} onChange={(event) => setOwn(event.target.value)} placeholder="Misalnya, 15000000" aria-describedby="funding-own-hint" /><span id="funding-own-hint">Dana milikmu yang dialokasikan untuk usaha. Isi 0 jika seluruh dana berasal dari pinjaman.</span></label>
@@ -48,7 +46,7 @@ export default function FundingStep({ plan, onSave }: { plan: Plan; onSave: (pla
           <label htmlFor="funding-principal">Jumlah pinjaman (Rp)<input id="funding-principal" type="number" inputMode="numeric" min="1" max="1000000000000" step="1" required value={principal} onChange={(event) => setPrincipal(event.target.value)} placeholder="Misalnya, 10000000" /></label>
           <label htmlFor="funding-rate">Bunga per tahun (%)<input id="funding-rate" type="number" inputMode="decimal" min="0" max="100" step="0.01" required value={annualRate} onChange={(event) => setAnnualRate(event.target.value)} placeholder="Misalnya, 12" /><span>0–100%, maksimal dua angka desimal. Isi 0 untuk pinjaman tanpa bunga.</span></label>
           <label htmlFor="funding-months">Tenor (bulan)<input id="funding-months" type="number" inputMode="numeric" min="1" max="360" step="1" required value={months} onChange={(event) => setMonths(event.target.value)} placeholder="Misalnya, 24" /><span>Lama pelunasan, 1–360 bulan.</span></label>
-          <p className="ff-method">Asumsi anuitas: cicilan bulanan tetap, dengan bunga dihitung dari sisa pokok. Bunga bulanan = bunga tahunan ÷ 12. Bunga diasumsikan tetap sepanjang tenor, cicilan pertama satu bulan setelah pencairan.</p>
+          <p className="ff-method">Cicilan dihitung tetap tiap bulan (anuitas). Rinciannya ada di Batasan perhitungan.</p>
         </fieldset>}
       </div>
       <div className="ff-results">
@@ -60,13 +58,17 @@ export default function FundingStep({ plan, onSave }: { plan: Plan; onSave: (pla
             <p className="ff-balance-note">{summary.remainder < 0 ? 'Dana belum menutup investasi awal yang dicatat. Ubah rencana pendanaan atau biaya untuk melihat perbedaannya.' : summary.remainder === 0 ? 'Seluruh dana terpakai untuk investasi awal. Belum ada sisa untuk operasional.' : 'Sisa dana ini dapat dialokasikan untuk operasional. Angka ini belum menentukan kecukupan atau keamanan modal.'}</p>
             <section className="ff-repayment"><h3>{funding.usesLoan ? 'Perkiraan pembayaran pinjaman' : 'Tanpa pinjaman'}</h3><dl className="ff-breakdown"><div><dt>Cicilan per bulan</dt><dd>{money(summary.installment)}</dd></div>{funding.usesLoan && <><div><dt>Total pembayaran {funding.months} bulan</dt><dd>{money(summary.totalRepayment)}</dd></div><div><dt>Perkiraan total bunga</dt><dd>{money(summary.interest)}</dd></div></>}</dl></section>
           </> : <p className="ff-empty">Lengkapi modal sendiri dan rincian pinjaman jika digunakan. Isian kosong belum dianggap nol.</p>}</div>
-          <p className="ff-caveat">Belum memasukkan persediaan awal, biaya administrasi pinjaman, asuransi, dan cadangan kas. Cicilan dibulatkan untuk tampilan; penawaran dengan bunga flat, bunga berubah, atau biaya tambahan akan berbeda. Ini perhitungan dari isianmu, bukan persetujuan pinjaman atau rekomendasi modal aman.</p>
+          <Limits>
+            {funding.usesLoan && <p>Asumsi anuitas: cicilan bulanan tetap, dengan bunga dihitung dari sisa pokok. Bunga bulanan = bunga tahunan ÷ 12. Bunga diasumsikan tetap sepanjang tenor, cicilan pertama satu bulan setelah pencairan.</p>}
+            <p>Belum memasukkan persediaan awal, biaya administrasi pinjaman, asuransi, dan cadangan kas. Cicilan dibulatkan untuk tampilan; penawaran dengan bunga flat, bunga berubah, atau biaya tambahan akan berbeda.</p>
+            <p>Ini perhitungan dari isianmu, bukan persetujuan pinjaman atau rekomendasi modal aman.</p>
+          </Limits>
         </section>
-        <div className="ff-actions">{error && <p className="ff-error" role="alert" ref={errorRef} tabIndex={-1}>{error}</p>}{saved && <p className="ff-saved" role="status">Modal dan pinjaman tersimpan di draft perangkat ini.</p>}
-          <button className="fh-primary" type="submit" value="next">Simpan & tinjau asumsi<Arrow /></button><button className="fh-secondary" type="submit" value="save">Simpan pendanaan</button><button className="fh-secondary" type="submit" value="home">Simpan & kembali ke Beranda</button>
-          <p className="fh-caption">Perubahan tersimpan setelah menekan tombol simpan. Tinjau seluruh asumsi sebelum tahap simulasi.</p>
-        </div>
       </div>
+      <StepActions status={<>{error && <p className="ff-error" role="alert" ref={errorRef} tabIndex={-1}>{error}</p>}{saved && <p className="ff-saved" role="status">Modal dan pinjaman tersimpan di draft perangkat ini.</p>}</>}>
+        <button className="fh-primary" type="submit" value="next">Simpan & tinjau asumsi<Arrow /></button>
+        <DraftButton />
+      </StepActions>
     </form>
   </section>;
 }

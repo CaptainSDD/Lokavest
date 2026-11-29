@@ -56,7 +56,9 @@ benar.
 bata, atau warna turunan lain. Yang diizinkan hanya transparansi dari salah satu warna ini
 (mis. `rgb(20 32 51 / .4)` untuk bayangan, `rgb(246 248 251 / .62)` untuk teks sekunder di
 permukaan gelap). Satu-satunya pengecualian adalah logo Google di tombol masuk dengan Google,
-yang warnanya diatur oleh pedoman merek Google, serta ubin peta OpenStreetMap.
+yang warnanya diatur oleh pedoman merek Google, ubin peta OpenStreetMap, dan logo Lokavest
+sendiri: maskot rubah bermata grafik naik (`src/assets/lokavest-fox.png`, 640 × 570, lewat komponen
+`Logo` di samping wordmark, juga favicon). Oranye rubah milik logo, tidak dipakai di UI.
 
 Nama peran yang dipakai di CSS:
 
@@ -97,7 +99,8 @@ Font dipasang lokal lewat `@fontsource-variable/geist` dan `@fontsource-variable
 | Judul seksi (h2) | Geist | `clamp(2rem, 4vw, 3rem)` | 500 | `letter-spacing: -0.03em` |
 | Judul kecil (h3) | Geist | `1.25rem` | 550 | |
 | Isi | Geist | `1.0625rem` | 400 | `line-height: 1.6`, lebar baris maks. `62ch` |
-| Label / eyebrow / tombol | Geist Mono | `0.8125rem` | 450 | HURUF BESAR, `letter-spacing: 0.04em` |
+| Label / eyebrow | Geist Mono | `0.8125rem` | 450 | HURUF BESAR, `letter-spacing: 0.04em` |
+| Navigasi dan aksi landing | Geist | `0.9375rem` | 500–550 | Huruf biasa, tanpa tracking tambahan |
 | Angka besar | Geist | `clamp(5rem, 16vw, 13rem)` | 600 | `font-variant-numeric: tabular-nums` |
 | Angka data | Geist Mono | sesuai konteks | 450 | tabular |
 
@@ -109,29 +112,22 @@ Bahasa: Indonesia sehari-hari, kalimat pendek, sapaan "kamu". Hindari jargon; bi
 - Satuan dasar 4px. Skala: 4, 8, 12, 16, 24, 32, 48, 64, 96, 128.
 - Kontainer: `max-width: 80rem`, gutter `clamp(1rem, 4vw, 2.5rem)`.
 - Seksi landing: padding vertikal `clamp(5rem, 12vw, 9rem)`.
-- Sudut: tombol dan tag **0–4px** (tegas, gaya terminal); kartu **8px**; panel besar 12px.
-- Bingkai putus-putus `1px dashed var(--lv-line)` (dari Isidor) dipakai untuk membingkai
-  header, footer, dan "struk".
+- Sudut: aksi landing **8px**; tag dan tombol lama **0–4px**; kartu **8px**; panel besar 12px.
+- Bingkai putus-putus `1px dashed var(--lv-line)` membingkai footer dan "struk".
 - Bayangan hanya untuk elemen melayang (menu, tooltip): `0 12px 32px -16px rgb(20 32 51 / .35)`.
 
 ## 5. Komponen
 
-### Header situs (pola Isidor)
-- Bilah setinggi 56px, latar `--lv-text`, garis bawah putus-putus `--lv-on-dark-muted`.
-- Kiri: logo Lokavest. Tengah/kanan: tautan jangkar sebagai **tag mono** (latar
-  `rgb(246 248 251 / .08)`, padding 6×10px, sudut 2px). Tag aktif sesuai seksi yang sedang
-  terlihat diberi latar `--lv-soft` dan teks `--lv-text`.
-- Paling kanan: tombol CTA **Masuk/Daftar** berlatar `--lv-brand` dengan sel panah terpisah
-  oleh garis putus-putus. Teksnya bergantian **Masuk ↔ Daftar setiap 3 detik** dengan efek
-  acak huruf; tujuan tautan ikut berganti (`/login` ↔ `/signup`).
-- Mobile (< 48rem): tautan jangkar masuk ke menu yang dibuka tombol "MENU".
+### Header situs
+- Bilah setinggi 56px dengan latar navy dan garis pemisah tipis. Logo di kiri, tautan bagian di kanan. Garis bawah menandai bagian aktif.
+- Tautan **Masuk** tetap menuju `/login` dan memakai bingkai bersudut 8px. **Daftar** tersedia pada halaman masuk.
+- Hingga 48rem, tombol **Menu** membuka tautan bagian. Tombol dan tautan memiliki target 44px.
 
 ### Tombol
 | Varian | Gaya | Hover |
 |---|---|---|
-| Utama terbelah (pola contentarchitecture) | Dua blok mono berlatar `--lv-brand`, celah 4px | Latar `--lv-brand-hover`; huruf **bergulir seperti odometer** (520ms, `cubic-bezier(.23,1,.32,1)`) |
-| Sekunder | Latar `--lv-soft`, teks `--lv-text` | Latar sedikit lebih gelap, odometer |
-| Ikon-panah (pola Isidor) | Label + sel panah, dibatasi garis putus-putus | Huruf diacak lalu kembali ("shuffle", ±400ms); latar berubah 300ms `ease-in-out` |
+| Utama landing | Satu permukaan setinggi 48px, sudut 8px, label Geist dan ikon panah | Latar `--lv-brand-hover` |
+| Utama landing di atas latar navy | Permukaan terang dengan teks navy | Latar `--lv-soft` |
 
 Tinggi minimum target sentuh 44px.
 
@@ -151,6 +147,17 @@ dari `exampleCosts('Laundry')`, sama dengan simulator dan nota di Cara kerja. Fo
 baris yang sudah menyala ("Harus siap sebelum buka" dan "Keluar tiap bulan, walau sepi"), jadi
 menyalanya baris punya arti: total tumbuh seiring scroll. Mono hanya untuk angka dan tag, bukan
 untuk label.
+
+### Tangki kas bocor (bagian "kasnya habis duluan", `CashTank.tsx`)
+Menggantikan struk biaya di bagian masalah. Satu tile gelap: tangki kaca dengan cairan bergelombang
+(`--lv-soft`, berubah ke `--lv-danger` saat sisa < 18%), keran yang meneteskan tetes `--lv-warning`
+selama terkuras, angka "Sisa Rp… jt" yang dihitung CSS (`@property --lv-left` integer sebagai
+counter), tiga langkah yang menyala berurutan (mesin & renovasi −Rp23 jt, jaminan −Rp2 jt, biaya
+tetap −Rp4,8 jt/bulan), lalu alarm "Kas habis di bulan ke-2". Semua digerakkan satu variabel
+`--drain` (0–1): hero yang dipin menulisnya dari scroll, di layar sempit bagian ini menulisnya
+sendiri. Gaya diam = gambar akhir (`--drain` default 1). Angka hanya dari contoh yang sudah ada:
+dana Rp30 jt = tabungan Rp21 jt + pinjaman Rp9 jt di Cara kerja, biaya dari `exampleCosts('Laundry')`.
+Teks kiri dipangkas jadi judul, angka 36.613, dan sumbernya.
 
 ### Kertas rencana (latar "Cara kerja")
 Kanvas `BlueprintField`: kisi titik tenang seperti kertas denah, tanpa ikon atau elemen melayang.
@@ -215,14 +222,20 @@ hanya untuk isi bidang, tidak untuk teks.
 - **Pengecualian palet, khusus peta hero gelap**: tiap kategori punya warna neon sendiri
   (`PIN_COLORS` di `HeroMap.tsx`: makan `#FF4D6D`, kopi `#FF8A3D`, fotokopi `#FACC15`,
   minimarket `#34D399`, laundry `#22D3EE`, apotek `#A78BFA`, salon `#F472B6`). Jalan dalam 320 m
-  dari pin menyala dengan warna itu (glow), ada halo radial, titik pin berdenyut, chip gelap
+  dari pin menyala dengan warna itu (glow), ada halo radial, titik pin diam (tanpa denyut), chip gelap
   bertepi warna pin. Warna ini tidak dipakai di luar peta atau untuk teks di latar terang.
-- Sebelum scroll, titik Simpang Lima **menyala dan berdenyut**: inti `--lv-warning` yang
-  membesar-mengecil dengan glow (1,6 s) plus dua cincin yang melebar bergantian (2,4 s). Labelnya
+- Sebelum scroll, titik Simpang Lima **menyala diam**: inti `--lv-warning` dengan glow, tanpa
+  denyut dan tanpa cincin. Tidak ada label status di pojok peta. Labelnya
   mengambang pelan (3,2 s). Keduanya memudar saat penelusuran dimulai.
 - Di layar < 40rem chip hanya menampilkan ikon.
 - Wajib atribusi "© OpenStreetMap" kecil di pojok peta (ODbL). Daftar tempat juga tersedia
   untuk pembaca layar.
+
+### Langkah lokasi (`/beranda/rencana/:id/lokasi`)
+- Kartu pilihan punya satu tugas per keadaan: saat mengisi, alamat + satu tombol **Konfirmasi lokasi** (koordinat di `<details>`); setelah tersimpan, alamat jadi satu baris dengan tag "TERSIMPAN DI DRAFT" dan tombol **Ubah**, lalu hasil dan **Lanjut ke penjualan** sebagai satu-satunya tombol utama.
+- Hasil = satu tile gelap (`--lv-text`) seperti tile utama landing: busur skor menyapu dan angka berhitung (pola `VizScore`), pita `--lv-soft` di sekitar busur untuk kisaran skor, sel piksel untuk keyakinan data, kotak pesaing untuk pesaing setara. Saat analisis berjalan: jalan menyala keluar dari titik ("menelusuri", seperti hero).
+- Peta: cincin putus-putus 300 m / 800 m / 1,5 km dengan label mono; berubah `--lv-warning` dan berjalan selama analisis. Pin jatuh saat dipilih dan berdenyut pelan dengan halo `--lv-warning`.
+- Pencarian alamat dibatasi ke Kota Semarang (bbox Photon + cek batas kota). Input pencarian difokuskan otomatis hanya di layar ≥ 60rem dan bila lokasi belum dikonfirmasi.
 
 ### Grafik
 - Band P10–P90: isi `--lv-soft` atau arsiran 45° `--lv-brand` 35%.
@@ -262,22 +275,23 @@ hanya untuk isi bidang, tidak untuk teks.
 | Gerak | Durasi | Easing | Pemicu |
 |---|---|---|---|
 | Transisi warna/latar | 300ms | `ease-in-out` | hover/fokus |
-| Odometer tombol | 520ms | `cubic-bezier(.23,1,.32,1)` | hover/fokus |
-| Shuffle teks | ±400ms (12 frame) | linear | hover, pergantian Masuk/Daftar |
-| Muncul saat terlihat | 600ms | `cubic-bezier(.2,.7,.2,1)` | `IntersectionObserver`, sekali |
+| Shuffle teks footer | ±400ms | linear | hover/fokus |
+| Muncul saat terlihat | 900ms, jeda 160ms | `cubic-bezier(.2,.7,.2,1)` | `IntersectionObserver` dengan garis picu 30% dari bawah layar (section sudah mendarat), sekali; ujung halaman juga memicu |
+| Takik per section | — | snap browser | `scroll-snap-type: y proximity`: halaman menetap di awal tiap section bila berhenti di dekatnya; hero yang dipin menetap di awal dan akhirnya. Mati di bawah "kurangi animasi" |
+| Ikut scroll (hero, jalan Cara kerja, tangki kas) | tertinggal 260–320ms (`smoothFollow`) | eksponensial | nilai mengejar posisi scroll, tidak melompat |
 | Angka berhitung | 1200ms | ease-out | saat terlihat |
-| Selam hero | mengikuti scroll (±860svh, sengaja pelan) | — | Hero `sticky`, tahap berurutan yang tidak tumpang tindih. **0–12%**: panel peta melebar sampai layar penuh, teks hero memudar (`opacity = 1 − --dive`). **18–50%**: penelusuran jalan menyebar dari Simpang Lima sambil kamera menjauh. **50–56%**: penelusuran berhenti. **56–70%**: 7 pin muncul satu per satu (`--pins`). **72–87%**: lingkaran terang tumbuh dari Simpang Lima, berisi cuplikan bagian berikutnya (`radius = reveal·150px + reveal³·82vmax`). **88–99%**: baris struk menyala satu per satu (rentang panjang, supaya tidak aktif terlalu cepat). Hanya `opacity`, `transform`, dan `clip-path` lewat `--dive`, `--pins`, `--reveal`, `--reveal3`; tanpa render ulang React per frame |
+| Selam hero | mengikuti scroll (±860svh, sengaja pelan) | — | Hero `sticky`, tahap berurutan yang tidak tumpang tindih. **0–12%**: panel peta melebar sampai layar penuh, teks hero memudar (`opacity = 1 − --dive`). **18–50%**: penelusuran jalan menyebar dari Simpang Lima sambil kamera menjauh. **50–56%**: penelusuran berhenti. **56–70%**: 7 pin muncul satu per satu (`--pins`). **72–87%**: lingkaran terang tumbuh dari Simpang Lima, berisi cuplikan bagian berikutnya (`radius = reveal·150px + reveal³·82vmax`). **86–99%**: tangki kas bocor terkuras (`--drain`). Hanya `opacity`, `transform`, dan `clip-path` lewat `--dive`, `--pins`, `--reveal`, `--reveal3`; tanpa render ulang React per frame |
 | Kartu ilustrasi | 0,45–1,6s (masuk), 6s berulang (istilah) | `--lv-ease` | kartu `is-in` |
 
 Kanvas berjalan dengan `requestAnimationFrame` dan berhenti saat tidak terlihat. Aturan performa: kanvas tidak pernah di-resize saat scroll (dipotong dengan `clip-path`), ukuran bitmap hanya diset ulang bila benar-benar berubah, geometri statis dibangun sekali sebagai `Path2D` (jalan per kelas, jalur penelusuran dalam 64 ember jarak), gambar ulang dilewati bila kunci keadaan sama, dan DPR dibatasi 1.5. Target: median frame ≤ 10 ms, 95% frame ≤ 17 ms saat scroll di laptop i5/Ryzen 5 (terukur 28 Nov 2026: median 8,4 ms, p95 11 ms).
 `prefers-reduced-motion: reduce`: semua gerak berhenti, kanvas menggambar satu frame diam,
-odometer dan shuffle langsung menampilkan teks akhir.
+dan shuffle langsung menampilkan teks akhir.
 
 ## 7. Aksesibilitas
 
 - Kontras teks ≥ 4.5:1 (teks besar ≥ 3:1). Semua pasangan di bagian 2 sudah memenuhi.
 - Fokus selalu terlihat (`outline` 2px).
-- Teks yang dianimasikan (odometer, shuffle) memiliki salinan untuk pembaca layar
+- Teks yang dianimasikan memiliki salinan untuk pembaca layar
   (`.sr-only`) dan versi animasinya `aria-hidden`.
 - Kanvas dekoratif `aria-hidden="true"`; kanvas yang membawa informasi punya teks
   alternatif dan tabel.
@@ -290,9 +304,14 @@ odometer dan shuffle langsung menampilkan teks akhir.
 |---|---|---|
 | Landing | `/` | Header Isidor, hero contentarchitecture dengan peta Simpang Lima, Cara kerja & Istilah gaya highseat, footer tirai Isidor + highseat |
 | Masuk / daftar | `/login`, `/signup`, `/lupa-sandi` | Latar `--lv-bg`, kartu formulir putih, tombol utama `--lv-brand`, tautan kembali ke `/` |
-| Beranda & dashboard | `/beranda` | Kartu putih di `--lv-bg`, angka mono, grafik sesuai bagian 5 |
-| Wizard rencana | `/beranda/rencana/:id/*` | Satu kolom formulir + panel ringkasan; progres 6 langkah sebagai bar piksel |
-| Simulasi | `/beranda/rencana/:id/simulasi` | Grafik band, metrik dalam kartu, struk asumsi |
+| Beranda & dashboard | `/beranda` | Sidebar navy pada desktop, kartu ringkasan, proyeksi kas, rincian investasi dan tabel rencana. Navigasi bawah pada layar sempit. |
+| Rencana baru | `/beranda/baru` | Judul, progres, dan dua isian sebelum tombol **Lanjut pilih lokasi**. Maskot di samping judul. **Nanti saja** berada di bawah tombol utama dan menjelaskan penyimpanan draf saat ada isian. |
+| Wizard rencana | `/beranda/rencana/:id/*` | Langkah lokasi: peta memenuhi kanvas desktop di balik panel. Langkah penjualan–tinjau: peta menyusut jadi thumbnail di kartu lokasi kiri (17rem, sticky), panel kerja jadi ruang utama (maks. 58rem, page scroll). Semua langkah: stepper 6 langkah bernama (`StepChrome.tsx`) sebagai satu-satunya navigasi antarlangkah (tanpa tautan "Kembali ke…"), satu tombol utama di bilah aksi yang menempel di bawah + tautan "Simpan draft" (lokasi: konfirmasi sudah menyimpan, jadi tanpa draft). Tinjau: centang di badan halaman, lalu satu tombol "Simpan & jalankan simulasi"; "Hapus rencana" tidak tampil di Tinjau dan layar kunci Simulasi. Skip link "Lompat ke isian" dan `scroll-padding` menjaga fokus tidak tertutup bilah aksi, dan catatan batasan dalam satu `<details>` "Batasan perhitungan". Dua kolom memakai container query panel (≥44rem), bukan lebar layar. Di layar sempit peta disembunyikan dan form langsung di bawah kartu lokasi. |
+| Simulasi | `/beranda/rencana/:id/simulasi` | Ringkasan navy, grafik dan saran, serta tab untuk proyeksi kas, indikator, uji tekanan, dan sumber asumsi. Tombol PDF berada di kepala hasil. |
+
+Ruang kerja memakai warna dasar sistem desain. Variasi warna permukaan membedakan bidang peta, tabel, status, dan pesan kesalahan. Pin lokasi memakai teal `#087987`.
+
+Maskot pada pembuatan rencana pertama dan keadaan kosong berasal dari lampiran pengguna `fox-mascot 1.png`, disimpan sebagai `src/features/home/fox-mascot.png`. Kanvas peta menampilkan ubin OpenStreetMap dengan atribusi.
 
 ## 9. Kata-kata
 

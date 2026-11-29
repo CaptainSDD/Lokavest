@@ -69,9 +69,9 @@ export function parsePlans(value: unknown): Plan[] {
 
 export type PlanStore = { plans: Plan[]; pendingDeletes: string[] };
 
-export function readPlanStore(key: string): PlanStore {
+export function readPlanStore(key: string, storage: 'localStorage' | 'sessionStorage' = 'localStorage'): PlanStore {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
+    const value: unknown = JSON.parse(globalThis[storage].getItem(key) ?? '[]');
     if (Array.isArray(value)) return { plans: parsePlans(value), pendingDeletes: [] };
     const store = value as Partial<PlanStore> | null;
     return {
@@ -87,8 +87,8 @@ export function readPlans(key: string): Plan[] {
   return readPlanStore(key).plans;
 }
 
-export function writePlanStore(key: string, store: PlanStore): boolean {
-  try { localStorage.setItem(key, JSON.stringify(store)); return true; }
+export function writePlanStore(key: string, store: PlanStore, storage: 'localStorage' | 'sessionStorage' = 'localStorage'): boolean {
+  try { globalThis[storage].setItem(key, JSON.stringify(store)); return true; }
   catch { return false; }
 }
 

@@ -16,15 +16,18 @@ export function isPlanStep(step: string | undefined): step is Step {
   return step === 'lokasi' || (step !== undefined && Object.hasOwn(editors, step));
 }
 
-export function PlanWizard({ step, plan, onSave, onSignal, actions }: {
+export function PlanWizard({ step, plan, onSave, onSignal, actions, mapDock, onRequireSignIn, guestIdentityPath }: {
   step: Step;
   plan: Plan;
   onSave: (plan: Plan) => boolean;
   onSignal: (patch: (plan: Plan) => Plan | null) => boolean;
   actions: ReactNode;
+  mapDock: HTMLElement | null;
+  onRequireSignIn?: () => void;
+  guestIdentityPath?: string;
 }) {
   if (step === 'lokasi') return <Suspense fallback={<p role="status">Menyiapkan pilihan lokasi…</p>}>
-    <LocationStep key={plan.id} plan={plan} onConfirm={onSave} onSignal={onSignal} />
+    <LocationStep key={plan.id} plan={plan} onConfirm={onSave} onSignal={onSignal} mapDock={mapDock} onRequireSignIn={onRequireSignIn} guestIdentityPath={guestIdentityPath} />
     {actions}
   </Suspense>;
 

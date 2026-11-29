@@ -16,13 +16,13 @@ describe('landing', () => {
     }
     for (const id of ['cara-kerja', 'coba', 'fitur', 'istilah', 'tanya']) expect(html).toContain(`href="#${id}"`);
   });
-  it('starts the auth button on Masuk and never asks for login to read the page', () => {
-    expect(html).toContain('href="/login"');
-    expect(html).toContain('MASUK');
+  it('leads with the example and offers a stable account link', () => {
+    expect(html).toMatch(/class="lv-sign-in"[^>]*href="\/login"[^>]*>Masuk<\/a>/);
+    expect(html).toContain('href="#coba">Coba contoh');
+    expect(html).toMatch(/href="\/mulai\/rencana"[^>]*>Mulai rencana usaha/);
     expect(html).not.toContain('type="password"');
   });
   it('keeps animated text readable for screen readers', () => {
-    expect(html).toContain('<span class="sr-only">MULAI</span>');
     expect(html).toContain('<span class="sr-only">36.613</span>');
   });
   it('marks the example and cites the one statistic it shows', () => {

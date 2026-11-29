@@ -9,7 +9,7 @@ import {
 } from '@framing/scoring';
 import { Component, lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import lokavestLogo from '../../assets/lokavest-logo.svg';
+import { Logo } from '../site/Logo';
 import { ConstellationField } from '../../components/ConstellationField';
 import { bandTone, toneChip } from '../../lib/band-color';
 import { BAND_LABELS, BUSINESS_TYPE_LABELS, COMPONENT_LABELS } from '../../lib/copy';
@@ -124,7 +124,7 @@ export function LandingPage() {
       </a>
       <header className="landing-nav">
         <a className="landing-nav-brand" href="#top" aria-label="Lokavest, ke atas halaman">
-          <img src={lokavestLogo} alt="" width={132} height={44} />
+          <Logo size={40} />
         </a>
 
         <details className="landing-nav-menu" ref={mobileMenu}>

@@ -8,6 +8,7 @@ import './cash-simulation.css';
 import './plan-dashboard.css';
 
 const money = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
+const compactMoney = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', notation: 'compact', maximumFractionDigits: 1 });
 const percent = new Intl.NumberFormat('id-ID', { style: 'percent', maximumFractionDigits: 1 });
 const number = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
 const colors = ['#1B3769', '#438996', '#AD6D21'];
@@ -28,7 +29,8 @@ export function PlanDashboard({ plans, recentId }: { plans: Plan[]; recentId: st
     !highest || candidate.result.depletedProbability > highest.result.depletedProbability ? candidate : highest, null);
   const withCosts = rows.filter(({ plan }) => plan.costs);
   const total = withCosts.reduce((sum, { plan }) => sum + investmentKeys.reduce((cost, key) => cost + (plan.costs?.[key] ?? 0), 0), 0);
-  const metric = selected ? buildMetricCards(selected.result, selected.horizon).find((card) => card.id === 'payback') : undefined;
+  const metrics = selected ? buildMetricCards(selected.result, selected.horizon) : [];
+  const metric = metrics.find((card) => card.id === 'payback');
   const recent = rows.find(({ plan }) => plan.id === recentId) ?? rows[0];
   const costItems = investmentKeys.map((key, index) => ({ label: costNames[key], value: selected?.plan.costs?.[key] ?? 0, color: colors[index]! }));
   let position = 0;
@@ -49,23 +51,24 @@ export function PlanDashboard({ plans, recentId }: { plans: Plan[]; recentId: st
     </section>
     {selected && balance ? <section aria-labelledby="dashboard-cash-heading">
       <div className="fhd-section-header">
-        <h2 id="dashboard-cash-heading">Proyeksi rencana</h2>
+        <h2 id="dashboard-cash-heading">Arus kas {selected.horizon} bulan</h2>
         <label>Pilih rencana<select value={selected.plan.id} onChange={(event) => { setSelectedId(event.target.value); setActiveMonth(null); }}>
           {simulations.map(({ plan }) => <option key={plan.id} value={plan.id}>{plan.name}</option>)}
         </select></label>
       </div>
       <div className="fhd-projection">
         <div className="fhd-panel">
-          <h3>Saldo kas bulanan</h3>
-          <CashChart months={selected.result.months} selected={month} onInspect={setActiveMonth} />
-          <label className="fsim-month-label">Bulan {month}<input type="range" min={0} max={selected.horizon} value={month} onChange={(event) => setActiveMonth(Number(event.target.value))} /></label>
-          <dl className="fsim-inspector">
-            <div><dt>Konservatif (P10)</dt><dd>{money.format(balance.p10)}</dd></div>
-            <div><dt>Moderat (P50)</dt><dd>{money.format(balance.p50)}</dd></div>
-            <div><dt>Optimistis (P90)</dt><dd>{money.format(balance.p90)}</dd></div>
-          </dl>
+          <ul className="fsim-legend" aria-label="Keterangan grafik"><li><i className="is-p10" />Konservatif (P10)</li><li><i className="is-p50" />Moderat (P50)</li><li><i className="is-p90" />Optimistis (P90)</li></ul>
+          <CashChart months={selected.result.months} selected={month} onInspect={setActiveMonth} height={230} />
+          <dl className="fhd-chart-metrics">{metrics.filter(({ id }) => id === 'roi' || id === 'profit-margin' || id === 'margin-of-safety').map((item) => <div key={item.id}><dt>{item.label}</dt><dd>{item.value}</dd></div>)}</dl>
           <details className="fsim-table">
-            <summary>Lihat angka bulanan</summary>
+            <summary>Periksa saldo bulanan</summary>
+            <label className="fsim-month-label">Bulan {month}<input type="range" min={0} max={selected.horizon} value={month} onChange={(event) => setActiveMonth(Number(event.target.value))} /></label>
+            <dl className="fsim-inspector">
+              <div><dt>Konservatif (P10)</dt><dd>{money.format(balance.p10)}</dd></div>
+              <div><dt>Moderat (P50)</dt><dd>{money.format(balance.p50)}</dd></div>
+              <div><dt>Optimistis (P90)</dt><dd>{money.format(balance.p90)}</dd></div>
+            </dl>
             <table className="fhd-table"><caption className="fhd-sr-only">Saldo kas tiap bulan dalam rupiah</caption>
               <thead><tr><th scope="col">Bulan</th><th scope="col">P10</th><th scope="col">P50</th><th scope="col">P90</th></tr></thead>
               <tbody>{selected.result.months.map(({ month, p10, p50, p90 }) => <tr key={month}>
@@ -74,22 +77,27 @@ export function PlanDashboard({ plans, recentId }: { plans: Plan[]; recentId: st
             </table>
           </details>
         </div>
-        <div className="fhd-panel">
-          <h3>Rincian investasi awal</h3>
-          {wedges.length > 0 && <div className="fhd-donut" aria-hidden="true" style={{ '--wedges': wedges.join(', ') } as CSSProperties} />}
-          <p className="fhd-total">{money.format(selected.result.investment)}</p>
-          <dl className="fhd-costs">{costItems.map(({ label, value, color }) => <div key={label}>
-            <dt><i aria-hidden="true" style={{ backgroundColor: color }} />{label}</dt><dd>{money.format(value)}</dd>
-          </div>)}</dl>
-          <Link className="fh-secondary" to={'/beranda/rencana/' + selected.plan.id + '/biaya'}>Lihat biaya usaha</Link>
+        <div className="fhd-side-stack">
+          <section className="fhd-panel">
+            <h3>Rincian investasi awal</h3>
+            <div className="fhd-investment">
+              <div className={wedges.length ? 'fhd-donut' : undefined} style={wedges.length ? { '--wedges': wedges.join(', ') } as CSSProperties : undefined}>
+                <p className="fhd-total"><span aria-hidden="true">{compactMoney.format(selected.result.investment)}</span><span className="fhd-sr-only">{money.format(selected.result.investment)}</span></p>
+              </div>
+              <dl className="fhd-costs">{costItems.map(({ label, value, color }) => <div key={label}>
+                <dt><i aria-hidden="true" style={{ backgroundColor: color }} />{label}</dt><dd>{money.format(value)}</dd>
+              </div>)}</dl>
+            </div>
+            <Link className="fsim-inline-action" to={'/beranda/rencana/' + selected.plan.id + '/biaya'}>Lihat biaya usaha</Link>
+          </section>
+          <div className="fhd-insights">
+            <article className="fhd-panel"><h3>Ringkasan hasil</h3><p>{metric?.interpretation}</p><Link to={'/beranda/rencana/' + selected.plan.id + '/simulasi'}>Buka hasil simulasi</Link></article>
+            <article className="fhd-panel"><h3>Risiko utama</h3><p>{percent.format(selected.result.depletedProbability)} skenario mengalami saldo kas negatif. {selected.result.depletedProbability > 0 ? 'Uji penurunan penjualan dan cek cadangan kas.' : 'Uji biaya yang lebih tinggi untuk memeriksa ketahanan kas.'}</p></article>
+          </div>
         </div>
       </div>
-      <div className="fhd-insights">
-        <article className="fhd-panel"><h3>Ringkasan hasil</h3><p>{metric?.interpretation}</p><Link to={'/beranda/rencana/' + selected.plan.id}>Buka hasil simulasi</Link></article>
-        <article className="fhd-panel"><h3>Risiko utama</h3><p>{percent.format(selected.result.depletedProbability)} skenario mengalami saldo kas negatif. {selected.result.depletedProbability > 0 ? 'Uji penurunan penjualan dan cek cadangan kas.' : 'Uji biaya yang lebih tinggi untuk memeriksa ketahanan kas.'}</p></article>
-      </div>
     </section> : <p className="fh-notice">Jalankan simulasi pertama untuk melihat proyeksi kas dan risiko.</p>}
-    <section aria-labelledby="dashboard-plans-heading">
+    <section className="fhd-plans-section" aria-labelledby="dashboard-plans-heading">
       <div className="fhd-section-header"><h2 id="dashboard-plans-heading">Rencana terbaru</h2><Link to="/beranda/rencana">Lihat semua</Link></div>
       {recent?.plan.status === 'draft' && <p><Link className="fhd-text-link" to={'/beranda/rencana/' + recent.plan.id}>Lanjutkan {recent.plan.name}</Link></p>}
       <table className="fhd-table fhd-plans" role="table"><caption className="fhd-sr-only">Rencana terbaru beserta hasil dan statusnya</caption>

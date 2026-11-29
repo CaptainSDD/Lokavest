@@ -8,31 +8,37 @@ import { Icon, type IconName } from './icons';
 import { FEATURE_ART } from './FeatureViz';
 import { HowRoad } from './HowRoad';
 import { VizBreakEven, VizCashOut, VizFan, VizPayback } from './illustrations';
-import { exampleCosts } from '../home/costs';
-import { CountUp, Odometer, Reveal, Shuffle, usePrefersReducedMotion } from './motion';
+import { CashTank } from './CashTank';
+import { newPlanEntry } from '../home/plan-entry';
+import { CountUp, Reveal, smoothFollow, usePrefersReducedMotion } from './motion';
 import { PixelSim } from './PixelSim';
-import { Arrow, AuthSwap, SiteFooter, SiteHeader, type NavItem } from './SiteChrome';
+import { Arrow, SiteFooter, SiteHeader, type NavItem } from './SiteChrome';
 import './site.css';
 
 const NAV: NavItem[] = [
-  { id: 'cara-kerja', label: 'CARA KERJA' },
-  { id: 'coba', label: 'COBA' },
-  { id: 'fitur', label: 'FITUR' },
-  { id: 'istilah', label: 'ISTILAH' },
-  { id: 'tanya', label: 'TANYA' },
+  { id: 'cara-kerja', label: 'Cara kerja' },
+  { id: 'coba', label: 'Coba contoh' },
+  { id: 'fitur', label: 'Fitur' },
+  { id: 'istilah', label: 'Istilah' },
+  { id: 'tanya', label: 'Tanya jawab' },
 ];
 
-function useActiveSection(ids: string[]): string | null {
+function useActiveSection(): string | null {
   const [active, setActive] = useState<string | null>(null);
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return;
+    const visible = new Map<string, number>();
     const observer = new IntersectionObserver((entries) => {
-      const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (visible) setActive(visible.target.id);
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.set(entry.target.id, entry.intersectionRatio);
+        else visible.delete(entry.target.id);
+      }
+      const current = [...visible.entries()].sort((a, b) => b[1] - a[1])[0];
+      setActive(current?.[0] ?? null);
     }, { rootMargin: '-45% 0px -45% 0px' });
-    ids.forEach((id) => { const el = document.getElementById(id); if (el) observer.observe(el); });
+    NAV.forEach(({ id }) => { const el = document.getElementById(id); if (el) observer.observe(el); });
     return () => observer.disconnect();
-  }, [ids]);
+  }, []);
   return active;
 }
 
@@ -75,7 +81,7 @@ function useScrollProgress(ref: React.RefObject<HTMLElement | null>, onChange: (
 }
 
 export function SiteLanding() {
-  const active = useActiveSection(NAV.map((n) => n.id));
+  const active = useActiveSection();
   // The wave is pinned behind the page and so always "on screen"; what matters is whether the
   // page has been lifted off it, i.e. whether the end of the page is in view.
   const end = useRef<HTMLDivElement>(null);
@@ -97,21 +103,6 @@ export function SiteLanding() {
     <SiteFooter active={footerActive} />
   </div>;
 }
-
-function SplitCta({ to, left, right }: { to: string; left: string; right: string }) {
-  return <Link to={to} className="lv-split lv-odo-host"><span className="lv-split-a"><Odometer text={left} /></span><span className="lv-split-b"><Odometer text={right} /><i className="lv-dot" aria-hidden="true" /></span></Link>;
-}
-
-/** Laundry example, the same numbers as the simulator and the "Cara kerja" receipt. */
-const EX = exampleCosts('Laundry');
-type Line = { label: string; note: string; amount: number; kind: 'once' | 'monthly' };
-const RECEIPT: Line[] = [
-  { label: 'Sewa tempat', note: 'Dibayar 6 bulan sekaligus di depan', amount: EX.rent * 6, kind: 'once' },
-  { label: 'Uang jaminan sewa', note: 'Ditahan pemilik, baru kembali nanti', amount: EX.deposit, kind: 'once' },
-  { label: 'Gaji karyawan', note: 'Tetap dibayar walau tokomu masih sepi', amount: EX.wages, kind: 'monthly' },
-  { label: 'Listrik, internet, lain-lain', note: 'Tagihan tetap, laku atau tidak', amount: EX.utilities + EX.internet + EX.other, kind: 'monthly' },
-];
-const jt = (n: number) => n === 0 ? '—' : `Rp${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 }).format(n / 1_000_000)} jt`;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -140,25 +131,21 @@ function Hero() {
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const map = useRef<MapState>({ dive: 1, bfs: 1, pins: 1, reveal: 0 });
-  const [lit, setLit] = useState(-1);
-  const litRef = useRef(-1);
 
   useEffect(() => {
     if (!dive) { map.current = { dive: 1, bfs: 1, pins: 1, reveal: 0 }; return; }
     let frame = 0;
-    const apply = () => {
-      frame = 0;
-      const el = section.current, node = stage.current;
-      if (!el || !node) return;
-      const box = el.getBoundingClientRect();
-      const p = clamp01(-box.top / Math.max(1, box.height - window.innerHeight));
+    // The stage trails the scrollbar slightly so each stage plays out instead of snapping.
+    const follow = smoothFollow((p) => {
+      const node = stage.current;
+      if (!node) return;
       // Stages never overlap, so each one is seen finishing before the next begins:
       //   0–12%   the map panel widens until it fills the screen (hero copy fades with it)
       //   18–50%  the search spreads from Simpang Lima along the roads
       //   50–56%  the search has stopped
       //   56–70%  the places it found appear one by one
       //   72–87%  the circle grows from the square until it fills the screen
-      //   88–99%  the receipt lights row by row
+      //   86–99%  the cash tank drains (CSS reads --drain)
       const d = clamp01(p / 0.12);
       const b = clamp01((p - 0.18) / 0.32);
       const pins = clamp01((p - 0.56) / 0.14);
@@ -169,74 +156,66 @@ function Hero() {
       node.style.setProperty('--reveal', r.toFixed(3));
       node.style.setProperty('--reveal3', (r * r * r).toFixed(4));
       node.dataset.open = r > 0 ? 'true' : 'false';
-      const next = Math.floor(clamp01((p - 0.88) / 0.11) * (RECEIPT.length + 1)) - 1;
-      if (next !== litRef.current) { litRef.current = next; setLit(next); }
+      node.style.setProperty('--drain', clamp01((p - 0.86) / 0.13).toFixed(3));
+    }, 260);
+    const apply = () => {
+      frame = 0;
+      const el = section.current;
+      if (!el) return;
+      const box = el.getBoundingClientRect();
+      follow.to(clamp01(-box.top / Math.max(1, box.height - window.innerHeight)));
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(apply); };
     apply();
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
-    return () => { window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); cancelAnimationFrame(frame); };
+    return () => { window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); cancelAnimationFrame(frame); follow.stop(); };
   }, [dive]);
 
   return <>
     <section id="beranda" ref={section} className={`lv-hero ${dive ? 'is-dive' : ''}`} aria-labelledby="hero-title">
       <div ref={stage} className="lv-hero-stage" data-open="false">
         <div className="lv-hero-copy">
-          <p className="lv-eyebrow">SIMULATOR KELAYAKAN USAHA · KOTA SEMARANG</p>
+          <p className="lv-pill lv-hero-badge">Analisis kelayakan usaha berbasis lokasi</p>
           <h1 id="hero-title">Hitung dulu,<br />buka usaha kemudian.</h1>
           <p className="lv-lead">Tandai calon lokasimu di peta, isi modal dan biaya, lalu lihat kapan usahamu balik modal dan seberapa besar risiko kasnya habis. Tanpa rumus, tanpa spreadsheet.</p>
           <div className="lv-hero-actions">
-            <SplitCta to="/mulai" left="MULAI" right="SIMULASI" />
-            <a href="#coba" className="lv-btn-soft lv-odo-host"><Odometer text="COBA CONTOH" /></a>
+            <a href="#coba" className="lv-action">Coba contoh<Arrow /></a>
           </div>
-          <p className="lv-scroll-cue"><span className="lv-cue-ring" aria-hidden="true" />SCROLL UNTUK MENYELAM</p>
         </div>
         <div className="lv-hero-panel">
           <HeroMap state={map} />
         </div>
-        {dive && <div className="lv-pin-reveal"><Problem pinned lit={lit} /></div>}
+        {dive && <div className="lv-pin-reveal"><Problem pinned /></div>}
       </div>
     </section>
     {!dive && <Problem />}
   </>;
 }
 
-function Problem({ pinned = false, lit: litExternal = -1 }: { pinned?: boolean; lit?: number }) {
-  const receipt = useRef<HTMLDivElement>(null);
-  const [litSelf, setLitSelf] = useState(-1);
-  useScrollProgress(receipt, () => {
-    if (pinned) return;
-    const box = receipt.current?.getBoundingClientRect();
-    if (!box) return;
-    // Rows light only once the whole receipt is well inside the screen, and slowly.
-    const p = clamp01((window.innerHeight * 0.6 - box.top) / (box.height * 0.9 + window.innerHeight * 0.15));
-    setLitSelf(Math.floor(p * (RECEIPT.length + 1)) - 1);
+function Problem({ pinned = false }: { pinned?: boolean }) {
+  const section = useRef<HTMLElement>(null);
+  const reduced = usePrefersReducedMotion();
+  const [follow] = useState(() => smoothFollow((p) => section.current?.style.setProperty('--drain', p.toFixed(3)), 320));
+  useEffect(() => () => follow.stop(), [follow]);
+  // Plain scroll (phones, reduced motion): the tank drains while the section crosses the screen.
+  useScrollProgress(section, () => {
+    const el = section.current;
+    if (pinned || !el) return;
+    if (reduced) { el.style.setProperty('--drain', '1'); return; }
+    const box = el.getBoundingClientRect();
+    follow.to(clamp01((window.innerHeight * 0.55 - box.top) / (box.height * 0.8)));
   });
-  const lit = pinned ? litExternal : litSelf;
-  const sum = (kind: Line['kind']) => RECEIPT.reduce((t, l, i) => (i <= lit && l.kind === kind ? t + l.amount : t), 0);
   const Wrap = pinned ? 'div' : Reveal;
-  return <section id="masalah" className={`lv-section lv-problem ${pinned ? 'is-pinned' : ''}`} aria-labelledby="masalah-title">
+  return <section ref={section} id="masalah" className={`lv-section lv-problem ${pinned ? 'is-pinned' : ''}`} aria-labelledby="masalah-title">
     <div className="lv-container lv-problem-grid">
       <Wrap className="lv-problem-copy">
         <h2 id="masalah-title">Banyak usaha tutup bukan karena sepi pembeli, tapi karena kasnya habis duluan.</h2>
-        <p className="lv-lead">Modal sering cuma dihitung untuk buka. Padahal bulan-bulan pertama justru paling berat: pembeli belum banyak, tagihan sudah jalan.</p>
         <div className="lv-bignum"><CountUp to={36613} format={(n) => Math.round(n).toLocaleString('id-ID')} /></div>
         <p className="lv-bignum-caption"><span>USAHA MIKRO TERCATAT DI SEMARANG, 2024</span><span className="lv-tag">NAIK 70% SEJAK 2020</span></p>
         <p className="lv-source">Sumber: Sistem Informasi Usaha Mikro (Si UMI), Dinas Koperasi dan Usaha Mikro Kota Semarang.</p>
       </Wrap>
-      <div className="lv-receipt" ref={receipt} role="group" aria-label="Contoh biaya yang sering terlupa, laundry kiloan">
-        <div className="lv-receipt-head"><span>Biaya yang sering terlupa</span><span className="lv-tag">CONTOH · LAUNDRY</span></div>
-        <ul>{RECEIPT.map((line, i) => <li key={line.label} className={i <= lit ? 'is-lit' : ''}>
-          <span className="lv-r-text"><b>{line.label}</b><small>{line.note}</small></span>
-          <span className="lv-r-amt">{jt(line.amount)}{line.kind === 'monthly' && <em>/bulan</em>}</span>
-        </li>)}</ul>
-        <dl className="lv-receipt-foot" aria-live="polite">
-          <div><dt>Harus siap sebelum buka</dt><dd>{jt(sum('once'))}</dd></div>
-          <div><dt>Keluar tiap bulan, walau sepi</dt><dd>{jt(sum('monthly'))}</dd></div>
-        </dl>
-        <p className="lv-receipt-note">Belum termasuk mesin dan renovasi ({jt(EX.equipment + EX.renovation)}) yang biasanya sudah dihitung.</p>
-      </div>
+      <CashTank />
     </div>
   </section>;
 }
@@ -256,6 +235,7 @@ function TrySection() {
     <div className="lv-container">
       <Reveal className="lv-section-head is-centered"><p className="lv-eyebrow">COBA SEKARANG · TANPA AKUN</p><h2 id="coba-title">Geser, lalu lihat kasmu bergerak.</h2><p className="lv-lead">Ini laundry contoh. Ubah jumlah pelanggan, harga, atau modal, dan lihat 12 bulan ke depan dihitung ulang seketika. Arahkan kursor ke kolom untuk membaca tiap bulan.</p></Reveal>
       <PixelSim />
+      <div className="lv-try-action"><Link to={newPlanEntry} className="lv-action">Mulai rencana usaha<Arrow /></Link></div>
     </div>
   </section>;
 }
@@ -304,7 +284,7 @@ function Glossary() {
 }
 
 const FAQ = [
-  ['Harus login dulu?', 'Tidak untuk melihat halaman ini dan mencoba simulasi contoh. Akun diperlukan saat kamu mulai menyusun rencana sendiri dan menganalisis titik lokasimu, supaya rencanamu bisa disimpan.'],
+  ['Harus login dulu?', 'Kamu bisa mencoba contoh serta memilih jenis usaha dan titik lokasi tanpa akun. Masuk saat siap menganalisis lokasimu sendiri.'],
   ['Data lokasinya dari mana?', 'Fasilitas di sekitar titikmu diambil dari OpenStreetMap dan Overture Maps. Angka penjualan dan biaya berasal dari isianmu, dengan contoh sebagai titik awal.'],
   ['Seberapa akurat hasilnya?', 'Hasil Lokavest adalah perkiraan dari asumsi, bukan ramalan pasti. Karena itu kami selalu menampilkan rentang, bukan satu angka. Tetap survei lokasi di jam ramai dan sepi sebelum memutuskan.'],
   ['Wilayahnya di mana saja?', 'Saat ini khusus Kota Semarang. Titik di luar batas kota akan ditolak dengan penjelasan.'],
@@ -326,8 +306,7 @@ function FinalCta() {
     <div className="lv-container lv-final-inner">
       <Reveal><h2 id="final-title">Usahamu layak dicoba.<br />Hitung dulu, supaya tidak menebak.</h2>
         <div className="lv-hero-actions">
-          <Link to="/beranda" className="lv-btn-arrow is-light"><span className="lv-btn-label"><Shuffle text="COBA TANPA AKUN" /></span><span className="lv-btn-cell"><Arrow /></span></Link>
-          <AuthSwap tone="outline" />
+          <Link to={newPlanEntry} className="lv-action">Mulai rencana usaha<Arrow /></Link>
         </div>
       </Reveal>
     </div>

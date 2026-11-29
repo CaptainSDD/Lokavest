@@ -1,6 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { Plan } from '../../apps/web/src/features/home/plans';
 
+test('redirects a signed-out visitor from the workspace to login', async ({ page }) => {
+  await page.route(/\/src\/lib\/firebase\.ts(?:\?|$)/, (route) => route.fulfill({
+    contentType: 'application/javascript',
+    body: 'export const auth = {onAuthStateChanged(callback) {queueMicrotask(() => callback(null)); return () => {};}};',
+  }));
+  await page.goto('/beranda/rencana');
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole('button', { name: 'Masuk', exact: true })).toBeVisible();
+});
+
 test('syncs a draft between devices and retries a disconnected deletion', async ({ browser, page }) => {
   const remote = new Map<string, Plan>();
   const deletedIds = new Set<string>();
@@ -41,18 +51,21 @@ test('syncs a draft between devices and retries a disconnected deletion', async 
   }
 
   await mockAccount(page);
-  await page.goto('/beranda/baru');
-  await expect(page.getByText('Tersimpan di akunmu', { exact: true })).toBeVisible();
+  await page.goto('/mulai');
+  await expect(page).toHaveURL(/\/beranda\/baru$/);
+  await expect(page.getByText('Tersimpan di akunmu', { exact: true })).toHaveCount(0);
   await page.getByLabel('Nama usaha').fill('Kopi Sinkron');
   await page.getByLabel('Jenis usaha').selectOption('beverages');
   await page.getByRole('button', { name: 'Lanjut pilih lokasi' }).click();
   await expect.poll(() => remote.size).toBe(1);
+  await expect(page.getByText('Tersimpan di akunmu', { exact: true })).toBeVisible();
 
   const other = await browser.newContext({ baseURL: 'http://127.0.0.1:5173' });
   try {
     const otherPage = await other.newPage();
     await mockAccount(otherPage);
-    await otherPage.goto('/beranda');
+    await otherPage.goto('/mulai');
+    await expect(otherPage).toHaveURL(/\/beranda$/);
     await expect(otherPage.getByRole('row', { name: /Kopi Sinkron/ })).toBeVisible();
 
     blockDeletes = true;

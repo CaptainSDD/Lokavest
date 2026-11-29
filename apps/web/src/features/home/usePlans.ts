@@ -15,8 +15,8 @@ export function mergePlans(local: Plan[], remote: Plan[], deleted: Set<string>):
   return [...plans.values()].filter((plan) => !deleted.has(plan.id)).sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
 }
 
-export function usePlans(key: string, user: User | null) {
-  const [store, setStore] = useState(() => readPlanStore(key));
+export function usePlans(key: string, user: User | null, storage: 'localStorage' | 'sessionStorage' = 'localStorage') {
+  const [store, setStore] = useState(() => readPlanStore(key, storage));
   const current = useRef(store);
   const clock = useRef<{ time: number; measuredAt: number } | null>(null);
   const [status, setStatus] = useState<Status>(user ? 'syncing' : 'device');
@@ -25,11 +25,11 @@ export function usePlans(key: string, user: User | null) {
   const retry = useCallback(() => setRevision((value) => value + 1), []);
 
   const commit = useCallback((next: PlanStore) => {
-    if (!writePlanStore(key, next)) return false;
+    if (!writePlanStore(key, next, storage)) return false;
     current.current = next;
     setStore(next);
     return true;
-  }, [key]);
+  }, [key, storage]);
 
   useEffect(() => {
     if (!user) return;
@@ -115,16 +115,17 @@ export function usePlans(key: string, user: User | null) {
   useEffect(() => {
     function pull(event: StorageEvent) {
       if (event.key !== key && event.key !== null) return;
-      const next = readPlanStore(key);
+      if (event.storageArea !== window[storage]) return;
+      const next = readPlanStore(key, storage);
       current.current = next;
       setStore(next);
       if (user && next.pendingDeletes.length > 0) retry();
     }
     window.addEventListener('storage', pull);
     return () => window.removeEventListener('storage', pull);
-  }, [key, retry, user]);
+  }, [key, retry, storage, user]);
 
-  function save(plan: Plan) {
+  const save = useCallback((plan: Plan) => {
     if (plan.example) return false;
     const existing = current.current.plans.find((item) => item.id === plan.id);
     if (user && !existing && current.current.plans.length >= 50) {
@@ -140,9 +141,12 @@ export function usePlans(key: string, user: User | null) {
       return false;
     }
     setIssue('');
-    if (user) retry();
+    if (user) {
+      setStatus('syncing');
+      retry();
+    }
     return true;
-  }
+  }, [commit, retry, user]);
 
   function update(id: string, patch: (plan: Plan) => Plan | null) {
     const plan = current.current.plans.find((item) => item.id === id);

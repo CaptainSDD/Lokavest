@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { newPlanEntry } from '../home/plan-entry';
 import { WaveCanvas } from './canvases';
 import { Logo } from './Logo';
 import { Shuffle } from './motion';
@@ -12,41 +13,28 @@ export function Arrow() {
   return <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.2 10h11.6M10.8 15l5-5-5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
 
-const AUTH = [{ label: 'Masuk', to: '/login' }, { label: 'Daftar', to: '/signup' }] as const;
-
-/** Swaps Masuk ↔ Daftar on a timer; the link target follows the label. Paused while hovered or focused. */
-export function AuthSwap({ every = 3000, tone = 'brand' }: { every?: number; tone?: 'brand' | 'outline' }) {
-  const [index, setIndex] = useState(0);
-  const [hovered, setHovered] = useState(false);
-  useEffect(() => {
-    if (hovered) return;
-    const timer = window.setInterval(() => setIndex((i) => (i + 1) % AUTH.length), every);
-    return () => window.clearInterval(timer);
-  }, [hovered, every]);
-  const current = AUTH[index]!;
-  return <Link className={`lv-btn-arrow is-${tone} lv-auth-swap`} to={current.to} onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onFocus={() => setHovered(true)} onBlur={() => setHovered(false)}>
-    <span className="lv-btn-label"><Shuffle text={current.label.toUpperCase()} run={index} /></span><span className="lv-btn-cell"><Arrow /></span>
-  </Link>;
-}
-
 export function SiteHeader({ items, active }: { items: NavItem[]; active: string | null }) {
   const [open, setOpen] = useState(false);
-  return <header className="lv-header">
+  const menu = useRef<HTMLButtonElement>(null);
+  const navId = useId();
+  return <header className="lv-header" onKeyDown={(event) => {
+    if (event.key !== 'Escape' || !open || !menu.current?.offsetHeight) return;
+    setOpen(false);
+    menu.current.focus();
+  }}>
     <div className="lv-header-bar">
       <a href="#beranda" className="lv-header-brand" aria-label="Lokavest, ke atas"><Logo /></a>
-      <nav className={`lv-nav ${open ? 'is-open' : ''}`} aria-label="Bagian halaman">
-        {items.map((item) => <a key={item.id} href={`#${item.id}`} className={`lv-tagbtn ${active === item.id ? 'is-active' : ''}`} aria-current={active === item.id ? 'location' : undefined} onClick={() => setOpen(false)}><Shuffle text={item.label} /></a>)}
+      <button ref={menu} type="button" className="lv-menu-btn" aria-expanded={open} aria-controls={navId} onClick={() => setOpen(!open)}>{open ? 'Tutup' : 'Menu'}</button>
+      <nav id={navId} className={`lv-nav ${open ? 'is-open' : ''}`} aria-label="Bagian halaman">
+        {items.map((item) => <a key={item.id} href={`#${item.id}`} aria-current={active === item.id ? 'location' : undefined} onClick={() => setOpen(false)}>{item.label}</a>)}
       </nav>
-      <div className="lv-header-actions">
-        <button type="button" className="lv-tagbtn lv-menu-btn" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'TUTUP' : 'MENU'}</button>
-        <AuthSwap />
-      </div>
+      <Link className="lv-sign-in" to="/login">Masuk</Link>
     </div>
   </header>;
 }
 
-const FOOTER_PAGE = [['cara-kerja', 'Cara kerja'], ['coba', 'Coba'], ['fitur', 'Fitur'], ['istilah', 'Istilah'], ['tanya', 'Tanya']] as const;
-const FOOTER_ACCOUNT = [['/login', 'Masuk'], ['/signup', 'Daftar'], ['/mulai', 'Mulai simulasi']] as const;
+const FOOTER_PAGE = [['cara-kerja', 'Cara kerja'], ['coba', 'Coba contoh'], ['fitur', 'Fitur'], ['istilah', 'Istilah'], ['tanya', 'Tanya jawab']] as const;
+const FOOTER_ACCOUNT = [['/login', 'Masuk'], [newPlanEntry, 'Mulai rencana usaha']] as const;
 
 /**
  * Highseat-style link columns that sit right under the last section, then the wave wordmark,

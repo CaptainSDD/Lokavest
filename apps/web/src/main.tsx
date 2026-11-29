@@ -47,6 +47,8 @@ createRoot(root).render(
             <Route path="/lupa-sandi" element={<ResetPasswordPage />} />
             <Route path="/beranda" element={<HomePage />} />
             <Route path="/mulai" element={<HomePage entry />} />
+            <Route path="/mulai/rencana" element={<HomePage publicPlan />} />
+            <Route path="/mulai/rencana/:id/:step" element={<HomePage publicPlan />} />
             <Route path="/beranda/contoh" element={<HomePage />} />
             <Route path="/beranda/bandingkan" element={<HomePage />} />
             <Route path="/beranda/rencana" element={<HomePage />} />

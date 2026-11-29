@@ -1,4 +1,4 @@
-import lokavestLogo from './assets/lokavest-logo.svg';
+import { Logo } from './features/site/Logo';
 import type { BusinessType, ComponentWeights, LatLng } from '@framing/scoring';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -238,7 +238,7 @@ export function App({
       <header className="app-header">
         <details className="brand-nav">
           <summary className="brand-summary">
-            <img className="brand-logo" src={lokavestLogo} alt="Lokavest" width={132} height={44} />
+            <span className="brand-logo"><Logo size={40} /></span>
             <ChevronDownIcon size={16} />
           </summary>
           <div className="brand-nav-actions">

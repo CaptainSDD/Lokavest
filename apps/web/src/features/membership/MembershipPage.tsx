@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import lokavestLogo from '../../assets/lokavest-logo.svg';
+import { Logo } from '../site/Logo';
 import { ConstellationField } from '../../components/ConstellationField';
 import { CheckIcon } from '../../components/Icons';
 import { useAuthState } from '../auth/useAuthState';
@@ -213,7 +213,7 @@ export function MembershipPage() {
           needs a way back to their work rather than another invitation to enter. */}
       <header className="landing-nav sheet-nav">
         <Link className="landing-nav-brand" to="/" aria-label="Lokavest, ke halaman utama">
-          <img src={lokavestLogo} alt="" width={132} height={44} />
+          <Logo size={40} />
         </Link>
 
         <div className="landing-nav-pill">

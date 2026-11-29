@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type ReactElement } from 'react';
-import { usePrefersReducedMotion } from './motion';
+import { smoothFollow, usePrefersReducedMotion } from './motion';
 
 /**
  * "Cara kerja" as one road instead of a card grid: a street winds down the section and draws
@@ -59,16 +59,19 @@ export function HowRoad() {
       apply();
     };
 
-    const apply = () => {
-      frame = 0;
-      const box = el.getBoundingClientRect();
-      // The dot sits a little above the middle of the screen, so a stop lights while it is in view.
-      const p = reduced ? 1 : Math.min(1, Math.max(0, (window.innerHeight * 0.55 - box.top) / box.height));
+    // The dot trails the scrollbar a little, so it travels the road instead of teleporting.
+    const follow = smoothFollow((p) => {
       trailEl.style.strokeDashoffset = `${len * (1 - p)}`;
       const at = trailEl.getPointAtLength(len * p);
       dotEl.style.transform = `translate3d(${at.x}px, ${at.y}px, 0)`;
       dotEl.style.opacity = p > 0 && p < 1 ? '1' : '0';
       for (const s of stops) s.node.classList.toggle('is-on', at.y >= s.y - 24);
+    }, 300);
+    const apply = () => {
+      frame = 0;
+      const box = el.getBoundingClientRect();
+      // The dot sits a little above the middle of the screen, so a stop lights while it is in view.
+      follow.to(reduced ? 1 : Math.min(1, Math.max(0, (window.innerHeight * 0.45 - box.top) / box.height)));
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(apply); };
 
@@ -76,7 +79,7 @@ export function HowRoad() {
     const ro = new ResizeObserver(layout);
     ro.observe(el);
     window.addEventListener('scroll', schedule, { passive: true });
-    return () => { ro.disconnect(); window.removeEventListener('scroll', schedule); cancelAnimationFrame(frame); };
+    return () => { ro.disconnect(); window.removeEventListener('scroll', schedule); cancelAnimationFrame(frame); follow.stop(); };
   }, [reduced]);
 
   return <div className="lv-road" ref={wrap}>

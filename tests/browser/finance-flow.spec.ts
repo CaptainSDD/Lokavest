@@ -13,7 +13,8 @@ test('runs the local wizard, opens a PDF, and shows the same saved metrics in th
       return popup;
     };
   });
-  await page.goto('/beranda/baru');
+  await page.goto('/mulai');
+  await expect(page).toHaveURL(/\/beranda\/baru$/);
   await page.getByLabel('Nama usaha').fill('Kopi Pandanaran');
   await page.getByLabel('Jenis usaha').selectOption('beverages');
   await page.getByRole('button', { name: 'Lanjut pilih lokasi' }).click();
@@ -23,6 +24,7 @@ test('runs the local wizard, opens a PDF, and shows the same saved metrics in th
   await page.getByLabel('Bujur', { exact: true }).fill('110.4116');
   await page.getByRole('button', { name: 'Gunakan koordinat' }).click();
   await page.getByLabel('Alamat atau patokan usaha').fill('Jl. Pandanaran, Semarang');
+  await page.screenshot({ path: info.outputPath('location-desktop.png') });
   await page.getByRole('button', { name: 'Konfirmasi lokasi' }).click();
   await page.getByRole('link', { name: 'Lanjut ke penjualan' }).click();
 
@@ -43,13 +45,14 @@ test('runs the local wizard, opens a PDF, and shows the same saved metrics in th
   await page.locator('#funding-own').fill('45000000');
   await page.getByRole('button', { name: 'Simpan & tinjau asumsi' }).click();
   await page.locator('#review-ack').check();
-  await page.getByRole('button', { name: 'Simpan tinjauan', exact: true }).click();
-  await page.getByRole('link', { name: 'Jalankan simulasi arus kas' }).click();
+  // Saving the review opens the simulation in the same action.
+  await page.getByRole('button', { name: 'Simpan & jalankan simulasi' }).click();
   await expect(page.getByRole('tab', { name: 'Ringkasan' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('heading', { name: 'Nanti untung atau rugi?' })).toBeVisible();
   await expect(page.getByText(/Tanpa data lokasi/).first()).toBeVisible();
   const summaryA11y = await new AxeBuilder({ page }).include('#home-main').analyze();
   expect(summaryA11y.violations.map(({ id, nodes }) => ({ id, nodes: nodes.map((node) => node.failureSummary) }))).toEqual([]);
+  await page.screenshot({ path: info.outputPath('simulation-desktop.png') });
   await page.getByRole('button', { name: 'Uji tekanan' }).click();
   await expect(page.getByRole('tab', { name: 'Uji tekanan' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('region', { name: 'Uji tekanan dan sensitivitas' }).getByText('Titik impas', { exact: true })).toHaveCount(3);
@@ -71,7 +74,8 @@ test('runs the local wizard, opens a PDF, and shows the same saved metrics in th
   await popup.close();
 
   await page.getByRole('button', { name: 'Simpan pengaturan simulasi' }).click();
-  await page.getByRole('link', { name: 'Kembali ke Beranda', exact: true }).click();
+  await page.goto('/mulai');
+  await expect(page).toHaveURL(/\/beranda$/);
   await expect(page.getByRole('heading', { name: 'Ringkasan rencana' })).toBeVisible();
   await expect(page.getByRole('row', { name: /Kopi Pandanaran/ })).toContainText('Tersimulasi');
   await page.screenshot({ path: info.outputPath('dashboard-desktop.png'), fullPage: true });

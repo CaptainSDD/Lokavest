@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import type { Plan } from './plans';
 import { CATEGORY_TEMPLATES, DEMAND_MODEL, estimateCustomers } from '@framing/scoring';
 import { exampleSales, isSalesAssumptions, monthlyRevenue, salesSource, type SalesAssumptions, type SalesKey } from './sales';
+import { DraftButton, Limits, PlanStepper, StepActions } from './StepChrome';
 import './sales-step.css';
 
 const money = (value: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value);
@@ -73,10 +74,10 @@ export default function SalesStep({ plan, onSave }: { plan: Plan; onSave: (plan:
     setSaved(false);
   }
   function origin(key: SalesKey, label: string) {
+    const changed = defaults[key] !== undefined && defaults[key]?.value !== assumptions[key];
     return <div className="fh-field-origin"><span>{salesSource(assumptions, key)}</span>
-      <button type="button" className="fh-field-reset" aria-label={'Kembalikan ke default ' + label}
-        disabled={Boolean(({ price, customersLow: low, customersHigh: high, days })[key]) && defaults[key]?.value === assumptions[key]}
-        onClick={() => resetField(key)}>Kembalikan ke default</button>
+      {changed && <button type="button" className="fh-field-reset" aria-label={'Kembalikan ke default ' + label}
+        onClick={() => resetField(key)}>Kembalikan ke default</button>}
     </div>;
   }
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -96,15 +97,17 @@ export default function SalesStep({ plan, onSave }: { plan: Plan; onSave: (plan:
   }
   if (!plan.locationConfirmed) return <section><h1>Tentukan lokasi terlebih dahulu</h1><p>Konfirmasi titik dan alamat usaha sebelum menyusun perkiraan penjualan.</p><Link className="fh-primary" to={`/beranda/rencana/${plan.id}/lokasi`}>Pilih lokasi usaha<Arrow /></Link></section>;
   return <section className="fs-sales-step">
-    <Link className="fh-back" to={`/beranda/rencana/${plan.id}/lokasi`}><Arrow back />Kembali ke lokasi</Link>
-    <p className="fh-step-label">Langkah 3 dari 6 · Perkiraan penjualan</p>
-    <progress value={3} max={6} aria-label="Langkah 3 dari 6" />
+    <PlanStepper plan={plan} current={3} />
     <div className="fh-heading"><h1>Berapa penjualan yang kamu perkirakan?</h1><p>Mulai dari harga dan pelanggan harian. Semua angka bisa kamu ubah nanti.</p></div>
-    <p className="fs-location"><strong>{plan.name}</strong><span>{plan.location}</span></p>
+    {plan.salesNeedsReview && <p className="fs-example" role="status">Lokasi usaha berubah, jadi perkiraan pelanggan dikosongkan. Isi lagi untuk titik yang baru.</p>}
     <form className="fs-workspace" onSubmit={submit} onChange={() => { setSaved(false); setError(''); }}>
       <div className="fh-form fs-inputs">
-        {estimate && plan.signal ? <div className="fs-help"><p>Perkiraan dari lokasimu</p><button type="button" className="fh-primary" onClick={fromLocation}>Isi pelanggan dari lokasi</button><span>{estimate.low}–{estimate.high} pelanggan per hari. Dari skor permintaan {Math.round(plan.signal.demandFit)}, pesaing mengambil porsi sehingga pangsa tersisa {Math.round(estimate.share * 100)}%, ramp-up {estimate.rampMonths} bulan. Rentangnya selebar ±{Math.round(estimate.halfWidth * 100)}% karena keyakinan data {Math.round(plan.signal.confidence)}/100. Ini asumsi simulasi: kapasitas {template?.capacityPerDay} pelanggan/hari × permintaan × pangsa (tekanan pesaing {DEMAND_MODEL.competitionK}). Angkanya bisa kamu ubah.</span></div> : <p className="fs-example">Tanpa data lokasi: isi pelanggan sendiri atau gunakan contoh. Hasil akhir akan diberi label "tanpa data lokasi".</p>}
-        <div className="fs-help"><p>Belum punya perkiraan?</p><button type="button" className="fh-secondary" onClick={help}>Bantu perkirakan</button><span>Mengisi bagian kosong dengan contoh awal. Isianmu tetap dipertahankan.</span></div>
+        <div className="fs-starters">
+          {estimate && plan.signal ? <div className="fs-help"><p>Dari analisis lokasimu: <strong>{estimate.low}–{estimate.high} pelanggan/hari</strong></p><button type="button" className="fh-secondary" onClick={fromLocation}>Isi pelanggan dari lokasi</button>
+            <details className="fs-how"><summary>Cara menghitungnya</summary><p>Dari skor permintaan {Math.round(plan.signal.demandFit)}, pesaing mengambil porsi sehingga pangsa tersisa {Math.round(estimate.share * 100)}%, ramp-up {estimate.rampMonths} bulan. Rentangnya selebar ±{Math.round(estimate.halfWidth * 100)}% karena keyakinan data {Math.round(plan.signal.confidence)}/100. Asumsi simulasi: kapasitas {template?.capacityPerDay} pelanggan/hari × permintaan × pangsa (tekanan pesaing {DEMAND_MODEL.competitionK}).</p></details></div>
+            : source !== 'lokasi' && <p className="fs-example">Tanpa data lokasi: isi pelanggan sendiri atau gunakan contoh. Hasil akhir diberi label "tanpa data lokasi".</p>}
+          <div className="fs-help"><p>Belum punya perkiraan?</p><button type="button" className="fh-secondary" onClick={help}>Bantu perkirakan</button><span>Mengisi bagian kosong dengan contoh awal.</span></div>
+        </div>
         {helped && <p className="fs-help-result" role="status">{source === 'example' ? 'Contoh awal sudah diisi. Sesuaikan dengan rencana usahamu.' : 'Semua isian sudah terisi. Kamu bisa mengubahnya langsung.'}</p>}
         {source === 'lokasi' && <p className="fs-example">Pelanggan diisi dari analisis lokasi. Jika kamu mengubah angkanya, label berganti menjadi manual.</p>}
         {source === 'example' && <p className="fs-example">Menggunakan contoh awal, termasuk jika sudah kamu ubah. Angka ini bukan hasil analisis lokasi atau patokan usaha sejenis.</p>}
@@ -119,17 +122,13 @@ export default function SalesStep({ plan, onSave }: { plan: Plan; onSave: (plan:
         <section className="fs-revenue" aria-labelledby="sales-revenue-title"><h2 id="sales-revenue-title">Gambaran omzet bulanan</h2><p>Omzet adalah pendapatan penjualan sebelum dikurangi biaya.</p>
           <div className="fs-revenue-values" aria-live="polite" aria-atomic="true">{revenue ? <dl><div><dt>Jika sepi</dt><dd><span>Rp </span><span>{number(revenue.low)}</span></dd></div><div><dt>Jika ramai</dt><dd><span>Rp </span><span>{number(revenue.high)}</span></dd></div></dl> : <p className="fs-empty">Lengkapi empat isian untuk melihat rentang omzetmu.</p>}</div>
           {revenue && <p className="fs-equation">{money(assumptions.price)} × {number(assumptions.customersLow)}–{number(assumptions.customersHigh)} pelanggan × {assumptions.days} hari</p>}
-          <p className="fs-caveat">Rentang ini menganggap jumlah pelanggan harian tetap pada batas sepi atau ramai selama hari buka. Ini perkiraan berdasarkan isianmu, bukan jaminan pendapatan.</p>
+          <Limits><p>Rentang ini menganggap jumlah pelanggan harian tetap pada batas sepi atau ramai selama hari buka. Ini perkiraan berdasarkan isianmu, bukan jaminan pendapatan.</p><p>Perubahan tersimpan setelah kamu menekan tombol lanjut atau simpan draft.</p></Limits>
         </section>
-        <div className="fs-actions">
-          {error && <p className="fs-error" role="alert" tabIndex={-1} ref={errorRef}>{error}</p>}
-          {saved && <p className="fs-saved" role="status">Perkiraan tersimpan di draft perangkat ini.</p>}
-          <button className="fh-primary" type="submit" value="next">Simpan & lanjut ke biaya<Arrow /></button>
-          <button className="fh-secondary" type="submit" value="save">Simpan draft dulu</button>
-          <Link className="fs-home" to="/beranda">Kembali ke Beranda</Link>
-          <p className="fh-caption">Perubahan tersimpan setelah kamu menekan salah satu tombol simpan.</p>
-        </div>
       </div>
+      <StepActions status={<>{error && <p className="fs-error" role="alert" tabIndex={-1} ref={errorRef}>{error}</p>}{saved && <p className="fs-saved" role="status">Perkiraan tersimpan di draft perangkat ini.</p>}</>}>
+        <button className="fh-primary" type="submit" value="next">Simpan & lanjut ke biaya<Arrow /></button>
+        <DraftButton />
+      </StepActions>
     </form>
   </section>;
 }

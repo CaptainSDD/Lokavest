@@ -83,14 +83,6 @@ export function fitScale(w: number, h: number, halfX: number, halfY: number): nu
 }
 
 const smooth = (v: number) => v * v * (3 - 2 * v);
-const km = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-
-function statusText(st: MapState, maxD: number, pins: number): string {
-  if (st.pins > 0) return `${Math.min(pins, Math.ceil(st.pins * pins))} JENIS USAHA DITEMUKAN`;
-  if (st.bfs >= 1) return 'PENELUSURAN BERHENTI';
-  if (st.bfs > 0) return `MENELUSURI JALAN · ${km.format((st.bfs * maxD) / 1000)} KM`;
-  return 'SIMPANG LIMA · TITIK AWAL';
-}
 
 /**
  * Simpang Lima on a dark map. Scrolling widens the panel, then a search spreads from the
@@ -107,7 +99,6 @@ export function HeroMap({ state }: { state: MutableRefObject<MapState> }) {
   const frame = data ? pinFrame(data.pins) : null;
   return <>
     {data && <MapCanvas data={data} state={state} />}
-    <span className="lv-map-status" aria-hidden="true"><i />SIMPANG LIMA · TITIK AWAL</span>
     <span className="lv-map-origin" aria-hidden="true"><i className="lv-map-core" /><span>SIMPANG LIMA</span></span>
     {data && frame && <ul className="lv-map-pins" aria-label="Contoh usaha yang ditemukan di sekitar Simpang Lima">
       {data.pins.map((p, i) => <li key={p.id} className="lv-map-pin" style={{ '--x': p.x - frame.cx, '--y': p.y - frame.cy, '--i': i, '--c': PIN_COLORS[p.id] ?? '#E3A13B' } as CSSProperties}>
@@ -123,18 +114,11 @@ function MapCanvas({ data, state }: { data: HeroMapData; state: MutableRefObject
   const canvas = useRef<HTMLCanvasElement>(null);
   const prep = useRef<Prepared | null>(null);
   const painted = useRef('');
-  const status = useRef('');
   useCanvasLoop(canvas, (ctx, w, h) => {
     const st = state.current;
     if (!prep.current) prep.current = prepare(data);
     const P = prep.current;
     const panel = canvas.current?.parentElement;
-    const label = statusText(st, P.maxD, data.pins.length);
-    if (label !== status.current && panel) {
-      status.current = label;
-      const node = panel.querySelector('.lv-map-status');
-      if (node?.lastChild) node.lastChild.textContent = label;
-    }
     if (st.reveal >= 0.995) return; // covered by the light circle
     const F = P.frame;
     const end = fitScale(w, h, F.hx, F.hy);

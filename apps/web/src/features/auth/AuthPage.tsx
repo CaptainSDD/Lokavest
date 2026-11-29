@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError } from '../../lib/api';
 import { isAuthCancelled, resetPassword, signIn, signInWithGoogle, signUp, type User } from '../../lib/auth';
 import { firebaseAuthErrorMessage } from '../../lib/copy';
 import { resendVerificationEmail } from '../../lib/verification';
+import { planEntryLocation, requestedPlanId } from '../home/plan-entry';
 import { AuthField } from './AuthField';
 import { AuthSheet } from './AuthSheet';
 import { ensureAccountProfile } from './profile';
 import { emailSchema, fieldErrors, loginSchema, signupSchema, usernameSchema } from './schemas';
 import { useAuthState } from './useAuthState';
+import foxMark from '../../assets/lokavest-fox.png';
 
 type Mode = 'login' | 'signup' | 'reset';
 type Pending = 'email' | 'google' | 'verification' | null;
@@ -21,6 +23,9 @@ export function ResetPasswordPage() {
 export function AuthPage({ mode }: { mode: Mode }) {
   const authState = useAuthState();
   const navigate = useNavigate();
+  const planId = requestedPlanId(useLocation().search);
+  const authQuery = planId ? `?rencana=${planId}` : '';
+  const destination = planId ? planEntryLocation(planId) : '/mulai';
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -36,7 +41,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
   const form = useRef<HTMLFormElement>(null);
   const available = authState.status === 'signed-in' || authState.status === 'signed-out';
   const busy = pending !== null;
-  const previewLogin = mode === 'login' && authState.status === 'unavailable';
+  const previewLogin = mode === 'login' && authState.status === 'unavailable' && !planId;
 
   useEffect(() => {
     document.title = `${mode === 'signup' ? 'Buat akun' : mode === 'reset' ? 'Pulihkan kata sandi' : 'Masuk'} — Lokavest`;
@@ -76,7 +81,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
       setCreatedUser(user);
       setCreatedViaGoogle(true);
       await ensureAccountProfile(user);
-      navigate('/mulai', { replace: true });
+      navigate(destination, { replace: true });
     } catch (error) {
       showError(error);
     } finally {
@@ -87,7 +92,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (previewLogin) {
-      navigate('/mulai', { replace: true });
+      navigate(destination, { replace: true });
       return;
     }
     if (!available || pendingRef.current) return;
@@ -105,7 +110,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
           try { await resendVerificationEmail(createdUser); sent = true; } catch { /* Retry from the confirmation screen. */ }
           setVerificationSent(sent);
           setSuccess(true);
-        } else navigate('/mulai', { replace: true });
+        } else navigate(destination, { replace: true });
       } catch (error) { showError(error); }
       finally { end(); }
       return;
@@ -144,7 +149,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
         setVerificationSent(sent);
         setSuccess(true);
       } else {
-        navigate('/mulai', { replace: true });
+        navigate(destination, { replace: true });
       }
     } catch (error) {
       showError(error);
@@ -162,17 +167,17 @@ export function AuthPage({ mode }: { mode: Mode }) {
 
   // Keep registration/profile work mounted when Firebase publishes a new user.
   if (authState.status === 'signed-in' && !authState.user.isAnonymous && !activeFlow && mode !== 'reset') {
-    return <Navigate to="/mulai" replace />;
+    return <Navigate to={destination} replace />;
   }
 
   const disabled = busy || !available;
   return (
-    <AuthSheet>
+    <AuthSheet backTo={planId ? destination : undefined}>
       <section className="lokavest-auth-content">
         <div className="lokavest-auth-mark" aria-hidden="true">
-          <svg width="30" height="30" viewBox="0 0 32 32" fill="none"><path d="M9 7v18h14" stroke="currentColor" strokeWidth="3.4" strokeLinecap="square" /><rect x="15" y="11" width="3" height="3" fill="#E3A13B" /></svg>
+          <img src={foxMark} width={44} height={39} alt="" />
         </div>
-        <h1>{success ? mode === 'reset' ? 'Cek kotak masukmu.' : 'Akunmu sudah siap.' : mode === 'signup' ? <>Mulai langkah<br />usahamu.</> : mode === 'reset' ? <>Lupa kata sandi?<br />Kita bantu.</> : <>Selamat datang<br />kembali.</>}</h1>
+        <h1>{success ? mode === 'reset' ? 'Cek kotak masukmu.' : 'Akunmu sudah siap.' : mode === 'signup' ? <>Mulai langkah<br />usahamu.</> : mode === 'reset' ? <>Lupa kata sandi?<br />Kita bantu.</> : planId ? 'Masuk untuk analisis lokasi.' : <>Selamat datang<br />kembali.</>}</h1>
         <p className="lokavest-auth-deck">
           {success
             ? mode === 'reset'
@@ -184,11 +189,11 @@ export function AuthPage({ mode }: { mode: Mode }) {
               ? 'Buat akun untuk mulai merencanakan langkah usahamu bersama Lokavest.'
               : mode === 'reset'
                 ? 'Masukkan email akunmu. Kami akan mengirim tautan untuk membuat kata sandi baru.'
-                : 'Masuk untuk melanjutkan langkah usahamu bersama Lokavest.'}
+                : planId ? 'Setelah masuk, kamu akan kembali ke lokasi dan jenis usaha yang sudah dipilih.' : 'Masuk untuk melanjutkan langkah usahamu bersama Lokavest.'}
         </p>
 
         {authState.status === 'unavailable' && (
-          <p className="lokavest-auth-notice" role="status">{previewLogin ? 'Mode pratinjau. Tekan Masuk tanpa mengisi email atau kata sandi untuk melanjutkan ke Lokavest.' : 'Layanan akun belum tersedia dalam pratinjau ini. Kembali ke halaman masuk untuk melanjutkan ke Lokavest.'}</p>
+          <p className="lokavest-auth-notice" role="status">{previewLogin ? 'Mode pratinjau. Tekan Masuk tanpa mengisi email atau kata sandi untuk melanjutkan ke Lokavest.' : planId ? 'Layanan akun belum tersedia. Kembali ke pilihan lokasi atau coba lagi nanti.' : 'Layanan akun belum tersedia dalam pratinjau ini. Kembali ke halaman masuk untuk melanjutkan ke Lokavest.'}</p>
         )}
         {authState.status === 'loading' && <p className="lokavest-auth-notice" role="status">Menyiapkan akses akun…</p>}
         {message !== null && <p className="lokavest-auth-error" role="alert">{message}</p>}
@@ -197,10 +202,10 @@ export function AuthPage({ mode }: { mode: Mode }) {
           <div className="lokavest-auth-success-actions">
             {mode === 'signup' ? (
               <>
-                <Link className="lokavest-auth-primary" to="/mulai">Lanjut ke Lokavest<ForwardArrow /></Link>
+                <Link className="lokavest-auth-primary" to={destination}>{planId ? 'Kembali ke pilihan lokasi' : 'Lanjut ke Lokavest'}<ForwardArrow /></Link>
                 <button className="lokavest-auth-secondary" type="button" disabled={busy} onClick={() => void resend()}>{pending === 'verification' ? 'Mengirim…' : 'Kirim ulang email verifikasi'}</button>
               </>
-            ) : <Link className="lokavest-auth-primary" to="/login">Kembali ke halaman masuk<ForwardArrow /></Link>}
+            ) : <Link className="lokavest-auth-primary" to={`/login${authQuery}`}>Kembali ke halaman masuk<ForwardArrow /></Link>}
           </div>
         ) : (
           <>
@@ -217,14 +222,13 @@ export function AuthPage({ mode }: { mode: Mode }) {
               {mode === 'signup' && !createdViaGoogle && <AuthField label="Nama pengguna" type="text" value={username} onChange={setUsername} error={errors.username} hint="3–20 karakter, diawali huruf. Boleh angka dan garis bawah." autoComplete="username" disabled={busy} />}
               {createdUser === null && <AuthField label="Email" type="email" value={email} onChange={setEmail} error={errors.email} autoComplete="email" disabled={busy} />}
               {mode !== 'reset' && createdUser === null && <AuthField label="Kata sandi" type="password" value={password} onChange={setPassword} error={errors.password} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} hint={mode === 'signup' ? 'Minimal 8 karakter, dengan huruf dan angka.' : undefined} disabled={busy} />}
-              {mode === 'login' && createdUser === null && <Link className="lokavest-auth-forgot" to="/lupa-sandi">Lupa kata sandi?</Link>}
+              {mode === 'login' && createdUser === null && <Link className="lokavest-auth-forgot" to={`/lupa-sandi${authQuery}`}>Lupa kata sandi?</Link>}
               <button className="lokavest-auth-primary" type="submit" disabled={busy || (!available && !previewLogin)}>
                 <span>{pending === 'email' ? 'Memproses…' : createdUser !== null ? 'Selesaikan profil' : mode === 'signup' ? 'Buat akun' : mode === 'reset' ? 'Kirim tautan pemulihan' : 'Masuk'}</span><ForwardArrow />
               </button>
-              {mode === 'login' && <Link className="lokavest-auth-guest" to="/mulai">Lanjut tanpa akun</Link>}
             </form>
             <p className="lokavest-auth-switch">
-              {mode === 'signup' ? <>Sudah punya akun? <Link to="/login">Masuk</Link></> : mode === 'reset' ? <Link to="/login">Kembali ke halaman masuk</Link> : <>Belum punya akun? <Link to="/signup">Daftar</Link></>}
+              {mode === 'signup' ? <>Sudah punya akun? <Link to={`/login${authQuery}`}>Masuk</Link></> : mode === 'reset' ? <Link to={`/login${authQuery}`}>Kembali ke halaman masuk</Link> : <>Belum punya akun? <Link to={`/signup${authQuery}`}>Daftar</Link></>}
             </p>
           </>
         )}
