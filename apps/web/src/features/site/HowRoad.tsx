@@ -173,7 +173,7 @@ function ArtReceipt() {
   let zig = 'M46 12H194V148';
   for (let x = 194, k = 0; x > 46; x -= 8, k++) zig += `L${x - 8} ${k % 2 ? 148 : 156}`;
   zig += 'Z';
-  const rows: [string, string][] = [['MESIN CUCI', 'Rp18 jt'], ['RENOVASI', 'Rp4 jt'], ['DEPOSIT', 'Rp3 jt']];
+  const rows: [string, string][] = [['MESIN CUCI', 'Rp20 jt'], ['RENOVASI', 'Rp3 jt'], ['DEPOSIT', 'Rp2 jt']];
   return <Art>
     <g transform="rotate(-4 120 85)">
       <path className="paper" d={zig} />

@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import { BlueprintField } from './canvases';
 import { HeroMap, type MapState } from './HeroMap';
 import { Icon, type IconName } from './icons';
+import { FEATURE_ART } from './FeatureViz';
 import { HowRoad } from './HowRoad';
 import { VizBreakEven, VizCashOut, VizFan, VizPayback } from './illustrations';
+import { exampleCosts } from '../home/costs';
 import { CountUp, Odometer, Reveal, Shuffle, usePrefersReducedMotion } from './motion';
 import { PixelSim } from './PixelSim';
 import { Arrow, SiteFooter, SiteHeader, type NavItem } from './SiteChrome';
@@ -100,15 +102,16 @@ function SplitCta({ to, left, right }: { to: string; left: string; right: string
   return <Link to={to} className="lv-split lv-odo-host"><span className="lv-split-a"><Odometer text={left} /></span><span className="lv-split-b"><Odometer text={right} /><i className="lv-dot" aria-hidden="true" /></span></Link>;
 }
 
-const RECEIPT = [
-  ['SEWA TEMPAT', 'DIBAYAR 6–12 BULAN DI DEPAN'],
-  ['UANG JAMINAN SEWA', 'DITAHAN PEMILIK TEMPAT'],
-  ['BELANJA BARANG PERTAMA', 'SEBELUM ADA PEMBELI'],
-  ['BULAN AWAL MASIH SEPI', 'ORANG BELUM KENAL TOKOMU'],
-  ['GAJI KARYAWAN', 'TETAP DIBAYAR WALAU SEPI'],
-  ['CICILAN PINJAMAN', 'TIAP BULAN, LAKU ATAU TIDAK'],
-  ['TOKO SEJENIS DI DEKATMU', 'PEMBELI JADI TERBAGI'],
-] as const;
+/** Laundry example, the same numbers as the simulator and the "Cara kerja" receipt. */
+const EX = exampleCosts('Laundry');
+type Line = { label: string; note: string; amount: number; kind: 'once' | 'monthly' };
+const RECEIPT: Line[] = [
+  { label: 'Sewa tempat', note: 'Dibayar 6 bulan sekaligus di depan', amount: EX.rent * 6, kind: 'once' },
+  { label: 'Uang jaminan sewa', note: 'Ditahan pemilik, baru kembali nanti', amount: EX.deposit, kind: 'once' },
+  { label: 'Gaji karyawan', note: 'Tetap dibayar walau tokomu masih sepi', amount: EX.wages, kind: 'monthly' },
+  { label: 'Listrik, internet, lain-lain', note: 'Tagihan tetap, laku atau tidak', amount: EX.utilities + EX.internet + EX.other, kind: 'monthly' },
+];
+const jt = (n: number) => n === 0 ? '—' : `Rp${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 }).format(n / 1_000_000)} jt`;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -211,6 +214,7 @@ function Problem({ pinned = false, lit: litExternal = -1 }: { pinned?: boolean; 
     setLitSelf(Math.floor(p * (RECEIPT.length + 1)) - 1);
   });
   const lit = pinned ? litExternal : litSelf;
+  const sum = (kind: Line['kind']) => RECEIPT.reduce((t, l, i) => (i <= lit && l.kind === kind ? t + l.amount : t), 0);
   const Wrap = pinned ? 'div' : Reveal;
   return <section id="masalah" className={`lv-section lv-problem ${pinned ? 'is-pinned' : ''}`} aria-labelledby="masalah-title">
     <div className="lv-container lv-problem-grid">
@@ -221,10 +225,17 @@ function Problem({ pinned = false, lit: litExternal = -1 }: { pinned?: boolean; 
         <p className="lv-bignum-caption"><span>USAHA MIKRO TERCATAT DI SEMARANG, 2024</span><span className="lv-tag">NAIK 70% SEJAK 2020</span></p>
         <p className="lv-source">Sumber: Sistem Informasi Usaha Mikro (Si UMI), Dinas Koperasi dan Usaha Mikro Kota Semarang.</p>
       </Wrap>
-      <div className="lv-receipt" ref={receipt} aria-label="Biaya yang sering lupa dihitung">
-        <div className="lv-receipt-head"><span>BIAYA YANG SERING TERLUPA</span><span>SEBELUM BUKA</span></div>
-        <ul>{RECEIPT.map(([label, note], i) => <li key={label} className={i <= lit ? 'is-lit' : ''}><span>{label}</span><span className="lv-dots" aria-hidden="true" /><span>{note}</span></li>)}</ul>
-        <div className="lv-receipt-foot"><span>LOKAVEST MENGHITUNG</span><span>SEMUANYA</span></div>
+      <div className="lv-receipt" ref={receipt} role="group" aria-label="Contoh biaya yang sering terlupa, laundry kiloan">
+        <div className="lv-receipt-head"><span>Biaya yang sering terlupa</span><span className="lv-tag">CONTOH · LAUNDRY</span></div>
+        <ul>{RECEIPT.map((line, i) => <li key={line.label} className={i <= lit ? 'is-lit' : ''}>
+          <span className="lv-r-text"><b>{line.label}</b><small>{line.note}</small></span>
+          <span className="lv-r-amt">{jt(line.amount)}{line.kind === 'monthly' && <em>/bulan</em>}</span>
+        </li>)}</ul>
+        <dl className="lv-receipt-foot" aria-live="polite">
+          <div><dt>Harus siap sebelum buka</dt><dd>{jt(sum('once'))}</dd></div>
+          <div><dt>Keluar tiap bulan, walau sepi</dt><dd>{jt(sum('monthly'))}</dd></div>
+        </dl>
+        <p className="lv-receipt-note">Belum termasuk mesin dan renovasi ({jt(EX.equipment + EX.renovation)}) yang biasanya sudah dihitung.</p>
       </div>
     </div>
   </section>;
@@ -249,22 +260,26 @@ function TrySection() {
   </section>;
 }
 
-const FEATURES = [
-  ['SKOR LOKASI 0–100', 'Lima penilaian: permintaan, akses, persaingan, fasilitas pendukung, dan risiko. Selalu dengan rentang, karena data peta tidak pernah sempurna.'],
-  ['PESAING TERDEKAT', 'Berapa usaha sejenis dalam radius 800–1.500 m, dan seberapa padat persaingannya untuk jenis usahamu.'],
-  ['PELANGGAN DARI LOKASI', 'Rentang pembeli per hari dihitung dari kecocokan lokasi dan tekanan pesaing, lengkap dengan rumusnya.'],
-  ['CONTOH BIAYA', 'Belum punya angka? Isi bagian kosong dengan contoh, lalu ubah satu per satu. Contoh selalu diberi label.'],
-  ['SIMULASI 1.500 JALUR', 'Bukan satu tebakan, tapi ribuan kemungkinan. Kamu melihat kondisi buruk, tengah, dan baik sekaligus.'],
-  ['TITIK IMPAS & BALIK MODAL', 'Berapa pembeli per hari agar tidak rugi, dan di bulan ke berapa modal awalmu kembali.'],
-  ['UJI "KALAU SEPI"', 'Geser pelanggan turun sampai 50% dan lihat apakah kasmu masih bertahan.'],
-  ['DRAFT YANG BISA DILANJUT', 'Rencana tersimpan sebagai draft. Berhenti kapan saja, lanjutkan nanti.'],
-] as const;
+/** Beginner questions, each with a drawing of the answer. The grid is deliberately uneven: the cloud of 1.500 tries leads. */
+const ASKS: { art: string; q: string; a: string; span: string }[] = [
+  { art: 'score', q: 'Lokasinya bagus nggak?', a: 'Skor 0 sampai 100 dari kampus, kantor, permukiman, dan akses jalan di sekitar tokomu.', span: 's4' },
+  { art: 'rivals', q: 'Berapa saingan di dekatku?', a: 'Dihitung toko sejenis dalam 800 m sampai 1,5 km.', span: 's4' },
+  { art: 'buyers', q: 'Berapa yang beli per hari?', a: 'Perkiraan awal dari lokasimu. Ubah kalau sudah kamu amati sendiri.', span: 's4' },
+  { art: 'costs', q: 'Biayanya berapa? Aku belum tahu.', a: 'Mulai dari angka contoh, ganti satu per satu.', span: 's5' },
+  { art: 'fan', q: 'Nanti untung atau rugi?', a: 'Bukan satu tebakan: ribuan kemungkinan dicoba, dari bulan sepi sampai ramai. Kamu lihat yang terburuk, tengah, dan terbaik.', span: 's7 is-lead' },
+  { art: 'even', q: 'Kapan modalku balik?', a: 'Berapa pembeli per hari supaya tidak rugi, dan bulan ke berapa modal kembali.', span: 's4' },
+  { art: 'quiet', q: 'Bagaimana kalau tokonya sepi?', a: 'Turunkan pembeli dan lihat apakah kasmu masih bertahan.', span: 's5' },
+  { art: 'draft', q: 'Bisa lanjut nanti?', a: 'Rencana tersimpan sebagai draft.', span: 's3' },
+];
 
 function Features() {
   return <section id="fitur" className="lv-section lv-features" aria-labelledby="fitur-title">
     <div className="lv-container">
-      <Reveal className="lv-section-head"><p className="lv-eyebrow">FITUR</p><h2 id="fitur-title">Semua yang biasanya butuh konsultan, dalam satu alur.</h2></Reveal>
-      <ul className="lv-tiles">{FEATURES.map(([title, body], i) => <Reveal as="li" key={title} delay={(i % 4) * 70} className="lv-tile"><span className="lv-tile-pixels" aria-hidden="true">{Array.from({ length: 16 }, (_, k) => <i key={k} style={{ '--k': (k * 7 + i * 3) % 16 } as CSSProperties} />)}</span><h3><Shuffle text={title} /></h3><p>{body}</p></Reveal>)}</ul>
+      <Reveal className="lv-hs-head is-centered"><span className="lv-pill">Fitur</span><h2 id="fitur-title">Semua yang biasanya butuh konsultan, dalam satu alur.</h2><p className="lv-lead">Pertanyaan yang biasa muncul sebelum buka usaha, dan gambaran jawabannya di Lokavest.</p></Reveal>
+      <ul className="lv-bento">{ASKS.map(({ art, q, a, span }, i) => { const Art = FEATURE_ART[art]!; return <Reveal as="li" key={art} delay={(i % 3) * 70} className={`lv-bento-tile ${span}`}>
+        <figure className="lv-bento-art" aria-hidden="true"><Art /></figure>
+        <div className="lv-bento-text"><h3>{q}</h3><p>{a}</p></div>
+      </Reveal>; })}</ul>
     </div>
   </section>;
 }

@@ -144,8 +144,13 @@ Latar `--lv-card`, sudut 8px, garis `1px solid --lv-line`. Tanpa bayangan. Hover
 kartu yang bisa diklik: garis menjadi `--lv-brand`, angkat 2px.
 
 ### Struk (receipt)
-Kotak bergaris putus-putus dengan baris mono `LABEL ........ NILAI`. Baris menyala satu per
-satu saat di-scroll (latar `--lv-text`, teks terang), meniru struk contentarchitecture.
+Kotak bergaris putus-putus dengan **dua kolom rata tepi**: kiri nama biaya (Geist 16px tebal) di atas
+penjelasan satu kalimat (14px, muted); kanan jumlah rupiah (Geist Mono, tabular, rata kanan,
+"/bulan" di bawahnya). Angka selalu ada: struk tanpa angka hanya dekorasi. Isinya contoh laundry
+dari `exampleCosts('Laundry')`, sama dengan simulator dan nota di Cara kerja. Footer menjumlah
+baris yang sudah menyala ("Harus siap sebelum buka" dan "Keluar tiap bulan, walau sepi"), jadi
+menyalanya baris punya arti: total tumbuh seiring scroll. Mono hanya untuk angka dan tag, bukan
+untuk label.
 
 ### Kertas rencana (latar "Cara kerja")
 Kanvas `BlueprintField`: kisi titik tenang seperti kertas denah, tanpa ikon atau elemen melayang.
@@ -161,6 +166,23 @@ dengan angka contoh simulator: toko laundry, potongan peta dengan bundaran Simpa
 berjalan ke toko (12–28/hari), nota biaya awal (Rp25 jt), tumpukan tabungan vs pinjaman, grafik
 dengan bendera balik modal bulan 9. Gambar adalah SVG buatan sendiri dengan satu sistem garis
 (`HowRoad.tsx`). Di layar < 56rem jalan lurus di kiri, gambar di atas teks.
+
+### Fitur: bento gambar, satu pertanyaan satu gambar
+Delapan pertanyaan sehari-hari ("Lokasinya bagus nggak?", "Kapan modalku balik?") masing-masing
+dengan **gambar jawabannya** (`FeatureViz.tsx`, SVG buatan sendiri): jam skor 72 dari 100 dengan
+lima penilaian, peta pesaing dengan cincin 800 m dan 1,5 km, histogram pembeli 12–28/hari, batang
+biaya awal, kipas 1.500 jalur kas, grafik titik impas (rugi/untung), deretan dompet (3 dari 10 kas
+habis), dan alur isi-simpan-lanjut. Grid sengaja **tidak seragam** (12 kolom: 4/4/4, 5/7, 4/5/3);
+tile "Nanti untung atau rugi?" paling lebar dan satu-satunya yang gelap, jadi pusat perhatian.
+Kata teknis tidak jadi judul; judul pertanyaan, isi satu-dua kalimat. Gambar memakai angka contoh
+laundry (sama dengan simulator). Gambar bergerak hanya saat
+tile masuk layar (busur menyapu, batang tumbuh, garis tergambar) dan gaya diamnya adalah gambar
+akhir. Setelah menggambar diri, tiap gambar **hidup pelan** (gerak kecil dan cahaya lembut, bukan
+perhatian-merebut): busur skor dan garis tengah berpendar, cincin pesaing berjalan dan titik tokomu
+berdenyut dengan gelombang, kolom pembeli "bernapas", batang biaya berkilau bergantian, garis
+kipas berkedip, dompet kosong berkedip, langkah draft berpendar bergantian. Hanya transform,
+opacity, dan glow; mati total di bawah "kurangi animasi". Warna `--lv-danger` dan `--lv-success`
+hanya untuk isi bidang, tidak untuk teks.
 
 ### Pola highseat (Cara kerja, Istilah, footer)
 - **Badge pill**: `.lv-pill`, mono huruf besar, sudut penuh.

@@ -155,18 +155,29 @@
 .lv-problem-copy { display: grid; gap: 1.5rem; }
 .lv-bignum { font-size: clamp(4.5rem, 14vw, 11rem); font-weight: 600; letter-spacing: -.05em; line-height: .9; font-variant-numeric: tabular-nums; color: var(--lv-text); margin-top: 1rem; }
 .lv-bignum-caption { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; font-family: var(--lv-mono); font-size: .875rem; }
-.lv-receipt { font-family: var(--lv-mono); font-size: .8125rem; border: 1px dashed var(--lv-muted); background: var(--lv-card); position: relative; }
-.lv-receipt::before, .lv-receipt::after { content: '+'; position: absolute; top: -.7em; color: var(--lv-muted); }
+.lv-receipt { border: 1px dashed var(--lv-muted); background: var(--lv-card); position: relative; max-width: 34rem; justify-self: end; width: 100%; }
+.lv-receipt::before, .lv-receipt::after { content: '+'; position: absolute; top: -.7em; color: var(--lv-muted); font-family: var(--lv-mono); }
 .lv-receipt::before { left: -.35em; } .lv-receipt::after { right: -.35em; }
-.lv-receipt-head, .lv-receipt-foot { display: flex; justify-content: space-between; gap: 1rem; padding: 1.25rem 1.25rem; }
-.lv-receipt-head { border-bottom: 1px dashed var(--lv-muted); }
-.lv-receipt-foot { border-top: 1px dashed var(--lv-muted); font-weight: 600; color: var(--lv-brand); }
-.lv-receipt ul { list-style: none; padding: .75rem .5rem; }
-.lv-receipt li { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: .5rem; padding: .375rem .75rem; transition: background-color .3s var(--lv-ease), color .3s var(--lv-ease); }
+.lv-receipt-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.125rem 1.5rem; border-bottom: 1px dashed var(--lv-muted); font-weight: 600; }
+.lv-receipt ul { list-style: none; padding: .5rem .75rem; margin: 0; }
+/* Two columns: what it is (left, flush) and how much (right, flush, tabular), so a glance down either edge reads cleanly */
+.lv-receipt li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 1rem; padding: .75rem .75rem; border-radius: 2px; transition: background-color .3s var(--lv-ease), color .3s var(--lv-ease); }
+.lv-receipt li + li { border-top: 1px dotted rgb(20 32 51 / .25); }
+.lv-r-text { display: grid; gap: .125rem; min-width: 0; }
+.lv-r-text b { font-weight: 600; font-size: 1rem; }
+.lv-r-text small { font-size: .875rem; color: var(--lv-muted); opacity: .8; }
+.lv-r-amt { font-family: var(--lv-mono); font-size: 1rem; font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.lv-r-amt em { display: block; font-style: normal; font-size: .75rem; opacity: .7; }
 .lv-receipt li.is-lit { background: var(--lv-text); color: var(--lv-on-dark); }
-.lv-dots { border-bottom: 1px dotted currentColor; opacity: .45; transform: translateY(-.25em); }
+.lv-receipt li.is-lit + li { border-top-color: transparent; }
+.lv-receipt li.is-lit .lv-r-text small { color: var(--lv-on-dark); opacity: .78; }
+.lv-receipt-foot { margin: 0; padding: .5rem 1.5rem 1rem; border-top: 1px dashed var(--lv-muted); display: grid; gap: .5rem; }
+.lv-receipt-foot > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.lv-receipt-foot dt { font-size: .9375rem; }
+.lv-receipt-foot dd { margin: 0; font-family: var(--lv-mono); font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--lv-brand); }
+.lv-receipt-note { margin: 0; padding: .75rem 1.5rem 1.125rem; border-top: 1px dotted rgb(20 32 51 / .25); font-size: .8125rem; color: var(--lv-muted); }
 @media (min-width: 64rem) { .lv-problem-grid { grid-template-columns: 1.1fr 1fr; } .lv-receipt { position: sticky; top: calc(var(--lv-header) + 2rem); } }
-@media (max-width: 40rem) { .lv-receipt li { grid-template-columns: 1fr; gap: 0; } .lv-dots { display: none; } .lv-receipt li span:last-child { opacity: .75; } }
+@media (max-width: 40rem) { .lv-receipt { justify-self: stretch; } .lv-receipt-head { flex-wrap: wrap; } }
 
 /* Highseat patterns: pill badge, two-tone heading, cards = mock illustration + icon row */
 .lv-hs-head { display: grid; gap: 1.25rem; justify-items: start; }
@@ -307,16 +318,93 @@
 .lv-legend-row i.is-solid { background: var(--lv-brand); } .lv-legend-row i.is-band { background: var(--lv-soft); } .lv-legend-row i.is-neg { background: var(--lv-danger); }
 @media (min-width: 56rem) { .lv-sim { grid-template-columns: 1fr 1.6fr; } }
 
-/* Features */
-.lv-tiles { list-style: none; padding: 0; display: grid; gap: 1px; background: var(--lv-line); border: 1px solid var(--lv-line); grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
-.lv-tile { background: var(--lv-card); padding: 1.75rem 1.5rem; display: grid; gap: .875rem; align-content: start; transition: background-color .3s var(--lv-ease); }
-.lv-tile h3 { font-family: var(--lv-mono); font-size: .9375rem; font-weight: 500; letter-spacing: .03em; }
-.lv-tile p { color: var(--lv-muted); font-size: .9375rem; }
-.lv-tile-pixels { display: grid; grid-template-columns: repeat(8, 8px); gap: 2px; margin-bottom: .5rem; }
-.lv-tile-pixels i { width: 8px; height: 8px; background: var(--lv-soft); transition: background-color .25s var(--lv-ease); transition-delay: calc(var(--k) * 22ms); }
-.lv-tile:hover { background: var(--lv-bg); }
-.lv-tile:hover .lv-tile-pixels i:nth-child(odd) { background: var(--lv-brand); }
-.lv-tile:hover .lv-tile-pixels i:nth-child(4n) { background: var(--lv-warning); }
+/* Features: an uneven bento of drawings, one per beginner question; the 1.500-tries cloud leads */
+.lv-bento { list-style: none; padding: 0; margin: 3rem 0 0; display: grid; gap: 1rem; grid-template-columns: 1fr; }
+.lv-bento-tile { display: grid; grid-template-rows: auto 1fr; gap: .875rem; padding: .75rem .75rem 1.25rem; background: var(--lv-card); border: 1px solid var(--lv-line); border-radius: 8px; min-width: 0; }
+.lv-bento-art { margin: 0; display: grid; place-items: center; padding: .75rem; border-radius: 4px; background: var(--lv-bg); min-height: 11rem; }
+.lv-bento-text { padding-inline: .5rem; }
+.lv-bento-text h3 { font-size: 1.1875rem; font-weight: 600; letter-spacing: -.015em; }
+.lv-bento-text p { margin-top: .25rem; color: var(--lv-muted); font-size: .9375rem; max-width: 46ch; }
+.lv-bento-tile.is-lead { background: var(--lv-text); border-color: var(--lv-text); }
+.lv-bento-tile.is-lead .lv-bento-art { background: rgb(246 248 251 / .05); min-height: 14rem; }
+.lv-bento-tile.is-lead h3 { color: var(--lv-on-dark); font-size: clamp(1.375rem, 2.4vw, 1.75rem); }
+.lv-bento-tile.is-lead p { color: rgb(246 248 251 / .78); }
+@media (min-width: 40rem) { .lv-bento { grid-template-columns: repeat(2, 1fr); } .lv-bento-tile.is-lead { grid-column: 1 / -1; } }
+@media (min-width: 64rem) {
+  .lv-bento { grid-template-columns: repeat(12, 1fr); }
+  .lv-bento-tile.s3 { grid-column: span 3; } .lv-bento-tile.s4 { grid-column: span 4; } .lv-bento-tile.s5 { grid-column: span 5; } .lv-bento-tile.s7 { grid-column: span 7; }
+}
+
+/* Drawing vocabulary: soft ground, brand ink, amber for "you are here", danger/success only as fills */
+.fv { display: block; width: 100%; height: auto; max-height: 14rem; overflow: visible; }
+.fv text { font-family: var(--lv-mono); stroke: none; }
+.fv .fv-cap { font-size: 9.5px; letter-spacing: .04em; fill: var(--lv-muted); }
+.fv .fv-cap.is-ink { fill: var(--lv-on-dark); font-weight: 600; }
+.fv .fv-num { font-size: 40px; font-weight: 600; fill: var(--lv-text); letter-spacing: -.04em; }
+.fv .fv-num.is-sm { font-size: 20px; letter-spacing: -.02em; }
+.fv .fv-val { font-size: 11px; font-weight: 600; fill: var(--lv-text); }
+.fv-track, .fv-bar-bg { stroke: var(--lv-soft); fill: var(--lv-soft); }
+.fv-track { fill: none; stroke-width: 14; }
+.fv-arc { fill: none; stroke: var(--lv-brand); stroke-width: 14; stroke-dasharray: 1 2; stroke-dashoffset: calc(1 - var(--to, 1)); }
+.fv-bar { fill: var(--lv-brand); }
+.fv-axis { stroke: var(--lv-text); stroke-width: 1.5; fill: none; } .fv-axis.is-dash { stroke: rgb(20 32 51 / .45); stroke-dasharray: 4 4; }
+.fv-ring { fill: rgb(27 55 105 / .05); stroke: rgb(27 55 105 / .45); stroke-width: 1.25; stroke-dasharray: 3 4; } .fv-ring.is-far { fill: none; stroke: rgb(27 55 105 / .3); }
+.fv-rival { fill: var(--lv-brand); } .fv-me { fill: var(--lv-warning); } .fv-me-halo { fill: rgb(227 161 59 / .3); }
+.fv-col { fill: var(--lv-soft); } .fv-col.is-on { fill: var(--lv-brand); }
+.fv-brace { stroke: var(--lv-text); stroke-width: 1.5; fill: none; }
+.fv-band { fill: rgb(215 227 240 / .12); } .fv-try { stroke: rgb(215 227 240 / .2); stroke-width: .9; fill: none; }
+.fv-rng { stroke: var(--lv-soft); stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; } .fv-rng.is-warm { stroke: var(--lv-warning); }
+.fv-mid { stroke: var(--lv-warning); stroke-width: 3.5; fill: none; }
+.is-lead .fv .fv-cap { fill: rgb(246 248 251 / .72); font-size: 11.5px; } .is-lead .fv .fv-num { fill: var(--lv-on-dark); } .is-lead .fv .fv-axis { stroke: rgb(246 248 251 / .4); }
+.fv-loss { fill: rgb(214 92 65 / .16); } .fv-win { fill: rgb(31 138 112 / .2); }
+.fv-cost { stroke: var(--lv-text); stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+.fv-sales { stroke: var(--lv-brand); stroke-width: 3.5; fill: none; }
+.fv-wallet { fill: var(--lv-brand); } .fv-wallet.is-out { fill: var(--lv-danger); }
+.fv-step { fill: var(--lv-brand); } .fv-check { stroke: var(--lv-on-dark); stroke-width: 2.5; fill: none; }
+/* Motion: only once the tile is revealed; the resting style is the finished drawing */
+.fv-mid.fv-draw, .fv-sales.fv-draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.is-in .fv-arc.fv-draw { animation: fv-arc 1.3s var(--lv-ease) both .2s; }
+@keyframes fv-arc { from { stroke-dashoffset: 1; } }
+.is-in .fv-mid.fv-draw, .is-in .fv-sales.fv-draw { animation: fv-line 1.6s var(--lv-ease) both .3s; }
+@keyframes fv-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.fv-grow-x, .fv-grow-y, .fv-pop { transform-box: fill-box; }
+.fv-grow-x { transform-origin: left center; } .fv-grow-y { transform-origin: center bottom; } .fv-pop { transform-origin: center; }
+.is-in .fv-grow-x { animation: fv-gx .8s var(--lv-ease) both; animation-delay: calc(var(--i, 0) * 90ms + 200ms); }
+.is-in .fv-grow-y { animation: fv-gy .7s var(--lv-ease) both; animation-delay: calc(var(--i, 0) * 50ms + 150ms); }
+.is-in .fv-pop { animation: fv-pop .5s var(--lv-ease) both; animation-delay: calc(var(--i, 0) * 70ms + 200ms); }
+@keyframes fv-gx { from { transform: scaleX(0); } } @keyframes fv-gy { from { transform: scaleY(0); } } @keyframes fv-pop { from { opacity: 0; transform: scale(.4); } }
+.is-in .fv-try { animation: fv-fade 1.2s var(--lv-ease) both; } @keyframes fv-fade { from { opacity: 0; } }
+
+/* Ambient life: slow, small loops that start after each drawing has finished drawing itself.
+   Each rule lists its intro animation first and keeps it, then adds the loop. Transform, opacity and
+   a soft glow only; the global reduced-motion rule switches all of it off. */
+@keyframes fv-glow { 0%, 100% { filter: drop-shadow(0 0 0 rgb(227 161 59 / 0)); } 50% { filter: drop-shadow(0 0 7px rgb(227 161 59 / .95)); } }
+@keyframes fv-glow-blue { 0%, 100% { filter: drop-shadow(0 0 0 rgb(38 72 121 / 0)); } 50% { filter: drop-shadow(0 0 6px rgb(38 72 121 / .85)); } }
+@keyframes fv-shim { 0%, 100% { opacity: 1; } 50% { opacity: .62; } }
+@keyframes fv-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.93); } }
+@keyframes fv-drift { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(2px, -3px); } }
+@keyframes fv-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.28); } }
+@keyframes fv-halo { 0% { transform: scale(.7); opacity: .9; } 100% { transform: scale(2.3); opacity: 0; } }
+@keyframes fv-march { to { stroke-dashoffset: -28; } }
+@keyframes fv-blink { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@keyframes fv-flick { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+
+.is-in .fv-arc.fv-draw { animation: fv-arc 1.3s var(--lv-ease) both .2s, fv-glow-blue 3s ease-in-out 1.8s infinite; }
+.is-in .fv-bar.fv-grow-x { animation: fv-gx .8s var(--lv-ease) both calc(var(--i, 0) * 90ms + 200ms), fv-shim 2.8s ease-in-out calc(var(--i, 0) * 260ms + 1.6s) infinite; }
+.is-in .fv-ring { animation: fv-march 2.4s linear infinite; }
+.is-in .fv-ring.is-far { animation-duration: 3.6s; animation-direction: reverse; }
+.is-in .fv-rival.fv-pop { animation: fv-pop .5s var(--lv-ease) both calc(var(--i, 0) * 70ms + 200ms), fv-drift 3.6s ease-in-out calc(var(--i, 0) * 420ms + 1s) infinite; }
+.fv-me, .fv-me-halo { transform-box: fill-box; transform-origin: center; }
+.is-in .fv-me:not(.fv-pop) { animation: fv-pulse 1.8s ease-in-out infinite; }
+.is-in .fv-me-halo { animation: fv-halo 2.2s ease-out infinite; }
+.is-in .fv-col.is-on { animation: fv-gy .7s var(--lv-ease) both calc(var(--i, 0) * 50ms + 150ms), fv-breathe 2.6s ease-in-out calc(var(--i, 0) * 180ms + 1.4s) infinite; }
+.is-in .fv-mid.fv-draw { animation: fv-line 1.6s var(--lv-ease) both .3s, fv-glow 2.6s ease-in-out 2s infinite; }
+.is-in .fv-sales.fv-draw { animation: fv-line 1.6s var(--lv-ease) both .3s, fv-glow-blue 2.8s ease-in-out 2s infinite; }
+.is-in .fv-me.fv-pop { animation: fv-pop .5s var(--lv-ease) both .2s, fv-pulse 1.8s ease-in-out 1s infinite; }
+.is-in .fv-wallet.is-out.fv-pop { animation: fv-pop .5s var(--lv-ease) both calc(var(--i, 0) * 70ms + 200ms), fv-blink 1.6s ease-in-out calc(var(--i, 0) * 300ms + 1s) infinite; }
+.is-in .fv-step.fv-pop { animation: fv-pop .5s var(--lv-ease) both calc(var(--i, 0) * 70ms + 200ms), fv-glow-blue 2.4s ease-in-out calc(var(--i, 0) * 380ms + 1.6s) infinite; }
+.is-in .fv-try:nth-child(5n + 1) { animation: fv-fade 1.2s var(--lv-ease) both, fv-flick 3.2s ease-in-out infinite; }
+.is-in .fv-try:nth-child(5n + 3) { animation: fv-fade 1.2s var(--lv-ease) both, fv-flick 4.1s ease-in-out .8s infinite; }
 
 /* Glossary: four cards, each a looping picture of the number (6s), one line of text */
 .lv-glossary { background: var(--lv-card); border-block: 1px solid var(--lv-line); }
