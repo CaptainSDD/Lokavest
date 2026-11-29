@@ -100,7 +100,7 @@ export default function ResultCards({ result, horizon, sales, salesChange, costs
 function Card({ title, art, children, more, onMore, to, lead = false }: { title: string; art: ReactNode; children: ReactNode; more: string; onMore?: () => void; to?: string; lead?: boolean }) {
   return <article className={`frc-card${lead ? ' is-lead' : ''}`}>
     <div className="frc-art">{art}</div>
-    <h3>{title}</h3>
+    <h2>{title}</h2>
     <p>{children}</p>
     {to ? <Link className="frc-more" to={to}>{more}<Chevron /></Link>
       : <button type="button" className="frc-more" onClick={onMore}>{more}<Chevron /></button>}

@@ -10,7 +10,7 @@
 .frc-card { display: flex; flex-direction: column; gap: .5rem; min-width: 0; padding: .75rem .75rem 1rem; background: #FFFFFF; border: 1px solid var(--home-outline); border-radius: 12px; }
 .frc-art { background: #F3F6FA; border-radius: 8px; padding: .5rem; margin-bottom: .25rem; }
 .frc-svg { display: block; width: 100%; height: auto; overflow: visible; }
-.frc-card > h3 { margin: 0; padding-inline: .25rem; font-size: 1rem; line-height: 1.35; font-weight: 650; color: var(--home-ink); }
+.frc-grid .frc-card > h2 { margin: 0; padding-inline: .25rem; font-size: 1rem; line-height: 1.35; font-weight: 650; color: var(--home-ink); }
 .frc-card > p { margin: 0; padding-inline: .25rem; font-size: .8125rem; line-height: 1.6; color: var(--home-muted); }
 .frc-more { align-self: flex-start; margin-top: auto; display: inline-flex; align-items: center; gap: .125rem; min-height: 2.75rem; margin-bottom: -.75rem; padding: 0 .25rem; background: none; border: 0; font: inherit; font-size: .8125rem; font-weight: 600; color: var(--home-action); text-decoration: none; cursor: pointer; }
 .frc-more:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -19,7 +19,7 @@
 /* the one dark card */
 .frc-card.is-lead { background: var(--home-ink); border-color: var(--home-ink); }
 .frc-card.is-lead .frc-art { background: rgb(246 248 251 / .06); }
-.frc-card.is-lead h3 { color: #F6F8FB; font-size: 1.1875rem; }
+.frc-grid .frc-card.is-lead > h2 { color: #F6F8FB; font-size: 1.1875rem; }
 .frc-card.is-lead > p { color: rgb(246 248 251 / .82); }
 .frc-card.is-lead .frc-more { color: #D7E3F0; }
 .frc-card.is-lead .frc-more:focus-visible { outline-color: #F6F8FB; }
