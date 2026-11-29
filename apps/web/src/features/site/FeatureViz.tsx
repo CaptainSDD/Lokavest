@@ -114,16 +114,21 @@ export function VizFan() {
 
 /** Titik impas: where the sales line crosses the cost line. */
 export function VizBreakEven() {
+  const start = { x: 30, y: 120 };
+  const end = { x: 270, y: 24 };
+  const costY = 74;
+  const breakEvenX = start.x + (end.x - start.x) * (start.y - costY) / (start.y - end.y);
+
   return <Frame>
-    <path className="fv-loss" d="M30 74L124 74L124 120L30 120Z" />
-    <path className="fv-win" d="M124 74L270 24L270 74Z" />
+    <path className="fv-loss" d={`M${start.x} ${start.y}V${costY}H${breakEvenX}Z`} />
+    <path className="fv-win" d={`M${breakEvenX} ${costY}L${end.x} ${end.y}V${costY}Z`} />
     <path className="fv-axis" d="M30 20V120H280" />
-    <path className="fv-cost" d="M30 74H270" />
-    <path className="fv-sales fv-draw" d="M30 122L270 24" pathLength={1} style={v({ '--to': 1 })} />
-    <circle className="fv-me fv-pop" cx="124" cy="74" r="6" />
-    <path className="fv-axis is-dash" d="M124 74V120" />
-    <text className="fv-cap" x="124" y="136" textAnchor="middle">9 ORANG/HARI</text>
-    <text className="fv-cap" x="84" y="114">RUGI</text><text className="fv-cap" x="226" y="66">UNTUNG</text>
+    <path className="fv-cost" d={`M${start.x} ${costY}H${end.x}`} />
+    <path className="fv-sales fv-draw" d={`M${start.x} ${start.y}L${end.x} ${end.y}`} pathLength={1} style={v({ '--to': 1 })} />
+    <path className="fv-axis is-dash" d={`M${breakEvenX} ${costY}V${start.y}`} />
+    <circle className="fv-me fv-pop" cx={breakEvenX} cy={costY} r="6" />
+    <text className="fv-cap" x={breakEvenX} y="136" textAnchor="middle">9 ORANG/HARI</text>
+    <text className="fv-cap" x="63" y="91">RUGI</text><text className="fv-cap" x="226" y="66">UNTUNG</text>
     <text className="fv-cap" x="274" y="90" textAnchor="end">BIAYA TETAP</text>
   </Frame>;
 }

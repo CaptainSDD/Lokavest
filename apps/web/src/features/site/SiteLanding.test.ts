@@ -26,7 +26,7 @@ describe('landing', () => {
     expect(html).toContain('<span class="sr-only">36.613</span>');
   });
   it('marks the example and cites the one statistic it shows', () => {
-    expect(html).toContain('CONTOH · LAUNDRY KILOAN');
+    expect(html).toContain('Contoh laundry kiloan');
     expect(html).toContain('Si UMI');
   });
 });

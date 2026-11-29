@@ -71,7 +71,7 @@ test('visitors try the example, then sign in only when ready to analyze their ow
   await expect(signIn).toHaveAttribute('href', '/login');
   await page.locator('#beranda').getByRole('link', { name: 'Coba contoh' }).click();
   await expect(page).toHaveURL(/#coba$/);
-  await expect(page.getByText('CONTOH · LAUNDRY KILOAN')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Contoh laundry kiloan' })).toBeVisible();
 
   await page.locator('#coba').getByRole('link', { name: 'Mulai rencana usaha' }).click();
   await expect(page).toHaveURL(/\/mulai\/rencana$/);

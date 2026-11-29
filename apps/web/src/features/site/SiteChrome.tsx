@@ -26,7 +26,7 @@ export function SiteHeader({ items, active }: { items: NavItem[]; active: string
       <a href="#beranda" className="lv-header-brand" aria-label="Lokavest, ke atas"><Logo /></a>
       <button ref={menu} type="button" className="lv-menu-btn" aria-expanded={open} aria-controls={navId} onClick={() => setOpen(!open)}>{open ? 'Tutup' : 'Menu'}</button>
       <nav id={navId} className={`lv-nav ${open ? 'is-open' : ''}`} aria-label="Bagian halaman">
-        {items.map((item) => <a key={item.id} href={`#${item.id}`} aria-current={active === item.id ? 'location' : undefined} onClick={() => setOpen(false)}>{item.label}</a>)}
+        {items.map((item) => <a key={item.id} href={`#${item.id}`} aria-current={active === item.id ? 'location' : undefined} onClick={() => setOpen(false)}><span>{item.label}</span></a>)}
       </nav>
       <Link className="lv-sign-in" to="/login">Masuk</Link>
     </div>

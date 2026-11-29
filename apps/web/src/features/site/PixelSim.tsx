@@ -91,24 +91,29 @@ export function PixelSim() {
   };
 
   return <div className="lv-sim" ref={root}>
-    <div className="lv-sim-controls">
+    <header className="lv-sim-header">
+      <h3>Contoh laundry kiloan</h3>
       <div className="lv-sim-mode">
-        <p className="lv-tag">CONTOH · LAUNDRY KILOAN</p>
-        {playing
-          ? <p className="lv-mode-badge is-demo" aria-live="polite"><i aria-hidden="true" />DEMO OTOMATIS · geser untuk mencoba sendiri</p>
-          : <p className="lv-mode-badge" aria-live="polite">MODE KAMU {!reduced && <button type="button" className="lv-mode-replay" onClick={() => { setMode('demo'); setTip(null); }}>Putar demo lagi</button>}</p>}
+        <p aria-live="polite">{playing ? 'Demo berjalan otomatis. Ubah angka untuk mencoba.' : 'Hasil mengikuti angkamu.'}</p>
+        {!playing && !reduced && <button type="button" className="lv-mode-replay" onClick={() => { setMode('demo'); setTip(null); }}>Putar demo lagi</button>}
       </div>
+    </header>
+    <div className="lv-sim-controls">
       <Slider id="sim-cust" label="Pelanggan per hari" value={customers} min={4} max={40} step={1} onChange={setCustomers} onTake={take} show={`${customers} orang`} />
-      <Slider id="sim-price" label="Rata-rata belanja" value={price} min={15_000} max={60_000} step={1_000} onChange={setPrice} onTake={take} show={`Rp${price.toLocaleString('id-ID')}`} />
-      <Slider id="sim-cap" label="Modal yang kamu punya" value={capital} min={20_000_000} max={60_000_000} step={1_000_000} onChange={setCapital} onTake={take} show={rupiah(capital)} />
-      <p className="lv-fine">Biaya contoh: investasi {rupiah(EXAMPLE.investment)} (mesin, renovasi, deposit), biaya tetap {rupiah(EXAMPLE.fixed)}/bulan, HPP Rp{EXAMPLE.hpp.toLocaleString('id-ID')} per transaksi. Di aplikasi, semua angka ini kamu ganti dengan milikmu.</p>
+      <Slider id="sim-price" label="Belanja per pelanggan" value={price} min={15_000} max={60_000} step={1_000} onChange={setPrice} onTake={take} show={`Rp${price.toLocaleString('id-ID')}`} />
+      <Slider id="sim-cap" label="Modal awal" value={capital} min={20_000_000} max={60_000_000} step={1_000_000} onChange={setCapital} onTake={take} show={rupiah(capital)} />
+      <p className="lv-sim-costs">Biaya contoh: {rupiah(EXAMPLE.investment)} untuk mesin, renovasi, dan jaminan sewa, {rupiah(EXAMPLE.fixed)} per bulan, serta Rp{EXAMPLE.hpp.toLocaleString('id-ID')} per transaksi.</p>
+      <div className="lv-sim-summary">
+        <h4>Ringkasan hasil</h4>
+        <dl className="lv-sim-metrics" aria-live={playing ? 'off' : 'polite'}>
+          <div><dt>Peluang uang habis</dt><dd className={status}>{Math.round(result.depletedProbability * 100)}%</dd></div>
+          <div><dt>Balik modal</dt><dd>{result.medianPayback === null ? <>Belum <small>dalam 12 bulan</small></> : `Bulan ${result.medianPayback}`}</dd></div>
+          <div><dt>Pelanggan agar impas</dt><dd>{result.breakEvenCustomers === null ? 'Tidak tercapai' : <>{result.breakEvenCustomers} <small>orang/hari</small></>}</dd></div>
+        </dl>
+      </div>
     </div>
     <div className="lv-sim-output">
-      <div className="lv-sim-metrics" aria-live="polite">
-        <div><dt>Peluang kas habis</dt><dd className={status}>{Math.round(result.depletedProbability * 100)}%</dd></div>
-        <div><dt>Balik modal</dt><dd>{result.medianPayback === null ? 'Belum dalam 12 bln' : `Bulan ${result.medianPayback}`}</dd></div>
-        <div><dt>Titik impas</dt><dd>{result.breakEvenCustomers === null ? 'Tidak tercapai' : `${result.breakEvenCustomers} org/hari`}</dd></div>
-      </div>
+      <h4>Sisa uang usaha per bulan</h4>
       <div className="lv-pixwrap" ref={wrap} onPointerLeave={() => setTip(null)}>
         <div className="lv-pixels" role="img" aria-label={`Saldo kas contoh selama 12 bulan. Sumbu tegak: saldo kas dalam jutaan rupiah, dari ${rupiah(-ROWS_DOWN * unit)} sampai ${rupiah(ROWS_UP * unit)}. Sumbu datar: bulan ke-1 sampai 12. Bulan 12: P10 ${rupiah(months[11]!.p10)}, P50 ${rupiah(months[11]!.p50)}, P90 ${rupiah(months[11]!.p90)}.`}>
           {Array.from({ length: ROWS_UP + ROWS_DOWN }, (_, r) => {
@@ -130,18 +135,18 @@ export function PixelSim() {
           })}
           <span className="lv-ylabel" aria-hidden="true" />
           {months.map((m, i) => <span key={`x${m.month}`} className={`lv-xlabel ${tip?.i === i ? 'is-hover' : ''}`} aria-hidden="true">{m.month}</span>)}
-          <span className="lv-xtitle" aria-hidden="true">BULAN KE- SETELAH USAHA BUKA</span>
+          <span className="lv-xtitle" aria-hidden="true">Bulan setelah usaha buka</span>
         </div>
         {tip && shown && <div className={`lv-sim-tip ${tip.flip ? 'is-flip' : ''}`} style={{ left: tip.x, top: tip.y }} aria-hidden="true">
           <b>Bulan {shown.month}</b>
-          <span><i className="is-solid" />Kas tengah (P50)<em>{rupiah(shown.p50)}</em></span>
-          <span><i className="is-band" />Rentang P10–P90<em>{rupiah(shown.p10)} s.d. {rupiah(shown.p90)}</em></span>
-          <span><i className="is-neg" />Kas minus<em>{minusLabel(shown)}</em></span>
+          <span><i className="is-solid" />Perkiraan tengah<em>{rupiah(shown.p50)}</em></span>
+          <span><i className="is-band" />Kisaran perkiraan<em>{rupiah(shown.p10)} s.d. {rupiah(shown.p90)}</em></span>
+          <span><i className="is-neg" />Kekurangan uang<em>{minusLabel(shown)}</em></span>
         </div>}
       </div>
-      <p className="lv-axis-note"><span className="is-plus"><b>+</b> di atas garis nol: kamu punya uang tunai</span><span className="is-minus"><b>−</b> di bawah garis nol: kas minus, perlu dana tambahan</span></p>
-      {shown && <p className="sr-only" aria-live="polite">Bulan {shown.month}: kas tengah (P50) {rupiah(shown.p50)}, rentang {rupiah(shown.p10)} sampai {rupiah(shown.p90)}, kas minus: {minusLabel(shown)}.</p>}
-      <p className="lv-legend-row"><i className="is-solid" />Kas tengah (P50) <i className="is-band" />Rentang P10–P90 <i className="is-neg" />Kas minus</p>
+      <p className="lv-axis-note">Di bawah garis Rp0, usaha perlu dana tambahan.</p>
+      {shown && <p className="sr-only" aria-live={playing && !tip ? 'off' : 'polite'}>Bulan {shown.month}: kas tengah (P50) {rupiah(shown.p50)}, rentang {rupiah(shown.p10)} sampai {rupiah(shown.p90)}, kas minus: {minusLabel(shown)}.</p>}
+      <p className="lv-legend-row"><span><i className="is-solid" />Perkiraan tengah</span><span><i className="is-band" />Kisaran perkiraan</span><span><i className="is-neg" />Kekurangan uang</span></p>
     </div>
   </div>;
 }

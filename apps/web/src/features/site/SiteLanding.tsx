@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
@@ -119,6 +119,10 @@ function useDive(): boolean {
   return wide && !reduced;
 }
 
+const HERO_MAP_EXTRA_HOLD = 0.06;
+const HERO_TIMELINE_END = 1 + HERO_MAP_EXTRA_HOLD;
+const HERO_DIVE_STYLE = { '--lv-hero-height': `${100 + 1100 * HERO_TIMELINE_END}svh` } as CSSProperties;
+
 /**
  * Hero, then the problem section inside the same pinned stage (contentarchitecture pattern):
  * the dark map panel widens to the full screen, a search spreads from Simpang Lima along the
@@ -136,27 +140,24 @@ function Hero() {
     if (!dive) { map.current = { dive: 1, bfs: 1, pins: 1, reveal: 0 }; return; }
     let frame = 0;
     // The stage trails the scrollbar slightly so each stage plays out instead of snapping.
-    const follow = smoothFollow((p) => {
+    const follow = smoothFollow((progress) => {
       const node = stage.current;
       if (!node) return;
-      // Stages never overlap, so each one is seen finishing before the next begins:
-      //   0–12%   the map panel widens until it fills the screen (hero copy fades with it)
-      //   18–50%  the search spreads from Simpang Lima along the roads
-      //   50–56%  the search has stopped
-      //   56–70%  the places it found appear one by one
-      //   72–87%  the circle grows from the square until it fills the screen
-      //   86–99%  the cash tank drains (CSS reads --drain)
+      // Extend the scroll track for the map hold. Later stages move by the same
+      // amount, so the reveal and drain still use their original scroll distances.
+      const p = progress * HERO_TIMELINE_END;
+      const afterHold = p - HERO_MAP_EXTRA_HOLD;
       const d = clamp01(p / 0.12);
       const b = clamp01((p - 0.18) / 0.32);
-      const pins = clamp01((p - 0.56) / 0.14);
-      const r = clamp01((p - 0.72) / 0.15);
+      const pins = clamp01((p - 0.52) / 0.1);
+      const r = clamp01((afterHold - 0.68) / 0.11);
       map.current = { dive: d, bfs: b, pins, reveal: r };
       node.style.setProperty('--dive', d.toFixed(3));
       node.style.setProperty('--pins', pins.toFixed(3));
       node.style.setProperty('--reveal', r.toFixed(3));
       node.style.setProperty('--reveal3', (r * r * r).toFixed(4));
       node.dataset.open = r > 0 ? 'true' : 'false';
-      node.style.setProperty('--drain', clamp01((p - 0.86) / 0.13).toFixed(3));
+      node.style.setProperty('--drain', clamp01((afterHold - 0.80) / 0.20).toFixed(3));
     }, 260);
     const apply = () => {
       frame = 0;
@@ -173,18 +174,18 @@ function Hero() {
   }, [dive]);
 
   return <>
-    <section id="beranda" ref={section} className={`lv-hero ${dive ? 'is-dive' : ''}`} aria-labelledby="hero-title">
+    <section id="beranda" ref={section} className={`lv-hero ${dive ? 'is-dive' : ''}`} style={dive ? HERO_DIVE_STYLE : undefined} aria-labelledby="hero-title">
       <div ref={stage} className="lv-hero-stage" data-open="false">
         <div className="lv-hero-copy">
-          <p className="lv-pill lv-hero-badge">Analisis kelayakan usaha berbasis lokasi</p>
           <h1 id="hero-title">Hitung dulu,<br />buka usaha kemudian.</h1>
-          <p className="lv-lead">Tandai calon lokasimu di peta, isi modal dan biaya, lalu lihat kapan usahamu balik modal dan seberapa besar risiko kasnya habis. Tanpa rumus, tanpa spreadsheet.</p>
+          <p className="lv-lead">Tandai calon lokasimu di peta, isi modal dan biaya, lalu lihat kapan usahamu balik modal dan seberapa besar risiko kasnya habis.</p>
           <div className="lv-hero-actions">
             <a href="#coba" className="lv-action">Coba contoh<Arrow /></a>
           </div>
         </div>
         <div className="lv-hero-panel">
           <HeroMap state={map} />
+          {dive && <p className="lv-map-scroll"><span aria-hidden="true" />Scroll</p>}
         </div>
         {dive && <div className="lv-pin-reveal"><Problem pinned /></div>}
       </div>
@@ -204,15 +205,15 @@ function Problem({ pinned = false }: { pinned?: boolean }) {
     if (pinned || !el) return;
     if (reduced) { el.style.setProperty('--drain', '1'); return; }
     const box = el.getBoundingClientRect();
-    follow.to(clamp01((window.innerHeight * 0.55 - box.top) / (box.height * 0.8)));
+    follow.to(clamp01((window.innerHeight * 0.55 - box.top) / (box.height * 1.4)));
   });
   const Wrap = pinned ? 'div' : Reveal;
   return <section ref={section} id="masalah" className={`lv-section lv-problem ${pinned ? 'is-pinned' : ''}`} aria-labelledby="masalah-title">
     <div className="lv-container lv-problem-grid">
       <Wrap className="lv-problem-copy">
-        <h2 id="masalah-title">Banyak usaha tutup bukan karena sepi pembeli, tapi karena kasnya habis duluan.</h2>
+        <h2 id="masalah-title">Banyak usaha tutup bukan karena sepi pembeli, tapi karena <mark className="lv-mark">kasnya habis duluan</mark>.</h2>
         <div className="lv-bignum"><CountUp to={36613} format={(n) => Math.round(n).toLocaleString('id-ID')} /></div>
-        <p className="lv-bignum-caption"><span>USAHA MIKRO TERCATAT DI SEMARANG, 2024</span><span className="lv-tag">NAIK 70% SEJAK 2020</span></p>
+        <p className="lv-bignum-caption"><span>usaha mikro tercatat di Semarang pada 2024, naik 70% sejak 2020.</span></p>
         <p className="lv-source">Sumber: Sistem Informasi Usaha Mikro (Si UMI), Dinas Koperasi dan Usaha Mikro Kota Semarang.</p>
       </Wrap>
       <CashTank />
@@ -224,7 +225,7 @@ function HowItWorks() {
   return <section id="cara-kerja" className="lv-section lv-dark lv-how" aria-labelledby="cara-kerja-title">
     <BlueprintField />
     <div className="lv-container lv-how-inner">
-      <Reveal className="lv-hs-head is-centered"><span className="lv-pill is-on-dark">Cara kerja</span><h2 id="cara-kerja-title">Dari ide jadi rencana.<br /><span className="lv-dim">Enam langkah, tanpa rumus.</span></h2></Reveal>
+      <Reveal className="lv-hs-head is-centered"><h2 id="cara-kerja-title">Dari ide jadi rencana.<br /><span className="lv-dim">Enam langkah sampai hasilnya.</span></h2></Reveal>
       <HowRoad />
     </div>
   </section>;
@@ -233,7 +234,7 @@ function HowItWorks() {
 function TrySection() {
   return <section id="coba" className="lv-section lv-try" aria-labelledby="coba-title">
     <div className="lv-container">
-      <Reveal className="lv-section-head is-centered"><p className="lv-eyebrow">COBA SEKARANG · TANPA AKUN</p><h2 id="coba-title">Geser, lalu lihat kasmu bergerak.</h2><p className="lv-lead">Ini laundry contoh. Ubah jumlah pelanggan, harga, atau modal, dan lihat 12 bulan ke depan dihitung ulang seketika. Arahkan kursor ke kolom untuk membaca tiap bulan.</p></Reveal>
+      <Reveal className="lv-section-head is-centered"><h2 id="coba-title">Coba hitung rencana usahamu.</h2><p className="lv-lead">Lihat perkiraan 12 bulan saat kamu mengubah jumlah pelanggan, belanja, atau modal. Bisa dicoba tanpa akun.</p></Reveal>
       <PixelSim />
       <div className="lv-try-action"><Link to={newPlanEntry} className="lv-action">Mulai rencana usaha<Arrow /></Link></div>
     </div>
@@ -255,7 +256,9 @@ const ASKS: { art: string; q: string; a: string; span: string }[] = [
 function Features() {
   return <section id="fitur" className="lv-section lv-features" aria-labelledby="fitur-title">
     <div className="lv-container">
-      <Reveal className="lv-hs-head is-centered"><span className="lv-pill">Fitur</span><h2 id="fitur-title">Semua yang biasanya butuh konsultan, dalam satu alur.</h2><p className="lv-lead">Pertanyaan yang biasa muncul sebelum buka usaha, dan gambaran jawabannya di Lokavest.</p></Reveal>
+      <Reveal className="lv-hs-head is-centered">
+        <h2 id="fitur-title">Yang bisa kamu cek<br /><span className="lv-dim">sebelum buka usaha</span></h2>
+      </Reveal>
       <ul className="lv-bento">{ASKS.map(({ art, q, a, span }, i) => { const Art = FEATURE_ART[art]!; return <Reveal as="li" key={art} delay={(i % 3) * 70} className={`lv-bento-tile ${span}`}>
         <figure className="lv-bento-art" aria-hidden="true"><Art /></figure>
         <div className="lv-bento-text"><h3>{q}</h3><p>{a}</p></div>
@@ -265,19 +268,19 @@ function Features() {
 }
 
 const TERMS: { icon: IconName; title: string; line: string; picture: string; Viz: () => React.ReactElement }[] = [
-  { icon: 'chart', title: 'P10 · P50 · P90', line: 'Tiga kemungkinan kasmu: berat, tengah, dan bagus.', picture: 'Tiga garis kas melebar ke kanan: P90 kondisi bagus di atas, P50 tengah, P10 kondisi berat di bawah.', Viz: VizFan },
-  { icon: 'scale', title: 'Titik impas', line: 'Pembeli minimal per hari supaya tidak rugi.', picture: 'Dua puluh ikon orang; 14 pertama adalah titik impas, sisanya keuntungan.', Viz: VizBreakEven },
-  { icon: 'calendar', title: 'Balik modal', line: 'Bulan ketika modal awalmu sudah kembali.', picture: 'Kolom keuntungan terkumpul naik tiap bulan dan melewati garis modal awal di bulan 8.', Viz: VizPayback },
-  { icon: 'wallet', title: 'Peluang kas habis', line: 'Seberapa sering uangmu sempat menyentuh nol.', picture: 'Sepuluh dompet, tiga di antaranya kosong: peluang kas habis 30%.', Viz: VizCashOut },
+  { icon: 'chart', title: 'Kisaran sisa uang', line: 'Ketahui bagaimana kondisi kas usahamu ketika penjualan rendah, normal, atau tinggi', picture: 'Tiga garis perkiraan melebar seiring waktu, dengan P90 di atas, P50 di tengah, dan P10 di bawah.', Viz: VizFan },
+  { icon: 'scale', title: 'Titik impas', line: 'Jumlah pembeli per hari yang dibutuhkan untuk menutup biaya usaha.', picture: 'Contoh titik impas: 14 pembeli per hari. Dari 20 ikon pembeli, 14 ditandai sebagai jumlah yang dibutuhkan.', Viz: VizBreakEven },
+  { icon: 'calendar', title: 'Balik modal', line: 'Bulan saat total keuntungan usaha sudah menutup biaya awal.', picture: 'Contoh balik modal: total keuntungan melewati garis biaya awal pada bulan ke-8.', Viz: VizPayback },
+  { icon: 'wallet', title: 'Peluang uang habis', line: 'Persentase simulasi yang sisa uangnya sempat turun di bawah Rp0.', picture: 'Dalam 3 dari 10 simulasi contoh, sisa uang sempat kurang dari Rp0. Peluang uang habisnya 30 persen.', Viz: VizCashOut },
 ];
 
 function Glossary() {
   return <section id="istilah" className="lv-section lv-glossary" aria-labelledby="istilah-title">
     <div className="lv-container">
-      <Reveal className="lv-hs-head is-centered"><span className="lv-pill">Istilah</span><h2 id="istilah-title">Empat angka.<br /><span className="lv-dim">Itu saja yang perlu kamu baca.</span></h2></Reveal>
+      <Reveal className="lv-hs-head is-centered"><h2 id="istilah-title">Empat hal penting.<br /><span className="lv-dim">Dari kas hingga balik modal.</span></h2></Reveal>
       <ul className="lv-term-grid">{TERMS.map(({ icon, title, line, picture, Viz }, i) => <Reveal as="li" key={title} delay={(i % 2) * 80} className="lv-term-card">
+        <div className="lv-term-copy"><span className="lv-icon-box" aria-hidden="true"><Icon name={icon} /></span><div><h3>{title}</h3><p>{line}</p></div></div>
         <div className="lv-viz" role="img" aria-label={picture}><Viz /></div>
-        <div className="lv-feature-row"><span className="lv-icon-box"><Icon name={icon} /></span><div><h3>{title}</h3><p>{line}</p></div></div>
       </Reveal>)}</ul>
     </div>
   </section>;
@@ -295,7 +298,7 @@ const FAQ = [
 function Faq() {
   return <section id="tanya" className="lv-section lv-faq" aria-labelledby="tanya-title">
     <div className="lv-container lv-faq-grid">
-      <Reveal><p className="lv-eyebrow">TANYA JAWAB</p><h2 id="tanya-title">Yang sering ditanyakan sebelum mulai.</h2></Reveal>
+      <Reveal><h2 id="tanya-title">Yang sering ditanyakan sebelum mulai.</h2></Reveal>
       <div className="lv-faq-list">{FAQ.map(([q, a]) => <details key={q} className="lv-faq-item"><summary><span>{q}</span><span className="lv-faq-plus" aria-hidden="true">+</span></summary><p>{a}</p></details>)}</div>
     </div>
   </section>;
@@ -304,7 +307,7 @@ function Faq() {
 function FinalCta() {
   return <section className="lv-section lv-final" aria-labelledby="final-title">
     <div className="lv-container lv-final-inner">
-      <Reveal><h2 id="final-title">Usahamu layak dicoba.<br />Hitung dulu, supaya tidak menebak.</h2>
+      <Reveal><h2 id="final-title">Mulai dari satu titik di peta.</h2>
         <div className="lv-hero-actions">
           <Link to={newPlanEntry} className="lv-action">Mulai rencana usaha<Arrow /></Link>
         </div>

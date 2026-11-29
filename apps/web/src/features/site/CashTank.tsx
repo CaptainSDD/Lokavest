@@ -4,8 +4,8 @@ import { exampleCosts } from '../home/costs';
 /**
  * "Tangki kas bocor": the laundry example's cash as liquid in a tank, drained by scroll.
  * One custom property, --drain (0–1), drives everything in CSS: the level, the leak, the
- * callouts, the live "Rp… jt" readout (an @property integer used as a counter) and the empty
- * alarm. The pinned hero writes --drain directly; the plain-scroll section writes it on itself.
+ * callouts, and the live "Rp… jt" readout (an @property integer used as a counter).
+ * The pinned hero writes --drain directly; the plain-scroll section writes it on itself.
  * Resting style is the finished picture (--drain defaults to 1), so reduced motion and no-JS
  * show the whole story.
  *
@@ -18,7 +18,6 @@ const SETUP = EX.equipment + EX.renovation;
 const DEPOSIT = EX.deposit;
 const MONTHLY = EX.rent + EX.wages + EX.utilities + EX.internet + EX.other;
 const LEFT_AFTER_OPENING = Math.max(0, TANK_FUNDS - SETUP - DEPOSIT);
-const EMPTY_MONTH = Math.max(1, Math.ceil(LEFT_AFTER_OPENING / MONTHLY));
 const jt = (n: number) => `Rp${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 }).format(n / 1_000_000)} jt`;
 
 const vars = {
@@ -29,14 +28,14 @@ const vars = {
 } as CSSProperties;
 
 const STEPS = [
-  { label: 'Mesin & renovasi', amount: `−${jt(SETUP)}`, note: 'yang biasanya sudah dihitung' },
-  { label: 'Uang jaminan sewa', amount: `−${jt(DEPOSIT)}`, note: 'ditahan pemilik tempat' },
-  { label: 'Biaya tetap', amount: `−${jt(MONTHLY)}/bulan`, note: 'sewa, gaji, tagihan, walau sepi' },
+  { label: 'Mesin & renovasi', amount: `−${jt(SETUP)}` },
+  { label: 'Uang jaminan sewa', amount: `−${jt(DEPOSIT)}` },
+  { label: 'Biaya tetap', amount: `−${jt(MONTHLY)}/bulan` },
 ];
 
 export function CashTank() {
-  return <div className="lv-tank" style={vars} role="group" aria-label={`Contoh laundry: dana ${jt(TANK_FUNDS)} habis di bulan ke-${EMPTY_MONTH}`}>
-    <div className="lv-tank-head"><span>Dana awal <b>{jt(TANK_FUNDS)}</b></span><span className="lv-tag">CONTOH · LAUNDRY</span></div>
+  return <div className="lv-tank" style={vars} role="group" aria-label="Contoh perubahan kas usaha laundry">
+    <div className="lv-tank-head"><span>Dana awal <b>{jt(TANK_FUNDS)}</b></span></div>
     <div className="lv-tank-body">
       <svg className="lv-tank-art" viewBox="0 0 230 360" aria-hidden="true">
         <defs><clipPath id="lv-tank-clip"><rect x="46" y="20" width="140" height="300" rx="16" /></clipPath></defs>
@@ -57,10 +56,8 @@ export function CashTank() {
       </svg>
       <p className="lv-tank-readout" aria-hidden="true">Sisa <b /></p>
       <ol className="lv-tank-steps">
-        {STEPS.map((step, i) => <li key={step.label} className={`is-s${i + 1}`}><span><b>{step.label}</b><small>{step.note}</small></span><em>{step.amount}</em></li>)}
-        <li className="lv-tank-alarm"><span><b>Kas habis di bulan ke-{EMPTY_MONTH}</b><small>sebelum pembeli sempat ramai</small></span></li>
+        {STEPS.map((step, i) => <li key={step.label} className={`is-s${i + 1}`}><b>{step.label}</b><span className="lv-tank-amount">{step.amount}</span></li>)}
       </ol>
     </div>
-    <p className="lv-tank-note">Contoh tanpa pemasukan di bulan awal. Angkanya sama dengan contoh di Cara kerja.</p>
   </div>;
 }

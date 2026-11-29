@@ -10,10 +10,6 @@ import { Icon } from './icons';
 
 const v = (vars: Record<string, string | number>) => vars as CSSProperties;
 
-function Chip({ children, tone = 'light', className = '' }: { children: React.ReactNode; tone?: 'light' | 'warm'; className?: string }) {
-  return <span className={`lv-float-chip is-${tone} ${className}`}>{children}</span>;
-}
-
 /* ——— Istilah ——— */
 
 export function VizFan() {
@@ -23,9 +19,8 @@ export function VizFan() {
       <path d="M12 96 C 90 86, 170 50, 250 24" className="lv-vf-line is-p90 lv-draw" pathLength={1} />
       <path d="M12 96 C 90 94, 170 80, 250 72" className="lv-vf-line is-p50 lv-draw" pathLength={1} />
       <path d="M12 96 C 90 102, 170 116, 250 128" className="lv-vf-line is-p10 lv-draw" pathLength={1} />
-      <text x="256" y="28">BAGUS</text><text x="256" y="76">TENGAH</text><text x="256" y="132">BERAT</text>
+      <text x="256" y="28">P90</text><text x="256" y="76">P50</text><text x="256" y="132">P10</text>
     </svg>
-    <Chip tone="warm" className="is-tl">Rencanakan modal dari <b>P10</b></Chip>
   </div>;
 }
 
@@ -35,7 +30,7 @@ export function VizBreakEven() {
     <div className="lv-vi-people">
       {Array.from({ length: 20 }, (_, i) => <span key={i} className={i < need ? 'is-need' : 'is-extra'} style={v({ '--i': i })}><Icon name="person" size={24} /></span>)}
     </div>
-    <Chip className="is-br">Impas · <b>{need} orang/hari</b></Chip>
+    <p className="lv-viz-caption">Contoh impas <b>{need} pembeli/hari</b></p>
   </div>;
 }
 
@@ -46,9 +41,9 @@ export function VizPayback() {
   return <div className="lv-viz-payback">
     <div className="lv-vp-cols">
       {cols.map((c, i) => <span key={i} className={i === hit ? 'is-hit' : i > hit ? 'is-after' : ''} style={v({ '--h': `${c}%`, '--i': i })} />)}
-      <span className="lv-vp-line" style={v({ '--at': `${line}%` })}><em>MODAL AWAL</em></span>
+      <span className="lv-vp-line" style={v({ '--at': `${line}%` })}><em>Biaya awal</em></span>
     </div>
-    <Chip tone="warm" className="is-tl">Balik modal · <b>bulan {hit + 1}</b></Chip>
+    <p className="lv-viz-caption">Contoh balik modal <b>bulan ke-{hit + 1}</b></p>
   </div>;
 }
 
@@ -56,7 +51,6 @@ export function VizCashOut() {
   const out = new Set([2, 5, 8]);
   return <div className="lv-viz-cash">
     <div className="lv-vc-grid">{Array.from({ length: 10 }, (_, i) => <span key={i} className={out.has(i) ? 'is-out' : ''} style={v({ '--i': [...out].indexOf(i) })}><Icon name="wallet" size={30} /></span>)}</div>
-    <p className="lv-vc-big"><b>3</b> dari 10</p>
-    <Chip className="is-br">Peluang kas habis <b>30%</b></Chip>
+    <p className="lv-vc-big"><b>30%</b><span>3 dari 10 simulasi</span></p>
   </div>;
 }

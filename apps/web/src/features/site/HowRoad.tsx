@@ -70,8 +70,12 @@ export function HowRoad() {
     const apply = () => {
       frame = 0;
       const box = el.getBoundingClientRect();
-      // The dot sits a little above the middle of the screen, so a stop lights while it is in view.
-      follow.to(reduced ? 1 : Math.min(1, Math.max(0, (window.innerHeight * 0.45 - box.top) / box.height)));
+      // The road bends, so its length is not proportional to its height. Find the point of the road
+      // that is level with a line 66% down the screen, so each stop lights while it sits there.
+      const targetY = window.innerHeight * 0.66 - box.top;
+      let lo = 0, hi = len;
+      for (let i = 0; i < 16; i++) { const mid = (lo + hi) / 2; if (trailEl.getPointAtLength(mid).y < targetY) lo = mid; else hi = mid; }
+      follow.to(reduced ? 1 : targetY <= 0 ? 0 : Math.min(1, hi / len));
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(apply); };
 

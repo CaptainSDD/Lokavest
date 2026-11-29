@@ -99,7 +99,7 @@ Font dipasang lokal lewat `@fontsource-variable/geist` dan `@fontsource-variable
 | Judul seksi (h2) | Geist | `clamp(2rem, 4vw, 3rem)` | 500 | `letter-spacing: -0.03em` |
 | Judul kecil (h3) | Geist | `1.25rem` | 550 | |
 | Isi | Geist | `1.0625rem` | 400 | `line-height: 1.6`, lebar baris maks. `62ch` |
-| Label / eyebrow | Geist Mono | `0.8125rem` | 450 | HURUF BESAR, `letter-spacing: 0.04em` |
+| Label data / keterangan | Geist Mono | `0.8125rem` | 450 | HURUF BESAR, `letter-spacing: 0.04em`; hanya untuk keterangan grafik, struk, dan tombol kecil, tidak pernah sebagai label di atas judul seksi |
 | Navigasi dan aksi landing | Geist | `0.9375rem` | 500–550 | Huruf biasa, tanpa tracking tambahan |
 | Angka besar | Geist | `clamp(5rem, 16vw, 13rem)` | 600 | `font-variant-numeric: tabular-nums` |
 | Angka data | Geist Mono | sesuai konteks | 450 | tabular |
@@ -224,9 +224,9 @@ hanya untuk isi bidang, tidak untuk teks.
   minimarket `#34D399`, laundry `#22D3EE`, apotek `#A78BFA`, salon `#F472B6`). Jalan dalam 320 m
   dari pin menyala dengan warna itu (glow), ada halo radial, titik pin diam (tanpa denyut), chip gelap
   bertepi warna pin. Warna ini tidak dipakai di luar peta atau untuk teks di latar terang.
-- Sebelum scroll, titik Simpang Lima **menyala diam**: inti `--lv-warning` dengan glow, tanpa
-  denyut dan tanpa cincin. Tidak ada label status di pojok peta. Labelnya
-  mengambang pelan (3,2 s). Keduanya memudar saat penelusuran dimulai.
+- Sebelum scroll, titik Simpang Lima **menyala diam**. Garis tipis menghubungkannya ke label
+  Simpang Lima, Semarang. Petunjuk gulir memudar saat peta melebar, lalu label lokasi memudar
+  saat penelusuran dimulai. Petunjuk hanya muncul saat animasi gulir aktif.
 - Di layar < 40rem chip hanya menampilkan ikon.
 - Wajib atribusi "© OpenStreetMap" kecil di pojok peta (ODbL). Daftar tempat juga tersedia
   untuk pembaca layar.

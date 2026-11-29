@@ -94,6 +94,12 @@ a results illustration, local draft editing,
 and initial plan creation. Full six-step creation and financial simulation remain
 unbuilt. Existing `/app` location analysis stays independently accessible.
 
+The public landing page leads with **Coba contoh**. **Mulai rencana usaha** opens
+`/mulai/rencana`, where signed-out visitors can enter their business type and
+choose a location. **Analisis lokasi** opens sign-in and preserves the draft in
+the current tab. After signing in, the visitor returns to the selected location
+and must choose **Analisis lokasi** again to run the analysis.
+
 Business-location selection is implemented at `/beranda/rencana/:id/lokasi`.
 It uses real OpenStreetMap tiles, a draggable business pin, submit-only Photon
 address search and an explicit current-location button. Browser geolocation and

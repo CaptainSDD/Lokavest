@@ -70,12 +70,13 @@ export function useInView<T extends Element>(ref: RefObject<T | null>, rootMargi
   return seen;
 }
 
-/** Counts from 0 to `to` once visible. */
+/** Counts from 0 to `to` once visible, and again each time the pointer enters it. */
 export function CountUp({ to, format, duration = 1200 }: { to: number; format: (n: number) => string; duration?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const seen = useInView(ref);
   const reduced = usePrefersReducedMotion();
   const [value, setValue] = useState(0);
+  const [replay, setReplay] = useState(0);
   useEffect(() => {
     if (!seen) return;
     if (reduced) { setValue(to); return; }
@@ -88,8 +89,8 @@ export function CountUp({ to, format, duration = 1200 }: { to: number; format: (
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [seen, reduced, to, duration]);
-  return <span ref={ref} className="lv-count"><span className="sr-only">{format(to)}</span><span aria-hidden="true">{format(value)}</span></span>;
+  }, [seen, reduced, to, duration, replay]);
+  return <span ref={ref} className="lv-count" onMouseEnter={() => setReplay((n) => n + 1)}><span className="sr-only">{format(to)}</span><span aria-hidden="true">{format(value)}</span></span>;
 }
 
 /** Adds `is-in` once the element scrolls into view, for CSS reveal transitions. */

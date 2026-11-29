@@ -99,7 +99,10 @@ export function HeroMap({ state }: { state: MutableRefObject<MapState> }) {
   const frame = data ? pinFrame(data.pins) : null;
   return <>
     {data && <MapCanvas data={data} state={state} />}
-    <span className="lv-map-origin" aria-hidden="true"><i className="lv-map-core" /><span>SIMPANG LIMA</span></span>
+    <span className="lv-map-origin" aria-hidden="true">
+      <i className="lv-map-core" />
+      <span className="lv-map-origin-label"><b>Simpang Lima</b><small>Semarang</small></span>
+    </span>
     {data && frame && <ul className="lv-map-pins" aria-label="Contoh usaha yang ditemukan di sekitar Simpang Lima">
       {data.pins.map((p, i) => <li key={p.id} className="lv-map-pin" style={{ '--x': p.x - frame.cx, '--y': p.y - frame.cy, '--i': i, '--c': PIN_COLORS[p.id] ?? '#E3A13B' } as CSSProperties}>
         <span className="lv-map-chip"><Icon name={p.id} size={16} /><span><b>{p.label}</b><small>{p.name}</small></span></span>
