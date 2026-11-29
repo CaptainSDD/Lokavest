@@ -45,9 +45,17 @@ test('runs the local wizard, opens a PDF, and shows the same saved metrics in th
   await page.locator('#review-ack').check();
   await page.getByRole('button', { name: 'Simpan tinjauan', exact: true }).click();
   await page.getByRole('link', { name: 'Jalankan simulasi arus kas' }).click();
-  await expect(page.getByRole('heading', { name: 'Rentang saldo kas' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Ringkasan' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('heading', { name: 'Nanti untung atau rugi?' })).toBeVisible();
   await expect(page.getByText(/Tanpa data lokasi/).first()).toBeVisible();
+  const summaryA11y = await new AxeBuilder({ page }).include('#home-main').analyze();
+  expect(summaryA11y.violations.map(({ id, nodes }) => ({ id, nodes: nodes.map((node) => node.failureSummary) }))).toEqual([]);
+  await page.getByRole('button', { name: 'Uji tekanan' }).click();
+  await expect(page.getByRole('tab', { name: 'Uji tekanan' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('region', { name: 'Uji tekanan dan sensitivitas' }).getByText('Titik impas', { exact: true })).toHaveCount(3);
+  await page.getByRole('tab', { name: 'Arus kas' }).click();
+  await expect(page.getByRole('heading', { name: 'Rentang saldo kas' })).toBeVisible();
+  await expect(page).toHaveURL(/tab=arus-kas/);
   const wizardA11y = await new AxeBuilder({ page }).include('#home-main').analyze();
   expect(wizardA11y.violations.map(({ id, nodes }) => ({ id, nodes: nodes.map((node) => node.failureSummary) }))).toEqual([]);
 
