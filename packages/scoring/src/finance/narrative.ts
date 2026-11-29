@@ -57,42 +57,49 @@ function pctText(value: number | null): string {
 }
 
 function paybackText(months: number | null, horizon: number): string {
-  return months === null ? `tidak balik modal dalam ${horizon} bulan` : `balik modal di bulan ke-${months}`;
+  return months === null ? `belum balik modal dalam ${horizon} bulan` : `balik modal pada bulan ke-${months}`;
 }
 
+/**
+ * `**…**` marks the key phrase of a sentence; the web panel and PDF report underline it.
+ * Marks are part of the verbatim text, so `narrativeIsSafe` checks them like any other character.
+ */
 export function buildFinanceNarrative(s: FinanceSummary): FinanceNarrative {
   const reached = s.paybackModerate !== null;
   const risky = s.cashOutPct >= 30;
   const headline = !reached
-    ? `Dalam skenario ini, ${s.categoryLabel.toLowerCase()} belum balik modal dalam ${s.horizonMonths} bulan`
+    ? `Dengan asumsi ini, ${s.categoryLabel.toLowerCase()} belum balik modal dalam ${s.horizonMonths} bulan`
     : risky
-      ? `Balik modal mungkin tercapai, tetapi risiko kas habis ${s.cashOutPct}%`
-      : `Skenario moderat: ${paybackText(s.paybackModerate, s.horizonMonths)}`;
+      ? `Modal bisa kembali, tetapi peluang kas habis ${s.cashOutPct}%`
+      : `Perkiraan tengah: ${paybackText(s.paybackModerate, s.horizonMonths)}`;
 
   const summary = [
-    `Investasi awal ${formatMoney(s.initialInvestment)}; kas awal setelah investasi ${formatMoney(s.openingCash)}.`,
-    `Skenario moderat ${paybackText(s.paybackModerate, s.horizonMonths)}; skenario konservatif ${paybackText(s.paybackConservative, s.horizonMonths)}; skenario optimistis ${paybackText(s.paybackOptimistic, s.horizonMonths)}.`,
-    `Peluang kas habis ${s.cashOutPct}% dalam ${s.horizonMonths} bulan.`,
-    `Titik impas sekitar ${id.format(s.breakEvenCustomersPerDay)} pelanggan per hari, sedangkan perkiraan tengahmu ${id.format(s.medianCustomersPerDay)} pelanggan per hari.`,
-    `Pada skenario moderat, ROI (laba operasi dibanding investasi) ${pctText(s.roiPct)}, Profit Margin (bagian omzet yang jadi laba operasi) ${pctText(s.profitMarginPct)}, dan Margin of Safety (seberapa jauh penjualan boleh turun sebelum impas) ${pctText(s.marginOfSafetyPct)}.`,
+    `Investasi awal ${formatMoney(s.initialInvestment)}, sehingga **kas yang tersisa untuk menjalankan usaha ${formatMoney(s.openingCash)}**.`,
+    `Pada perkiraan tengah (moderat), usaha **${paybackText(s.paybackModerate, s.horizonMonths)}**.`
+      + (s.paybackConservative === s.paybackModerate && s.paybackOptimistic === s.paybackModerate
+        ? ' Hasilnya sama saat sepi (konservatif) maupun ramai (optimistis).'
+        : ` Saat sepi (konservatif) usaha ${paybackText(s.paybackConservative, s.horizonMonths)}, dan saat ramai (optimistis) ${paybackText(s.paybackOptimistic, s.horizonMonths)}.`),
+    `**Peluang kas habis ${s.cashOutPct}%** dalam ${s.horizonMonths} bulan.`,
+    `Agar tidak rugi, usaha perlu sekitar **${id.format(s.breakEvenCustomersPerDay)} pelanggan per hari**, sedangkan perkiraan tengahmu ${id.format(s.medianCustomersPerDay)} pelanggan per hari.`,
+    `Pada perkiraan tengah, ROI ${pctText(s.roiPct)} (laba operasi dibanding investasi), Profit Margin ${pctText(s.profitMarginPct)} (bagian omzet yang menjadi laba operasi), dan Margin of Safety ${pctText(s.marginOfSafetyPct)} (seberapa jauh penjualan boleh turun sebelum rugi).`,
     s.hasLocationData && s.locationScore !== undefined
       ? `Skor lokasi ${Math.round(s.locationScore)} dengan keyakinan data ${Math.round(s.confidence ?? 0)}.`
-      : 'Perkiraan ini tanpa data lokasi, jadi pelanggan sepenuhnya berasal dari isianmu.',
+      : 'Perkiraan ini belum memakai data lokasi, jadi jumlah pelanggan sepenuhnya berasal dari isianmu.',
   ].join(' ');
 
   const risks: string[] = [];
-  if (s.cashOutPct > 0) risks.push(`Kas bisa menjadi negatif di ${s.cashOutPct}% skenario. Siapkan cadangan kas atau kurangi pinjaman.`);
-  if (s.breakEvenCustomersPerDay > s.medianCustomersPerDay) risks.push('Titik impas lebih tinggi daripada perkiraan pelangganmu, jadi usaha rugi pada hari biasa.');
+  if (s.cashOutPct > 0) risks.push(`Kas bisa minus di **${s.cashOutPct}% skenario**. Siapkan dana cadangan atau kurangi pinjaman.`);
+  if (s.breakEvenCustomersPerDay > s.medianCustomersPerDay) risks.push('**Titik impas lebih tinggi dari perkiraan pelangganmu**, sehingga pada hari biasa usaha masih merugi.');
   const worst = [...s.stress].sort((a, b) => b.cashOutPct - a.cashOutPct)[0];
-  if (worst && worst.cashOutPct > s.cashOutPct) risks.push(`Pada uji tekanan "${worst.label}", peluang kas habis naik menjadi ${worst.cashOutPct}%.`);
-  if (s.monthlyInstallment > 0) risks.push(`Angsuran ${formatMoney(s.monthlyInstallment)} per bulan menekan kas selama tenor.`);
-  if (!s.hasLocationData) risks.push('Tanpa data lokasi, perkiraan pelanggan belum teruji terhadap kondisi sekitar.');
-  if (risks.length === 0) risks.push('Tidak ada risiko besar yang terdeteksi, tetapi hasil tetap bergantung pada asumsi.');
+  if (worst && worst.cashOutPct > s.cashOutPct) risks.push(`Pada uji tekanan "${worst.label}", **peluang kas habis naik menjadi ${worst.cashOutPct}%**.`);
+  if (s.monthlyInstallment > 0) risks.push(`Cicilan **${formatMoney(s.monthlyInstallment)} per bulan** mengurangi kas selama masa pinjaman.`);
+  if (!s.hasLocationData) risks.push('Tanpa data lokasi, **perkiraan pelanggan belum teruji** dengan kondisi sekitar.');
+  if (risks.length === 0) risks.push('Tidak ada risiko besar yang terdeteksi, tetapi hasil tetap bergantung pada asumsi yang kamu isi.');
 
   const nextSteps = [
-    'Cek ulang angka sewa, harga jual, dan HPP dengan penawaran atau pengamatan nyata.',
-    reached && !risky ? 'Bandingkan dengan satu lokasi lain sebelum memutuskan.' : 'Coba kurangi investasi awal atau naikkan modal sendiri, lalu simulasikan lagi.',
-    'Survei langsung lokasi di jam ramai dan sepi untuk menguji perkiraan pelanggan.',
+    '**Cek ulang sewa, harga jual, dan HPP** dengan penawaran atau pengamatan langsung.',
+    reached && !risky ? '**Bandingkan dengan satu lokasi lain** sebelum memutuskan.' : '**Kurangi investasi awal atau tambah modal sendiri**, lalu simulasikan lagi.',
+    '**Survei lokasi pada jam ramai dan sepi** untuk menguji perkiraan pelanggan.',
   ];
   return { headline, summary, risks, nextSteps, generatedBy: 'template' };
 }

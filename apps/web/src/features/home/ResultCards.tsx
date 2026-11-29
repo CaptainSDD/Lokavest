@@ -10,7 +10,6 @@ export default function ResultCards({ result, horizon, onOpen }: { result: CashR
   return <div className="fsim-summary-metrics">
     <article className="fsim-summary-lead">
       <h2>Nanti untung atau rugi?</h2>
-      <p>Balik modal · skenario moderat</p>
       <strong>{payback?.value}</strong>
       <p>{payback?.interpretation}</p>
       <button type="button" onClick={onOpen}>Lihat indikator kelayakan</button>

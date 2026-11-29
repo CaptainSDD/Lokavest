@@ -37,12 +37,12 @@ const FOOTER_PAGE = [['cara-kerja', 'Cara kerja'], ['coba', 'Coba contoh'], ['fi
 const FOOTER_ACCOUNT = [['/login', 'Masuk'], [newPlanEntry, 'Mulai rencana usaha']] as const;
 
 /**
- * Highseat-style link columns that sit right under the last section, then the wave wordmark,
- * which stays pinned to the bottom of the screen behind the page (curtain): scrolling down
- * lifts the page off it, scrolling up covers it again. `active` = the link block is on screen.
+ * The wave wordmark sits in the page flow right after the last section, then the link columns
+ * close the page, so the footer is always the very end. `active` = the wave has reached the screen.
  */
 export function SiteFooter({ active }: { active: boolean }) {
   return <>
+    <div className="lv-wave" aria-hidden="true"><div className="lv-wave-frame"><WaveCanvas active={active} /></div></div>
     <footer className="lv-footer" aria-labelledby="lv-footer-title">
       <h2 id="lv-footer-title" className="sr-only">Lokavest</h2>
       <div className="lv-footer-frame">
@@ -56,7 +56,5 @@ export function SiteFooter({ active }: { active: boolean }) {
         </div>
       </div>
     </footer>
-    {/* A sibling of the footer, not a child: sticky needs the whole page as its containing block. */}
-    <div className="lv-wave" aria-hidden="true"><div className="lv-wave-frame"><WaveCanvas active={active} /></div></div>
   </>;
 }

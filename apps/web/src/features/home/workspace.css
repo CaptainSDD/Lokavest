@@ -101,13 +101,24 @@
 .fsim-summary-metrics .fsim-tone-good { color: #14614e; }
 .fsim-summary-metrics .fsim-tone-warn { color: #775015; }
 .fsim-summary-metrics .fsim-tone-bad { color: #8d301f; }
-.fsim-summary-detail { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(14rem, 1fr); gap: .75rem; margin-top: .75rem; }
+/* Chart gets the full width; the (long) explanation reads underneath at a comfortable measure. */
+/* One rhythm for cards stacked on top of each other in the result tabs; cards side by side keep .75rem. */
+.is-result-workspace { --fsim-stack: 50px; }
+.is-result-workspace .fsim-chart-section { margin-bottom: 0; }
+.is-result-workspace #result-panel-arus-kas:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--fsim-stack) .75rem; }
+.is-result-workspace #result-panel-arus-kas > :is(.fsim-table, .fsim-concern), .is-result-workspace .fsim-method { margin-block: 0; }
+.is-result-workspace .fsim-sources-grid { margin-bottom: var(--fsim-stack); }
+.is-result-workspace .fstress .stat-card-grid { margin-bottom: var(--fsim-stack); }
+.fsim-summary-detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--fsim-stack, .75rem); margin-top: var(--fsim-stack, .75rem); }
+.fsim-summary-advice .fnarr > * { max-width: 72ch; }
 .is-result-workspace .fsim-chart-section, .fsim-summary-advice, .fsim-source-card { min-width: 0; border: 1px solid var(--workspace-line); border-radius: 12px; background: #fff; padding: 1rem; }
 .fsim-summary-advice .fnarr { border: 0; padding: 0; margin: 0; }
 .fsim-inline-action { display: inline-flex; align-items: center; min-height: 3rem; color: var(--home-action); background: transparent; border: 0; text-decoration: underline !important; padding: 0; }
 .fsim-sources-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: .75rem; }
 .fsim-source-card table { width: 100%; border-collapse: collapse; font-size: .82rem; text-align: start; overflow-wrap: anywhere; }
-.fsim-source-card th, .fsim-source-card td { text-align: start; padding: .55rem .35rem; border-bottom: 1px solid var(--workspace-line); }
+/* Beats `.fsim-page td, th` (right-aligned, nowrap), which loads later and pushed the table out of its card. */
+.fsim-page .fsim-source-card :is(th, td) { text-align: start; white-space: normal; padding: .55rem .5rem; border-bottom: 1px solid var(--workspace-line); }
+.fsim-page .fsim-source-card :is(th, td):nth-child(2) { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .fsim-source-card thead { background: #eef3f8; }
 .fsim-source-card dl { font-size: .86rem; }
 .fsim-source-card dl div { display: flex; justify-content: space-between; gap: .75rem; padding: .45rem 0; border-bottom: 1px solid var(--workspace-line); }
@@ -150,9 +161,11 @@
   .fh-work-panel { position: relative; align-self: start; max-height: 100%; overflow: auto; overscroll-behavior: contain; border-radius: 14px; padding: 1.3rem; box-shadow: 0 10px 36px #213b4530; }
   .fh-work-panel :is(.fh-primary, .fh-secondary, .fl-search input, .fl-search button) { min-height: 3rem; padding-block: .6rem; }
   .is-result-workspace #home-main { border: 1px solid var(--workspace-line); border-radius: 14px; padding: clamp(1rem, 2vw, 1.8rem); background: #fff; }
-  .is-result-workspace #result-panel-arus-kas { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(12rem, 1fr); gap: .75rem; }
+  .is-result-workspace #result-panel-arus-kas:not([hidden]) { grid-template-columns: minmax(0, 1.8fr) minmax(12rem, 1fr); }
   .is-result-workspace #result-panel-arus-kas .fsim-chart-section { grid-area: 1 / 1; }
   .is-result-workspace #result-panel-arus-kas .fsim-whatif { grid-area: 1 / 2; align-self: start; margin: 0; }
+  /* The what-if column is a third of the panel: stack the sliders instead of squeezing three across. */
+  .is-result-workspace #result-panel-arus-kas .fsim-sliders { grid-template-columns: minmax(0, 1fr); }
   .is-result-workspace #result-panel-arus-kas > :is(.fsim-concern, .fsim-table) { grid-column: 1 / -1; }
 }
 
@@ -165,7 +178,7 @@
 
 @media (max-width: 44rem) {
   .is-desk-workspace .fhd-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .fsim-summary-metrics, .fsim-summary-detail, .fsim-sources-grid { grid-template-columns: minmax(0, 1fr); }
+  .fsim-summary-metrics, .fsim-sources-grid { grid-template-columns: minmax(0, 1fr); }
   .fsim-summary-metrics dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .is-result-workspace .fh-shell { padding-inline: 1rem; }
   .fsim-header-actions { width: 100%; }
@@ -218,9 +231,12 @@
 /* ---- Form steps (penjualan → tinjau): the decision gets the room, the map becomes a thumbnail ---- */
 @media (min-width: 64rem) {
   .is-form-workspace .fh-shell { height: auto; min-height: 100svh; grid-template-columns: 17rem minmax(0, 58rem); grid-template-rows: auto auto auto 1fr; grid-template-areas: "brand editor" "map editor" "context editor" ". editor"; justify-content: center; gap: .75rem 2rem; padding: 1.25rem 1.5rem 2rem; }
-  .is-form-workspace .fh-header { position: sticky; top: 1.25rem; box-shadow: none; border: 1px solid var(--workspace-line); }
-  .is-form-workspace .fh-map-canvas { position: sticky; top: 5rem; inset: auto; grid-area: map; height: 10.5rem; border: 1px solid var(--workspace-line); border-bottom: 0; border-radius: 12px 12px 0 0; }
-  .is-form-workspace .fh-map-context { position: sticky; top: 15.5rem; width: auto; margin-top: -.75rem; border: 1px solid var(--workspace-line); border-top: 0; border-radius: 0 0 12px 12px; box-shadow: none; }
+  /* Sticky tops equal each block's resting position (shell padding 1.25rem + header + .75rem gap),
+     so the header, map and location card never shift before they stick. */
+  .is-form-workspace { --fh-head: 3.25rem; }
+  .is-form-workspace .fh-header { position: sticky; top: 1.25rem; height: var(--fh-head); min-height: 0; box-sizing: border-box; box-shadow: none; border: 1px solid var(--workspace-line); }
+  .is-form-workspace .fh-map-canvas { position: sticky; inset: auto; top: calc(2rem + var(--fh-head)); grid-area: map; height: 10.5rem; border: 1px solid var(--workspace-line); border-bottom: 0; border-radius: 12px 12px 0 0; }
+  .is-form-workspace .fh-map-context { position: sticky; top: calc(12.5rem + var(--fh-head)); width: auto; margin-top: -.75rem; border: 1px solid var(--workspace-line); border-top: 0; border-radius: 0 0 12px 12px; box-shadow: none; }
   .is-form-workspace .fh-work-panel { max-height: none; overflow: visible; padding: clamp(1.25rem, 2.4vw, 2.25rem); box-shadow: 0 10px 36px -18px rgb(20 32 51 / .28); border: 1px solid var(--workspace-line); }
 }
 @media (max-width: 63.99rem) {

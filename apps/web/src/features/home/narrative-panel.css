@@ -8,4 +8,6 @@
 .fnarr-status { font-size: .875rem; color: #264879; margin: 0; }
 .fnarr-error { font-size: .875rem; margin: 0 0 .5rem; color: #8F2F17; }
 .fnarr-retry { font: inherit; background: none; border: 0; padding: 0; color: #1B3769; text-decoration: underline; cursor: pointer; }
+/* Key phrase: amber underline + weight, so it reads as emphasis rather than a link (links are navy). */
+.fnarr-key { font-weight: 650; color: #142033; text-decoration: underline; text-decoration-color: #E3A13B; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-skip-ink: auto; }
 .fnarr-disclaimer { font-size: .8125rem; margin: 1rem 0 0; color: #264879; }

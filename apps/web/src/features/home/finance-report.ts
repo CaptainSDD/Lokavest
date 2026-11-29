@@ -186,13 +186,16 @@ function narrativeChapter(d: FinanceReportData): string {
   const label = n.source === 'ai'
     ? 'Saran diurutkan AI · angka dan penjelasan berasal dari hasil simulasi.'
     : 'Penjelasan otomatis (template) · disusun dari rumus tetap, bukan AI.';
-  return chapter('Penjelasan hasil', '', `<p class="notice"><strong>${e(label)}</strong></p><h4>${e(n.narrative.headline)}</h4><p>${e(n.narrative.summary)}</p>
-    <h4>Risiko yang perlu diperhatikan</h4><ul>${n.narrative.risks.map((r) => `<li>${e(r)}</li>`).join('')}</ul>
-    <h4>Langkah berikutnya</h4><ul>${n.narrative.nextSteps.map((s) => `<li>${e(s)}</li>`).join('')}</ul>`);
+  // Escape first, then turn the narrative's `**key phrase**` marks into underlined emphasis.
+  const m = (text: string) => e(text).replace(/\*\*(.+?)\*\*/g, '<strong class="key">$1</strong>');
+  return chapter('Penjelasan hasil', '', `<p class="notice"><strong>${e(label)}</strong></p><h4>${m(n.narrative.headline)}</h4><p>${m(n.narrative.summary)}</p>
+    <h4>Risiko yang perlu diperhatikan</h4><ul>${n.narrative.risks.map((r) => `<li>${m(r)}</li>`).join('')}</ul>
+    <h4>Langkah berikutnya</h4><ul>${n.narrative.nextSteps.map((s) => `<li>${m(s)}</li>`).join('')}</ul>`);
 }
 
 const EXTRA_STYLES = `
   html { background: #fff; color-scheme: light; }
+  .key { text-decoration: underline; text-decoration-color: #E3A13B; text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
   .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
   .metric { break-inside: avoid; border: 1px solid ${RULE}; border-top: 3px solid ${BRAND}; border-radius: 4px; padding: 8px 10px; }
   .metric p { margin: 4px 0; font-size: 9pt; }

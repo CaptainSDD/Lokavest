@@ -447,21 +447,19 @@
 .lv-final .lv-action { background: var(--lv-on-dark); color: var(--lv-text); }
 .lv-final .lv-action:hover { background: var(--lv-soft); }
 
-/* Footer, curtain style: the page and the link block (z-index 1, opaque) slide over the wave
-   wordmark, which is sticky to the bottom of the screen behind them for the whole page. */
-.lv-main, .lv-footer { position: relative; z-index: 1; }
-.lv-main { background: var(--lv-bg); }
+/* Footer: the wave wordmark flows after the last section, the link block closes the page. */
+.lv-main { position: relative; background: var(--lv-bg); }
 .lv-page-end { height: 0; }
 .lv-footer { background: var(--lv-text); color: var(--lv-on-dark); }
-.lv-footer-frame { max-width: 90rem; margin-inline: auto; border-inline: 1px dashed var(--lv-on-dark-muted); }
+.lv-footer-frame { max-width: 90rem; margin-inline: auto; }
 .lv-footer-cols { display: grid; grid-template-columns: repeat(2, minmax(9rem, 13rem)); gap: 2rem; padding: 3.5rem clamp(1rem, 3vw, 1.5rem) 3rem; }
 .lv-footer-cols p { font-size: .875rem; font-weight: 600; margin-bottom: .875rem; }
 .lv-footer-cols ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .625rem; }
 .lv-footer-cols a { font-size: .9375rem; color: var(--lv-on-dark-muted); transition: color .2s var(--lv-ease); }
 .lv-footer-cols a:hover { color: var(--lv-on-dark); }
-.lv-footer-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem clamp(1rem, 3vw, 1.5rem); border-block: 1px dashed var(--lv-on-dark-muted); font-size: .875rem; color: var(--lv-on-dark-muted); }
-.lv-wave { position: sticky; bottom: 0; z-index: 0; height: clamp(16rem, 56svh, 34rem); background: var(--lv-text); }
-.lv-wave-frame { position: relative; height: 100%; max-width: 90rem; margin-inline: auto; border-inline: 1px dashed var(--lv-on-dark-muted); }
+.lv-footer-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem clamp(1rem, 3vw, 1.5rem); font-size: .875rem; color: var(--lv-on-dark-muted); }
+.lv-wave { height: clamp(16rem, 56svh, 34rem); background: var(--lv-text); }
+.lv-wave-frame { position: relative; height: 100%; max-width: 90rem; margin-inline: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   .lv-site *, .lv-site *::before, .lv-site *::after { animation: none !important; transition: none !important; }

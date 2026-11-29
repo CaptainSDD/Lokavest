@@ -17,6 +17,12 @@ describe('finance narrative', () => {
     expect(formatMoney(-1_200_000)).toBe('\u2212Rp1,2 juta');
   });
 
+  it('marks the key phrase of each sentence for underlining', () => {
+    const out = buildFinanceNarrative(summary);
+    expect(out.summary).toContain('**Peluang kas habis 12%**');
+    expect(out.nextSteps.every((step) => /\*\*.+?\*\*/.test(step))).toBe(true);
+  });
+
   it('accepts the exact calculation and reordered advice', () => {
     const out = buildFinanceNarrative(summary);
     expect(narrativeIsSafe(out, summary)).toBe(true);

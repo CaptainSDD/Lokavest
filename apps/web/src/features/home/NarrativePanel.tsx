@@ -41,6 +41,11 @@ export function useFinanceNarrative(summary: FinanceSummary | null, businessType
   };
 }
 
+/** Renders the narrative's `**key phrase**` marks as underlined emphasis; odd split parts are the marked ones. */
+export function Marked({ text }: { text: string }) {
+  return <>{text.split(/\*\*(.+?)\*\*/).map((part, i) => i % 2 ? <strong key={i} className="fnarr-key">{part}</strong> : part)}</>;
+}
+
 export default function NarrativePanel({ state }: { state: NarrativeState }) {
   const { narrative, retry } = state;
   if (!narrative) return null;
@@ -52,12 +57,12 @@ export default function NarrativePanel({ state }: { state: NarrativeState }) {
       <p className={`fnarr-label ${isAi ? 'is-ai' : 'is-template'}`}>{isAi ? 'AI mengurutkan saran · angka dan penjelasan berasal dari hasil simulasi.' : 'Penjelasan otomatis (template) · disusun dari rumus tetap, bukan AI.'}</p>
       {state.error && <p className="fnarr-error" role="alert">{'Layanan pengurutan saran tidak terjangkau. '}Yang tampil di bawah adalah penjelasan template dari angka yang sama. <button type="button" className="fnarr-retry" onClick={retry}>Coba lagi</button></p>}
       {!state.loading && !state.error && !isAi && <p className="fsim-metrics-intro">Saran ditampilkan menurut urutan bawaan.</p>}
-      <h3>{narrative.headline}</h3>
-      <p>{narrative.summary}</p>
+      <h3><Marked text={narrative.headline} /></h3>
+      <p><Marked text={narrative.summary} /></p>
       <h3>Risiko yang perlu diperhatikan</h3>
-      <ul>{narrative.risks.map((risk) => <li key={risk}>{risk}</li>)}</ul>
+      <ul>{narrative.risks.map((risk) => <li key={risk}><Marked text={risk} /></li>)}</ul>
       <h3>Langkah berikutnya</h3>
-      <ul>{narrative.nextSteps.map((step) => <li key={step}>{step}</li>)}</ul>
+      <ul>{narrative.nextSteps.map((step) => <li key={step}><Marked text={step} /></li>)}</ul>
       <p className="fnarr-disclaimer">Ini penjelasan atas estimasi berdasarkan asumsi, bukan jaminan hasil usaha atau nasihat keuangan.</p>
     </>}
   </section>;

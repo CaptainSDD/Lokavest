@@ -65,6 +65,45 @@
 .fh-nav a:hover { color: var(--home-action); }
 .fh-back { display: flex; align-items: center; gap: .5rem; min-height: 3rem; font-size: .875rem !important; margin-bottom: 1.5rem; }
 .fh-detail { max-width: 40rem; margin-inline: auto; }
+/* A plan with results needs room for three indicator cards; its buttons keep the narrow form width. */
+.fh-detail:has(.stat-card-grid) { max-width: 64rem; }
+.fh-detail :is(.fh-primary, .fh-secondary) { max-width: 38rem; }
+.fh-results .fsim-metrics-intro { margin: .25rem 0 1rem; }
+.fh-results > :is(.fh-primary, .fh-secondary) { margin-inline: auto; }
+/* Plan storefront beside the edit links, only when the results page is wide enough to have room. */
+.fh-scene, .fh-sky { display: none; }
+.fh-sky-ln { stroke: rgb(27 55 105 / .3); stroke-width: 1.5; }
+.fh-sky-dim { stroke: rgb(27 55 105 / .14); stroke-width: 1.5; }
+.fh-sky-paper { fill: #FFFFFF; }
+.fh-sky-tx { fill: rgb(27 55 105 / .55); font: 600 11px 'Geist Mono Variable', ui-monospace, monospace; letter-spacing: .08em; }
+/* Ticks draw in one after another, hold, then reset: a quiet loop of "langkah selesai". */
+.fh-sky-tick { stroke: #E3A13B; stroke-width: 2.5; stroke-dasharray: 1; stroke-dashoffset: 1; animation: fh-sky-tick 5s ease-out infinite both; }
+.fh-sky-pencil { animation: fh-scene-bob 3.4s ease-in-out infinite; }
+@keyframes fh-sky-tick { 0%, 8% { stroke-dashoffset: 1; } 22%, 90% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
+@media (prefers-reduced-motion: reduce) { .fh-sky-tick { animation: none; stroke-dashoffset: 0; } .fh-sky-pencil { animation: none; } }
+.fh-edit-row { margin-bottom: 2rem; }
+/* 74rem: below this the right column (page − rail − 40rem) is too narrow for the art to read. */
+@media (min-width: 74rem) {
+  .fh-detail:has(.stat-card-grid) .fh-edit-row { display: grid; grid-template-columns: minmax(0, 38rem) minmax(0, 1fr); gap: 2rem; align-items: center; }
+  .fh-detail:has(.stat-card-grid) .fh-scene { display: block; position: relative; max-width: 22rem; justify-self: center; width: 100%; }
+  /* The sky sits in the right column above the storefront, beside the plan title. */
+  .fh-detail:has(.stat-card-grid) { position: relative; }
+  .fh-detail:has(.stat-card-grid) .fh-sky { display: block; position: absolute; top: 3.5rem; right: max(0px, (100% - 40rem - 22rem) / 2); width: min(22rem, 100% - 40rem); pointer-events: none; }
+}
+.fh-scene svg { display: block; width: 100%; height: auto; }
+.fh-scene-ln { stroke: #1B3769; stroke-width: 2; }
+.fh-scene-dim { stroke: #D7E3F0; stroke-width: 2; }
+.fh-scene-wall, .fh-scene-sign { fill: #FFFFFF; }
+.fh-scene-brand { fill: #1B3769; }
+.fh-scene-soft { fill: #D7E3F0; }
+.fh-scene-accf { fill: #E3A13B; }
+.fh-scene-coin { fill: #F3C77A; }
+.fh-scene-tx { fill: #1B3769; font: 600 11px 'Geist Mono Variable', ui-monospace, monospace; letter-spacing: .06em; }
+.fh-scene-tx.is-ink { fill: #142033; font-size: 8px; }
+.fh-scene-drop { animation: fh-scene-bob 2.8s ease-in-out infinite; }
+.fh-scene-fox { position: absolute; left: 0; bottom: 6%; width: 24%; height: auto; transform: rotate(-8deg); filter: drop-shadow(0 6px 10px rgb(20 32 51 / .18)); }
+@keyframes fh-scene-bob { 50% { transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .fh-scene-drop { animation: none; } }
 .fh-detail h1 { margin-top: 1rem; overflow-wrap: anywhere; }
 .fh-detail .fh-location { margin-bottom: 1.75rem; }
 .fh-panel, .fh-progress, .fh-chart { padding: 1.5rem; border-radius: 8px; background: #F6F8FB; margin-bottom: 1.25rem; }

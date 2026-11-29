@@ -15,6 +15,8 @@ it('contains every required section, escapes names and labels the template hones
   expect(html).not.toContain('Kopi <Test>');
   expect(html).not.toContain('Penjelasan AI');
   expect(html).toContain('Tidak tersedia'); // no location signal on this plan
+  expect(html).toContain('<strong class="key">'); // narrative key phrases are underlined
+  expect(html).not.toContain('**');
 });
 
 it('reports AI ranking only for advice based on the current scenario', () => {

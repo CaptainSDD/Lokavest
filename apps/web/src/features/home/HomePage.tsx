@@ -10,6 +10,7 @@ import { guestPlanKey, newPlanEntry, planEntryLocation, requestedPlanId } from '
 import type { User } from 'firebase/auth';
 import { savedResult } from './result-metrics';
 import MetricCards from './MetricCards';
+import { PlanScene, PlanSky } from './PlanScene';
 import { CATEGORY_OPTIONS, categoryLabel } from './finance-plan';
 import { Logo } from '../site/Logo';
 import './home.css';
@@ -181,7 +182,6 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
       <main ref={mainRef} id="home-main" tabIndex={-1} className={mapWorkspace ? 'fh-work-panel fl-page' : stepIsValid ? 'fl-page' : isAccount || isNew || id ? 'fh-detail' : undefined}>
         {!isNew && <>{!guest && syncStatus}{saveIssue}</>}
         {notice && <p className="fh-notice" role="status">{notice}</p>}
-        {plan && !plan.example && plan.step === 6 && !showEditor && <Link className="fh-back" to={`${base}/rencana/${plan.id}/tinjau`}>Kembali ke tinjauan<Icon name="back" /></Link>}
         {id && !plan && repository.status === 'syncing' ? <p role="status">Memuat rencana akun…</p> : isCompare ? <Suspense fallback={<p role="status">Menyiapkan perbandingan...</p>}>
           <LocationFinanceComparison plans={localPlans} preferredId={new URLSearchParams(location.search).get('rencana')} />
         </Suspense> : showEditor ? plan && !plan.example ? (
@@ -225,12 +225,15 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
           </section>
         </> : id ? plan ? plan.step === 6 && !plan.example && plan.status !== 'simulated' ? <Navigate to={`${base}/rencana/${plan.id}/tinjau`} replace /> : plan.step === 5 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/modal`} replace /> : plan.step === 4 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/biaya`} replace /> : plan.step === 3 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/penjualan`} replace /> : plan.step === 2 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/lokasi`} replace /> : <>
           <Back />
+          <PlanSky />
           <div className="fh-detail-heading"><Badge plan={plan} /><h1>{plan.name}</h1><p className="fh-location"><Icon name="pin" />{plan.location || 'Lokasi belum diisi'}</p></div>
           {!plan.example && <DeletePlan plan={plan} fromAccount={account !== null} onDelete={() => deleteDraft(plan)} />}
-          {!plan.example && plan.step > 2 && <Link className="fh-secondary" to={`${base}/rencana/${plan.id}/lokasi`}>Ubah lokasi usaha<Icon name="pin" /></Link>}
-          {!plan.example && plan.locationConfirmed && <Link className="fh-secondary" to={`${base}/rencana/${plan.id}/penjualan`}>Ubah perkiraan penjualan<Icon name="arrow" /></Link>}
-          {!plan.example && plan.sales && <Link className="fh-secondary" to={`${base}/rencana/${plan.id}/biaya`}>Ubah biaya usaha<Icon name="arrow" /></Link>}
-          {!plan.example && plan.costs && <Link className="fh-secondary" to={`${base}/rencana/${plan.id}/modal`}>Ubah modal dan pinjaman<Icon name="arrow" /></Link>}
+          <div className="fh-edit-row"><div className="fh-edit-links">
+            {!plan.example && plan.step > 2 && <Link className="fh-secondary" to={`${base}/rencana/${plan.id}/lokasi`}>Ubah lokasi usaha<Icon name="pin" /></Link>}
+            {!plan.example && plan.locationConfirmed && <Link className="fh-secondary" to={`${base}/rencana/${plan.id}/penjualan`}>Ubah perkiraan penjualan<Icon name="arrow" /></Link>}
+            {!plan.example && plan.sales && <Link className="fh-secondary" to={`${base}/rencana/${plan.id}/biaya`}>Ubah biaya usaha<Icon name="arrow" /></Link>}
+            {!plan.example && plan.costs && <Link className="fh-secondary" to={`${base}/rencana/${plan.id}/modal`}>Ubah modal dan pinjaman<Icon name="arrow" /></Link>}
+          </div><PlanScene name={plan.name} /></div>
           {plan.status === 'simulated' ? <Results plan={plan} onEdit={() => { const draft = { ...plan, id: crypto.randomUUID(), name: `${plan.name} — salinan`, status: 'draft' as const, step: 3, example: false }; if (save(draft)) navigate(`${base}/rencana/${draft.id}/lokasi`, { state: { notice: 'Salinan draft tersimpan di perangkat ini.' } }); }} /> : <>
             <section className="fh-progress"><div><span>Langkah {plan.step} dari 6</span><strong>{steps[plan.step - 1]}</strong></div><progress value={plan.step} max="6" aria-label="Kemajuan rencana" /><p>Lengkapi sedikit demi sedikit. Kamu bisa menyimpan draft kapan saja.</p></section>
             {plan.step === 1 ? <FirstPlanForm key={plan.id} plan={plan} onContinue={(value) => { if (save(value)) navigate(`${base}/rencana/${value.id}`, { state: { notice: 'Identitas usaha tersimpan. Lengkapi lokasi usahamu.' } }); }} /> : <DraftEditor key={`${plan.id}:${plan.step}`} plan={plan} onSave={(value) => { const ok = save(value); if (ok && plan.example) navigate(`${base}/rencana/${value.id}`, { state: { notice: 'Draft tersimpan di perangkat ini.' } }); return ok; }} />}
