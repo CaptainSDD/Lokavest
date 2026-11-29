@@ -14,17 +14,17 @@ export function Arrow() {
 
 const AUTH = [{ label: 'Masuk', to: '/login' }, { label: 'Daftar', to: '/signup' }] as const;
 
-/** Swaps Masuk ↔ Daftar every 3 seconds; the link target follows the label. */
-function AuthSwap() {
+/** Swaps Masuk ↔ Daftar on a timer; the link target follows the label. Paused while hovered or focused. */
+export function AuthSwap({ every = 3000, tone = 'brand' }: { every?: number; tone?: 'brand' | 'outline' }) {
   const [index, setIndex] = useState(0);
   const [hovered, setHovered] = useState(false);
   useEffect(() => {
     if (hovered) return;
-    const timer = window.setInterval(() => setIndex((i) => (i + 1) % AUTH.length), 3000);
+    const timer = window.setInterval(() => setIndex((i) => (i + 1) % AUTH.length), every);
     return () => window.clearInterval(timer);
-  }, [hovered]);
+  }, [hovered, every]);
   const current = AUTH[index]!;
-  return <Link className="lv-btn-arrow is-brand lv-auth-swap" to={current.to} onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onFocus={() => setHovered(true)} onBlur={() => setHovered(false)}>
+  return <Link className={`lv-btn-arrow is-${tone} lv-auth-swap`} to={current.to} onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onFocus={() => setHovered(true)} onBlur={() => setHovered(false)}>
     <span className="lv-btn-label"><Shuffle text={current.label.toUpperCase()} run={index} /></span><span className="lv-btn-cell"><Arrow /></span>
   </Link>;
 }

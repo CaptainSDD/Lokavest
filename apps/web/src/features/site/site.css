@@ -458,6 +458,8 @@
 /* Final CTA */
 .lv-final { background: var(--lv-brand); color: var(--lv-on-dark); }
 .lv-final-inner .lv-reveal { display: grid; gap: 2rem; }
+.lv-btn-arrow.is-outline { color: var(--lv-on-dark); outline: 1px solid rgb(246 248 251 / .5); outline-offset: -1px; }
+.lv-btn-arrow.is-outline:hover { background: rgb(246 248 251 / .14); outline-color: var(--lv-on-dark); }
 .lv-final .lv-split > span { background: var(--lv-on-dark); color: var(--lv-text); }
 .lv-final .lv-split:is(:hover, :focus-visible) > span { background: var(--lv-soft); }
 

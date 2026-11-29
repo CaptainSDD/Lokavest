@@ -11,7 +11,7 @@ import { VizBreakEven, VizCashOut, VizFan, VizPayback } from './illustrations';
 import { exampleCosts } from '../home/costs';
 import { CountUp, Odometer, Reveal, Shuffle, usePrefersReducedMotion } from './motion';
 import { PixelSim } from './PixelSim';
-import { Arrow, SiteFooter, SiteHeader, type NavItem } from './SiteChrome';
+import { Arrow, AuthSwap, SiteFooter, SiteHeader, type NavItem } from './SiteChrome';
 import './site.css';
 
 const NAV: NavItem[] = [
@@ -325,7 +325,10 @@ function FinalCta() {
   return <section className="lv-section lv-final" aria-labelledby="final-title">
     <div className="lv-container lv-final-inner">
       <Reveal><h2 id="final-title">Usahamu layak dicoba.<br />Hitung dulu, supaya tidak menebak.</h2>
-        <div className="lv-hero-actions"><SplitCta to="/mulai" left="MULAI" right="SEKARANG" /><Link to="/signup" className="lv-btn-arrow is-light"><span className="lv-btn-label"><Shuffle text="BUAT AKUN" /></span><span className="lv-btn-cell"><Arrow /></span></Link></div>
+        <div className="lv-hero-actions">
+          <Link to="/beranda" className="lv-btn-arrow is-light"><span className="lv-btn-label"><Shuffle text="COBA TANPA AKUN" /></span><span className="lv-btn-cell"><Arrow /></span></Link>
+          <AuthSwap tone="outline" />
+        </div>
       </Reveal>
     </div>
   </section>;
