@@ -6,6 +6,7 @@ import { isSalesAssumptions, salesSource } from './sales';
 import { fundingSummary, isFundingAssumptions } from './funding';
 import { isReviewCurrent, missingAssumptions, reviewSnapshot } from './review';
 import { PlanStepper, StepActions } from './StepChrome';
+import { ShortfallCard, shortAmount } from './ShortfallCard';
 import './review-step.css';
 import './step-buttons.css';
 import './know-card.css';
@@ -43,6 +44,7 @@ export default function ReviewStep({ plan, onSave }: { plan: Plan; onSave: (plan
   const result = costs && sales ? costSummary(costs, sales) : null;
   const funds = result && funding ? fundingSummary(funding, result.investment) : null;
   const base = `/beranda/rencana/${plan.id}`;
+  const shortfall = funds && funds.remainder < 0 ? -funds.remainder : 0;
   /** The button sits in a sticky bar and can be pressed far from what blocks it, so take the user to the cause. */
   function reveal(target: HTMLElement | null | undefined) {
     if (!target) return;
@@ -52,6 +54,7 @@ export default function ReviewStep({ plan, onSave }: { plan: Plan; onSave: (plan
   }
   function save() {
     setError('');
+    if (shortfall) { reveal(document.querySelector<HTMLElement>('#review-shortfall a')); return; }
     if (missing.length) { reveal(missingRef.current?.querySelector('a')); return; }
     if (!acknowledged) { setAckError(true); requestAnimationFrame(() => reveal(ackRef.current)); return; }
     if (!onSave({ ...plan, step: 6, review: { snapshot: reviewSnapshot(plan), reviewedAt: new Date().toISOString() } })) { setError('Tinjauan belum tersimpan. Izinkan penyimpanan browser lalu coba lagi. Pilihanmu tetap ada di halaman ini.'); requestAnimationFrame(() => errorRef.current?.focus()); return; }
@@ -77,7 +80,7 @@ export default function ReviewStep({ plan, onSave }: { plan: Plan; onSave: (plan
     const draining = money_.remainder > 0 && quietNet < 0;
     const runway = draining ? Math.floor(money_.remainder / -quietNet) : null;
     return <section className={`fr-wallet${money_.remainder <= 0 ? ' is-bad' : draining ? ' is-warn' : ''}`}>
-      <h3>Uang untuk mulai</h3>
+      <h3>Ringkasan modal</h3>
       <dl className="fr-wallet-flow">
         <div><dt>Uang disiapkan</dt><dd>{money(money_.total)}</dd></div>
         <div><dt>Biaya sebelum buka</dt><dd>{money(money_.investment)}</dd></div>
@@ -104,7 +107,8 @@ export default function ReviewStep({ plan, onSave }: { plan: Plan; onSave: (plan
   function verdict(money_: NonNullable<typeof funds>, quietNet: number, busyNet: number) {
     const to = (route: string, label: string) => <Link to={`${base}/${route}`}>{label}</Link>;
     const check = <> Cek {to('penjualan', 'penjualan')} dan {to('biaya', 'biaya')}.</>;
-    if (money_.remainder < 0) return <p className="fr-verdict is-bad">Uangmu masih kurang {money(-money_.remainder)} untuk biaya sebelum buka. Tambah {to('modal', 'modal')} atau kurangi {to('biaya', 'biaya')}.</p>;
+    // The shortfall card above already says this.
+    if (money_.remainder < 0) return null;
     if (busyNet < 0) return <p className="fr-verdict is-bad">Saat sepi maupun ramai, uangmu berkurang tiap bulan.{check}</p>;
     if (quietNet < 0) return <p className="fr-verdict is-bad">Saat ramai uangmu bertambah, tapi saat sepi berkurang {money(-quietNet)} per bulan.{check}</p>;
     if (money_.remainder === 0) return <p className="fr-verdict is-bad">Uangmu bertambah tiap bulan, tapi semua uangmu terpakai untuk buka, jadi tidak ada cadangan. Cek {to('modal', 'modal')}.</p>;
@@ -127,6 +131,10 @@ export default function ReviewStep({ plan, onSave }: { plan: Plan; onSave: (plan
     <div className="fh-heading"><h1>Periksa rencanamu, satu kali lagi.</h1></div>
     <p className="fr-review-state" role="status">{current ? '✓ Sudah diperiksa' : plan.review ? 'Ada isian yang berubah. Cek dan simpan lagi.' : 'Belum diperiksa'}</p>
     {missing.length > 0 && <section ref={missingRef} className="fr-missing" aria-labelledby="review-missing-title"><h2 id="review-missing-title">Masih ada bagian yang perlu dilengkapi</h2><ul>{missing.map((section) => <li key={section.route}><Link to={`${base}/${section.route}`}>{section.label}<Arrow /></Link></li>)}</ul></section>}
+    {shortfall > 0 && funds && <ShortfallCard id="review-shortfall" total={funds.total} investment={funds.investment}>
+      <Link className="sf-action" to={`${base}/modal`}>Perbaiki modal</Link>
+      <Link className="sf-action is-secondary" to={`${base}/biaya`}>Kurangi biaya</Link>
+    </ShortfallCard>}
     {sales && result && funds && <section className="fr-calculation" aria-labelledby="review-calculation-title">
       <div className="fr-group-title is-plain"><h2 id="review-calculation-title">Gambaran singkat</h2><span className="fr-badge">Belum hasil simulasi</span></div>
       {verdict(funds, quietNet, busyNet)}
@@ -157,7 +165,7 @@ export default function ReviewStep({ plan, onSave }: { plan: Plan; onSave: (plan
           <h3>Rutin tiap bulan</h3>{rows(fixedKeys.map(costRow), costsExample)}
         </details></> : empty('Biaya usaha belum tersimpan.'), costsExample ? 'Dari contoh, bukan harga pasar' : undefined)}
       {group('Modal dan pinjaman', [{ route: 'modal', text: 'Ubah', label: 'Ubah modal dan pinjaman' }], funding ? rows([
-        { label: 'Uang sendiri', value: money(funding.ownCapital) },
+        { label: 'Modal', value: money(funding.ownCapital) },
         { label: 'Uang pinjaman', value: funding.usesLoan ? money(funding.principal) : 'Tanpa pinjaman' },
         ...(funding.usesLoan ? [{ label: 'Bunga per tahun', value: `${funding.annualRate}%` }, { label: 'Lama cicilan', value: `${funding.months} bulan` }] : []),
       ]) : empty('Modal belum tersimpan.'))}
@@ -175,15 +183,15 @@ export default function ReviewStep({ plan, onSave }: { plan: Plan; onSave: (plan
       </ul>
     </section>
     {missing.length > 0 ? <p className="fr-blocked" id="review-blocked">Lengkapi {missing.map((section) => section.label.toLowerCase()).join(', ')} dulu sebelum melihat perkiraan.</p>
-      : !current && <div className={`fr-ack-field${ackError ? ' is-invalid' : ''}`}>
+      : !current && !shortfall && <div className={`fr-ack-field${ackError ? ' is-invalid' : ''}`}>
         <label className="fr-ack" htmlFor="review-ack"><input ref={ackRef} id="review-ack" type="checkbox" checked={acknowledged} aria-invalid={ackError || undefined} aria-describedby={ackError ? 'review-ack-error' : undefined}
           onChange={(event) => { setAcknowledged(event.target.checked); setAckError(false); setError(''); }} /><span id="review-ack-text">Saya sudah memeriksa isian di atas, termasuk angka contoh yang dipakai.</span></label>
         {ackError && <p className="fr-ack-error" id="review-ack-error" role="alert">Centang pernyataan ini dulu, lalu lihat perkiraan.</p>}
       </div>}
-    <StepActions status={error && <p className="fr-error" role="alert" ref={errorRef} tabIndex={-1}>{error}</p>}>
-      {current ? <Link className="fh-primary" to={`${base}/simulasi`}>Buka simulasi<Arrow /></Link>
+    <StepActions status={<>{shortfall > 0 && <p className="sf-reason-bar" id="review-short">Simulasi belum bisa dijalankan karena uang masih kurang {shortAmount(shortfall)}.</p>}{error && <p className="fr-error" role="alert" ref={errorRef} tabIndex={-1}>{error}</p>}</>}>
+      {current && !shortfall ? <Link className="fh-primary" to={`${base}/simulasi`}>Buka simulasi<Arrow /></Link>
         // Stays focusable while blocked: pressing it leads to the cause instead of doing nothing.
-        : <button type="button" className="fh-primary" aria-disabled={blocked || undefined} aria-describedby={missing.length > 0 ? 'review-blocked' : !acknowledged ? 'review-ack-text' : undefined} onClick={save}>Simpan & jalankan simulasi<Arrow /></button>}
+        : <button type="button" className="fh-primary" aria-disabled={blocked || shortfall > 0 || undefined} aria-describedby={shortfall > 0 ? 'review-short' : missing.length > 0 ? 'review-blocked' : !acknowledged ? 'review-ack-text' : undefined} onClick={save}>Simpan & jalankan simulasi<Arrow /></button>}
     </StepActions>
   </section>;
 }

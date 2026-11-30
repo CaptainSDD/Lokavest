@@ -1,0 +1,14 @@
+/* Capital shortfall: the one blocking warning, in the palette's danger colour with an icon and words. */
+.sf-card { display: flex; gap: 1rem; margin: 1rem 0; padding: 1.25rem; border: 2px solid #D65C41; border-radius: 16px; background: #FDF1EE; color: #142033; text-align: left; }
+.sf-icon { flex: none; color: #8F2F17; }
+.sf-body { flex: 1; min-width: 0; }
+.lokavest-home .sf-card h2 { margin: 0; color: #8F2F17; font-size: 1.25rem; line-height: 1.35; font-weight: 700; }
+.lokavest-home .sf-card p { margin: .25rem 0 0; font-size: .875rem; line-height: 1.6; overflow-wrap: anywhere; }
+.sf-bar { height: .625rem; margin-top: .875rem; border-radius: 999px; background: #F2C9BE; overflow: hidden; }
+.sf-bar i { display: block; height: 100%; background: #8F2F17; }
+.sf-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+.lokavest-home .sf-card .sf-action { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: .75rem 1.25rem; border: 1.5px solid #142033; border-radius: 12px; background: #142033; color: #FFFFFF; font-size: .9375rem; font-weight: 650; text-decoration: none; }
+.lokavest-home .sf-card .sf-action:hover { background: #264879; }
+.lokavest-home .sf-card .sf-action.is-secondary { background: #FFFFFF; color: #142033; }
+.lokavest-home .sf-card .sf-action.is-secondary:hover { background: #D7E3F0; }
+.lokavest-home .sf-card .sf-action:focus-visible { outline: 2px solid #142033; outline-offset: 3px; }

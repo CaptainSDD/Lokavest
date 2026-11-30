@@ -283,7 +283,7 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
             </div>}
           </div>
           {!isExamples && localPlans.length === 0 ? <EmptyHome /> : !isList && !isExamples ? <Suspense fallback={<p role="status">Menyiapkan ringkasan\u2026</p>}><PlanDashboard plans={localPlans} recentId={recentId} /></Suspense> : <>
-            <div className="fh-filters" role="group" aria-label="Filter rencana">{[['all', 'Semua'], ['draft', 'Draft'], ['simulated', 'Sudah disimulasikan']].map(([value, label]) => <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value!)}>{label}</button>)}</div>
+            <div className="fh-filters" role="group" aria-label="Filter rencana">{[['all', 'Semua'], ['draft', 'Draft'], ['simulated', 'Sudah disimulasikan']].map(([value, label]) => <button key={value} data-status={value} aria-pressed={filter === value} onClick={() => setFilter(value!)}>{label}</button>)}</div>
             <div className="fh-plan-list">{all.filter((p) => filter === 'all' || p.status === filter).map((p) => <PlanRow key={p.id} plan={p} />)}</div>{all.filter((p) => filter === 'all' || p.status === filter).length === 0 && <p className="fh-notice">Belum ada rencana dengan status ini. Pilih filter Semua untuk melihat draftmu.</p>}
           </>}
         </>}

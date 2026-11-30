@@ -27,8 +27,9 @@
 .fh-badges { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; font-size: .6875rem; font-weight: 600; }
 .fh-row-action { display: inline-block; font-size: .75rem; font-weight: 600; color: var(--home-action); margin-top: 1rem; }
 .fh-help { font-size: .8125rem; line-height: 1.7; color: var(--home-muted); margin: 1.25rem 0 0; max-width: 44ch; }
-.fh-badge { background: #1B3769; color: #F6F8FB; padding: .3rem .625rem; border-radius: 4px; }
-.fh-badge.is-draft { background: #D7E3F0; color: #1B3769; }
+/* Plan status: amber = still a draft, green = simulated. */
+.fh-badge { background: #1E6B45; color: #FFFFFF; padding: .3rem .625rem; border-radius: 4px; }
+.fh-badge.is-draft { background: #FBE3B0; color: #5C3A00; }
 .fh-example { color: var(--home-ink); padding: .25rem .5rem; border: 1px solid currentColor; border-radius: 4px; }
 .fh-recent h2 { font-size: 1.75rem; line-height: 1.2; letter-spacing: -.025em; margin: 1.25rem 0 .625rem; font-weight: 700; }
 .fh-location { display: flex; align-items: center; gap: .375rem; font-size: .875rem; margin: 0; overflow-wrap: anywhere; }
@@ -149,6 +150,8 @@
 .fh-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; }
 .fh-filters button { min-height: 3rem; border: 1px solid var(--home-outline); border-radius: 4px; padding: .5rem .875rem; font-size: .8125rem; color: var(--home-ink); background: transparent; }
 .fh-filters button[aria-pressed='true'] { background: #1B3769; color: #F6F8FB; border-color: #1B3769; }
+.fh-filters button[data-status='draft'][aria-pressed='true'] { background: #FBE3B0; color: #5C3A00; border-color: #B7791F; }
+.fh-filters button[data-status='simulated'][aria-pressed='true'] { background: #1E6B45; color: #FFFFFF; border-color: #1E6B45; }
 .fh-skip { min-height: 3rem; min-width: 3rem; padding: .5rem .25rem; background: transparent; border: 0; color: var(--home-muted); font-size: .875rem !important; font-weight: 600 !important; text-align: left; }
 .fh-skip:hover { color: var(--home-action); text-decoration: underline; text-underline-offset: .22em; }
 .is-entry-workspace .fh-shell { padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px)); }

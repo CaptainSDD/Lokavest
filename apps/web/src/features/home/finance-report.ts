@@ -130,7 +130,7 @@ function assumptionsChapter(d: FinanceReportData): string {
   ];
   const costRows = costKeys.map((key) => [COST_LABELS[key], rupiah(costs[key]), costSource(costs, key)]);
   const fundRows: string[][] = [
-    ['Uang sendiri', rupiah(funding.ownCapital), 'Diisi pengguna'],
+    ['Modal', rupiah(funding.ownCapital), 'Diisi pengguna'],
     ['Pinjaman', funding.usesLoan ? rupiah(funding.principal) : 'Tidak ada', 'Diisi pengguna'],
   ];
   if (funding.usesLoan) fundRows.push(['Bunga dan lama cicilan', `${funding.annualRate.toLocaleString('id-ID')}% per tahun / ${funding.months} bulan`, 'Diisi pengguna'], ['Cicilan per bulan', rupiah(fund.installment), 'Dihitung']);

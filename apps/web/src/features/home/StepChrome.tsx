@@ -71,8 +71,8 @@ export function StepActions({ status, children }: { status?: ReactNode; children
   </div>;
 }
 
-export function DraftButton() {
-  return <button className="fh-draft" type="submit" value="save">Simpan draft</button>;
+export function DraftButton({ saved = false }: { saved?: boolean }) {
+  return <button className={saved ? 'fh-draft is-saved' : 'fh-draft'} type="submit" value="save">{saved ? <><Check />Draft tersimpan</> : 'Simpan draft'}</button>;
 }
 
 export function Limits({ title = 'Batasan perhitungan', children }: { title?: string; children: ReactNode }) {
