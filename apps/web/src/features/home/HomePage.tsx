@@ -11,6 +11,7 @@ import type { User } from 'firebase/auth';
 import { savedResult } from './result-metrics';
 import MetricCards from './MetricCards';
 import { PlanScene, PlanSky } from './PlanScene';
+import { Select } from '../../components/Select';
 import { CATEGORY_OPTIONS, categoryLabel } from './finance-plan';
 import { Logo } from '../site/Logo';
 import './home.css';
@@ -291,7 +292,7 @@ function FirstPlanForm({ plan, feedback, onContinue, onSkip }: {
   const [id] = useState(() => plan?.id ?? crypto.randomUUID());
   const [attempted, setAttempted] = useState(false);
   const nameInput = useRef<HTMLInputElement>(null);
-  const typeInput = useRef<HTMLSelectElement>(null);
+  const typeInput = useRef<HTMLButtonElement>(null);
   const nameValue = name.trim();
   const type = CATEGORY_OPTIONS.find((option) => option.value === businessType)?.value;
   const hasInput = Boolean(nameValue || type);
@@ -330,10 +331,7 @@ function FirstPlanForm({ plan, feedback, onContinue, onSkip }: {
     </div>
     <div className="fh-identity-field">
       <label htmlFor="business-category">Jenis usaha</label>
-      <select id="business-category" ref={typeInput} required value={businessType} onChange={(event) => setBusinessType(event.target.value)} aria-invalid={missingType || undefined} aria-describedby={missingType ? 'business-category-error' : undefined}>
-        <option value="" disabled>Pilih jenis usaha</option>
-        {CATEGORY_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-      </select>
+      <Select id="business-category" buttonRef={typeInput} value={businessType} options={CATEGORY_OPTIONS} onChange={setBusinessType} placeholder="Pilih jenis usaha" invalid={missingType} describedBy={missingType ? 'business-category-error' : undefined} />
       {missingType && <p className="fh-field-error" id="business-category-error" role="alert">Pilih salah satu jenis usaha.</p>}
     </div>
     {feedback}
@@ -368,7 +366,7 @@ function DraftEditor({ plan, onSave }: { plan?: Plan; onSave: (plan: Plan) => bo
   return <form className="fh-form" onSubmit={submit} onChange={() => setSaved(false)}>
     {plan?.example && <p className="fh-notice">Ini draft contoh. Saat disimpan, Lokavest membuat salinan draft di perangkatmu.</p>}
     <label>Nama usaha<input required maxLength={80} value={name} onChange={(e) => { e.target.setCustomValidity(''); setName(e.target.value); }} placeholder="Misalnya, Kedai Kopi Pagi" /></label>
-    <label><span id="business-category-label" className="fh-control-label">Jenis usaha</span><select aria-labelledby="business-category-label" value={businessType} onChange={(e) => setBusinessType(e.target.value)}><option value="" disabled>Pilih jenis usaha</option>{CATEGORY_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+    <div className="fh-select-field"><span id="business-category-label" className="fh-control-label">Jenis usaha</span><Select labelledBy="business-category-label" value={businessType} options={CATEGORY_OPTIONS} onChange={setBusinessType} placeholder="Pilih jenis usaha" /></div>
     <label>Lokasi usaha<input maxLength={160} value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Kecamatan atau alamat usaha" /><span>{plan?.example ? 'Simpan salinan draft untuk menentukan titik di peta.' : 'Untuk menyesuaikan titik di peta, pilih Ubah lokasi usaha di atas.'}</span></label>
     {plan && plan.step >= 4 && !plan.costs && <fieldset><legend>Biaya operasional per bulan</legend><label>Sewa tempat (Rp)<input type="number" min="0" max="1000000000000" step="1" value={rent} onChange={(e) => setRent(e.target.value)} placeholder="0" /></label><label>Biaya tetap lainnya (Rp)<input type="number" min="0" max="1000000000000" step="1" value={operating} onChange={(e) => setOperating(e.target.value)} placeholder="0" /></label><p className="fh-cost-total">Total biaya tetap <strong>{money(Number(rent) + Number(operating))}/bulan</strong></p></fieldset>}
     <button className="fh-primary" type="submit">{saved ? 'Simpan perubahan lagi' : 'Simpan draft'}<Icon name="arrow" /></button>

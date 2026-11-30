@@ -122,10 +122,16 @@ const HERO_MAP_EXTRA_HOLD = 0.06;
 // The tank rests full for about two screens after the reveal (DRAIN_START), then drains over DRAIN_LENGTH,
 // 1.5× the old distance so Rp30 jt visibly runs out; the track grows by the same amount.
 const DRAIN_START = 0.97, DRAIN_LENGTH = 0.30;
-const HERO_TIMELINE_END = HERO_MAP_EXTRA_HOLD + DRAIN_START + DRAIN_LENGTH + 0.02;
 const HERO_MAP_INTRO_END = .055;
 const HERO_MAP_FULL = .175;
-const HERO_MAP_DARK_END = .215;
+// Coloured map (with buildings): it first stays as it is for MAP_HOLD (≈ 1.3 screens of scroll), then
+// fades to the empty dark map over FADE_LEN (≈ 3.5 screens) instead of the old .04 (≈ half a screen).
+// MAP_SHIFT pushes every later stage (search, pins, reveal, tank) back by the extra distance.
+const MAP_HOLD = .12, FADE_LEN = .32;
+const HERO_MAP_FADE_START = HERO_MAP_FULL + MAP_HOLD;
+const HERO_MAP_DARK_END = HERO_MAP_FADE_START + FADE_LEN;
+const MAP_SHIFT = HERO_MAP_DARK_END - .215;
+const HERO_TIMELINE_END = HERO_MAP_EXTRA_HOLD + MAP_SHIFT + DRAIN_START + DRAIN_LENGTH + 0.02;
 const HERO_DIVE_STYLE = { '--lv-hero-height': `${100 + 1100 * HERO_TIMELINE_END}svh` } as CSSProperties;
 const HERO_TITLE = ['Hitung dulu,', 'buka usaha kemudian.'] as const;
 const HERO_TYPE_STEP = 32;
@@ -197,13 +203,14 @@ function Hero() {
       // Extend the scroll track for the map hold. Later stages move by the same
       // amount, so the reveal and drain still use their original scroll distances.
       const p = progress * HERO_TIMELINE_END;
-      const afterHold = p - HERO_MAP_EXTRA_HOLD;
+      const late = p - MAP_SHIFT; // stages after the colour fade, as if the fade were still .04 long
+      const afterHold = late - HERO_MAP_EXTRA_HOLD;
       const intro = clamp01(p / HERO_MAP_INTRO_END);
       const d = clamp01((p - HERO_MAP_INTRO_END) / (HERO_MAP_FULL - HERO_MAP_INTRO_END));
-      const fade = clamp01((p - HERO_MAP_FULL) / (HERO_MAP_DARK_END - HERO_MAP_FULL));
-      const mapDark = fade * fade * (3 - 2 * fade);
-      const b = clamp01((p - HERO_MAP_DARK_END) / (.5 - HERO_MAP_DARK_END));
-      const pins = clamp01((p - 0.52) / 0.1);
+      const fade = clamp01((p - HERO_MAP_FADE_START) / FADE_LEN);
+      const mapDark = fade * fade * fade * (fade * (fade * 6 - 15) + 10); // smootherstep
+      const b = clamp01((late - .215) / (.5 - .215));
+      const pins = clamp01((late - 0.52) / 0.1);
       const r = clamp01((afterHold - 0.68) / 0.11);
       map.current = { intro, dive: d, dark: mapDark, bfs: b, pins, reveal: r };
       node.style.setProperty('--lv-map-dark', mapDark.toFixed(3));
@@ -214,7 +221,9 @@ function Hero() {
       node.style.setProperty('--reveal', r.toFixed(3));
       node.style.setProperty('--reveal3', (r * r * r).toFixed(4));
       node.dataset.open = r > 0 ? 'true' : 'false';
-      node.style.setProperty('--drain', clamp01((afterHold - DRAIN_START) / DRAIN_LENGTH).toFixed(3));
+      // Ease-in: the first stretch of the drain is very slow, so Rp30 jt visibly holds before it falls.
+      const dr = clamp01((afterHold - DRAIN_START) / DRAIN_LENGTH);
+      node.style.setProperty('--drain', (dr * dr).toFixed(3));
     }, 260);
     const apply = () => {
       frame = 0;
