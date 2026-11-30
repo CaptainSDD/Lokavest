@@ -1,55 +1,107 @@
-.fr-review-step { max-width: 64rem; margin-inline: auto; }
+/* Colour roles: near-black for text and actions, a soft blue-grey tray with white cards inside,
+   and status colour only in small dots, so the numbers carry the page. */
+.fr-review-step { --fr-ink: #142033; --fr-quiet: rgb(20 32 51 / .7); --fr-tray: rgb(215 227 240 / .42); --fr-line: rgb(20 32 51 / .09); max-width: 64rem; margin-inline: auto; color: var(--fr-ink); }
 .fr-review-step > progress { margin-bottom: 1.25rem; }
-.fr-review-state { font-size: .875rem; line-height: 1.6; margin: 0 0 2rem; }
-.fr-review-step h2 { font-size: 1.25rem; line-height: 1.35; margin: 0; font-weight: 650; letter-spacing: -.015em; }
-.fr-review-step h3 { font-size: .9375rem; line-height: 1.4; margin: 0; font-weight: 650; }
+.fr-review-step .fh-heading h1 { color: var(--fr-ink); }
+.fr-review-state { display: inline-block; margin: 0 0 1.5rem; padding: .3rem .75rem; border-radius: 999px; background: var(--fr-tray); font-size: .8125rem; font-weight: 600; line-height: 1.5; }
+.fr-review-step h2 { color: var(--fr-ink); font-size: 1.0625rem; line-height: 1.35; margin: 0; font-weight: 650; letter-spacing: -.01em; }
+.fr-review-step h3 { color: var(--fr-ink); font-size: .9375rem; line-height: 1.4; margin: 0; font-weight: 650; }
+.fr-review-step dl, .fr-review-step dd { margin: 0; }
+.fr-review-step dd { font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
 
-.fr-card { min-width: 0; padding: .25rem 1.25rem; background: #F6F8FB; border-radius: 12px; color: #142033; }
-.fr-card > p { font-size: .9375rem; line-height: 1.6; margin: .875rem 0; overflow-wrap: anywhere; }
-.fr-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: 1rem 0 .25rem; }
-.fr-card-head .fr-source { margin: 0; }
-.fr-review-step dl { margin: 0; }
-.fr-review-step dl > div { display: flex; align-items: center; justify-content: space-between; gap: .25rem 1rem; padding-block: .875rem; }
-.fr-review-step dl > div + div { border-top: 1px solid #D7E3F0; }
-.fr-review-step dt { min-width: 0; font-size: .9375rem; line-height: 1.5; }
-.fr-review-step dt small { display: block; font-size: .8125rem; line-height: 1.5; }
-.fr-review-step dd { display: flex; flex-direction: column; align-items: flex-end; gap: .25rem; min-width: 0; max-width: 60%; margin: 0; text-align: right; font-size: .9375rem; font-weight: 600; line-height: 1.5; overflow-wrap: break-word; font-variant-numeric: tabular-nums; }
-/* A rupiah amount or tag stays whole; the label wraps instead. Long names still break inside the 60% column. */
-.fr-review-step dd > span { max-width: 100%; }
-.fr-review-step dt { flex: 1 1 0; }
-.fr-review-step dd .fr-source { margin: 0; }
+.fr-calculation, .fr-review-group { display: grid; gap: .625rem; min-width: 0; padding: .5rem; border-radius: 20px; background: var(--fr-tray); }
+.fr-card { min-width: 0; background: #FFFFFF; border-radius: 14px; box-shadow: 0 1px 2px rgb(20 32 51 / .08), 0 8px 18px -14px rgb(20 32 51 / .35); }
+.fr-empty { padding: 0 1.25rem; font-size: .9375rem; line-height: 1.6; }
 
-.fr-calculation { margin-bottom: 2.5rem; }
-.fr-lead { font-size: .875rem; line-height: 1.6; margin: .25rem 0 1rem; }
-.fr-calculation-grid { display: grid; gap: .75rem; }
-.fr-calculation-grid .fr-stat { display: flex; flex-direction: column; padding: 1.25rem 1.125rem .375rem; }
-.fr-stat .fr-stat-context { font-size: .8125rem; margin: .125rem 0 1rem; }
-.fr-stat .fr-stat-result { margin: 0 0 .625rem; }
-.fr-stat-result > span { display: flex; align-items: center; gap: .5rem; font-size: .8125rem; font-weight: 600; }
-/* The dot only supports the "Rugi" / "Untung" / "Kurang" wording; colour never carries the meaning alone. */
-.fr-stat-result > span::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: #1F8A70; flex-shrink: 0; }
-.fr-stat-result.is-bad > span::before { background: #D65C41; }
-.fr-stat-result > strong { display: block; margin-top: .25rem; font-size: 1.5rem; line-height: 1.25; letter-spacing: -.02em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.fr-review-step .fr-stat dl > div { flex-wrap: wrap; gap: 0 .5rem; padding-block: .625rem; border-top: 1px solid #D7E3F0; }
-.fr-review-step .fr-stat :is(dt, dd) { max-width: 100%; font-size: .8125rem; }
-.fr-review-step .fr-stat dd { margin-left: auto; }
-.fr-footnote { font-size: .8125rem; line-height: 1.6; margin: .75rem 0 0; }
-.fr-concern { margin: .75rem 0 0; padding: .875rem 1rem; border-left: 4px solid #D65C41; border-radius: 8px; background: #F6F8FB; font-size: .9375rem; line-height: 1.6; font-weight: 600; }
-
-.fr-review-grid { display: grid; gap: 2rem; }
-.fr-review-group { display: grid; gap: .75rem; min-width: 0; }
-.fr-group-title { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: -.25rem; }
-.fr-group-title a { display: inline-flex; align-items: center; min-height: 2.75rem; gap: .375rem; font-size: .9375rem; flex-shrink: 0; }
+.fr-group-title { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; min-height: 2.75rem; padding-left: .625rem; }
+.fr-badge { display: inline-flex; align-items: center; gap: .375rem; padding: .2rem .625rem; border-radius: 999px; background: #FFFFFF; font-size: .75rem; font-weight: 600; line-height: 1.5; }
+.fr-badge::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: #E3A13B; flex-shrink: 0; }
+.lokavest-home .fr-group-title a { display: inline-flex; align-items: center; min-height: 2.75rem; gap: .375rem; margin-left: auto; padding: 0 1rem; border-radius: 999px; background: #FFFFFF; color: var(--fr-ink); font-size: .875rem; font-weight: 650; text-decoration: none; }
+.lokavest-home .fr-group-title a:hover { background: var(--fr-ink); color: #FFFFFF; }
 .fr-group-title svg { width: 1rem; }
-.fr-card > .fr-note { font-size: .8125rem; }
-.fr-review-group .fr-example { margin: 0; padding: .75rem 1rem; background: #D7E3F0; color: #142033; border-radius: 8px; font-size: .8125rem; line-height: 1.6; }
-.fr-review-step > .fh-step-actions { box-shadow: none; border-top: 1px solid #D7E3F0; }
 
+.fr-calculation { margin-bottom: 1rem; }
+.fr-track { display: block; flex-basis: 100%; height: .5rem; border-radius: 999px; background: rgb(20 32 51 / .08); overflow: hidden; }
+.fr-track::before { content: ""; display: block; width: var(--fr-share); height: 100%; border-radius: inherit; background: var(--fr-ink); }
+
+/* Dark balance card: the one number to remember, with a progress bar for how much opening uses. */
+.fr-wallet { min-width: 0; padding: 1.25rem 1.25rem 1rem; border-radius: 18px; background: linear-gradient(165deg, rgb(38 72 121 / .75), transparent 62%), #142033; color: #FFFFFF; box-shadow: 0 16px 28px -20px rgb(20 32 51 / .8); }
+.fr-review-step .fr-wallet h3 { color: #FFFFFF; font-size: .8125rem; font-weight: 600; text-align: center; }
+.fr-wallet-result { margin: .75rem 0 1.25rem; text-align: center; }
+.fr-wallet-result > span { display: inline-flex; align-items: center; gap: .375rem; padding: .25rem .75rem; border-radius: 999px; background: rgb(255 255 255 / .12); font-size: .75rem; font-weight: 600; }
+.fr-wallet-result > span::before, .fr-month-result > span::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: #1F8A70; flex-shrink: 0; }
+.fr-wallet.is-bad .fr-wallet-result > span::before, .fr-month.is-bad .fr-month-result > span::before { background: #D65C41; }
+.fr-wallet-result > strong { display: block; margin-top: .5rem; font-size: clamp(1.875rem, 6vw, 2.5rem); line-height: 1.15; letter-spacing: -.035em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.fr-wallet-flow { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; }
+.fr-wallet-flow dt { color: rgb(255 255 255 / .72); font-size: .75rem; line-height: 1.5; }
+.fr-review-step .fr-wallet-flow dd { font-size: 1rem; font-weight: 700; }
+.fr-wallet-flow > div:last-child { margin-left: auto; text-align: right; }
+.fr-wallet .fr-track { margin-top: .625rem; background: rgb(255 255 255 / .18); }
+.fr-wallet .fr-track::before { background: #1F8A70; }
+.fr-wallet.is-bad .fr-track::before { background: #D65C41; }
+.fr-wallet-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; margin: .625rem 0 0; font-size: .75rem; line-height: 1.5; }
+
+/* Month cards: icon header on the tray, then a white card with two tall pill bars. */
+.fr-calculation-grid { display: grid; gap: .625rem; }
+.fr-month { display: flex; flex-direction: column; min-width: 0; padding: .375rem; border: 1px solid rgb(255 255 255 / .9); border-radius: 18px; background: rgb(255 255 255 / .55); }
+.fr-month header { display: flex; align-items: center; gap: .75rem; padding: .5rem .5rem .75rem; }
+.fr-month header .fr-icon { background: #FFFFFF; color: #1F8A70; box-shadow: 0 2px 8px -3px rgb(20 32 51 / .3); }
+.fr-month.is-bad header .fr-icon { color: #D65C41; }
+.fr-month header p { margin: 0; color: var(--fr-quiet); font-size: .75rem; line-height: 1.5; }
+.fr-month > .fr-card { flex: 1; padding: 1rem 1rem .75rem; }
+.fr-month-result { margin: 0; }
+.fr-month-result > span { display: flex; align-items: center; gap: .375rem; font-size: .75rem; font-weight: 650; }
+.fr-month-result > strong { display: block; margin-top: .125rem; font-size: 1.5rem; line-height: 1.3; letter-spacing: -.025em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.fr-review-step .fr-chart { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-top: .875rem; }
+/* Reading order stays label, value, bar; visually the bar sits on top like a column chart. */
+.fr-chart > div { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
+.fr-chart i { order: 1; position: relative; display: block; width: 3rem; height: 8.5rem; background: linear-gradient(var(--fr-line), var(--fr-line)) bottom / 100% 1px no-repeat; }
+.fr-chart i::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--fr-share); border-radius: 999px; background: repeating-linear-gradient(45deg, transparent 0 4px, rgb(255 255 255 / .11) 4px 5px), #142033; }
+/* Money in is dark, money out is light; both columns are labelled and valued in text. */
+.fr-chart .is-out i::before { background: repeating-linear-gradient(45deg, transparent 0 4px, rgb(255 255 255 / .5) 4px 5px), rgb(20 32 51 / .32); }
+.fr-chart dt { order: 2; margin-top: .5rem; color: var(--fr-quiet); font-size: .75rem; line-height: 1.5; }
+.fr-chart dd { order: 3; max-width: 100%; font-size: .8125rem; font-weight: 700; line-height: 1.5; }
+.fr-month .fr-split { margin: .75rem 0 0; padding-top: .625rem; border-top: 1px solid var(--fr-line); color: var(--fr-quiet); font-size: .75rem; line-height: 1.5; text-align: center; }
+.fr-cost dl > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem .75rem; }
+.fr-concerns { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.fr-concerns li { display: flex; align-items: center; gap: .75rem; padding: .75rem 1rem; border-radius: 14px; background: #FFFFFF; font-size: .875rem; font-weight: 600; line-height: 1.5; }
+.fr-concerns li::before { content: "!"; display: grid; place-items: center; flex: 0 0 1.5rem; height: 1.5rem; border-radius: 50%; background: #D65C41; color: #FFFFFF; font-weight: 700; }
+.fr-footnote { margin: 0; padding: 0 .625rem .25rem; color: var(--fr-quiet); font-size: .75rem; line-height: 1.6; }
+
+.fr-review-grid { display: grid; gap: 1rem; }
+.fr-tiles { display: grid; gap: .625rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr)); }
+.fr-tile { padding: 1rem; }
+.fr-tile.is-wide { grid-column: 1 / -1; }
+.fr-tile dt { display: flex; align-items: center; gap: .625rem; color: var(--fr-quiet); font-size: .8125rem; line-height: 1.4; }
+.fr-icon { display: grid; place-items: center; flex: 0 0 2.25rem; height: 2.25rem; border-radius: 10px; background: var(--fr-tray); color: var(--fr-ink); }
+.fr-review-step .fr-tile dd { margin-top: .75rem; font-size: 1.25rem; font-weight: 700; line-height: 1.35; letter-spacing: -.015em; }
+.fr-review-step .fr-tile.is-wide dd { font-size: 1.0625rem; }
+.fr-tile .fr-source { display: table; margin: .375rem 0 0; }
+
+.fr-costs { display: grid; gap: .625rem; align-items: start; }
+.fr-cost header { padding: 1rem 1.125rem .875rem; border-bottom: 1px solid var(--fr-line); }
+.fr-cost header h3 { color: var(--fr-quiet); font-size: .8125rem; font-weight: 600; }
+.fr-cost header p { margin: .25rem 0 0; }
+.fr-cost header p > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.fr-cost header strong { font-size: 1.5rem; line-height: 1.3; letter-spacing: -.02em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.fr-cost dl { padding: .25rem 1.125rem .625rem; }
+.fr-cost dl > div { padding-block: .625rem; }
+.fr-cost dt { color: var(--fr-quiet); font-size: .875rem; line-height: 1.5; }
+.fr-cost dd { margin-left: auto !important; font-size: .9375rem; font-weight: 700; }
+.fr-cost .fr-track { height: .3125rem; }
+
+.fr-review-step > .fh-step-actions { box-shadow: none; border-top: 1px solid var(--fr-line); }
+.lokavest-home .fr-review-step .fh-step-buttons .fh-primary { background: var(--fr-ink); border-radius: 14px; }
+.lokavest-home .fr-review-step .fh-step-buttons .fh-primary:hover { background: #264879; }
 .fr-ack { display: flex; align-items: flex-start; gap: .75rem; min-height: 3rem; padding: .75rem 0; font-size: .875rem; line-height: 1.65; cursor: pointer; }
-.fr-ack input { width: 1.25rem; height: 1.25rem; margin: .125rem 0 0; flex-shrink: 0; accent-color: var(--home-action); }
+.fr-ack input { width: 1.25rem; height: 1.25rem; margin: .125rem 0 0; flex-shrink: 0; accent-color: var(--fr-ink); }
 .fr-error, .fr-missing { padding: 1rem; background: #F6F8FB; color: #142033; border-radius: 4px; font-size: .8125rem; line-height: 1.65; }
 .fr-missing { margin-bottom: 1.5rem; }
 .fr-missing ul { padding: 0; margin: .75rem 0 0; list-style: none; }
 .fr-missing a { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3rem; text-decoration: underline; }
 .fr-review-step + .fh-delete-action { margin-top: 2rem; }
-@container work-panel (min-width: 44rem) { .fr-calculation-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container work-panel (min-width: 44rem) {
+  .fr-calculation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fr-costs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fr-costs > .fr-tiles { grid-column: 1 / -1; }
+}
