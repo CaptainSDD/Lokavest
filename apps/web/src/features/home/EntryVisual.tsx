@@ -81,6 +81,5 @@ export function EntryVisual({ name = '', category }: { name?: string; category?:
         {category && <span>{category}</span>}
       </div>
     </div>
-    <p className="fev-caption">Pilih tempat, hitung penjualan dan biaya, lalu lihat apakah kasnya cukup.</p>
   </div>;
 }

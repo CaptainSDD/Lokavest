@@ -489,11 +489,9 @@ html:has(.is-form-workspace) { scroll-padding: 1rem 0 7rem; }
 /* Location map: its shell padding is 1.15rem, so nudge the menu to the Dashboard's spot (1.75rem top, page gutter left). */
 @media (min-width: 64rem) { .is-location-workspace .fh-header.is-nav { margin: .6rem 0 0 calc(clamp(1.25rem, 2.7vw, 3rem) - 1.15rem); } }
 
-/* Plan detail page: "Hapus rencana" is a quiet red text action at the very end of the page, away
-   from the edit links and results, so it is findable but never sits next to a primary action. */
-.fh-detail > .fh-delete-action { justify-content: flex-start; margin: 3rem 0 1rem; padding-top: 1.25rem; }
-.fh-detail > .fh-delete-action .fh-delete-link { min-height: 2.75rem; padding: 0 .25rem; border: 0; background: none; border-radius: 4px; }
-.fh-detail > .fh-delete-action .fh-delete-link:hover { background: none; text-decoration: underline; text-underline-offset: .22em; }
+/* Plan detail page: "Hapus rencana" keeps the same pill button as the wizard steps, but sits at the very end
+   of the page with extra space above, away from the edit links and results. */
+.fh-detail > .fh-delete-action { margin: 3rem 0 1rem; padding-top: 1.25rem; }
 
 /* Bin lid opens on hover/focus: a tilt around its right-hand hinge, plus a small lift. */
 .fh-trash-lid { transform-box: fill-box; transform-origin: 100% 100%; transition: transform .28s cubic-bezier(.34, 1.4, .5, 1); }
