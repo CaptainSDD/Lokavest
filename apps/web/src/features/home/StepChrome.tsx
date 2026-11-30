@@ -52,8 +52,8 @@ export function DraftButton() {
   return <button className="fh-draft" type="submit" value="save">Simpan draft</button>;
 }
 
-export function Limits({ children }: { children: ReactNode }) {
-  return <details className="fh-limits"><summary>Batasan perhitungan</summary><div className="fh-limits-body">{children}</div></details>;
+export function Limits({ title = 'Batasan perhitungan', children }: { title?: string; children: ReactNode }) {
+  return <details className="fh-limits"><summary>{title}</summary><div className="fh-limits-body">{children}</div></details>;
 }
 
 function Check() { return <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m2.5 6.2 2.3 2.3 4.7-5" /></svg>; }

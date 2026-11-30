@@ -9,7 +9,16 @@ import { Limits, PlanStepper, StepActions } from './StepChrome';
 import './review-step.css';
 
 const money = (value: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: Math.abs(value) > 0 && Math.abs(value) < 1 ? 4 : 0 }).format(value);
-const costLabels = { equipment: 'Peralatan', renovation: 'Renovasi dan persiapan', deposit: 'Deposit sewa', rent: 'Sewa tempat', wages: 'Gaji', utilities: 'Listrik dan air', internet: 'Internet', other: 'Biaya tetap lainnya' };
+const costLabels = { equipment: 'Peralatan', renovation: 'Renovasi dan persiapan', deposit: 'Uang jaminan sewa', rent: 'Sewa tempat', wages: 'Gaji karyawan', utilities: 'Listrik dan air', internet: 'Internet', other: 'Biaya rutin lainnya' };
+
+type Item = { label: string; value: ReactNode; hint?: string; source?: string };
+
+/** Shorter wording for this page only; the stored source labels (also used elsewhere) stay as they are. */
+function sourceTag(source = 'Manual') {
+  if (source === 'Manual') return null;
+  if (source.startsWith('Manual')) return 'Sudah kamu ubah';
+  return source === 'Dari analisis lokasi' ? source : 'Contoh';
+}
 
 export default function ReviewStep({ plan, onSave }: { plan: Plan; onSave: (plan: Plan) => boolean }) {
   const current = isReviewCurrent(plan);
@@ -26,42 +35,83 @@ export default function ReviewStep({ plan, onSave }: { plan: Plan; onSave: (plan
   const funds = result && funding ? fundingSummary(funding, result.investment) : null;
   const base = `/beranda/rencana/${plan.id}`;
   function save() {
-    if (missing.length || !acknowledged) { setError(missing.length ? 'Lengkapi bagian yang belum tersedia sebelum menyimpan tinjauan.' : 'Centang pernyataan bahwa kamu sudah memeriksa asumsi.'); requestAnimationFrame(() => errorRef.current?.focus()); return; }
+    if (missing.length || !acknowledged) { setError(missing.length ? 'Lengkapi bagian yang belum tersedia sebelum menyimpan tinjauan.' : 'Centang pernyataan bahwa kamu sudah memeriksa isian.'); requestAnimationFrame(() => errorRef.current?.focus()); return; }
     if (!onSave({ ...plan, step: 6, review: { snapshot: reviewSnapshot(plan), reviewedAt: new Date().toISOString() } })) { setError('Tinjauan belum tersimpan. Izinkan penyimpanan browser lalu coba lagi. Pilihanmu tetap ada di halaman ini.'); requestAnimationFrame(() => errorRef.current?.focus()); return; }
     setError('');
     navigate(`${base}/simulasi`);
   }
   function group(title: string, route: string, children: ReactNode) { return <section className="fr-review-group"><div className="fr-group-title"><h2>{title}</h2><Link to={`${base}/${route}`} aria-label={`Ubah ${title.toLowerCase()}`}>Ubah<Arrow /></Link></div>{children}</section>; }
-  function row(label: string, value: ReactNode) { return <div key={label}><dt>{label}</dt><dd>{value}</dd></div>; }
-  /** Own entries are the default; only non-manual sources get a tag, so "contoh" stands out instead of drowning in "Manual". */
-  function tag(source: string) { return source === 'Manual' ? null : <span className="fr-source">{source}</span>; }
+  /** One card of label/value rows. When every number is an example, say so once instead of tagging each row. */
+  function card(items: Item[], title?: string) {
+    const tags = items.map((item) => sourceTag(item.source));
+    const allExample = items.length > 1 && tags.every((tag) => tag === 'Contoh');
+    return <div className="fr-card">
+      {(title || allExample) && <div className="fr-card-head">{title && <h3>{title}</h3>}{allExample && <span className="fr-source">Semua angka contoh</span>}</div>}
+      <dl>{items.map((item, index) => <div key={item.label}><dt>{item.label}{item.hint && <small>{item.hint}</small>}</dt><dd><span>{item.value}</span>{!allExample && tags[index] && <span className="fr-source">{tags[index]}</span>}</dd></div>)}</dl>
+    </div>;
+  }
+  function note(children: ReactNode) { return <div className="fr-card"><p>{children}</p></div>; }
+  function costItem(key: keyof typeof costLabels, hint?: string): Item { return { label: costLabels[key], value: costs ? money(costs[key]) : '', hint, source: costs ? costSource(costs, key) : undefined }; }
   return <section className="fr-review-step">
     <PlanStepper plan={plan} current={6} />
-    <div className="fh-heading"><h1>Periksa rencanamu, satu kali lagi.</h1><p>Ini ringkasan data yang sudah kamu simpan. Ubah bagian yang perlu sebelum menyiapkan simulasi.</p></div>
-    <p className="fr-review-state" role="status">{current ? 'Tinjauan tersimpan dan sesuai dengan asumsi saat ini.' : plan.review ? 'Ada perubahan sejak tinjauan terakhir. Periksa dan simpan ulang.' : 'Rencana ini belum ditinjau.'}</p>
+    <div className="fh-heading"><h1>Periksa rencanamu, satu kali lagi.</h1><p>Lihat dulu gambaran singkatnya, lalu cek isianmu. Pilih Ubah kalau ada yang belum pas.</p></div>
+    <p className="fr-review-state" role="status">{current ? 'Isianmu sudah diperiksa dan belum ada yang berubah.' : plan.review ? 'Ada isian yang berubah sejak terakhir diperiksa. Cek dan simpan lagi.' : 'Rencana ini belum kamu periksa.'}</p>
     {missing.length > 0 && <section className="fr-missing" aria-labelledby="review-missing-title"><h2 id="review-missing-title">Masih ada bagian yang perlu dilengkapi</h2><ul>{missing.map((section) => <li key={section.route}><Link to={`${base}/${section.route}`}>{section.label}<Arrow /></Link></li>)}</ul></section>}
-    <div className="fr-review-grid">
-      {group('Identitas usaha', 'identitas', <dl>{row('Nama usaha', plan.name || 'Belum diisi')}{row('Jenis usaha', plan.category || 'Belum diisi')}</dl>)}
-      {group('Lokasi usaha', 'lokasi', <><p>{plan.location || 'Alamat belum diisi'}</p>{!plan.locationConfirmed && <p className="fr-note">Titik lokasi belum dikonfirmasi.</p>}</>)}
-      {group('Perkiraan penjualan', 'penjualan', sales ? <>{sales.source === 'example' && <p className="fr-example">Berawal dari contoh, termasuk jika sudah diubah. Bukan perkiraan permintaan dari lokasi.</p>}<dl>{row('Harga per transaksi', <>{money(sales.price)}{tag(salesSource(sales, 'price'))}</>)}{row('Pelanggan per hari', <>{`${sales.customersLow}–${sales.customersHigh}`}{tag(salesSource(sales, 'customersLow'))}</>)}{row('Hari buka per bulan', <>{`${sales.days} hari`}{tag(salesSource(sales, 'days'))}</>)}</dl></> : <p className="fr-missing-note">{plan.salesNeedsReview ? 'Lokasi berubah, jadi perkiraan penjualan perlu diisi ulang.' : 'Perkiraan penjualan belum tersimpan.'}</p>)}
-      {group('Biaya usaha', 'biaya', costs ? <>{costs.source === 'example' && <p className="fr-example">Berawal dari contoh, termasuk jika sudah diubah. Bukan harga pasar.</p>}<h3>Investasi awal</h3><dl>{investmentKeys.map((key) => row(costLabels[key], <>{money(costs[key])}{tag(costSource(costs, key))}</>))}</dl><h3>Biaya langsung</h3><dl>{row('HPP per transaksi', <>{money(costs.hpp)}{tag(costSource(costs, 'hpp'))}</>)}</dl><h3>Biaya tetap per bulan</h3><dl>{fixedKeys.map((key) => row(costLabels[key], <>{money(costs[key])}{tag(costSource(costs, key))}</>))}</dl></> : <p>Biaya usaha belum tersimpan.</p>)}
-      {group('Modal dan pinjaman', 'modal', funding ? <><dl>{row('Modal sendiri', money(funding.ownCapital))}{row('Pinjaman', funding.usesLoan ? money(funding.principal) : 'Tanpa pinjaman')}{funding.usesLoan && <>{row('Bunga per tahun', `${funding.annualRate}%`)}{row('Tenor', `${funding.months} bulan`)}</>}</dl></> : <p>Pendanaan belum tersimpan.</p>)}
-    </div>
-    {result && funds && <section className="fr-calculation" aria-labelledby="review-calculation-title"><h2 id="review-calculation-title">Gambaran dari asumsi tersimpan</h2><p>Perhitungan sederhana, belum hasil simulasi.</p><div className="fr-calculation-grid">{(['low', 'high'] as const).map((key) => <section key={key}><h3>{key === 'low' ? 'Jika sepi' : 'Jika ramai'} · per bulan</h3><dl>{row('Omzet', money(result[key].revenue))}{row('HPP', `− ${money(result[key].hpp)}`)}{row('Biaya tetap', `− ${money(result.fixed)}`)}{row(result[key].profit < 0 ? 'Rugi operasional' : 'Laba operasional', money(result[key].profit))}</dl></section>)}<section><h3>Dana untuk memulai</h3><dl>{row('Total dana', money(funds.total))}{row('Investasi awal', `− ${money(funds.investment)}`)}{row(funds.remainder < 0 ? 'Kekurangan investasi' : 'Dana tersisa', money(Math.abs(funds.remainder)))}{row('Cicilan per bulan', money(funds.installment))}</dl></section></div>
-      {funds.remainder <= 0 && <p className="fr-concern">{funds.remainder < 0 ? 'Dana belum menutup investasi awal.' : 'Dana habis untuk investasi awal.'} Belum ada sisa untuk operasional dari pendanaan ini.</p>}
-      {(result.low.profit < 0 || result.high.profit < 0) && <p className="fr-concern">Ada kondisi penjualan yang menghasilkan rugi operasional. Periksa kembali asumsi penjualan dan biaya.</p>}
+    {sales && result && funds && <section className="fr-calculation" aria-labelledby="review-calculation-title">
+      <h2 id="review-calculation-title">Gambaran singkat</h2>
+      <p className="fr-lead">Hitungan sederhana dari isianmu. Ini belum hasil simulasi.</p>
+      <div className="fr-calculation-grid">
+        {(['low', 'high'] as const).map((key) => { const loss = result[key].profit < 0; return <section className="fr-card fr-stat" key={key}>
+          <h3>{key === 'low' ? 'Saat sepi' : 'Saat ramai'}</h3>
+          <p className="fr-stat-context">{key === 'low' ? sales.customersLow : sales.customersHigh} pembeli per hari</p>
+          <p className={`fr-stat-result${loss ? ' is-bad' : ''}`}><span>{loss ? 'Rugi per bulan' : 'Untung per bulan'}</span><strong>{money(Math.abs(result[key].profit))}</strong></p>
+          <dl><div><dt>Uang masuk</dt><dd>{money(result[key].revenue)}</dd></div><div><dt>Modal bahan/barang</dt><dd>− {money(result[key].hpp)}</dd></div><div><dt>Biaya rutin</dt><dd>− {money(result.fixed)}</dd></div></dl>
+        </section>; })}
+        <section className="fr-card fr-stat">
+          <h3>Uang untuk mulai</h3>
+          <p className="fr-stat-context">Sebelum usaha buka</p>
+          <p className={`fr-stat-result${funds.remainder <= 0 ? ' is-bad' : ''}`}><span>{funds.remainder < 0 ? 'Uang masih kurang' : 'Sisa uang'}</span><strong>{money(Math.abs(funds.remainder))}</strong></p>
+          <dl><div><dt>Uang disiapkan</dt><dd>{money(funds.total)}</dd></div><div><dt>Biaya sebelum buka</dt><dd>− {money(funds.investment)}</dd></div><div><dt>Cicilan per bulan</dt><dd>{money(funds.installment)}</dd></div></dl>
+        </section>
+      </div>
+      <p className="fr-footnote">Untung atau rugi di atas belum dikurangi cicilan pinjaman dan pajak.</p>
+      {funds.remainder <= 0 && <p className="fr-concern">{funds.remainder < 0 ? 'Uangmu belum cukup untuk semua biaya sebelum buka.' : 'Uangmu habis untuk biaya sebelum buka.'} Belum ada sisa untuk menjalankan usaha.</p>}
+      {(result.low.profit < 0 || result.high.profit < 0) && <p className="fr-concern">{result.high.profit < 0 ? 'Saat sepi maupun ramai, usahamu masih rugi.' : 'Saat sepi, usahamu masih rugi.'} Cek lagi perkiraan penjualan dan biaya.</p>}
     </section>}
-    <Limits>
-      {sales && <p>Pelanggan memakai distribusi segitiga dari rentang sepi sampai ramai. Harga memakai simpangan 5% dan perubahan bulanan pelanggan memakai simpangan 8%. Satu pelanggan diasumsikan bertransaksi satu kali per hari.</p>}
-      {funding?.usesLoan && <p>Pinjaman dihitung anuitas dengan bunga tetap; bunga bulanan = bunga tahunan ÷ 12. Cicilan pertama satu bulan setelah pencairan. Belum termasuk biaya tambahan.</p>}
-      <p>Laba operasional belum dikurangi pajak, bunga, dan penyusutan; cicilan ditampilkan terpisah. Investasi awal tidak dikurangkan lagi dari laba bulanan. Dana tersisa belum memasukkan persediaan awal, biaya pinjaman, asuransi, atau cadangan kas.</p>
-      <p>Simulasi memakai asumsi yang ditinjau dan tetap dapat diubah. Hasilnya proyeksi berdasarkan model, bukan kepastian kelayakan usaha.</p>
+    <div className="fr-review-grid">
+      {group('Identitas usaha', 'identitas', card([{ label: 'Nama usaha', value: plan.name || 'Belum diisi' }, { label: 'Jenis usaha', value: plan.category || 'Belum diisi' }]))}
+      {group('Lokasi usaha', 'lokasi', <div className="fr-card"><p>{plan.location || 'Alamat belum diisi'}</p>{!plan.locationConfirmed && <p className="fr-note">Titik lokasi belum dikonfirmasi.</p>}</div>)}
+      {group('Perkiraan penjualan', 'penjualan', sales ? <>
+        {sales.source === 'example' && <p className="fr-example">Angka di bagian ini berawal dari contoh, termasuk jika sudah diubah. Ini bukan perkiraan jumlah pembeli di lokasimu.</p>}
+        {card([
+          { label: 'Rata-rata belanja per pembeli', value: money(sales.price), source: salesSource(sales, 'price') },
+          { label: 'Pembeli per hari', value: `${sales.customersLow}–${sales.customersHigh} orang`, hint: 'Dari saat sepi sampai ramai', source: salesSource(sales, 'customersLow') },
+          { label: 'Hari buka per bulan', value: `${sales.days} hari`, source: salesSource(sales, 'days') },
+        ])}
+      </> : <div className="fr-card"><p className="fr-missing-note">{plan.salesNeedsReview ? 'Lokasi berubah, jadi perkiraan penjualan perlu diisi ulang.' : 'Perkiraan penjualan belum tersimpan.'}</p></div>)}
+      {group('Biaya usaha', 'biaya', costs ? <>
+        {costs.source === 'example' && <p className="fr-example">Angka di bagian ini berawal dari contoh, termasuk jika sudah diubah. Ini bukan harga pasar.</p>}
+        {card(investmentKeys.map((key) => costItem(key, key === 'deposit' ? 'Uang titipan ke pemilik tempat' : undefined)), 'Dibayar sekali, sebelum buka')}
+        {card([{ label: 'Modal bahan/barang per pembeli', value: money(costs.hpp), hint: 'Bahan, barang, atau kemasan untuk satu pembelian', source: costSource(costs, 'hpp') }], 'Keluar setiap ada pembeli')}
+        {card(fixedKeys.map((key) => costItem(key)), 'Dibayar rutin tiap bulan')}
+      </> : note('Biaya usaha belum tersimpan.'))}
+      {group('Modal dan pinjaman', 'modal', funding ? card([
+        { label: 'Uang sendiri', value: money(funding.ownCapital) },
+        { label: 'Uang pinjaman', value: funding.usesLoan ? money(funding.principal) : 'Tanpa pinjaman' },
+        ...(funding.usesLoan ? [{ label: 'Bunga per tahun', value: `${funding.annualRate}%`, hint: 'Biaya tambahan karena meminjam' }, { label: 'Lama cicilan', value: `${funding.months} bulan` }] : []),
+      ]) : note('Pendanaan belum tersimpan.'))}
+    </div>
+    <Limits title="Hal yang perlu kamu tahu">
+      {sales && <p>Di simulasi, jumlah pembeli dicoba berkali-kali di antara angka sepi dan ramai; angka di sekitar tengah lebih sering muncul. Harga dan jumlah pembeli tiap bulan juga dibuat naik-turun (simpangan 5% untuk harga, 8% untuk pembeli). Satu pembeli dianggap membeli satu kali per hari.</p>}
+      {funding?.usesLoan && <p>Cicilan dihitung sama besar tiap bulan (anuitas) dengan bunga tetap; bunga per bulan = bunga per tahun ÷ 12. Cicilan pertama dibayar satu bulan setelah pinjaman cair. Biaya tambahan pinjaman belum dihitung.</p>}
+      <p>Untung bulanan di halaman ini belum dikurangi pajak, bunga, dan penurunan nilai peralatan; cicilan ditampilkan terpisah. Biaya sebelum buka tidak dipotong lagi dari untung bulanan. Sisa uang belum memperhitungkan stok awal, biaya pinjaman, asuransi, atau uang cadangan.</p>
+      <p>Simulasi memakai isian yang sudah kamu periksa, dan isian itu tetap bisa diubah. Hasilnya hanya perkiraan, bukan jaminan usahamu layak atau akan berhasil.</p>
     </Limits>
-    {missing.length > 0 ? <p className="fr-blocked" id="review-blocked">Lengkapi {missing.map((section) => section.label.toLowerCase()).join(', ')} dulu sebelum menjalankan simulasi.</p>
-      : !current && <label className="fr-ack" htmlFor="review-ack"><input id="review-ack" type="checkbox" checked={acknowledged} onChange={(event) => { setAcknowledged(event.target.checked); setError(''); }} /><span>Saya sudah memeriksa asumsi di atas, termasuk angka contoh yang digunakan.</span></label>}
+    {missing.length > 0 ? <p className="fr-blocked" id="review-blocked">Lengkapi {missing.map((section) => section.label.toLowerCase()).join(', ')} dulu sebelum melihat perkiraan.</p>
+      : !current && <label className="fr-ack" htmlFor="review-ack"><input id="review-ack" type="checkbox" checked={acknowledged} onChange={(event) => { setAcknowledged(event.target.checked); setError(''); }} /><span>Saya sudah memeriksa isian di atas, termasuk angka contoh yang dipakai.</span></label>}
     <StepActions status={error && <p className="fr-error" role="alert" ref={errorRef} tabIndex={-1}>{error}</p>}>
-      {current ? <Link className="fh-primary" to={`${base}/simulasi`}>Jalankan simulasi arus kas<Arrow /></Link>
-        : <button type="button" className="fh-primary" disabled={missing.length > 0} aria-describedby={missing.length > 0 ? 'review-blocked' : undefined} onClick={save}>Simpan & jalankan simulasi<Arrow /></button>}
+      {current ? <Link className="fh-primary" to={`${base}/simulasi`}>Lihat perkiraan usahaku<Arrow /></Link>
+        : <button type="button" className="fh-primary" disabled={missing.length > 0} aria-describedby={missing.length > 0 ? 'review-blocked' : undefined} onClick={save}>Simpan & lihat perkiraan<Arrow /></button>}
     </StepActions>
   </section>;
 }

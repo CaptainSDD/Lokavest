@@ -1,33 +1,55 @@
 .fr-review-step { max-width: 64rem; margin-inline: auto; }
 .fr-review-step > progress { margin-bottom: 1.25rem; }
-.fr-review-state { font-size: .875rem; line-height: 1.65; margin: 0 0 1.5rem; }
-.fr-review-grid { display: grid; gap: 1.5rem 3rem; align-items: start; }
-.fr-review-group { min-width: 0; border-bottom: 1px solid var(--home-outline); padding-bottom: 1.5rem; }
-.fr-group-title { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .75rem; }
-.fr-review-step h2 { font-size: 1rem; line-height: 1.5; margin: 0; font-weight: 650; }
-.fr-group-title a { display: inline-flex; align-items: center; min-height: 3rem; gap: .5rem; font-size: .875rem; text-decoration: underline; flex-shrink: 0; }
-.fr-group-title svg { width: 1rem; }
-.fr-review-step h3 { font-size: .875rem; line-height: 1.5; font-weight: 650; margin: 1.25rem 0 .5rem; }
-.fr-review-group p { font-size: .875rem; line-height: 1.65; margin: .5rem 0; overflow-wrap: anywhere; }
+.fr-review-state { font-size: .875rem; line-height: 1.6; margin: 0 0 2rem; }
+.fr-review-step h2 { font-size: 1.25rem; line-height: 1.35; margin: 0; font-weight: 650; letter-spacing: -.015em; }
+.fr-review-step h3 { font-size: .9375rem; line-height: 1.4; margin: 0; font-weight: 650; }
+
+.fr-card { min-width: 0; padding: .25rem 1.25rem; background: #F6F8FB; border-radius: 12px; color: #142033; }
+.fr-card > p { font-size: .9375rem; line-height: 1.6; margin: .875rem 0; overflow-wrap: anywhere; }
+.fr-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: 1rem 0 .25rem; }
+.fr-card-head .fr-source { margin: 0; }
 .fr-review-step dl { margin: 0; }
-.fr-review-step dl > div { display: flex; flex-wrap: wrap; gap: .25rem .75rem; justify-content: space-between; font-size: .8125rem; line-height: 1.65; padding-block: .5rem; }
-.fr-review-step dt { flex-basis: 48%; flex-grow: 1; }
-.fr-review-step dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.fr-review-step .fr-note { font-size: .75rem; line-height: 1.65; margin-top: .875rem; }
-.fr-review-group .fr-example { font-size: .75rem; padding: .75rem; background: #D7E3F0; border-radius: 4px; margin-bottom: .75rem; }
-.fr-coordinates { font-variant-numeric: tabular-nums; }
-.fr-calculation { background: #D7E3F0; border-radius: 8px; padding: 1.5rem; margin-top: 2rem; }
-.fr-calculation > p { font-size: .8125rem; line-height: 1.65; }
-.fr-calculation-grid { display: grid; gap: 1.5rem; }
-.fr-calculation-grid dl > div:last-child { font-weight: 650; border-top: 1px solid #D7E3F0; padding-top: .75rem; margin-top: .25rem; }
-.fr-concern { font-weight: 600; }
-.fr-review-actions { max-width: 40rem; display: grid; gap: .75rem; margin-top: 2rem; }
+.fr-review-step dl > div { display: flex; align-items: center; justify-content: space-between; gap: .25rem 1rem; padding-block: .875rem; }
+.fr-review-step dl > div + div { border-top: 1px solid #D7E3F0; }
+.fr-review-step dt { min-width: 0; font-size: .9375rem; line-height: 1.5; }
+.fr-review-step dt small { display: block; font-size: .8125rem; line-height: 1.5; }
+.fr-review-step dd { display: flex; flex-direction: column; align-items: flex-end; gap: .25rem; min-width: 0; max-width: 60%; margin: 0; text-align: right; font-size: .9375rem; font-weight: 600; line-height: 1.5; overflow-wrap: break-word; font-variant-numeric: tabular-nums; }
+/* A rupiah amount or tag stays whole; the label wraps instead. Long names still break inside the 60% column. */
+.fr-review-step dd > span { max-width: 100%; }
+.fr-review-step dt { flex: 1 1 0; }
+.fr-review-step dd .fr-source { margin: 0; }
+
+.fr-calculation { margin-bottom: 2.5rem; }
+.fr-lead { font-size: .875rem; line-height: 1.6; margin: .25rem 0 1rem; }
+.fr-calculation-grid { display: grid; gap: .75rem; }
+.fr-calculation-grid .fr-stat { display: flex; flex-direction: column; padding: 1.25rem 1.125rem .375rem; }
+.fr-stat .fr-stat-context { font-size: .8125rem; margin: .125rem 0 1rem; }
+.fr-stat .fr-stat-result { margin: 0 0 .625rem; }
+.fr-stat-result > span { display: flex; align-items: center; gap: .5rem; font-size: .8125rem; font-weight: 600; }
+/* The dot only supports the "Rugi" / "Untung" / "Kurang" wording; colour never carries the meaning alone. */
+.fr-stat-result > span::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: #1F8A70; flex-shrink: 0; }
+.fr-stat-result.is-bad > span::before { background: #D65C41; }
+.fr-stat-result > strong { display: block; margin-top: .25rem; font-size: 1.5rem; line-height: 1.25; letter-spacing: -.02em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.fr-review-step .fr-stat dl > div { flex-wrap: wrap; gap: 0 .5rem; padding-block: .625rem; border-top: 1px solid #D7E3F0; }
+.fr-review-step .fr-stat :is(dt, dd) { max-width: 100%; font-size: .8125rem; }
+.fr-review-step .fr-stat dd { margin-left: auto; }
+.fr-footnote { font-size: .8125rem; line-height: 1.6; margin: .75rem 0 0; }
+.fr-concern { margin: .75rem 0 0; padding: .875rem 1rem; border-left: 4px solid #D65C41; border-radius: 8px; background: #F6F8FB; font-size: .9375rem; line-height: 1.6; font-weight: 600; }
+
+.fr-review-grid { display: grid; gap: 2rem; }
+.fr-review-group { display: grid; gap: .75rem; min-width: 0; }
+.fr-group-title { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: -.25rem; }
+.fr-group-title a { display: inline-flex; align-items: center; min-height: 2.75rem; gap: .375rem; font-size: .9375rem; flex-shrink: 0; }
+.fr-group-title svg { width: 1rem; }
+.fr-card > .fr-note { font-size: .8125rem; }
+.fr-review-group .fr-example { margin: 0; padding: .75rem 1rem; background: #D7E3F0; color: #142033; border-radius: 8px; font-size: .8125rem; line-height: 1.6; }
+.fr-review-step > .fh-step-actions { box-shadow: none; border-top: 1px solid #D7E3F0; }
+
 .fr-ack { display: flex; align-items: flex-start; gap: .75rem; min-height: 3rem; padding: .75rem 0; font-size: .875rem; line-height: 1.65; cursor: pointer; }
 .fr-ack input { width: 1.25rem; height: 1.25rem; margin: .125rem 0 0; flex-shrink: 0; accent-color: var(--home-action); }
-.fr-review-actions .fh-caption { margin: 0; }
 .fr-error, .fr-missing { padding: 1rem; background: #F6F8FB; color: #142033; border-radius: 4px; font-size: .8125rem; line-height: 1.65; }
 .fr-missing { margin-bottom: 1.5rem; }
 .fr-missing ul { padding: 0; margin: .75rem 0 0; list-style: none; }
 .fr-missing a { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3rem; text-decoration: underline; }
 .fr-review-step + .fh-delete-action { margin-top: 2rem; }
-@container work-panel (min-width: 44rem) { .fr-review-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fr-calculation-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container work-panel (min-width: 44rem) { .fr-calculation-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

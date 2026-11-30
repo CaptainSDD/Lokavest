@@ -16,7 +16,8 @@ test('runs the local wizard, opens a PDF, and shows the same saved metrics in th
   await page.goto('/mulai');
   await expect(page).toHaveURL(/\/beranda\/baru$/);
   await page.getByLabel('Nama usaha').fill('Kopi Pandanaran');
-  await page.getByLabel('Jenis usaha').selectOption('beverages');
+  await page.getByRole('combobox', { name: 'Jenis usaha' }).click();
+  await page.getByRole('option', { name: /kedai kopi/i }).click();
   await page.getByRole('button', { name: 'Lanjut pilih lokasi' }).click();
 
   await page.getByText('Masukkan koordinat secara manual').click();
@@ -46,7 +47,7 @@ test('runs the local wizard, opens a PDF, and shows the same saved metrics in th
   await page.getByRole('button', { name: 'Simpan & tinjau asumsi' }).click();
   await page.locator('#review-ack').check();
   // Saving the review opens the simulation in the same action.
-  await page.getByRole('button', { name: 'Simpan & jalankan simulasi' }).click();
+  await page.getByRole('button', { name: 'Simpan & lihat perkiraan' }).click();
   await expect(page.getByRole('tab', { name: 'Ringkasan' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('heading', { name: 'Nanti untung atau rugi?' })).toBeVisible();
   await expect(page.getByText(/Tanpa data lokasi/).first()).toBeVisible();
