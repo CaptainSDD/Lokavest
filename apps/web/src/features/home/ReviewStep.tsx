@@ -7,6 +7,7 @@ import { fundingSummary, isFundingAssumptions } from './funding';
 import { isReviewCurrent, missingAssumptions, reviewSnapshot } from './review';
 import { Limits, PlanStepper, StepActions } from './StepChrome';
 import './review-step.css';
+import './step-buttons.css';
 
 const money = (value: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: Math.abs(value) > 0 && Math.abs(value) < 1 ? 4 : 0 }).format(value);
 const costLabels = { equipment: 'Peralatan', renovation: 'Renovasi dan persiapan', deposit: 'Uang jaminan sewa', rent: 'Sewa tempat', wages: 'Gaji karyawan', utilities: 'Listrik dan air', internet: 'Internet', other: 'Lainnya' };

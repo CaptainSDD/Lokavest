@@ -1,0 +1,12 @@
+/* One action bar for the redesigned steps (penjualan, biaya, modal, tinjau): same typeface, height and shape.
+   The main action takes the room; "Simpan draft", where there is one, sits beside it. */
+:is(.fs-sales-step, .fr-review-step) .fh-step-actions { box-shadow: none; border-top: 1px solid rgb(20 32 51 / .1); }
+:is(.fs-sales-step, .fr-review-step) .fh-step-buttons { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; align-items: stretch; }
+:is(.fs-sales-step, .fr-review-step) .fh-step-buttons > :only-child { grid-column: 1 / -1; }
+.lokavest-home :is(.fs-sales-step, .fr-review-step) .fh-step-buttons :is(.fh-primary, .fh-draft) { min-height: 3.25rem; margin: 0; padding: .75rem 1.25rem; border-radius: 14px; font: 650 .9375rem/1.3 'Geist Variable', ui-sans-serif, system-ui, sans-serif; letter-spacing: 0; text-transform: none; text-decoration: none; }
+.lokavest-home :is(.fs-sales-step, .fr-review-step) .fh-step-buttons .fh-primary { justify-content: center; width: 100%; border: 0; background: #142033; color: #FFFFFF; }
+.lokavest-home :is(.fs-sales-step, .fr-review-step) .fh-step-buttons .fh-primary:hover { background: #264879; }
+.lokavest-home :is(.fs-sales-step, .fr-review-step) .fh-step-buttons .fh-primary:disabled { background: rgb(20 32 51 / .45); cursor: not-allowed; }
+.lokavest-home :is(.fs-sales-step, .fr-review-step) .fh-step-buttons .fh-draft { border: 1.5px solid #142033; background: #FFFFFF; color: #142033; }
+.lokavest-home :is(.fs-sales-step, .fr-review-step) .fh-step-buttons .fh-draft:hover { background: #D7E3F0; }
+@container work-panel (max-width: 30rem) { :is(.fs-sales-step, .fr-review-step) .fh-step-buttons { grid-template-columns: minmax(0, 1fr); gap: .5rem; } }

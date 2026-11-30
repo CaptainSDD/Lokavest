@@ -1,13 +1,41 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { Plan } from './plans';
 import { CATEGORY_TEMPLATES, DEMAND_MODEL, estimateCustomers } from '@framing/scoring';
 import { exampleSales, isSalesAssumptions, monthlyRevenue, salesSource, type SalesAssumptions, type SalesKey } from './sales';
-import { DraftButton, Limits, PlanStepper, StepActions } from './StepChrome';
+import { DraftButton, PlanStepper, StepActions } from './StepChrome';
+import './step-buttons.css';
 import './sales-step.css';
 
 const money = (value: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value);
 const number = (value: number) => new Intl.NumberFormat('id-ID').format(value);
+
+const ICONS = {
+  wallet: 'M4 7h15a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a2 2 0 0 1 2-2h11M16 13.5h.01',
+  people: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a6.5 6.5 0 0 1 3.5 6',
+  calendar: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',
+  help: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z',
+};
+
+/** Short wording for this page; the stored source labels (also used elsewhere) stay as they are. */
+function originTag(source: string) {
+  if (source === 'Manual') return null;
+  if (source.startsWith('Manual')) return 'Sudah kamu ubah';
+  return source === 'Dari analisis lokasi' ? 'Dari lokasi' : 'Angka contoh';
+}
+
+/** One question per card: an icon header on a soft tray, the answer on a white sheet. */
+function card(icon: keyof typeof ICONS, title: ReactNode, children: ReactNode, labelledBy?: string) {
+  return <section className="fs-card" role={labelledBy ? 'group' : undefined} aria-labelledby={labelledBy}>
+    <header><span className="fs-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[icon]} /></svg></span><h2 id={labelledBy}>{title}</h2></header>
+    <div className="fs-card-body">{children}</div>
+  </section>;
+}
+
+/** Input with its unit written inside the box, so the question never needs "(Rp)". */
+function unit(input: ReactNode, before?: string, after?: string) {
+  return <div className="fs-field">{before && <span aria-hidden="true">{before}</span>}{input}{after && <span aria-hidden="true">{after}</span>}</div>;
+}
 
 export default function SalesStep({ plan, onSave }: { plan: Plan; onSave: (plan: Plan) => boolean }) {
   const [price, setPrice] = useState(String(plan.sales?.price ?? ''));
@@ -75,15 +103,17 @@ export default function SalesStep({ plan, onSave }: { plan: Plan; onSave: (plan:
   }
   function origin(key: SalesKey, label: string) {
     const changed = defaults[key] !== undefined && defaults[key]?.value !== assumptions[key];
-    return <div className="fh-field-origin"><span>{salesSource(assumptions, key)}</span>
-      {changed && <button type="button" className="fh-field-reset" aria-label={'Kembalikan ke default ' + label}
-        onClick={() => resetField(key)}>Kembalikan ke default</button>}
+    const tag = originTag(salesSource(assumptions, key));
+    if (!tag && !changed) return null;
+    return <div className="fh-field-origin">{tag && <span className="fs-tag">{tag}</span>}
+      {changed && <button type="button" className="fh-field-reset" aria-label={'Kembalikan angka awal ' + label}
+        onClick={() => resetField(key)}>Kembalikan angka awal</button>}
     </div>;
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!complete) {
-      setError(Number(low) > Number(high) ? 'Pelanggan saat ramai harus sama atau lebih banyak daripada saat sepi. Sesuaikan kedua angka.' : 'Lengkapi semua isian dengan angka bulat yang valid. Harga harus lebih dari nol dan hari buka antara 1–31.');
+      setError(Number(low) > Number(high) ? 'Jumlah pembeli saat ramai harus sama atau lebih banyak dari saat sepi. Cek lagi kedua angkanya.' : 'Isi semua kotak dengan angka bulat. Belanja per pembeli harus lebih dari 0, dan hari buka antara 1–31.');
       requestAnimationFrame(() => errorRef.current?.focus()); return;
     }
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
@@ -95,37 +125,79 @@ export default function SalesStep({ plan, onSave }: { plan: Plan; onSave: (plan:
     setSaved(true); setError('');
     if (next) navigate(`/beranda/rencana/${plan.id}`, { state: { notice: 'Perkiraan penjualan tersimpan. Sekarang lengkapi biaya usahamu.' } });
   }
+  // Both revenue bars share one scale, so their lengths can be compared.
+  const share = (value: number) => ({ width: revenue && revenue.high > 0 ? `${value / revenue.high * 100}%` : '0%' });
+  function customersChanged(set: (value: string) => void, value: string) {
+    set(value);
+    if (source === 'lokasi') { setSource('manual'); setRamp(undefined); }
+  }
   if (!plan.locationConfirmed) return <section><h1>Tentukan lokasi terlebih dahulu</h1><p>Konfirmasi titik dan alamat usaha sebelum menyusun perkiraan penjualan.</p><Link className="fh-primary" to={`/beranda/rencana/${plan.id}/lokasi`}>Pilih lokasi usaha<Arrow /></Link></section>;
   return <section className="fs-sales-step">
     <PlanStepper plan={plan} current={3} />
-    <div className="fh-heading"><h1>Berapa penjualan yang kamu perkirakan?</h1><p>Mulai dari harga dan pelanggan harian. Semua angka bisa kamu ubah nanti.</p></div>
-    {plan.salesNeedsReview && <p className="fs-example" role="status">Lokasi usaha berubah, jadi perkiraan pelanggan dikosongkan. Isi lagi untuk titik yang baru.</p>}
+    <div className="fh-heading"><h1>Kira-kira, berapa penjualanmu?</h1><p>Jawab 3 pertanyaan. Angkanya bisa diubah nanti.</p></div>
+    {plan.salesNeedsReview && <p className="fs-alert" role="status">Lokasi usaha berubah, jadi jumlah pembeli dikosongkan. Isi lagi untuk titik yang baru.</p>}
     <form className="fs-workspace" onSubmit={submit} onChange={() => { setSaved(false); setError(''); }}>
+      <div className="fs-columns">
       <div className="fh-form fs-inputs">
-        <div className="fs-starters">
-          {estimate && plan.signal ? <div className="fs-help"><p>Dari analisis lokasimu: <strong>{estimate.low}–{estimate.high} pelanggan/hari</strong></p><button type="button" className="fh-secondary" onClick={fromLocation}>Isi pelanggan dari lokasi</button>
-            <details className="fs-how"><summary>Cara menghitungnya</summary><p>Dari skor permintaan {Math.round(plan.signal.demandFit)}, pesaing mengambil porsi sehingga pangsa tersisa {Math.round(estimate.share * 100)}%, ramp-up {estimate.rampMonths} bulan. Rentangnya selebar ±{Math.round(estimate.halfWidth * 100)}% karena keyakinan data {Math.round(plan.signal.confidence)}/100. Asumsi simulasi: kapasitas {template?.capacityPerDay} pelanggan/hari × permintaan × pangsa (tekanan pesaing {DEMAND_MODEL.competitionK}).</p></details></div>
-            : source !== 'lokasi' && <p className="fs-example">Tanpa data lokasi: isi pelanggan sendiri atau gunakan contoh. Hasil akhir diberi label "tanpa data lokasi".</p>}
-          <div className="fs-help"><p>Belum punya perkiraan?</p><button type="button" className="fh-secondary" onClick={help}>Bantu perkirakan</button><span>Mengisi bagian kosong dengan contoh awal.</span></div>
-        </div>
-        {helped && <p className="fs-help-result" role="status">{source === 'example' ? 'Contoh awal sudah diisi. Sesuaikan dengan rencana usahamu.' : 'Semua isian sudah terisi. Kamu bisa mengubahnya langsung.'}</p>}
-        {source === 'lokasi' && <p className="fs-example">Pelanggan diisi dari analisis lokasi. Jika kamu mengubah angkanya, label berganti menjadi manual.</p>}
-        {source === 'example' && <p className="fs-example">Menggunakan contoh awal, termasuk jika sudah kamu ubah. Angka ini bukan hasil analisis lokasi atau patokan usaha sejenis.</p>}
-        <label htmlFor="sales-price">Harga jual rata-rata per transaksi (Rp)<input id="sales-price" type="number" inputMode="numeric" min="1" max="1000000000" step="1" required value={price} onChange={(e) => setPrice(e.target.value)} placeholder="Misalnya, 20000" aria-describedby="sales-price-hint" /><span id="sales-price-hint">Rata-rata total belanja dalam satu transaksi, bukan harga satu barang.</span></label>{origin('price', 'harga jual')}
-        <fieldset className="fs-customers"><legend>Pelanggan per hari</legend><p id="sales-customers-hint">Gunakan rentang untuk mewakili hari sepi sampai ramai. Diasumsikan satu pelanggan bertransaksi satu kali per hari.</p><div className="fs-customer-fields">
-          <label htmlFor="sales-low">Saat sepi<input id="sales-low" type="number" inputMode="numeric" min="0" max="100000" step="1" required value={low} onChange={(e) => { setLow(e.target.value); if (source === 'lokasi') { setSource('manual'); setRamp(undefined); } }} placeholder="Misalnya, 10" aria-describedby="sales-customers-hint sales-order-hint" /></label>{origin('customersLow', 'pelanggan saat sepi')}
-          <label htmlFor="sales-high">Saat ramai<input id="sales-high" type="number" inputMode="numeric" min="0" max="100000" step="1" required value={high} onChange={(e) => { setHigh(e.target.value); if (source === 'lokasi') { setSource('manual'); setRamp(undefined); } }} placeholder="Misalnya, 30" aria-describedby="sales-customers-hint sales-order-hint" /></label>{origin('customersHigh', 'pelanggan saat ramai')}
-        </div><p id="sales-order-hint">Angka saat ramai harus sama atau lebih besar daripada saat sepi.</p></fieldset>
-        <label htmlFor="sales-days">Hari buka per bulan<input id="sales-days" type="number" inputMode="numeric" min="1" max="31" step="1" required value={days} onChange={(e) => setDays(e.target.value)} placeholder="Misalnya, 26" /><span>Masukkan 1–31 hari, setelah memperhitungkan hari libur.</span></label>{origin('days', 'hari buka')}
+        {card('help', 'Belum tahu angkanya?', <>
+          {estimate && plan.signal && <div className="fs-option">
+            <p><strong>{estimate.low}–{estimate.high} pembeli per hari</strong>Perkiraan dari analisis lokasimu.</p>
+            <button type="button" className="fs-pill" onClick={fromLocation}>Pakai angka lokasi</button>
+            <details className="fs-how"><summary>Cara menghitungnya</summary><p>Dari skor permintaan {Math.round(plan.signal.demandFit)}, pesaing mengambil sebagian pembeli sehingga bagianmu tinggal {Math.round(estimate.share * 100)}%. Penjualan butuh {estimate.rampMonths} bulan untuk mencapai angka normal. Rentangnya selebar ±{Math.round(estimate.halfWidth * 100)}% karena keyakinan data {Math.round(plan.signal.confidence)}/100. Asumsi simulasi: kapasitas {template?.capacityPerDay} pembeli/hari × permintaan × bagianmu (tekanan pesaing {DEMAND_MODEL.competitionK}).</p></details>
+          </div>}
+          <div className="fs-option">
+            <p><strong>Pakai angka contoh</strong>Hanya kotak yang masih kosong yang diisi.</p>
+            <button type="button" className="fs-pill" onClick={help}>Isi dengan contoh</button>
+          </div>
+          {helped && <p className="fs-text" role="status">{source === 'example' ? 'Angka contoh sudah diisi. Sesuaikan dengan rencanamu.' : 'Semua kotak sudah terisi. Kamu bisa langsung mengubahnya.'}</p>}
+          {source === 'lokasi' && <p className="fs-notice">Jumlah pembeli diisi dari analisis lokasi. Kalau kamu ubah, angkanya dianggap isianmu sendiri.</p>}
+          {source === 'example' && <p className="fs-notice">Kamu memakai angka contoh, termasuk yang sudah diubah. Ini bukan dari data lokasimu atau usaha sejenis.</p>}
+          {!estimate && source !== 'lokasi' && <p className="fs-notice">Belum ada data lokasi. Hasil akhir akan diberi label "tanpa data lokasi".</p>}
+        </>)}
+        {card('wallet', <label htmlFor="sales-price">Sekali beli, rata-rata bayar berapa?</label>, <>
+          {unit(<input id="sales-price" type="number" inputMode="numeric" min="1" max="1000000000" step="1" required value={price} onChange={(e) => setPrice(e.target.value)} placeholder="20000" aria-describedby="sales-price-hint" />, 'Rp')}
+          <p className="fs-text" id="sales-price-hint">Total belanja satu pembeli, bukan harga satu barang.{Number(price) > 0 && <> Terbaca <strong>{money(Number(price))}</strong>.</>}</p>
+          {origin('price', 'harga jual')}
+        </>)}
+        {card('people', 'Berapa pembeli dalam sehari?', <>
+          <div className="fs-customer-fields">
+            <div><label htmlFor="sales-low">Saat sepi</label>{unit(<input id="sales-low" type="number" inputMode="numeric" min="0" max="100000" step="1" required value={low} onChange={(e) => customersChanged(setLow, e.target.value)} placeholder="10" aria-describedby="sales-customers-hint" />, undefined, 'orang')}{origin('customersLow', 'pelanggan saat sepi')}</div>
+            <div><label htmlFor="sales-high">Saat ramai</label>{unit(<input id="sales-high" type="number" inputMode="numeric" min="0" max="100000" step="1" required value={high} onChange={(e) => customersChanged(setHigh, e.target.value)} placeholder="30" aria-describedby="sales-customers-hint" />, undefined, 'orang')}{origin('customersHigh', 'pelanggan saat ramai')}</div>
+          </div>
+          <p className="fs-text" id="sales-customers-hint">Angka ramai tidak boleh lebih kecil dari angka sepi. Satu orang dihitung belanja sekali sehari.</p>
+        </>, 'sales-customers-title')}
+        {card('calendar', <label htmlFor="sales-days">Buka berapa hari dalam sebulan?</label>, <>
+          {unit(<input id="sales-days" type="number" inputMode="numeric" min="1" max="31" step="1" required value={days} onChange={(e) => setDays(e.target.value)} placeholder="26" aria-describedby="sales-days-hint" />, undefined, 'hari')}
+          <p className="fs-text" id="sales-days-hint">Isi 1–31. Hari libur tidak dihitung.</p>
+          {origin('days', 'hari buka')}
+        </>)}
       </div>
       <div className="fs-result-column">
-        <section className="fs-revenue" aria-labelledby="sales-revenue-title"><h2 id="sales-revenue-title">Gambaran omzet bulanan</h2><p>Omzet adalah pendapatan penjualan sebelum dikurangi biaya.</p>
-          <div className="fs-revenue-values" aria-live="polite" aria-atomic="true">{revenue ? <dl><div><dt>Jika sepi</dt><dd><span>Rp </span><span>{number(revenue.low)}</span></dd></div><div><dt>Jika ramai</dt><dd><span>Rp </span><span>{number(revenue.high)}</span></dd></div></dl> : <p className="fs-empty">Lengkapi empat isian untuk melihat rentang omzetmu.</p>}</div>
-          {revenue && <p className="fs-equation">{money(assumptions.price)} × {number(assumptions.customersLow)}–{number(assumptions.customersHigh)} pelanggan × {assumptions.days} hari</p>}
-          <Limits><p>Rentang ini menganggap jumlah pelanggan harian tetap pada batas sepi atau ramai selama hari buka. Ini perkiraan berdasarkan isianmu, bukan jaminan pendapatan.</p><p>Perubahan tersimpan setelah kamu menekan tombol lanjut atau simpan draft.</p></Limits>
+        <section className="fs-revenue" aria-labelledby="sales-revenue-title">
+          <h2 id="sales-revenue-title">Uang masuk per bulan</h2>
+          <p className="fs-revenue-sub">Perkiraan, sebelum dipotong biaya</p>
+          <div className="fs-revenue-values" aria-live="polite" aria-atomic="true">{revenue ? <dl>
+            <div><dt>Saat sepi</dt><dd>Rp {number(revenue.low)}</dd><i aria-hidden="true"><b style={share(revenue.low)} /></i></div>
+            <div><dt>Saat ramai</dt><dd>Rp {number(revenue.high)}</dd><i aria-hidden="true"><b style={share(revenue.high)} /></i></div>
+          </dl> : <p className="fs-empty">Isi semua kotak untuk melihat hasilnya.</p>}</div>
+          {revenue && <div className="fs-equation"><p>Dihitung dari perkalian</p><ul>
+            <li>Sekali beli<strong>{money(assumptions.price)}</strong></li>
+            <li>Pembeli per hari<strong>{number(assumptions.customersLow)}–{number(assumptions.customersHigh)} orang</strong></li>
+            <li>Hari buka<strong>{assumptions.days} hari</strong></li>
+          </ul></div>}
         </section>
       </div>
-      <StepActions status={<>{error && <p className="fs-error" role="alert" tabIndex={-1} ref={errorRef}>{error}</p>}{saved && <p className="fs-saved" role="status">Perkiraan tersimpan di draft perangkat ini.</p>}</>}>
+      </div>
+      {/* Always open and in the normal page flow: inside the sticky result column it slid under the action bar. */}
+      <section className="fs-know" aria-labelledby="sales-know-title">
+        <h2 id="sales-know-title">Hal yang perlu kamu tahu</h2>
+        <ul>
+          <li>Angka sepi atau ramai dianggap sama setiap hari selama kamu buka.</li>
+          <li>Ini perkiraan dari isianmu, bukan jaminan pendapatan.</li>
+          <li>Perubahan baru tersimpan setelah kamu menekan tombol lanjut atau simpan draft.</li>
+        </ul>
+      </section>
+      <StepActions status={<>{error && <p className="fs-error" role="alert" tabIndex={-1} ref={errorRef}>{error}</p>}{saved && <p className="fs-saved" role="status">Perkiraan tersimpan sebagai draf di perangkat ini.</p>}</>}>
         <button className="fh-primary" type="submit" value="next">Simpan & lanjut ke biaya<Arrow /></button>
         <DraftButton />
       </StepActions>

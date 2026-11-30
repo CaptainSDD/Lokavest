@@ -90,9 +90,6 @@
 .fr-cost dd { margin-left: auto !important; font-size: .9375rem; font-weight: 700; }
 .fr-cost .fr-track { height: .3125rem; }
 
-.fr-review-step > .fh-step-actions { box-shadow: none; border-top: 1px solid var(--fr-line); }
-.lokavest-home .fr-review-step .fh-step-buttons .fh-primary { background: var(--fr-ink); border-radius: 14px; }
-.lokavest-home .fr-review-step .fh-step-buttons .fh-primary:hover { background: #264879; }
 .fr-ack { display: flex; align-items: flex-start; gap: .75rem; min-height: 3rem; padding: .75rem 0; font-size: .875rem; line-height: 1.65; cursor: pointer; }
 .fr-ack input { width: 1.25rem; height: 1.25rem; margin: .125rem 0 0; flex-shrink: 0; accent-color: var(--fr-ink); }
 .fr-error, .fr-missing { padding: 1rem; background: #F6F8FB; color: #142033; border-radius: 4px; font-size: .8125rem; line-height: 1.65; }

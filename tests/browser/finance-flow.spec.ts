@@ -27,22 +27,22 @@ test('runs the local wizard, opens a PDF, and shows the same saved metrics in th
   await page.getByRole('button', { name: 'Konfirmasi lokasi' }).click();
   await page.getByRole('link', { name: 'Lanjut ke penjualan' }).click();
 
-  await page.getByRole('button', { name: 'Bantu perkirakan' }).click();
+  await page.getByRole('button', { name: 'Isi dengan contoh' }).click();
   await page.locator('#sales-low').fill('45');
   await page.locator('#sales-high').fill('70');
   await page.getByRole('button', { name: 'Simpan & lanjut ke biaya' }).click();
 
-  await page.getByRole('button', { name: 'Isi contoh biaya' }).click();
+  await page.getByRole('button', { name: 'Isi dengan contoh' }).click();
   const equipment = page.locator('#cost-equipment');
   await expect(equipment).toHaveValue('18000000');
   await equipment.fill('19000000');
-  await expect(page.getByText('Manual (diubah dari contoh)', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: /Kembalikan ke default Peralatan/ }).click();
+  await expect(page.getByText('Sudah kamu ubah', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: /Kembalikan angka awal Peralatan/ }).click();
   await expect(equipment).toHaveValue('18000000');
   await page.getByRole('button', { name: 'Simpan & lanjut ke modal' }).click();
 
   await page.locator('#funding-own').fill('45000000');
-  await page.getByRole('button', { name: 'Simpan & tinjau asumsi' }).click();
+  await page.getByRole('button', { name: 'Simpan & periksa rencana' }).click();
   await page.locator('#review-ack').check();
   // Saving the review opens the simulation in the same action.
   await page.getByRole('button', { name: 'Simpan & lihat perkiraan' }).click();
