@@ -12,6 +12,7 @@ import { savedResult } from './result-metrics';
 import MetricCards from './MetricCards';
 import { PlanScene, PlanSky } from './PlanScene';
 import { Select } from '../../components/Select';
+import { morph, settleMorph } from './view-morph';
 import { CATEGORY_OPTIONS, categoryLabel } from './finance-plan';
 import { Logo } from '../site/Logo';
 import { NewPlanStepper } from './StepChrome';
@@ -39,26 +40,26 @@ function Icon({ name }: { name: 'home' | 'plans' | 'user' | 'arrow' | 'back' | '
   return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]} /></svg>;
 }
 
-/** Runs a navigation inside a view transition so the brand, map and form card morph into their location-step places.
- *  Router updates are transitions, so flushSync cannot force them: the transition waits until the new route has rendered (see settleMorph). */
-let settleMorph: (() => void) | null = null;
-function morph(go: () => void) {
-  const start = (document as Document & { startViewTransition?: (update: () => Promise<void>) => unknown }).startViewTransition?.bind(document);
-  if (!start || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { go(); return; }
-  start(() => new Promise<void>((resolve) => {
-    settleMorph = resolve;
-    window.setTimeout(resolve, 1200);
-    go();
-  }));
-}
-
 type NavItem = { to: string; label: string; icon: Parameters<typeof Icon>[0]['name']; end?: boolean };
 
 /** Lokavest brand as a navbar: the brand button toggles the menu, which starts open where there is room beside the map. */
 /** The one floating dropdown menu used on every workspace page; it starts closed everywhere. */
 function MapNav({ items }: { items: NavItem[] }) {
   const [open, setOpen] = useState(false);
-  return <nav className="fh-mapnav" aria-label="Menu Lokavest">
+  const { pathname } = useLocation();
+  const root = useRef<HTMLElement>(null);
+  // The menu outlives page changes (same component), so close it on every navigation,
+  // on a click outside it, and on Escape, like any dropdown.
+  useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', escape); };
+  }, [open]);
+  return <nav ref={root} className="fh-mapnav" aria-label="Menu Lokavest">
     <button type="button" className="fh-mapnav-toggle" aria-expanded={open} aria-controls="fh-mapnav-menu" onClick={() => setOpen((value) => !value)}>
       <Logo /><span className="fh-mapnav-chevron" aria-hidden="true" /><span className="visually-hidden">{open ? 'Tutup menu' : 'Buka menu'}</span>
     </button>
@@ -88,7 +89,6 @@ export function HomePage({ entry = false, publicPlan = false }: { entry?: boolea
 }
 
 const planStatus = {
-  device: 'Tersimpan di perangkat ini',
   syncing: 'Menyinkronkan ke akun…',
   synced: 'Tersimpan di akunmu',
   pending: 'Belum tersinkron, dicoba lagi nanti',
@@ -132,7 +132,6 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
   const useMenu = !guest || locationStep;
   const isDashboard = location.pathname === base;
   const activePlan = localPlans.find((item) => item.id === recentId) ?? localPlans[0];
-  const locationRoute = activePlan?.businessType ? `${base}/rencana/${activePlan.id}/lokasi` : `${base}/baru`;
   const name = account?.displayName?.trim() || account?.email?.split('@')[0];
   useEffect(() => {
     if (!handoffId) return;
@@ -164,7 +163,7 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
     // A notice is one-shot: drop it from the history entry so reload and Back do not replay it.
     if (location.state?.notice) window.history.replaceState({ ...window.history.state, usr: null }, '');
     mainRef.current?.focus({ preventScroll: true });
-    if (settleMorph) { const done = settleMorph; settleMorph = null; requestAnimationFrame(() => done()); }
+    settleMorph();
     mainRef.current?.scrollTo(0, 0);
     window.scrollTo(0, 0);
   }, [location.pathname, location.state]);
@@ -193,7 +192,8 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
 
   const workspaceStyle = mapWorkspace ? (step === 'lokasi' ? 'is-map-workspace is-location-workspace' : 'is-map-workspace is-form-workspace')
     : resultWorkspace ? 'is-result-workspace' : deskPage ? 'is-desk-workspace' : 'is-entry-workspace';
-  const syncStatus = <p className="fh-preview" role="status">{planStatus[repository.status]}{repository.status === 'pending' && <> <button type="button" onClick={repository.retry}>Coba lagi</button></>}</p>;
+  // The plain "saved on this device" line is noise; only real sync states (syncing, synced, pending) are shown.
+  const syncStatus = repository.status === 'device' ? null : <p className="fh-preview" role="status">{planStatus[repository.status]}{repository.status === 'pending' && <> <button type="button" onClick={repository.retry}>Coba lagi</button></>}</p>;
   const saveIssue = repository.issue && <p role="alert" className="fh-notice">{repository.issue}</p>;
   return <div className={`lokavest-home ${workspaceStyle}`}>
     <a className="fh-skip-link" href="#home-main">Lompat ke isian</a>
@@ -202,7 +202,7 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
       {/* Same floating menu, same items in the same order, on every page; guests get the short list. */}
       <header className={`fh-header${useMenu ? ' is-nav' : isNew ? ' is-entry' : ''}`}>{useMenu ? <MapNav items={guest
         ? [{ to: '/', label: 'Beranda', icon: 'home', end: true }, { to: '/login', label: 'Masuk', icon: 'user' }]
-        : [{ to: locationRoute, label: 'Analisis Lokasi', icon: 'pin' }, { to: base, label: 'Dashboard', icon: 'home', end: true }, { to: `${base}/rencana`, label: 'Daftar Usaha', icon: 'plans', end: true }, { to: `${base}/bandingkan`, label: 'Bandingkan Usaha', icon: 'compare' }, { to: `${base}/akun`, label: 'Akun', icon: 'user' }]} /> : <Link to="/" className="fh-brand" aria-label="Lokavest, beranda"><Logo /></Link>}</header>
+        : [{ to: `${base}/baru`, label: 'Buat Rencana Usaha', icon: 'plus' }, { to: base, label: 'Dashboard', icon: 'home', end: true }, { to: `${base}/rencana`, label: 'Daftar Usaha', icon: 'plans', end: true }, { to: `${base}/bandingkan`, label: 'Bandingkan Usaha', icon: 'compare' }, { to: `${base}/akun`, label: 'Akun', icon: 'user' }]} /> : <Link to="/" className="fh-brand" aria-label="Lokavest, beranda"><Logo /></Link>}</header>
       {mapWorkspace && plan && <>
         <div ref={setMapDock} className="fh-map-canvas">
           {step !== 'lokasi' && <Suspense fallback={<p className="fl-map-loading" role="status">Menyiapkan peta…</p>}><LocationMap point={plan.coordinates ?? null} thumbnail /></Suspense>}
@@ -212,7 +212,7 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
           <strong>{plan.location || 'Titik belum disimpan'}</strong>
           {plan.coordinates && <span className="fh-map-coordinates">{plan.coordinates.lat.toFixed(5)}, {plan.coordinates.lng.toFixed(5)}</span>}
           <p>{plan.category || 'Jenis usaha belum dipilih'}</p>
-          <Link to={`${base}/rencana/${plan.id}/lokasi`}>Ubah titik lokasi</Link>
+          <Link to={`${base}/rencana/${plan.id}/lokasi`} onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return; event.preventDefault(); morph(() => navigate(`${base}/rencana/${plan.id}/lokasi`)); }}>Ubah titik lokasi</Link>
         </aside>}
       </>}
       {/* The dock only has a box on the location step (desktop): it carries the minimize handle on the panel's left edge, outside the panel's own scroll clipping. */}
@@ -266,7 +266,6 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
           <Back />
           <PlanSky />
           <div className="fh-detail-heading"><Badge plan={plan} /><h1>{plan.name}</h1><p className="fh-location"><Icon name="pin" />{plan.location || 'Lokasi belum diisi'}</p></div>
-          {!plan.example && <DeletePlan plan={plan} fromAccount={account !== null} onDelete={() => deleteDraft(plan)} />}
           <div className="fh-edit-row"><div className="fh-edit-links">
             {!plan.example && plan.step > 2 && <Link className="fh-secondary" to={`${base}/rencana/${plan.id}/lokasi`}>Ubah lokasi usaha<Icon name="pin" /></Link>}
             {!plan.example && plan.locationConfirmed && <Link className="fh-secondary" to={`${base}/rencana/${plan.id}/penjualan`}>Ubah perkiraan penjualan<Icon name="arrow" /></Link>}
@@ -277,12 +276,12 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
             <section className="fh-progress"><div><span>Langkah {plan.step} dari 6</span><strong>{steps[plan.step - 1]}</strong></div><progress value={plan.step} max="6" aria-label="Kemajuan rencana" /><p>Lengkapi sedikit demi sedikit. Kamu bisa menyimpan draft kapan saja.</p></section>
             {plan.step === 1 ? <FirstPlanForm key={plan.id} plan={plan} onContinue={(value) => { if (save(value)) navigate(`${base}/rencana/${value.id}`); }} /> : <DraftEditor key={`${plan.id}:${plan.step}`} plan={plan} onSave={(value) => { const ok = save(value); if (ok && plan.example) navigate(`${base}/rencana/${value.id}`, { state: { notice: 'Draft tersimpan di perangkat ini.' } }); return ok; }} />}
           </>}
+          {!plan.example && <DeletePlan plan={plan} fromAccount={account !== null} onDelete={() => deleteDraft(plan)} />}
         </> : <><Back /><PageHeading title="Rencana tidak ditemukan." description="Pilih rencana lain dari daftar usahamu." /><Link className="fh-primary" to={`${base}/rencana`}>Lihat rencana<Icon name="arrow" /></Link></> : <>
           <div className="fh-title-row"><PageHeading title={isExamples ? 'Contoh rencana' : isList ? 'Rencana usaha' : name ? `Halo, ${name}` : 'Beranda'} description={isExamples ? 'Lihat contoh draft dan gambaran hasil sebelum membuat rencana sendiri.' : isList ? 'Lanjutkan draft atau buka hasil simulasi.' : 'Ringkasan rencana usahamu.'} />
             {localPlans.length > 0 && <div className="fh-page-actions">
               {isDashboard && activePlan?.status === 'simulated' && <Link className="fh-secondary" to={`${base}/rencana/${activePlan.id}/simulasi`}>Buka analisis</Link>}
               {isList && localPlans.length > 1 && <Link className="fh-secondary" to={`${base}/bandingkan`}>Bandingkan lokasi</Link>}
-              <Link className="fh-primary" to={`${base}/baru`}><Icon name="plus" /><span>Buat rencana usaha</span></Link>
             </div>}
           </div>
           {!isExamples && localPlans.length === 0 ? <EmptyHome /> : !isList && !isExamples ? <Suspense fallback={<p role="status">Menyiapkan ringkasan\u2026</p>}><PlanDashboard plans={localPlans} recentId={recentId} /></Suspense> : <>
@@ -308,7 +307,13 @@ function PageHeading({ title, description }: { title: React.ReactNode; descripti
 function Badge({ plan }: { plan: Plan }) { return <div className="fh-badges"><span className={`fh-badge ${plan.status === 'draft' ? 'is-draft' : ''}`}>{plan.status === 'draft' ? 'Draft' : 'Sudah disimulasikan'}</span>{plan.example && <span className="fh-example">Contoh</span>}</div>; }
 function PlanRow({ plan }: { plan: Plan }) { return <Link className="fh-plan-row" to={`${base}/rencana/${plan.id}`}><div><Badge plan={plan} /><h3>{plan.name}</h3><p>{plan.location || 'Lokasi belum diisi'}</p><span className="fh-row-action">{plan.status === 'draft' ? `Lanjutkan · ${steps[plan.step - 1]}` : 'Lihat ringkasan hasil'}</span></div><Icon name="arrow" /></Link>; }
 
-function TrashIcon() { return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3" /></svg>; }
+/** Bin with a separate lid: it tilts open while the button is hovered or focused (see .fh-trash-lid in workspace.css). */
+function TrashIcon() {
+  return <svg className="fh-trash" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M10 11v6m4-6v6M6 9l1 10a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-10" />
+    <g className="fh-trash-lid"><path d="M4 7h16M9 7V4.5h6V7" /></g>
+  </svg>;
+}
 
 function DeletePlan({ plan, fromAccount, onDelete }: { plan: Plan; fromAccount: boolean; onDelete: () => boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);

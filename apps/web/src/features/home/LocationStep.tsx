@@ -1,5 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { morph } from './view-morph';
 import { createPortal } from 'react-dom';
 import { fetchAnalysis } from '../../lib/api';
 import { currentIdToken } from '../../lib/auth';
@@ -22,6 +23,7 @@ export default function LocationStep({ plan, onConfirm, onSignal, mapDock, onReq
   onRequireSignIn?: () => void;
   guestIdentityPath?: string;
 }) {
+  const navigate = useNavigate();
   const [point, setPoint] = useState<Coordinate | null>(plan.coordinates ?? null);
   const [address, setAddress] = useState(plan.location);
   const [query, setQuery] = useState('');
@@ -206,7 +208,7 @@ export default function LocationStep({ plan, onConfirm, onSignal, mapDock, onReq
       : <button type="button" className="fl-research-toggle" onClick={() => setSearchOpen(true)}><SearchIcon />Cari alamat lain</button>)}
     {point && <StepActions>
       {saved && !editing
-        ? <Link className="fh-primary" to={`/beranda/rencana/${plan.id}/penjualan`} onClick={analysis.state === 'loading' ? resetAnalysis : undefined}>{analysis.state === 'loading' ? 'Lanjut dengan input manual' : 'Lanjut ke penjualan'}<Arrow /></Link>
+        ? <Link className="fh-primary" to={`/beranda/rencana/${plan.id}/penjualan`} onClick={(event) => { if (analysis.state === 'loading') resetAnalysis(); if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return; event.preventDefault(); morph(() => navigate(`/beranda/rencana/${plan.id}/penjualan`)); }}>{analysis.state === 'loading' ? 'Lanjut dengan input manual' : 'Lanjut ke penjualan'}<Arrow /></Link>
         : <button className="fh-primary" type="submit" form="location-confirm" disabled={locating || searchState === 'loading'}>{saved ? 'Simpan perubahan lokasi' : account || onRequireSignIn ? 'Analisis lokasi' : 'Konfirmasi lokasi'}<Arrow /></button>}
     </StepActions>}
   </section>;

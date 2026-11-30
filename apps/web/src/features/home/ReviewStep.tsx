@@ -50,7 +50,7 @@ export default function ReviewStep({ plan, onSave }: { plan: Plan; onSave: (plan
   const funds = result && funding ? fundingSummary(funding, result.investment) : null;
   const base = `/beranda/rencana/${plan.id}`;
   function save() {
-    if (missing.length || !acknowledged) { setError(missing.length ? 'Lengkapi bagian yang belum tersedia sebelum menyimpan tinjauan.' : 'Centang pernyataan bahwa kamu sudah memeriksa isian.'); requestAnimationFrame(() => errorRef.current?.focus()); return; }
+    if (missing.length || !acknowledged) { setError(missing.length ? 'Lengkapi bagian yang belum tersedia sebelum menyimpan tinjauan.' : 'Centang pernyataan bahwa kamu sudah memeriksa isian.'); requestAnimationFrame(() => { errorRef.current?.focus(); if (!missing.length) document.getElementById('review-ack')?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }); return; }
     if (!onSave({ ...plan, step: 6, review: { snapshot: reviewSnapshot(plan), reviewedAt: new Date().toISOString() } })) { setError('Tinjauan belum tersimpan. Izinkan penyimpanan browser lalu coba lagi. Pilihanmu tetap ada di halaman ini.'); requestAnimationFrame(() => errorRef.current?.focus()); return; }
     setError('');
     navigate(`${base}/simulasi`);
@@ -156,7 +156,7 @@ export default function ReviewStep({ plan, onSave }: { plan: Plan; onSave: (plan
       <p>Simulasi memakai isian yang sudah kamu periksa, dan isian itu tetap bisa diubah. Hasilnya hanya perkiraan, bukan jaminan usahamu layak atau akan berhasil.</p>
     </Limits>
     {missing.length > 0 ? <p className="fr-blocked" id="review-blocked">Lengkapi {missing.map((section) => section.label.toLowerCase()).join(', ')} dulu sebelum melihat perkiraan.</p>
-      : !current && <label className="fr-ack" htmlFor="review-ack"><input id="review-ack" type="checkbox" checked={acknowledged} onChange={(event) => { setAcknowledged(event.target.checked); setError(''); }} /><span>Saya sudah memeriksa isian di atas, termasuk angka contoh yang dipakai.</span></label>}
+      : !current && <label className={`fr-ack${error && !acknowledged ? ' is-alert' : ''}`} htmlFor="review-ack"><input id="review-ack" type="checkbox" checked={acknowledged} aria-invalid={error && !acknowledged ? true : undefined} onChange={(event) => { setAcknowledged(event.target.checked); setError(''); }} /><span>Saya sudah memeriksa isian di atas, termasuk angka contoh yang dipakai.</span></label>}
     <StepActions status={error && <p className="fr-error" role="alert" ref={errorRef} tabIndex={-1}>{error}</p>}>
       {current ? <Link className="fh-primary" to={`${base}/simulasi`}>Lihat perkiraan usahaku<Arrow /></Link>
         : <button type="button" className="fh-primary" disabled={missing.length > 0} aria-describedby={missing.length > 0 ? 'review-blocked' : undefined} onClick={save}>Simpan & lihat perkiraan<Arrow /></button>}
