@@ -431,7 +431,7 @@ function Results({ plan, onEdit }: { plan: Plan; onEdit: () => void }) {
   const base = `${'/beranda'}/rencana/${plan.id}`;
   return <div className="fh-results">
     {saved ? <>
-      <p className="fh-notice">Hasil di bawah dihitung dari asumsi yang kamu simpan ({saved.horizon} bulan). Ini estimasi berdasarkan asumsi, bukan jaminan hasil usaha.</p>
+      <p className="fh-notice">Hasil di bawah dihitung dari isian yang kamu simpan ({saved.horizon} bulan). Ini estimasi, bukan jaminan hasil usaha.</p>
       <MetricCards result={saved.result} horizon={saved.horizon} />
       <Link className="fh-primary" to={`${base}/simulasi`}>Buka simulasi lengkap<Icon name="arrow" /></Link>
     </> : <p className="fh-notice">{plan.example ? 'Ini rencana contoh untuk mengenalkan tampilan. Belum ada angka hasil; buat rencanamu sendiri untuk melihat hasil yang dihitung.' : 'Hasil belum bisa ditampilkan karena simulasi belum disimpan atau asumsi sudah berubah.'}</p>}

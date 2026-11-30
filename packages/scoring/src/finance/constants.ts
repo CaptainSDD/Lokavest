@@ -167,8 +167,8 @@ export const MONTE_CARLO = {
 
 export const STRESS_PRESETS = [
   { id: 'sales-30', label: 'Penjualan turun 30%', shocks: { sales: 0.7 } },
-  { id: 'fixed-20', label: 'Biaya tetap naik 20%', shocks: { fixedCost: 1.2 } },
-  { id: 'ramp-3', label: 'Ramp-up lebih lambat 3 bulan', shocks: { extraRampMonths: 3 } },
+  { id: 'fixed-20', label: 'Biaya rutin naik 20%', shocks: { fixedCost: 1.2 } },
+  { id: 'ramp-3', label: 'Butuh 3 bulan lebih lama sampai ramai', shocks: { extraRampMonths: 3 } },
 ] as const;
 
 export const SENSITIVITY_STEP = 0.2;

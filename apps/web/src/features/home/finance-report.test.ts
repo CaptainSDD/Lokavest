@@ -11,11 +11,11 @@ const build = (i: CashInput, shown: FinanceNarrative | null = null) => buildFina
 
 it('contains every required section, escapes names and labels the template honestly', () => {
   const html = financeReportHtml(build(input));
-  for (const text of ['Balik modal', 'Titik impas', 'Peluang kas habis', 'ROI', 'Profit Margin', 'Margin of Safety', 'Uji tekanan', 'bukan AI', 'estimasi', 'Berawal dari contoh', 'Kopi &lt;Test&gt;']) expect(html).toContain(text);
+  for (const text of ['Balik modal', 'Pembeli minimal supaya tidak rugi', 'Risiko uang habis', 'Untung dibanding biaya buka', 'Bagian untung dari penjualan', 'Batas aman penjualan turun', 'Kalau keadaan memburuk', 'bukan AI', 'estimasi', 'Berawal dari contoh', 'Kopi &lt;Test&gt;']) expect(html).toContain(text);
   expect(html).not.toContain('Kopi <Test>');
   expect(html).not.toContain('Penjelasan AI');
   expect(html).toContain('Tidak tersedia'); // no location signal on this plan
-  expect(html).toContain('<strong class="key">'); // narrative key phrases are underlined
+  expect(html).toContain('<strong class="key">'); // narrative key phrases are bold
   expect(html).not.toContain('**');
 });
 
@@ -36,6 +36,6 @@ it('prints Tidak tersedia, not 0, when a metric cannot be computed', () => {
 
 it('includes a before and after break-even threshold for all three presets in the printed report', () => {
   const html = financeReportHtml(build(input));
-  expect(html.match(/<li><span>Titik impas<\/span>/g)).toHaveLength(3);
-  expect(html).toContain('2 transaksi/hari \u2192 2 transaksi/hari');
+  expect(html.match(/<li><span>Pembeli minimal supaya tidak rugi<\/span>/g)).toHaveLength(3);
+  expect(html).toContain('2 pembeli/hari \u2192 2 pembeli/hari');
 });

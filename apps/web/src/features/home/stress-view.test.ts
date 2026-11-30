@@ -41,23 +41,23 @@ it('sorts tornado bars by swing, largest first, and reacts to inputs', () => {
 it('formats changes and never turns an unavailable metric into 0', () => {
   expect(ratioChange(null, 0.1)).toBe('Tidak tersedia');
   expect(ratioChange(0.1, 0.1)).toContain('tetap');
-  expect(ratioChange(0.1, 0.4)).toContain('+30 poin');
-  expect(paybackChange(5, 8, 12)).toContain('+3 bln');
-  expect(paybackChange(5, null, 12)).toBe('bulan 5 → belum dalam 12 bln');
+  expect(ratioChange(0.1, 0.4)).toBe('10% → 40%');
+  expect(paybackChange(5, 8, 12)).toContain('mundur 3 bulan');
+  expect(paybackChange(5, null, 12)).toBe('bulan 5 → belum dalam 12 bulan');
 });
 
 it('reads each preset in plain Indonesian', () => {
   const m = (o: Partial<StressMetrics>): StressMetrics => ({ breakEven: 4, payback: 6, cashOut: 0.05, roi: 0.5, profitMargin: 0.2, marginOfSafety: 0.3, ...o });
-  expect(readStress('sales-30', m({}), m({ marginOfSafety: -0.1, cashOut: 0.5 }), 12)).toContain('di bawah titik impas');
+  expect(readStress('sales-30', m({}), m({ marginOfSafety: -0.1, cashOut: 0.5 }), 12)).toContain('di bawah batas supaya tidak rugi');
   expect(readStress('fixed-20', m({}), m({ profitMargin: -0.1 }), 12)).toContain('merugi');
   expect(readStress('ramp-3', m({}), m({ payback: null }), 12)).toContain('belum kembali dalam 12 bulan');
 });
 
 it('shows the impact of costs on the minimum daily transactions and keeps unavailable thresholds explicit', () => {
   const [sales, fixed, ramp] = run().scenarios;
-  expect(stressMetricRows(sales!, 12)[0]).toEqual({ label: 'Titik impas', value: '4 transaksi/hari \u2192 4 transaksi/hari' });
-  expect(stressMetricRows(fixed!, 12)[0]?.value).toBe('4 transaksi/hari \u2192 5 transaksi/hari');
-  expect(stressMetricRows(ramp!, 12)[0]?.value).toBe('4 transaksi/hari \u2192 4 transaksi/hari');
+  expect(stressMetricRows(sales!, 12)[0]).toEqual({ label: 'Pembeli minimal supaya tidak rugi', value: '4 pembeli/hari \u2192 4 pembeli/hari' });
+  expect(stressMetricRows(fixed!, 12)[0]?.value).toBe('4 pembeli/hari \u2192 5 pembeli/hari');
+  expect(stressMetricRows(ramp!, 12)[0]?.value).toBe('4 pembeli/hari \u2192 4 pembeli/hari');
   expect(stressMetricRows({ ...fixed!, after: { ...fixed!.after, breakEven: null } }, 12)[0]?.value)
-    .toBe('4 transaksi/hari \u2192 Tidak tersedia');
+    .toBe('4 pembeli/hari \u2192 Tidak tersedia');
 });

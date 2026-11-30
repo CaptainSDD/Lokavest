@@ -120,3 +120,4 @@
 @container work-panel (min-width: 44rem) {
   .fr-calculation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.fr-review-step > .fs-know { margin-top: 1.25rem; }

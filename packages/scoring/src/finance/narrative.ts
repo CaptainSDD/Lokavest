@@ -61,45 +61,45 @@ function paybackText(months: number | null, horizon: number): string {
 }
 
 /**
- * `**…**` marks the key phrase of a sentence; the web panel and PDF report underline it.
+ * `**…**` marks the key phrase of a sentence; the web panel and PDF report print it in bold.
  * Marks are part of the verbatim text, so `narrativeIsSafe` checks them like any other character.
  */
 export function buildFinanceNarrative(s: FinanceSummary): FinanceNarrative {
   const reached = s.paybackModerate !== null;
   const risky = s.cashOutPct >= 30;
   const headline = !reached
-    ? `Dengan asumsi ini, ${s.categoryLabel.toLowerCase()} belum balik modal dalam ${s.horizonMonths} bulan`
+    ? `Dengan isian ini, ${s.categoryLabel.toLowerCase()} belum balik modal dalam ${s.horizonMonths} bulan`
     : risky
-      ? `Modal bisa kembali, tetapi peluang kas habis ${s.cashOutPct}%`
-      : `Perkiraan tengah: ${paybackText(s.paybackModerate, s.horizonMonths)}`;
+      ? `Modal bisa kembali, tetapi risiko uang habis ${s.cashOutPct}%`
+      : `Biasanya ${paybackText(s.paybackModerate, s.horizonMonths)}`;
 
   const summary = [
-    `Investasi awal ${formatMoney(s.initialInvestment)}, sehingga **kas yang tersisa untuk menjalankan usaha ${formatMoney(s.openingCash)}**.`,
-    `Pada perkiraan tengah (moderat), usaha **${paybackText(s.paybackModerate, s.horizonMonths)}**.`
+    `Biaya sebelum buka ${formatMoney(s.initialInvestment)}, sehingga **uang yang tersisa untuk menjalankan usaha ${formatMoney(s.openingCash)}**.`,
+    `Biasanya, usaha **${paybackText(s.paybackModerate, s.horizonMonths)}**.`
       + (s.paybackConservative === s.paybackModerate && s.paybackOptimistic === s.paybackModerate
-        ? ' Hasilnya sama saat sepi (konservatif) maupun ramai (optimistis).'
-        : ` Saat sepi (konservatif) usaha ${paybackText(s.paybackConservative, s.horizonMonths)}, dan saat ramai (optimistis) ${paybackText(s.paybackOptimistic, s.horizonMonths)}.`),
-    `**Peluang kas habis ${s.cashOutPct}%** dalam ${s.horizonMonths} bulan.`,
-    `Agar tidak rugi, usaha perlu sekitar **${id.format(s.breakEvenCustomersPerDay)} pelanggan per hari**, sedangkan perkiraan tengahmu ${id.format(s.medianCustomersPerDay)} pelanggan per hari.`,
-    `Pada perkiraan tengah, ROI ${pctText(s.roiPct)} (laba operasi dibanding investasi), Profit Margin ${pctText(s.profitMarginPct)} (bagian omzet yang menjadi laba operasi), dan Margin of Safety ${pctText(s.marginOfSafetyPct)} (seberapa jauh penjualan boleh turun sebelum rugi).`,
+        ? ' Kalau kurang laku atau laris pun sama.'
+        : ` Kalau kurang laku, usaha ${paybackText(s.paybackConservative, s.horizonMonths)}, dan kalau laris ${paybackText(s.paybackOptimistic, s.horizonMonths)}.`),
+    `**Risiko uang habis ${s.cashOutPct}%** dalam ${s.horizonMonths} bulan.`,
+    `Supaya tidak rugi, usaha perlu sekitar **${id.format(s.breakEvenCustomersPerDay)} pembeli per hari**, sedangkan perkiraanmu ${id.format(s.medianCustomersPerDay)} pembeli per hari.`,
+    `Biasanya, untung dibanding biaya sebelum buka ${pctText(s.roiPct)}, bagian untung dari penjualan ${pctText(s.profitMarginPct)}, dan batas aman penjualan turun sebelum rugi ${pctText(s.marginOfSafetyPct)}.`,
     s.hasLocationData && s.locationScore !== undefined
-      ? `Skor lokasi ${Math.round(s.locationScore)} dengan keyakinan data ${Math.round(s.confidence ?? 0)}.`
-      : 'Perkiraan ini belum memakai data lokasi, jadi jumlah pelanggan sepenuhnya berasal dari isianmu.',
+      ? `Skor lokasi ${Math.round(s.locationScore)} dari 100, dengan nilai kelengkapan data ${Math.round(s.confidence ?? 0)}.`
+      : 'Perkiraan ini belum memakai data lokasi, jadi jumlah pembeli sepenuhnya berasal dari isianmu.',
   ].join(' ');
 
   const risks: string[] = [];
-  if (s.cashOutPct > 0) risks.push(`Kas bisa minus di **${s.cashOutPct}% skenario**. Siapkan dana cadangan atau kurangi pinjaman.`);
-  if (s.breakEvenCustomersPerDay > s.medianCustomersPerDay) risks.push('**Titik impas lebih tinggi dari perkiraan pelangganmu**, sehingga pada hari biasa usaha masih merugi.');
+  if (s.cashOutPct > 0) risks.push(`**Risiko uang habis ${s.cashOutPct}%.** Siapkan uang cadangan.`);
+  if (s.breakEvenCustomersPerDay > s.medianCustomersPerDay) risks.push('**Pembelimu belum cukup.** Di hari biasa usaha masih rugi.');
   const worst = [...s.stress].sort((a, b) => b.cashOutPct - a.cashOutPct)[0];
-  if (worst && worst.cashOutPct > s.cashOutPct) risks.push(`Pada uji tekanan "${worst.label}", **peluang kas habis naik menjadi ${worst.cashOutPct}%**.`);
-  if (s.monthlyInstallment > 0) risks.push(`Cicilan **${formatMoney(s.monthlyInstallment)} per bulan** mengurangi kas selama masa pinjaman.`);
-  if (!s.hasLocationData) risks.push('Tanpa data lokasi, **perkiraan pelanggan belum teruji** dengan kondisi sekitar.');
-  if (risks.length === 0) risks.push('Tidak ada risiko besar yang terdeteksi, tetapi hasil tetap bergantung pada asumsi yang kamu isi.');
+  if (worst && worst.cashOutPct > s.cashOutPct) risks.push(`${worst.label}: **risiko uang habis jadi ${worst.cashOutPct}%**.`);
+  if (s.monthlyInstallment > 0) risks.push(`Cicilan **${formatMoney(s.monthlyInstallment)} per bulan** mengurangi uangmu selama pinjaman.`);
+  if (!s.hasLocationData) risks.push('**Jumlah pembeli belum dicek** dengan data lokasi.');
+  if (risks.length === 0) risks.push('Tidak ada risiko besar. Hasil tetap tergantung isianmu.');
 
   const nextSteps = [
-    '**Cek ulang sewa, harga jual, dan HPP** dengan penawaran atau pengamatan langsung.',
-    reached && !risky ? '**Bandingkan dengan satu lokasi lain** sebelum memutuskan.' : '**Kurangi investasi awal atau tambah modal sendiri**, lalu simulasikan lagi.',
-    '**Survei lokasi pada jam ramai dan sepi** untuk menguji perkiraan pelanggan.',
+    '**Cek harga sewa, harga jual, dan harga bahan** langsung di lapangan.',
+    reached && !risky ? '**Bandingkan dengan lokasi lain** sebelum memutuskan.' : '**Kurangi biaya buka atau tambah uang**, lalu hitung lagi.',
+    '**Datangi lokasi saat ramai dan sepi**, lalu hitung calon pembelinya.',
   ];
   return { headline, summary, risks, nextSteps, generatedBy: 'template' };
 }

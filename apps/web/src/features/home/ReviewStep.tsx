@@ -5,9 +5,10 @@ import { costSummary, isCostAssumptions, fixedKeys, investmentKeys, costSource }
 import { isSalesAssumptions, salesSource } from './sales';
 import { fundingSummary, isFundingAssumptions } from './funding';
 import { isReviewCurrent, missingAssumptions, reviewSnapshot } from './review';
-import { Limits, PlanStepper, StepActions } from './StepChrome';
+import { PlanStepper, StepActions } from './StepChrome';
 import './review-step.css';
 import './step-buttons.css';
+import './know-card.css';
 
 const money = (value: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: Math.abs(value) > 0 && Math.abs(value) < 1 ? 4 : 0 }).format(value);
 const costLabels = { equipment: 'Peralatan', renovation: 'Renovasi dan persiapan', deposit: 'Uang jaminan sewa', rent: 'Sewa tempat', wages: 'Gaji karyawan', utilities: 'Listrik dan air', internet: 'Internet', other: 'Lainnya' };
@@ -159,19 +160,20 @@ export default function ReviewStep({ plan, onSave }: { plan: Plan; onSave: (plan
         { label: 'Uang sendiri', value: money(funding.ownCapital) },
         { label: 'Uang pinjaman', value: funding.usesLoan ? money(funding.principal) : 'Tanpa pinjaman' },
         ...(funding.usesLoan ? [{ label: 'Bunga per tahun', value: `${funding.annualRate}%` }, { label: 'Lama cicilan', value: `${funding.months} bulan` }] : []),
-      ]) : empty('Pendanaan belum tersimpan.'))}
+      ]) : empty('Modal belum tersimpan.'))}
     </div>
-    <Limits>
-      {sales && <p>Di simulasi, jumlah pembeli dicoba berkali-kali di antara angka sepi dan ramai; angka di sekitar tengah lebih sering muncul. Harga dan jumlah pembeli tiap bulan juga dibuat naik-turun (simpangan 5% untuk harga, 8% untuk pembeli). Satu pembeli dianggap membeli satu kali per hari.</p>}
-      {funding?.usesLoan && <p>Cicilan dihitung sama besar tiap bulan (anuitas) dengan bunga tetap; bunga per bulan = bunga per tahun ÷ 12. Cicilan pertama dibayar satu bulan setelah pinjaman cair. Biaya tambahan pinjaman belum dihitung.</p>}
-      <p>Bahan dan kemasan adalah biaya langsung untuk satu pembelian. Uang jaminan sewa adalah uang titipan ke pemilik tempat.</p>
-      <p>Uang bulanan di halaman ini belum dikurangi pajak dan penurunan nilai peralatan. Biaya sebelum buka tidak dipotong lagi dari uang bulanan.</p>
-      <p>Simulasi memakai isian yang sudah kamu periksa, dan isian itu tetap bisa diubah.</p>
-    </Limits>
-    <ul className="fr-caveats">
-      {funds && <li>{funding?.usesLoan ? 'Sisa uang belum termasuk stok awal, biaya tambahan pinjaman, asuransi, atau uang cadangan.' : 'Sisa uang belum termasuk stok awal, asuransi, atau uang cadangan.'}</li>}
-      <li>Semua angka di halaman ini perkiraan dari isianmu, bukan jaminan usahamu layak atau akan berhasil.</li>
-    </ul>
+    {/* Open, not folded away: these are the limits a reader needs before trusting the numbers. */}
+    <section className="fs-know" aria-labelledby="review-know-title">
+      <h2 id="review-know-title">Hal yang perlu kamu tahu</h2>
+      <ul>
+        <li>Semua angka di halaman ini perkiraan dari isianmu, bukan jaminan usahamu layak atau akan berhasil.</li>
+        {funds && <li>{funding?.usesLoan ? 'Sisa uang belum termasuk stok awal, biaya tambahan pinjaman, asuransi, atau uang cadangan.' : 'Sisa uang belum termasuk stok awal, asuransi, atau uang cadangan.'}</li>}
+        <li>Uang bulanan belum dikurangi pajak dan penurunan nilai peralatan. Biaya sebelum buka tidak dipotong lagi dari uang bulanan.</li>
+        {funding?.usesLoan && <li>Cicilan dihitung sama besar tiap bulan dengan bunga tetap (bunga per bulan = bunga per tahun ÷ 12). Cicilan pertama dibayar satu bulan setelah pinjaman cair.</li>}
+        {sales && <li>Saat dihitung, jumlah pembeli dicoba berkali-kali di antara angka sepi dan ramai; angka di sekitar tengah lebih sering muncul. Harga biasanya bergeser sekitar 5% dan jumlah pembeli sekitar 8%. Satu pembeli dianggap belanja sekali sehari.</li>}
+        <li>Uang jaminan sewa adalah uang titipan ke pemilik tempat.</li>
+      </ul>
+    </section>
     {missing.length > 0 ? <p className="fr-blocked" id="review-blocked">Lengkapi {missing.map((section) => section.label.toLowerCase()).join(', ')} dulu sebelum melihat perkiraan.</p>
       : !current && <div className={`fr-ack-field${ackError ? ' is-invalid' : ''}`}>
         <label className="fr-ack" htmlFor="review-ack"><input ref={ackRef} id="review-ack" type="checkbox" checked={acknowledged} aria-invalid={ackError || undefined} aria-describedby={ackError ? 'review-ack-error' : undefined}

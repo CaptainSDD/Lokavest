@@ -19,7 +19,7 @@ describe('finance narrative', () => {
 
   it('marks the key phrase of each sentence for underlining', () => {
     const out = buildFinanceNarrative(summary);
-    expect(out.summary).toContain('**Peluang kas habis 12%**');
+    expect(out.summary).toContain('**Risiko uang habis 12%**');
     expect(out.nextSteps.every((step) => /\*\*.+?\*\*/.test(step))).toBe(true);
   });
 

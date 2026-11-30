@@ -5,6 +5,7 @@ import { CATEGORY_TEMPLATES, DEMAND_MODEL, estimateCustomers } from '@framing/sc
 import { exampleSales, isSalesAssumptions, monthlyRevenue, salesSource, type SalesAssumptions, type SalesKey } from './sales';
 import { DraftButton, PlanStepper, StepActions } from './StepChrome';
 import './step-buttons.css';
+import './know-card.css';
 import './sales-step.css';
 
 const money = (value: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value);
@@ -143,7 +144,7 @@ export default function SalesStep({ plan, onSave }: { plan: Plan; onSave: (plan:
           {estimate && plan.signal && <div className="fs-option">
             <p><strong>{estimate.low}–{estimate.high} pembeli per hari</strong>Perkiraan dari analisis lokasimu.</p>
             <button type="button" className="fs-pill" onClick={fromLocation}>Pakai angka lokasi</button>
-            <details className="fs-how"><summary>Cara menghitungnya</summary><p>Dari skor permintaan {Math.round(plan.signal.demandFit)}, pesaing mengambil sebagian pembeli sehingga bagianmu tinggal {Math.round(estimate.share * 100)}%. Penjualan butuh {estimate.rampMonths} bulan untuk mencapai angka normal. Rentangnya selebar ±{Math.round(estimate.halfWidth * 100)}% karena keyakinan data {Math.round(plan.signal.confidence)}/100. Asumsi simulasi: kapasitas {template?.capacityPerDay} pembeli/hari × permintaan × bagianmu (tekanan pesaing {DEMAND_MODEL.competitionK}).</p></details>
+            <details className="fs-how"><summary>Cara menghitungnya</summary><p>Skor peminat di lokasimu {Math.round(plan.signal.demandFit)}. Sebagian pembeli pergi ke pesaing, jadi bagianmu tinggal {Math.round(estimate.share * 100)}%. Penjualan butuh {estimate.rampMonths} bulan untuk mencapai angka normal. Angkanya diberi jarak ±{Math.round(estimate.halfWidth * 100)}% karena nilai kelengkapan data lokasinya {Math.round(plan.signal.confidence)} dari 100. Cara hitungnya: paling banyak {template?.capacityPerDay} pembeli per hari × skor peminat × bagianmu (angka pengaruh pesaing {DEMAND_MODEL.competitionK}).</p></details>
           </div>}
           <div className="fs-option">
             <p><strong>Pakai angka contoh</strong>Hanya kotak yang masih kosong yang diisi.</p>

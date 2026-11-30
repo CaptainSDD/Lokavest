@@ -1,13 +1,36 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { Plan } from './plans';
 import { isCostAssumptions, investmentKeys } from './costs';
 import { isSalesAssumptions } from './sales';
 import { fundingSummary, isFundingAssumptions, type FundingAssumptions } from './funding';
-import { DraftButton, Limits, PlanStepper, StepActions } from './StepChrome';
+import { DraftButton, PlanStepper, StepActions } from './StepChrome';
+// Layout, cards and buttons are shared with the sales step, so the steps cannot drift apart.
+import './sales-step.css';
 import './funding-step.css';
+import './step-buttons.css';
+import './know-card.css';
 
 const money = (value: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: Math.abs(value) > 0 && Math.abs(value) < 1 ? 4 : 0 }).format(value);
+
+const ICONS = {
+  wallet: 'M4 7h15a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a2 2 0 0 1 2-2h11M16 13.5h.01',
+  bank: 'M3 9l9-5 9 5M5 9v9M10 9v9M14 9v9M19 9v9M3 21h18',
+};
+
+/** One topic per card: an icon header on a soft tray, the answers on a white sheet. */
+function card(icon: keyof typeof ICONS, id: string, title: string, children: ReactNode) {
+  return <section className="fs-card" role="group" aria-labelledby={id}>
+    <header><span className="fs-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[icon]} /></svg></span><h2 id={id}>{title}</h2></header>
+    <div className="fs-card-body">{children}</div>
+  </section>;
+}
+
+/** Number inputs have no thousands separators, so the amount is read back to catch a missing or extra zero. */
+function readBack(value: string) {
+  const amount = Number(value);
+  return value.trim() !== '' && Number.isFinite(amount) && amount >= 1000 ? <p className="fs-text">Terbaca <strong>{money(amount)}</strong></p> : null;
+}
 
 export default function FundingStep({ plan, onSave }: { plan: Plan; onSave: (plan: Plan) => boolean }) {
   const previous = plan.funding;
@@ -26,47 +49,102 @@ export default function FundingStep({ plan, onSave }: { plan: Plan; onSave: (pla
   const summary = complete && investment !== null ? fundingSummary(funding, investment) : null;
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!complete) { setError('Lengkapi modal dan, jika digunakan, rincian pinjaman dengan angka yang valid.'); requestAnimationFrame(() => errorRef.current?.focus()); return; }
+    if (!complete) { setError('Isi uang sendiri. Kalau pakai pinjaman, isi juga jumlah, bunga, dan lama cicilannya dengan angka yang benar.'); requestAnimationFrame(() => errorRef.current?.focus()); return; }
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
     const next = submitter instanceof HTMLButtonElement && submitter.value === 'next';
-    if (!onSave({ ...plan, funding, step: Math.max(plan.step, next ? 6 : 5) })) { setError('Pendanaan belum tersimpan. Izinkan penyimpanan browser lalu coba lagi. Isianmu tetap ada di halaman ini.'); requestAnimationFrame(() => errorRef.current?.focus()); return; }
+    if (!onSave({ ...plan, funding, step: Math.max(plan.step, next ? 6 : 5) })) { setError('Modal belum tersimpan. Izinkan penyimpanan browser lalu coba lagi. Isianmu tetap ada di halaman ini.'); requestAnimationFrame(() => errorRef.current?.focus()); return; }
     setSaved(true); setError('');
-    if (next) navigate(`/beranda/rencana/${plan.id}/tinjau`, { state: { notice: 'Pendanaan tersimpan. Periksa seluruh asumsi rencanamu.' } });
+    if (next) navigate(`/beranda/rencana/${plan.id}/tinjau`, { state: { notice: 'Modal tersimpan. Periksa lagi semua isian rencanamu.' } });
   }
-  if (!plan.locationConfirmed || plan.salesNeedsReview || !isSalesAssumptions(plan.sales) || investment === null) return <section className="ff-funding-step"><h1>Lengkapi biaya usaha dulu</h1><p>Simpan lokasi, penjualan, dan biaya agar kebutuhan investasi awal bisa dibandingkan dengan danamu.</p><Link className="fh-primary" to={`/beranda/rencana/${plan.id}/biaya`}>Ke biaya usaha<Arrow /></Link></section>;
-  return <section className="ff-funding-step">
+  if (!plan.locationConfirmed || plan.salesNeedsReview || !isSalesAssumptions(plan.sales) || investment === null) return <section className="ff-funding-step"><h1>Isi biaya usaha dulu</h1><p>Simpan lokasi, penjualan, dan biaya supaya uangmu bisa dibandingkan dengan biaya sebelum buka.</p><Link className="fh-primary" to={`/beranda/rencana/${plan.id}/biaya`}>Ke biaya usaha<Arrow /></Link></section>;
+  return <section className="fs-sales-step ff-funding-step">
     <PlanStepper plan={plan} current={5} />
-    <div className="fh-heading"><h1>Dari mana modal usahamu?</h1><p>Catat dana yang tersedia, lalu lihat sisanya setelah kebutuhan investasi awal.</p></div>
-    <form className="ff-workspace" onSubmit={submit} onChange={() => { setSaved(false); setError(''); }}>
-      <div className="fh-form ff-inputs">
-        <label htmlFor="funding-own">Modal sendiri (Rp)<input id="funding-own" type="number" inputMode="numeric" min="0" max="1000000000000" step="1" required value={own} onChange={(event) => setOwn(event.target.value)} placeholder="Misalnya, 15000000" aria-describedby="funding-own-hint" /><span id="funding-own-hint">Dana milikmu yang dialokasikan untuk usaha. Isi 0 jika seluruh dana berasal dari pinjaman.</span></label>
-        <label className="ff-loan-choice" htmlFor="funding-loan"><input id="funding-loan" type="checkbox" checked={usesLoan} onChange={(event) => setUsesLoan(event.target.checked)} aria-controls="funding-loan-fields" aria-expanded={usesLoan} /><span>Gunakan pinjaman</span></label>
-        <p className="ff-choice-hint">Opsional. Jika tidak dipilih, perhitungan hanya memakai modal sendiri.</p>
-        {usesLoan && <fieldset className="ff-loan-fields" id="funding-loan-fields"><legend>Rincian pinjaman</legend>
-          <label htmlFor="funding-principal">Jumlah pinjaman (Rp)<input id="funding-principal" type="number" inputMode="numeric" min="1" max="1000000000000" step="1" required value={principal} onChange={(event) => setPrincipal(event.target.value)} placeholder="Misalnya, 10000000" /></label>
-          <label htmlFor="funding-rate">Bunga per tahun (%)<input id="funding-rate" type="number" inputMode="decimal" min="0" max="100" step="0.01" required value={annualRate} onChange={(event) => setAnnualRate(event.target.value)} placeholder="Misalnya, 12" /><span>0–100%, maksimal dua angka desimal. Isi 0 untuk pinjaman tanpa bunga.</span></label>
-          <label htmlFor="funding-months">Tenor (bulan)<input id="funding-months" type="number" inputMode="numeric" min="1" max="360" step="1" required value={months} onChange={(event) => setMonths(event.target.value)} placeholder="Misalnya, 24" /><span>Lama pelunasan, 1–360 bulan.</span></label>
-          <p className="ff-method">Cicilan dihitung tetap tiap bulan (anuitas). Rinciannya ada di Batasan perhitungan.</p>
-        </fieldset>}
+    <div className="fh-heading"><h1>Uang untuk usahamu dari mana?</h1><p>Isi uang yang kamu siapkan, lalu lihat cukup atau tidak untuk membuka usaha.</p></div>
+    <form className="fs-workspace" onSubmit={submit} onChange={() => { setSaved(false); setError(''); }}>
+      <div className="fs-columns">
+        <div className="fh-form fs-inputs">
+          {card('wallet', 'funding-own-title', 'Uang sendiri', <>
+            <div className="ff-field-group">
+              <label htmlFor="funding-own">Uang sendiri yang dipakai untuk usaha</label>
+              <div className="fs-field"><span aria-hidden="true">Rp</span><input id="funding-own" type="number" inputMode="numeric" min="0" max="1000000000000" step="1" required value={own} onChange={(event) => setOwn(event.target.value)} placeholder="15000000" aria-describedby="funding-own-hint" /></div>
+              {readBack(own)}
+              <p className="fs-text" id="funding-own-hint">Kalau semua uangnya dari pinjaman, isi 0.</p>
+            </div>
+          </>)}
+          {card('bank', 'funding-loan-title', 'Pinjaman', <>
+            <label className="ff-loan-choice" htmlFor="funding-loan">
+              <input id="funding-loan" type="checkbox" checked={usesLoan} onChange={(event) => setUsesLoan(event.target.checked)} aria-controls="funding-loan-fields" aria-expanded={usesLoan} />
+              <span>Saya pakai pinjaman<small>Tidak wajib. Kalau tidak dicentang, hanya uang sendiri yang dihitung.</small></span>
+            </label>
+            {usesLoan && <div className="ff-loan-fields" id="funding-loan-fields">
+              <div className="ff-field-group">
+                <label htmlFor="funding-principal">Jumlah pinjaman</label>
+                <div className="fs-field"><span aria-hidden="true">Rp</span><input id="funding-principal" type="number" inputMode="numeric" min="1" max="1000000000000" step="1" required value={principal} onChange={(event) => setPrincipal(event.target.value)} placeholder="10000000" /></div>
+                {readBack(principal)}
+              </div>
+              <div className="ff-pair">
+                <div className="ff-field-group">
+                  <label htmlFor="funding-rate">Bunga per tahun</label>
+                  <div className="fs-field"><input id="funding-rate" type="number" inputMode="decimal" min="0" max="100" step="0.01" required value={annualRate} onChange={(event) => setAnnualRate(event.target.value)} placeholder="12" aria-describedby="funding-rate-hint" /><span aria-hidden="true">%</span></div>
+                  <p className="fs-text" id="funding-rate-hint">0–100, paling banyak 2 angka di belakang koma. Tanpa bunga, isi 0.</p>
+                </div>
+                <div className="ff-field-group">
+                  <label htmlFor="funding-months">Lama cicilan</label>
+                  <div className="fs-field"><input id="funding-months" type="number" inputMode="numeric" min="1" max="360" step="1" required value={months} onChange={(event) => setMonths(event.target.value)} placeholder="24" aria-describedby="funding-months-hint" /><span aria-hidden="true">bulan</span></div>
+                  <p className="fs-text" id="funding-months-hint">1–360 bulan.</p>
+                </div>
+              </div>
+            </div>}
+          </>)}
+        </div>
+        <div className="fs-result-column">
+          <section className="fs-revenue" aria-labelledby="funding-summary-title">
+            <h2 id="funding-summary-title">Uang untuk mulai</h2>
+            <div aria-live="polite" aria-atomic="true">{summary ? <>
+              <div className={`ff-result${summary.remainder <= 0 ? ' is-bad' : ''}`}>
+                <p><span>{summary.remainder < 0 ? 'Uang masih kurang' : 'Sisa uang'}</span><strong>{money(Math.abs(summary.remainder))}</strong></p>
+                <p className="ff-result-note">{summary.remainder < 0 ? 'Belum cukup untuk biaya sebelum buka. Coba tambah uang atau kurangi biaya.' : summary.remainder === 0 ? 'Semua uang habis untuk membuka usaha. Belum ada sisa untuk menjalankannya.' : 'Bisa dipakai untuk menjalankan usaha, tetapi belum tentu cukup atau aman.'}</p>
+              </div>
+              <div className="fs-equation"><ul>
+                <li>Uang disiapkan<strong>{money(summary.total)}</strong></li>
+                <li>Biaya sebelum buka<strong>− {money(investment)}</strong></li>
+                <li>Cicilan per bulan<strong>{money(summary.installment)}</strong></li>
+                {funding.usesLoan && <>
+                  <li>Total dibayar, {funding.months} bulan<strong>{money(summary.totalRepayment)}</strong></li>
+                  <li>Di antaranya bunga<strong>{money(summary.interest)}</strong></li>
+                </>}
+              </ul></div>
+            </> : <>
+              {/* Same shape as the filled card, so the column does not look empty and nothing jumps when the numbers arrive. */}
+              <div className="ff-result is-pending">
+                <p><span>Sisa uang</span><strong>Belum dihitung</strong></p>
+                <p className="ff-result-note">Isi uang sendiri, dan data pinjaman kalau dipakai. Kotak kosong belum dihitung 0.</p>
+              </div>
+              <div className="fs-equation"><ul>
+                <li>Uang disiapkan<strong>Belum diisi</strong></li>
+                <li>Biaya sebelum buka<strong>− {money(investment)}</strong></li>
+                <li>Cicilan per bulan<strong>Belum diisi</strong></li>
+              </ul></div>
+            </>}</div>
+            <div className="ff-from-costs">
+              {plan.costs?.source === 'example' && <p>Biayamu berawal dari angka contoh.</p>}
+              <Link to={`/beranda/rencana/${plan.id}/biaya`}>Ubah biaya usaha</Link>
+            </div>
+          </section>
+        </div>
       </div>
-      <div className="ff-results">
-        <section className="ff-summary" aria-labelledby="funding-summary-title"><h2 id="funding-summary-title">Gambaran pendanaan</h2>
-          <p className="ff-investment">Investasi awal tersimpan: <strong>{money(investment)}</strong><Link to={`/beranda/rencana/${plan.id}/biaya`}>Ubah biaya usaha</Link></p>
-          {plan.costs?.source === 'example' && <p className="ff-example">Biaya tersimpan menggunakan contoh awal yang bisa kamu sesuaikan.</p>}
-          <div className="ff-live" aria-live="polite" aria-atomic="true">{summary ? <>
-            <dl className="ff-breakdown"><div><dt>Modal sendiri</dt><dd>{money(funding.ownCapital)}</dd></div><div><dt>Pinjaman</dt><dd>{money(funding.usesLoan ? funding.principal : 0)}</dd></div><div className="ff-total"><dt>Total dana</dt><dd>{money(summary.total)}</dd></div><div><dt>Investasi awal</dt><dd>− {money(investment)}</dd></div><div className="ff-total"><dt>{summary.remainder < 0 ? 'Kekurangan untuk investasi awal' : 'Dana tersisa setelah investasi'}</dt><dd>{money(Math.abs(summary.remainder))}</dd></div></dl>
-            <p className="ff-balance-note">{summary.remainder < 0 ? 'Dana belum menutup investasi awal yang dicatat. Ubah rencana pendanaan atau biaya untuk melihat perbedaannya.' : summary.remainder === 0 ? 'Seluruh dana terpakai untuk investasi awal. Belum ada sisa untuk operasional.' : 'Sisa dana ini dapat dialokasikan untuk operasional. Angka ini belum menentukan kecukupan atau keamanan modal.'}</p>
-            <section className="ff-repayment"><h3>{funding.usesLoan ? 'Perkiraan pembayaran pinjaman' : 'Tanpa pinjaman'}</h3><dl className="ff-breakdown"><div><dt>Cicilan per bulan</dt><dd>{money(summary.installment)}</dd></div>{funding.usesLoan && <><div><dt>Total pembayaran {funding.months} bulan</dt><dd>{money(summary.totalRepayment)}</dd></div><div><dt>Perkiraan total bunga</dt><dd>{money(summary.interest)}</dd></div></>}</dl></section>
-          </> : <p className="ff-empty">Lengkapi modal sendiri dan rincian pinjaman jika digunakan. Isian kosong belum dianggap nol.</p>}</div>
-          <Limits>
-            {funding.usesLoan && <p>Asumsi anuitas: cicilan bulanan tetap, dengan bunga dihitung dari sisa pokok. Bunga bulanan = bunga tahunan ÷ 12. Bunga diasumsikan tetap sepanjang tenor, cicilan pertama satu bulan setelah pencairan.</p>}
-            <p>Belum memasukkan persediaan awal, biaya administrasi pinjaman, asuransi, dan cadangan kas. Cicilan dibulatkan untuk tampilan; penawaran dengan bunga flat, bunga berubah, atau biaya tambahan akan berbeda.</p>
-            <p>Ini perhitungan dari isianmu, bukan persetujuan pinjaman atau rekomendasi modal aman.</p>
-          </Limits>
-        </section>
-      </div>
-      <StepActions status={<>{error && <p className="ff-error" role="alert" ref={errorRef} tabIndex={-1}>{error}</p>}{saved && <p className="ff-saved" role="status">Modal dan pinjaman tersimpan di draft perangkat ini.</p>}</>}>
-        <button className="fh-primary" type="submit" value="next">Simpan & tinjau asumsi<Arrow /></button>
+      <section className="fs-know" aria-labelledby="funding-know-title">
+        <h2 id="funding-know-title">Hal yang perlu kamu tahu</h2>
+        <ul>
+          {funding.usesLoan && <li>Cicilan dihitung sama besar tiap bulan. Bunga dihitung dari sisa pinjaman, bunga per bulan = bunga per tahun ÷ 12 dan dianggap tetap. Cicilan pertama dibayar satu bulan setelah pinjaman cair.</li>}
+          {funding.usesLoan && <li>Angka cicilan dibulatkan. Angkanya bisa berbeda kalau pinjamanmu menghitung bunga dari jumlah pinjaman awal, bunganya berubah-ubah, atau ada biaya tambahan.</li>}
+          <li>Belum termasuk stok awal, biaya administrasi pinjaman, asuransi, dan uang cadangan.</li>
+          <li>Ini hitungan dari isianmu, bukan persetujuan pinjaman atau saran modal yang aman.</li>
+          <li>Perubahan baru tersimpan setelah kamu menekan tombol lanjut atau simpan draft.</li>
+        </ul>
+      </section>
+      <StepActions status={<>{error && <p className="fs-error ff-error" role="alert" ref={errorRef} tabIndex={-1}>{error}</p>}{saved && <p className="fs-saved" role="status">Modal dan pinjaman tersimpan sebagai draf di perangkat ini.</p>}</>}>
+        <button className="fh-primary" type="submit" value="next">Simpan & periksa rencana<Arrow /></button>
         <DraftButton />
       </StepActions>
     </form>

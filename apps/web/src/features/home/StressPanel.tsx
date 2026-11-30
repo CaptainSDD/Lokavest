@@ -1,32 +1,82 @@
-import { StatCard } from '../../components/StatCard';
-import { stressMetricRows, type StressView } from './stress-view';
+import { useState, type CSSProperties } from 'react';
+import type { StressScenario, StressView } from './stress-view';
 import TornadoChart from './TornadoChart';
 import './stress-panel.css';
 
-const TIPS: Record<string, string> = {
-  'sales-30': 'Jumlah pelanggan dikalikan 0,7 dari angka yang sedang kamu uji. Seed simulasi sama dengan hasil utama, jadi perbedaannya murni karena tekanan ini.',
-  'fixed-20': 'Seluruh biaya tetap bulanan (sewa, gaji, utilitas, internet, lainnya) dikalikan 1,2. Seed simulasi sama dengan hasil utama.',
-  'ramp-3': 'Penjualan butuh 3 bulan lebih lama untuk mencapai level normal. Penjualan saat normal tidak berubah, jadi Margin of Safety biasanya tetap.',
+/** One short question per preset, and one line saying exactly what is changed. */
+const PRESETS: Record<string, { chip: string; headline: string; what: string }> = {
+  'sales-30': { chip: 'Pembeli berkurang', headline: 'Kalau pembeli turun 30%', what: 'Hanya jumlah pembeli yang diubah.' },
+  'fixed-20': { chip: 'Biaya naik', headline: 'Kalau biaya rutin naik 20%', what: 'Sewa, gaji, listrik, dan biaya bulanan lain naik.' },
+  'ramp-3': { chip: 'Lambat ramai', headline: 'Kalau 3 bulan lebih lama sampai ramai', what: 'Jumlah pembeli saat sudah ramai tetap sama.' },
 };
-const CHIP = { good: 'Kas habis: rendah', warn: 'Kas habis: sedang', bad: 'Kas habis: tinggi' } as const;
+const LEVEL = { good: 'Rendah', warn: 'Sedang', bad: 'Tinggi' } as const;
+const level = (share: number) => share < 0.1 ? 'good' as const : share < 0.3 ? 'warn' as const : 'bad' as const;
+const width = (value: number, scale: number) => ({ '--fs-width': `${scale > 0 ? Math.min(100, value / scale * 100) : 0}%` }) as CSSProperties;
 
-/** US-11: stress presets (before → after) and the tornado. Mounted once in CashSimulation. */
+/** "Now" against "if it gets worse": two thick bars, each with its value written beside its name. */
+function Compare({ title, rows }: { title: string; rows: { name: string; text: string; value: number; scale: number; never?: boolean }[] }) {
+  return <section className="fx-compare">
+    <h4>{title}</h4>
+    <dl>{rows.map((row, index) => <div key={row.name} className={`${index === 0 ? 'is-now' : 'is-after'}${row.never ? ' is-never' : ''}`}>
+      <dt>{row.name}</dt><dd>{row.text}</dd><i aria-hidden="true" style={width(row.value, row.scale)} />
+    </div>)}</dl>
+  </section>;
+}
+
+function Scenario({ scenario, horizon }: { scenario: StressScenario; horizon: number }) {
+  const { before, after } = scenario;
+  const preset = PRESETS[scenario.id] ?? { chip: scenario.label, headline: scenario.label, what: '' };
+  const now = Math.round(before.cashOut * 100), then = Math.round(after.cashOut * 100);
+  const tone = level(after.cashOut);
+  const month = (value: number | null) => value === null ? `Belum dalam ${horizon} bulan` : `Bulan ${value}`;
+  const people = (value: number | null) => value === null ? 'Tidak bisa dihitung' : `${value.toLocaleString('id-ID')} pembeli/hari`;
+  const peopleScale = Math.max(1, before.breakEven ?? 0, after.breakEven ?? 0);
+  const headline = after.payback === null ? `modalmu belum kembali dalam ${horizon} bulan.`
+    : before.payback === after.payback ? `modalmu tetap kembali di bulan ke-${after.payback}.`
+    : `modalmu baru kembali di bulan ke-${after.payback}.`;
+  return <article className="fx-card" aria-live="polite">
+    <h3>{preset.headline}, {headline}</h3>
+    <p className="fx-what">{preset.what}</p>
+
+    <section className={`fx-gauge is-${tone}`}>
+      <p className="fx-gauge-head"><span>Risiko uang habis<small>sekarang {now} dari 100</small></span><strong>{then}<small> dari 100</small></strong></p>
+      {/* Ten steps coloured by level: the first tenth is low, up to thirty is medium, the rest is high. */}
+      <div className="fx-steps" aria-hidden="true">
+        {Array.from({ length: 10 }, (_, i) => <i key={i} className={`${i < 1 ? 'is-good' : i < 3 ? 'is-warn' : 'is-bad'}${i < Math.ceil(then / 10) ? ' is-on' : ''}`} />)}
+        <b style={{ left: `${Math.min(96, Math.max(4, then))}%` }}>{then}</b>
+      </div>
+      <ul className="fx-key"><li className="is-good">Rendah: di bawah 10</li><li className="is-warn">Sedang: 10–29</li><li className="is-bad">Tinggi: 30 ke atas</li></ul>
+      <p className="fx-level">Tingkat risikonya: <strong>{LEVEL[tone]}</strong></p>
+    </section>
+
+    <Compare title="Kapan modal kembali" rows={[
+      { name: 'Sekarang', text: month(before.payback), value: before.payback ?? horizon, scale: horizon, never: before.payback === null },
+      { name: 'Kalau terjadi', text: month(after.payback), value: after.payback ?? horizon, scale: horizon, never: after.payback === null },
+    ]} />
+    <Compare title="Pembeli minimal supaya tidak rugi" rows={[
+      { name: 'Sekarang', text: people(before.breakEven), value: before.breakEven ?? 0, scale: peopleScale },
+      { name: 'Kalau terjadi', text: people(after.breakEven), value: after.breakEven ?? 0, scale: peopleScale },
+    ]} />
+  </article>;
+}
+
+/** US-11: one stress preset at a time, then what matters most. Mounted once in CashSimulation. */
 export default function StressPanel({ view }: { view: StressView }) {
-  const { horizon } = view;
+  const { horizon, scenarios } = view;
+  const [selected, setSelected] = useState(scenarios[0]?.id);
+  const scenario = scenarios.find((item) => item.id === selected) ?? scenarios[0];
   const flat = view.bars.every((bar) => bar.swing === 0);
   return <section className="fstress" aria-labelledby="stress-heading">
-    <h2 id="stress-heading">Uji tekanan dan sensitivitas</h2>
-    <p className="fsim-metrics-intro">Seberapa kuat rencanamu jika keadaan memburuk? Tiap kartu membandingkan hasil sekarang dengan hasil setelah satu tekanan, di atas pengaturan slider yang sedang kamu pakai. Semua angka adalah estimasi berdasarkan asumsi, bukan jaminan.</p>
-    <div className="stat-card-grid">
-      {view.scenarios.map((s) => <StatCard key={s.id} label={s.label} value={s.after.payback === null ? `Belum balik modal dalam ${horizon} bulan` : `Balik modal bulan ${s.after.payback}`} tone={s.tone} chip={CHIP[s.tone]}
-        tooltip={TIPS[s.id] ?? 'Skenario tekanan dari mesin simulasi.'} interpretation={s.reading}
-        rows={stressMetricRows(s, horizon)} note="Format: sekarang → setelah tekanan (perubahan dalam poin persentase). Nilai ROI, Profit Margin, dan Margin of Safety memakai skenario moderat (P50)." />)}
+    <h2 id="stress-heading">Kalau keadaan memburuk</h2>
+    <p className="fx-lead">Pilih satu masalah, lalu lihat dampaknya.</p>
+    <div className="fx-chips" role="group" aria-label="Pilih masalah">
+      {scenarios.map((item) => <button key={item.id} type="button" aria-pressed={item.id === scenario?.id} onClick={() => setSelected(item.id)}>{PRESETS[item.id]?.chip ?? item.label}</button>)}
     </div>
-    <section className="fstress-tornado-section" aria-labelledby="tornado-heading">
-      <h3 id="tornado-heading">Asumsi mana yang paling berpengaruh?</h3>
-      <p className="fsim-metrics-intro">Bulan balik modal jika tiap asumsi dibuat 20% lebih buruk atau lebih baik, satu per satu. Batang paling atas = paling berpengaruh. Setiap variasi menampilkan P50 Monte Carlo dengan seed yang sama.</p>
-      {flat ? <p className="fsim-concern">Perubahan 20% pada satu asumsi tidak menggeser waktu balik modal, jadi tidak ada batang yang bisa diurutkan.</p>
-        : <TornadoChart bars={view.bars} basePayback={view.basePayback} horizon={horizon} />}
+    {scenario && <Scenario scenario={scenario} horizon={horizon} />}
+    <section className="fx-rank" aria-labelledby="rank-heading">
+      <h3 id="rank-heading">Cek ini dulu</h3>
+      <p>Diurutkan dari yang paling berpengaruh ke waktu modal kembali. Sekarang: <strong>{view.basePayback === null ? `belum dalam ${horizon} bulan` : `bulan ${view.basePayback}`}</strong>.</p>
+      {flat ? <p className="fx-flat">Berubah 20% pun, waktu modal kembali tetap sama.</p> : <TornadoChart bars={view.bars} horizon={horizon} />}
     </section>
   </section>;
 }

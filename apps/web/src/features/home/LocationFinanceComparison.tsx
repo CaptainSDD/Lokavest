@@ -51,24 +51,24 @@ export function LocationFinanceComparison({ plans, preferredId }: { plans: Plan[
     </div>}
     {first && !second && <p>Salin rencana ini, pilih titik lain, lalu simulasikan salinannya. <Link to={'/beranda/rencana/' + first.id}>Buka rencana</Link></p>}
     {first && second && values && <div>
-      <p>Kedua simulasi memakai biaya, modal, harga, hari buka, horizon, dan seed dari lokasi A. Rentang pelanggan dan waktu mencapai penjualan normal mengikuti masing-masing rencana.</p>
+      <p>Kedua hitungan memakai biaya, modal, harga, hari buka, dan lama hitungan dari lokasi A. Jumlah pembeli dan waktu sampai penjualan normal mengikuti masing-masing rencana.</p>
       <table className="fhd-table">
         <caption className="fhd-sr-only">Perbandingan hasil simulasi dua lokasi</caption>
-        <thead><tr><th scope="col">Metrik</th><th scope="col">{first.name}</th><th scope="col">{second.name}</th></tr></thead>
+        <thead><tr><th scope="col">Yang dibandingkan</th><th scope="col">{first.name}</th><th scope="col">{second.name}</th></tr></thead>
         <tbody>
           {row('Lokasi', first.location, second.location)}
           {row('Skor lokasi', first.signal ? String(first.signal.score) : 'Tanpa data lokasi', second.signal ? String(second.signal.score) : 'Tanpa data lokasi')}
-          {row('Pelanggan per hari', first.sales!.customersLow + '–' + first.sales!.customersHigh, second.sales!.customersLow + '–' + second.sales!.customersHigh)}
-          {row('Balik modal konservatif', months(values.a.payback.conservative, values.horizon, values.a.investment), months(values.b.payback.conservative, values.horizon, values.a.investment))}
-          {row('Balik modal moderat', months(aPayback ?? null, values.horizon, values.a.investment), months(bPayback ?? null, values.horizon, values.a.investment))}
-          {row('Balik modal optimistis', months(values.a.payback.optimistic, values.horizon, values.a.investment), months(values.b.payback.optimistic, values.horizon, values.a.investment))}
-          {row('Peluang kas habis', percent.format(values.a.depletedProbability), percent.format(values.b.depletedProbability))}
+          {row('Pembeli per hari', first.sales!.customersLow + '–' + first.sales!.customersHigh, second.sales!.customersLow + '–' + second.sales!.customersHigh)}
+          {row('Balik modal (kalau kurang laku)', months(values.a.payback.conservative, values.horizon, values.a.investment), months(values.b.payback.conservative, values.horizon, values.a.investment))}
+          {row('Balik modal (biasanya)', months(aPayback ?? null, values.horizon, values.a.investment), months(bPayback ?? null, values.horizon, values.a.investment))}
+          {row('Balik modal (kalau laris)', months(values.a.payback.optimistic, values.horizon, values.a.investment), months(values.b.payback.optimistic, values.horizon, values.a.investment))}
+          {row('Risiko uang habis', percent.format(values.a.depletedProbability), percent.format(values.b.depletedProbability))}
         </tbody>
       </table>
-      <p role="status">{winner ? winner.name + ' lebih cepat mencapai balik modal P50.'
-        : aPayback == null || bPayback == null ? 'Selisih balik modal P50 belum bisa diukur dalam horizon simulasi.'
+      <p role="status">{winner ? winner.name + ' lebih cepat balik modal biasanya.'
+        : aPayback == null || bPayback == null ? 'Selisih waktu balik modal belum bisa diukur dalam lama hitungan ini.'
         : 'Kedua lokasi setara dalam ketidakpastian.'}</p>
-      <p>Hasil ini adalah estimasi berdasarkan asumsi. Periksa kondisi kedua lokasi sebelum menentukan pilihan.</p>
+      <p>Hasil ini adalah estimasi dari isianmu. Periksa kondisi kedua lokasi sebelum menentukan pilihan.</p>
     </div>}
   </section>;
 }

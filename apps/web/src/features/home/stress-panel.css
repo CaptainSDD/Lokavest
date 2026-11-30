@@ -1,10 +1,72 @@
-.fstress { margin-bottom: 1.5rem; }
-.fstress h3 { font-size: .9375rem; font-weight: 650; margin: 0 0 .5rem; }
-.fstress-tornado-section { background: #FFFFFF; border: 1px dashed #264879; border-radius: 8px; padding: 1.25rem; }
-.fstress-tornado { margin: 0; }
-.fstress-tornado svg { display: block; overflow: visible; }
-.fstress-tornado text { font: .75rem 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', monospace; fill: #264879; }
-.fstress-tornado text.fstress-label { font-family: 'Lokavest Onest', system-ui, sans-serif; fill: #142033; font-size: .8125rem; }
-.fstress-tornado text.fstress-value { fill: #142033; font-weight: 600; }
-.fstress-worse { fill: #D65C41; } .fstress-better { fill: #1F8A70; }
-.fstress-base { stroke: #1B3769; stroke-width: 1.5; stroke-dasharray: 4 3; }
+/* "Kalau keadaan memburuk": pick one problem, read one sentence, then compare thick bars.
+   Selectors start with .lokavest-home .fsim-page so they win over the page-wide reading sizes. */
+.lokavest-home .fsim-page .fstress { display: grid; gap: .875rem; margin-bottom: 1rem; }
+.lokavest-home .fsim-page .fstress h2 { margin: 0; font-size: 1.5rem; }
+.lokavest-home .fsim-page .fx-lead { margin: -.5rem 0 0; font-size: 1.0625rem; }
+
+.lokavest-home .fsim-page .fx-chips { display: flex; flex-wrap: wrap; gap: .625rem; }
+.lokavest-home .fsim-page .fx-chips button { flex: 1 1 11rem; min-height: 3.25rem; padding: .625rem 1rem; border: 1.5px solid rgb(20 32 51 / .35); border-radius: 999px; background: #FFFFFF; color: #142033; font-size: 1.0625rem; font-weight: 650; cursor: pointer; }
+.lokavest-home .fsim-page .fx-chips button:hover { background: #D7E3F0; }
+.lokavest-home .fsim-page .fx-chips button[aria-pressed="true"] { border-color: #142033; background: #142033; color: #FFFFFF; }
+
+.lokavest-home .fsim-page :is(.fx-card, .fx-rank) { min-width: 0; padding: 1.5rem; border: 1.5px solid rgb(27 55 105 / .24); border-radius: 24px; background: #FFFFFF; box-shadow: 0 2px 4px rgb(20 32 51 / .1), 0 18px 30px -20px rgb(20 32 51 / .5); }
+.lokavest-home .fsim-page .fx-card > h3 { max-width: 34ch; margin: 0; font-size: clamp(1.375rem, 3vw, 1.875rem); font-weight: 750; line-height: 1.3; letter-spacing: -.02em; }
+.lokavest-home .fsim-page .fx-what { margin: .5rem 0 0; font-size: 1rem; color: rgb(20 32 51 / .8); }
+.lokavest-home .fsim-page :is(.fx-gauge, .fx-compare) { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgb(20 32 51 / .12); }
+
+/* Gauge: name on the left, one very large number on the right, ten steps with a marker underneath. */
+.lokavest-home .fsim-page .fx-gauge-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .5rem 1rem; margin: 0; }
+.lokavest-home .fsim-page .fx-gauge-head > span { font-size: 1.125rem; font-weight: 650; }
+.lokavest-home .fsim-page .fx-gauge-head > span small { display: block; font-size: 1rem; font-weight: 400; color: rgb(20 32 51 / .75); }
+.lokavest-home .fsim-page .fx-gauge-head strong { font-size: clamp(2.75rem, 8vw, 4rem); line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.lokavest-home .fsim-page .fx-gauge-head strong small { font-size: 1.125rem; font-weight: 650; letter-spacing: 0; }
+.lokavest-home .fsim-page .fx-steps { position: relative; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; margin-top: 2.75rem; }
+.lokavest-home .fsim-page .fx-steps i { height: 1.375rem; background: rgb(20 32 51 / .1); }
+.lokavest-home .fsim-page .fx-steps i:first-of-type { border-radius: 8px 0 0 8px; }
+.lokavest-home .fsim-page .fx-steps i:nth-of-type(10) { border-radius: 0 8px 8px 0; }
+.lokavest-home .fsim-page .fx-steps i.is-good { background: rgb(31 138 112 / .25); }
+.lokavest-home .fsim-page .fx-steps i.is-warn { background: rgb(227 161 59 / .28); }
+.lokavest-home .fsim-page .fx-steps i.is-bad { background: rgb(214 92 65 / .2); }
+.lokavest-home .fsim-page .fx-steps i.is-good.is-on { background: #1F8A70; }
+.lokavest-home .fsim-page .fx-steps i.is-warn.is-on { background: #E3A13B; }
+.lokavest-home .fsim-page .fx-steps i.is-bad.is-on { background: #D65C41; }
+.lokavest-home .fsim-page .fx-steps b { position: absolute; bottom: calc(100% + .625rem); min-width: 2.25rem; padding: .125rem .5rem; transform: translateX(-50%); border-radius: 999px; background: #142033; color: #FFFFFF; font-size: 1rem; text-align: center; }
+.lokavest-home .fsim-page .fx-steps b::after { content: ""; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: #142033; }
+.lokavest-home .fsim-page .fx-key { display: flex; flex-wrap: wrap; gap: .375rem 1.25rem; margin: .875rem 0 0; padding: 0; list-style: none; }
+.lokavest-home .fsim-page .fx-key li { display: flex; align-items: center; gap: .5rem; font-size: 1rem; }
+.lokavest-home .fsim-page .fx-key li::before { content: ""; width: .75rem; height: .75rem; border-radius: 3px; background: #1F8A70; }
+.lokavest-home .fsim-page .fx-key li.is-warn::before { background: #E3A13B; }
+.lokavest-home .fsim-page .fx-key li.is-bad::before { background: #D65C41; }
+.lokavest-home .fsim-page .fx-level { margin: .75rem 0 0; font-size: 1.0625rem; }
+
+/* Comparison bars: solid for now, striped for the problem case, so they differ without relying on colour. */
+.lokavest-home .fsim-page .fx-compare h4 { margin: 0 0 .875rem; font-size: 1.125rem; font-weight: 650; }
+.lokavest-home .fsim-page .fx-compare dl { display: grid; gap: 1rem; margin: 0; }
+.lokavest-home .fsim-page .fx-compare dl > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; }
+.lokavest-home .fsim-page .fx-compare dt { font-size: 1rem; }
+.lokavest-home .fsim-page .fx-compare dd { margin: 0 0 0 auto; font-size: 1.375rem; font-weight: 750; letter-spacing: -.015em; }
+.lokavest-home .fsim-page .fx-compare i { display: block; flex-basis: 100%; height: 2rem; overflow: hidden; border-radius: 10px; background: rgb(20 32 51 / .06); }
+.lokavest-home .fsim-page .fx-compare i::before { content: ""; display: block; width: var(--fs-width); height: 100%; border-radius: inherit; background: #142033; }
+.lokavest-home .fsim-page .fx-compare .is-after i::before { background: repeating-linear-gradient(45deg, transparent 0 6px, rgb(255 255 255 / .38) 6px 10px), #264879; }
+/* Never paid back: an outlined, faintly striped track, so a full bar is not mistaken for a long wait that ends. */
+.lokavest-home .fsim-page .fx-compare .is-never i::before { border: 2px dashed #D65C41; background: repeating-linear-gradient(45deg, rgb(214 92 65 / .22) 0 6px, transparent 6px 12px); }
+
+/* What to check first: a numbered list with two clear answers per item. */
+.lokavest-home .fsim-page .fx-rank h3 { margin: 0; font-size: 1.375rem; }
+.lokavest-home .fsim-page .fx-rank > p { margin: .5rem 0 0; font-size: 1.0625rem; }
+.lokavest-home .fsim-page .fx-list { display: grid; gap: .75rem; margin: 1.25rem 0 0; padding: 0; list-style: none; }
+.lokavest-home .fsim-page .fx-list > li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .75rem 1rem; padding: 1rem; border-radius: 18px; background: #D7E3F0; }
+.lokavest-home .fsim-page .fx-number { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #142033; color: #FFFFFF; font-size: 1.125rem; font-weight: 750; }
+.lokavest-home .fsim-page .fx-list h4 { margin: 0; font-size: 1.1875rem; font-weight: 700; }
+.lokavest-home .fsim-page .fx-list dl { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .5rem; margin: 0; }
+.lokavest-home .fsim-page .fx-list dl > div { padding: .75rem .875rem; border-radius: 12px; background: #FFFFFF; }
+.lokavest-home .fsim-page .fx-list dt { display: flex; align-items: center; gap: .5rem; font-size: 1rem; }
+.lokavest-home .fsim-page .fx-list dt::before { content: ""; width: .75rem; height: .75rem; border-radius: 50%; background: #D65C41; flex-shrink: 0; }
+.lokavest-home .fsim-page .fx-list .is-better dt::before { background: #1F8A70; }
+.lokavest-home .fsim-page .fx-list dd { margin: .25rem 0 0; font-size: 1.25rem; font-weight: 750; }
+.lokavest-home .fsim-page .fx-flat { margin: 1rem 0 0; font-size: 1.0625rem; }
+@media (min-width: 60rem) {
+  .lokavest-home .fsim-page .fx-list > li { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.6fr); }
+  .lokavest-home .fsim-page .fx-list dl { grid-column: auto; }
+}
+@media (max-width: 30rem) { .lokavest-home .fsim-page :is(.fx-card, .fx-rank) { padding: 1.125rem; } }

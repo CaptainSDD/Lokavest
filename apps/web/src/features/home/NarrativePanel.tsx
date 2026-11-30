@@ -41,29 +41,32 @@ export function useFinanceNarrative(summary: FinanceSummary | null, businessType
   };
 }
 
-/** Renders the narrative's `**key phrase**` marks as underlined emphasis; odd split parts are the marked ones. */
+/** Renders the narrative's `**key phrase**` marks in bold; odd split parts are the marked ones. */
 export function Marked({ text }: { text: string }) {
   return <>{text.split(/\*\*(.+?)\*\*/).map((part, i) => i % 2 ? <strong key={i} className="fnarr-key">{part}</strong> : part)}</>;
 }
 
+/**
+ * Only the advice: what to do, then what to watch. The narrative's conclusion paragraph is not repeated
+ * here because the cards above already show those numbers; the PDF still prints it.
+ */
 export default function NarrativePanel({ state }: { state: NarrativeState }) {
   const { narrative, retry } = state;
   if (!narrative) return null;
-  const isAi = narrative.generatedBy === 'ai';
   return <section className="fnarr" aria-labelledby="narrative-heading" aria-busy={state.loading}>
-    <h2 id="narrative-heading">Penjelasan hasil</h2>
-    {state.loading && <p className="fnarr-status" role="status">Menyusun penjelasan dari angka di atas…</p>}
-    {narrative && <>
-      <p className={`fnarr-label ${isAi ? 'is-ai' : 'is-template'}`}>{isAi ? 'AI mengurutkan saran · angka dan penjelasan berasal dari hasil simulasi.' : 'Penjelasan otomatis (template) · disusun dari rumus tetap, bukan AI.'}</p>
-      {state.error && <p className="fnarr-error" role="alert">{'Layanan pengurutan saran tidak terjangkau. '}Yang tampil di bawah adalah penjelasan template dari angka yang sama. <button type="button" className="fnarr-retry" onClick={retry}>Coba lagi</button></p>}
-      {!state.loading && !state.error && !isAi && <p className="fsim-metrics-intro">Saran ditampilkan menurut urutan bawaan.</p>}
-      <h3><Marked text={narrative.headline} /></h3>
-      <p><Marked text={narrative.summary} /></p>
-      <h3>Risiko yang perlu diperhatikan</h3>
-      <ul>{narrative.risks.map((risk) => <li key={risk}><Marked text={risk} /></li>)}</ul>
-      <h3>Langkah berikutnya</h3>
-      <ul>{narrative.nextSteps.map((step) => <li key={step}><Marked text={step} /></li>)}</ul>
-      <p className="fnarr-disclaimer">Ini penjelasan atas estimasi berdasarkan asumsi, bukan jaminan hasil usaha atau nasihat keuangan.</p>
-    </>}
+    <h2 id="narrative-heading">Saran untukmu</h2>
+    {state.loading && <p className="fnarr-status" role="status">Menyusun saran…</p>}
+    {state.error && <p className="fnarr-error" role="alert">Urutan saran belum bisa disesuaikan. <button type="button" className="fnarr-retry" onClick={retry}>Coba lagi</button></p>}
+    <div className="fnarr-pair">
+      <section className="fnarr-card is-next">
+        <h3>Yang perlu kamu lakukan</h3>
+        <ol>{narrative.nextSteps.map((step) => <li key={step}><Marked text={step} /></li>)}</ol>
+      </section>
+      <section className="fnarr-card is-risk">
+        <h3>Hati-hati dengan ini</h3>
+        <ul>{narrative.risks.map((risk) => <li key={risk}><Marked text={risk} /></li>)}</ul>
+      </section>
+    </div>
+    <p className="fnarr-disclaimer">Ini perkiraan, bukan jaminan.{narrative.generatedBy === 'ai' && ' Urutan saran dibantu AI.'}</p>
   </section>;
 }

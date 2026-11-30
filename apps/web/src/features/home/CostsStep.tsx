@@ -8,6 +8,7 @@ import { DraftButton, PlanStepper, StepActions } from './StepChrome';
 import './sales-step.css';
 import './costs-step.css';
 import './step-buttons.css';
+import './know-card.css';
 
 const money = (value: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value);
 const fields: Record<CostKey, { label: string; hint?: string }> = {

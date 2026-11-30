@@ -66,15 +66,15 @@ const signed = (value: number) => (value > 0 ? `+${value}%` : `${value}%`);
 const e = escapeHtml;
 
 const COST_LABELS: Record<CostKey, string> = {
-  equipment: 'Peralatan (investasi awal)',
-  renovation: 'Renovasi dan persiapan (investasi awal)',
-  deposit: 'Deposit sewa (investasi awal)',
-  hpp: 'HPP per transaksi',
+  equipment: 'Peralatan (sebelum buka)',
+  renovation: 'Renovasi dan persiapan (sebelum buka)',
+  deposit: 'Uang jaminan sewa (sebelum buka)',
+  hpp: 'Modal bahan atau barang per pembeli',
   rent: 'Sewa per bulan',
   wages: 'Gaji per bulan',
   utilities: 'Listrik dan air per bulan',
   internet: 'Internet per bulan',
-  other: 'Biaya tetap lainnya per bulan',
+  other: 'Biaya rutin lainnya per bulan',
 };
 const METRIC_TONE: Record<MetricTone, Tone> = { good: 'excellent', warn: 'poor', bad: 'poor', neutral: 'neutral' };
 
@@ -111,11 +111,11 @@ function identityChapter(d: FinanceReportData): string {
   const s = plan.signal;
   if (s) {
     rows.push(['Skor lokasi', `${Math.round(s.score)}/100 (rentang ${Math.round(s.scoreRange[0])}–${Math.round(s.scoreRange[1])})`]);
-    rows.push(['Keyakinan data', `${Math.round(s.confidence)}%`]);
+    rows.push(['Kelengkapan data lokasi', `${Math.round(s.confidence)}%`]);
   } else {
-    rows.push(['Skor lokasi', UNAVAILABLE], ['Keyakinan data', UNAVAILABLE]);
+    rows.push(['Skor lokasi', UNAVAILABLE], ['Kelengkapan data lokasi', UNAVAILABLE]);
   }
-  return chapter('Usaha dan lokasi', 'Identitas rencana dan hasil analisis lokasi yang tersedia.', facts(rows) + (s ? `<p>${e(s.headline)}</p>${s.confidence < 60 ? '<p class="notice">Data lokasi terbatas. Periksa asumsi di lapangan.</p>' : ''}` : '<p class="muted">Tanpa data lokasi. Perkiraan pelanggan memakai asumsi rencana.</p>'));
+  return chapter('Usaha dan lokasi', 'Identitas rencana dan hasil analisis lokasi yang tersedia.', facts(rows) + (s ? `<p>${e(s.headline)}</p>${s.confidence < 60 ? '<p class="notice">Data lokasi terbatas. Periksa isian ini langsung di lapangan.</p>' : ''}` : '<p class="muted">Tanpa data lokasi. Perkiraan pembeli memakai isian rencana.</p>'));
 }
 
 function assumptionsChapter(d: FinanceReportData): string {
@@ -124,26 +124,26 @@ function assumptionsChapter(d: FinanceReportData): string {
   const fund = fundingSummary(funding, result.investment);
   const salesRows: string[][] = [
     ['Harga jual rata-rata', rupiah(sales.price), salesSource(sales, 'price')],
-    ['Pelanggan per hari (sepi–ramai)', `${sales.customersLow.toLocaleString('id-ID')}–${sales.customersHigh.toLocaleString('id-ID')}`, [salesSource(sales, 'customersLow'), salesSource(sales, 'customersHigh')].join(' / ')],
+    ['Pembeli per hari (sepi–ramai)', `${sales.customersLow.toLocaleString('id-ID')}–${sales.customersHigh.toLocaleString('id-ID')}`, [salesSource(sales, 'customersLow'), salesSource(sales, 'customersHigh')].join(' / ')],
     ['Hari buka per bulan', String(sales.days), salesSource(sales, 'days')],
-    ['Ramp-up sampai penjualan normal', sales.rampMonths ? `${sales.rampMonths} bulan` : 'Tidak ada', sales.rampMonths ? 'Dari analisis lokasi' : 'Tidak diterapkan'],
+    ['Waktu sampai penjualan normal', sales.rampMonths ? `${sales.rampMonths} bulan` : 'Tidak ada', sales.rampMonths ? 'Dari analisis lokasi' : 'Tidak diterapkan'],
   ];
   const costRows = costKeys.map((key) => [COST_LABELS[key], rupiah(costs[key]), costSource(costs, key)]);
   const fundRows: string[][] = [
-    ['Modal sendiri', rupiah(funding.ownCapital), 'Diisi pengguna'],
+    ['Uang sendiri', rupiah(funding.ownCapital), 'Diisi pengguna'],
     ['Pinjaman', funding.usesLoan ? rupiah(funding.principal) : 'Tidak ada', 'Diisi pengguna'],
   ];
-  if (funding.usesLoan) fundRows.push(['Bunga / tenor', `${funding.annualRate.toLocaleString('id-ID')}% per tahun / ${funding.months} bulan`, 'Diisi pengguna'], ['Cicilan per bulan', rupiah(fund.installment), 'Dihitung']);
-  fundRows.push(['Kas awal setelah investasi', rupiah(result.startingCash), 'Dihitung']);
-  fundRows.push(['Versi model simulasi', FINANCE_MODEL_VERSION, 'Mesin Lokavest']);
+  if (funding.usesLoan) fundRows.push(['Bunga dan lama cicilan', `${funding.annualRate.toLocaleString('id-ID')}% per tahun / ${funding.months} bulan`, 'Diisi pengguna'], ['Cicilan per bulan', rupiah(fund.installment), 'Dihitung']);
+  fundRows.push(['Uang tunai setelah biaya sebelum buka', rupiah(result.startingCash), 'Dihitung']);
+  fundRows.push(['Versi cara hitung', FINANCE_MODEL_VERSION, 'Mesin Lokavest']);
   const changed = settings.salesChange !== 0 || (settings.priceChange ?? 0) !== 0 || (settings.fixedChange ?? 0) !== 0;
   const scenario = changed
-    ? `<p class="notice">Skenario uji yang aktif saat laporan dibuat: pelanggan ${e(signed(settings.salesChange))}, harga jual ${e(signed(settings.priceChange ?? 0))}, biaya tetap ${e(signed(settings.fixedChange ?? 0))}. Semua hasil di laporan ini sudah memakai skenario tersebut.</p>`
-    : '<p class="muted">Skenario dasar: tidak ada perubahan pelanggan, harga, atau biaya tetap dari asumsi tersimpan.</p>';
+    ? `<p class="notice">Uji coba yang aktif saat laporan dibuat: pembeli ${e(signed(settings.salesChange))}, harga jual ${e(signed(settings.priceChange ?? 0))}, biaya rutin ${e(signed(settings.fixedChange ?? 0))}. Semua hasil di laporan ini sudah memakai uji coba tersebut.</p>`
+    : '<p class="muted">Tanpa uji coba: pembeli, harga, dan biaya rutin sama dengan isian tersimpan.</p>';
   const example = sales.source === 'example' || costs.source === 'example'
-    ? '<p class="notice">Sebagian asumsi berawal dari contoh. Sumber setiap isian tertera pada tabel.</p>' : '';
-  return chapter('Asumsi dan sumbernya', 'Setiap angka berasal dari isian pengguna, contoh, atau analisis lokasi, sesuai kolom sumber.',
-    `${scenario}${example}<h3>Penjualan</h3>${table(['Asumsi', 'Nilai', 'Sumber'], salesRows, 1)}<h3>Biaya</h3>${table(['Biaya', 'Nilai', 'Sumber'], costRows, 1)}<h3>Modal dan pinjaman</h3>${table(['Pendanaan', 'Nilai', 'Sumber'], fundRows, 1)}`);
+    ? '<p class="notice">Sebagian isian berawal dari contoh. Asal setiap angka tertera pada tabel.</p>' : '';
+  return chapter('Isian dan asal angkanya', 'Setiap angka berasal dari isian pengguna, contoh, atau analisis lokasi, sesuai kolom asal.',
+    `${scenario}${example}<h3>Penjualan</h3>${table(['Isian', 'Nilai', 'Asal angka'], salesRows, 1)}<h3>Biaya</h3>${table(['Biaya', 'Nilai', 'Asal angka'], costRows, 1)}<h3>Modal dan pinjaman</h3>${table(['Modal', 'Nilai', 'Asal angka'], fundRows, 1)}`);
 }
 
 function metricsChapter(d: FinanceReportData): string {
@@ -152,16 +152,16 @@ function metricsChapter(d: FinanceReportData): string {
     const rows = c.rows ? `<ul class="card-rows">${c.rows.map((r) => `<li><span>${e(r.label)}</span><strong>${e(r.value)}</strong></li>`).join('')}</ul>` : '';
     return `<div class="metric"><div class="metric-head"><span class="metric-label">${e(c.label)}</span><span class="metric-chip" style="color:${ink};border-color:${ink}">${e(c.chip)}</span></div>
       <p class="metric-value" style="color:${ink}">${e(c.value)}</p><p>${e(c.interpretation)}</p>${rows}${c.note ? `<p class="metric-note">${e(c.note)}</p>` : ''}
-      <p class="metric-note"><strong>Definisi.</strong> ${e(c.tooltip)}</p></div>`;
+      <p class="metric-note"><strong>Artinya.</strong> ${e(c.tooltip)}</p></div>`;
   }).join('');
   const m = d.result.months;
   const picks = [...new Set([0, 3, 6, 9, 12, 18, d.horizon].filter((n) => n <= d.horizon))].sort((a, b) => a - b);
-  const rows = picks.map((n) => { const row = m[n]!; return [n === 0 ? 'B0 (kas awal)' : `Bulan ${n}`, rupiah(row.p10), rupiah(row.p50), rupiah(row.p90)]; });
-  return chapter('Hasil simulasi', `Monte Carlo ${CASH_PATHS.toLocaleString('id-ID')} jalur selama ${d.horizon} bulan dengan benih tetap. Nilai utama memakai skenario moderat (P50).`,
-    `<h3>Rentang saldo kas</h3>${cashRangeChart(m)}<p class="muted">P10 dan P90 mencakup sekitar 80% hasil tiap bulan; P50 adalah median, bukan satu jalur usaha. B0 = kas setelah investasi awal.</p>
-    ${table(['Waktu', 'Konservatif (P10)', 'Moderat (P50)', 'Optimistis (P90)'], rows)}
-    <h3>Indikator utama</h3><div class="metrics">${cards}</div>
-    <p class="muted">Kas diperiksa pada akhir bulan. Balik modal diukur dari akumulasi arus operasi (sebelum cicilan dan pajak), bukan dari dana modal atau pinjaman.</p>`);
+  const rows = picks.map((n) => { const row = m[n]!; return [n === 0 ? 'Awal (sebelum jalan)' : `Bulan ${n}`, rupiah(row.p10), rupiah(row.p50), rupiah(row.p90)]; });
+  return chapter('Hasil perkiraan', `Dihitung ${CASH_PATHS.toLocaleString('id-ID')} kali untuk ${d.horizon} bulan. Isian yang sama selalu memberi hasil yang sama. Angka utama adalah hasil yang biasanya terjadi.`,
+    `<h3>Perkiraan uang tunai</h3>${cashRangeChart(m)}<p class="muted">Sekitar 80% kemungkinan berada di antara saat kurang laku dan saat laris tiap bulan; keduanya bukan batas terburuk atau terbaik. Angka “Biasanya” adalah nilai tengah tiap bulan, bukan perjalanan satu usaha.</p>
+    ${table(['Waktu', 'Kalau kurang laku', 'Biasanya', 'Kalau laris'], rows)}
+    <h3>Angka penting</h3><div class="metrics">${cards}</div>
+    <p class="muted">Uang tunai diperiksa di akhir bulan. Balik modal dihitung dari total untung usaha (sebelum cicilan dan pajak), bukan dari uang modal atau pinjaman.</p>`);
 }
 
 function stressChapter(d: FinanceReportData): string {
@@ -174,28 +174,28 @@ function stressChapter(d: FinanceReportData): string {
   const long = (month: number | null) => (month === null ? `belum dalam ${horizon} bulan` : `bulan ${month}`);
   const flat = stress.bars.every((b) => b.swing === 0);
   const tornado = flat
-    ? '<p class="muted">Perubahan 20% pada satu asumsi tidak menggeser waktu balik modal, jadi tidak ada urutan pengaruh.</p>'
-    : table(['Asumsi (urut dari paling berpengaruh)', '20% lebih buruk', '20% lebih baik'], stress.bars.map((b) => [b.label, long(b.worse), long(b.better)]));
-  return chapter('Uji tekanan dan sensitivitas', 'Hasil sekarang dibandingkan dengan hasil setelah satu tekanan, dengan benih simulasi yang sama. Format: sekarang → setelah tekanan. ROI, Profit Margin, dan Margin of Safety memakai skenario moderat (P50).',
-    `<div class="metrics">${scenarios}</div><h3>Asumsi mana yang paling berpengaruh?</h3><p class="muted">Bulan balik modal P50 Monte Carlo jika tiap asumsi dibuat 20% lebih buruk atau lebih baik, dengan seed yang sama. Saat ini: ${e(long(stress.basePayback))}.</p>${tornado}`);
+    ? '<p class="muted">Perubahan 20% pada satu isian tidak menggeser waktu balik modal, jadi tidak ada urutan pengaruh.</p>'
+    : table(['Isian (urut dari paling berpengaruh)', '20% lebih buruk', '20% lebih baik'], stress.bars.map((b) => [b.label, long(b.worse), long(b.better)]));
+  return chapter('Kalau keadaan memburuk', 'Hasil sekarang dibandingkan dengan hasil saat satu hal memburuk. Ditulis: sekarang → setelah memburuk. Memakai hasil yang biasanya terjadi.',
+    `<div class="metrics">${scenarios}</div><h3>Apa yang paling berpengaruh?</h3><p class="muted">Bulan balik modal (biasanya) kalau tiap isian dibuat 20% lebih buruk atau lebih baik, satu per satu. Saat ini: ${e(long(stress.basePayback))}.</p>${tornado}`);
 }
 
 function narrativeChapter(d: FinanceReportData): string {
   const n = d.narrative;
-  if (!n) return chapter('Penjelasan hasil', '', '<p class="notice">Penjelasan belum tersedia karena titik impas tidak bisa dihitung dari asumsi ini.</p>');
+  if (!n) return chapter('Penjelasan hasil', '', '<p class="notice">Penjelasan belum tersedia karena jumlah pembeli supaya tidak rugi tidak bisa dihitung dari isian ini.</p>');
   const label = n.source === 'ai'
     ? 'Saran diurutkan AI · angka dan penjelasan berasal dari hasil simulasi.'
-    : 'Penjelasan otomatis (template) · disusun dari rumus tetap, bukan AI.';
-  // Escape first, then turn the narrative's `**key phrase**` marks into underlined emphasis.
+    : 'Penjelasan otomatis · disusun dari rumus tetap, bukan AI.';
+  // Escape first, then turn the narrative's `**key phrase**` marks into bold emphasis.
   const m = (text: string) => e(text).replace(/\*\*(.+?)\*\*/g, '<strong class="key">$1</strong>');
   return chapter('Penjelasan hasil', '', `<p class="notice"><strong>${e(label)}</strong></p><h4>${m(n.narrative.headline)}</h4><p>${m(n.narrative.summary)}</p>
-    <h4>Risiko yang perlu diperhatikan</h4><ul>${n.narrative.risks.map((r) => `<li>${m(r)}</li>`).join('')}</ul>
-    <h4>Langkah berikutnya</h4><ul>${n.narrative.nextSteps.map((s) => `<li>${m(s)}</li>`).join('')}</ul>`);
+    <h4>Perlu diwaspadai</h4><ul>${n.narrative.risks.map((r) => `<li>${m(r)}</li>`).join('')}</ul>
+    <h4>Langkah selanjutnya</h4><ul>${n.narrative.nextSteps.map((s) => `<li>${m(s)}</li>`).join('')}</ul>`);
 }
 
 const EXTRA_STYLES = `
   html { background: #fff; color-scheme: light; }
-  .key { text-decoration: underline; text-decoration-color: #E3A13B; text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
+  .key { font-weight: 700; }
   .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
   .metric { break-inside: avoid; border: 1px solid ${RULE}; border-top: 3px solid ${BRAND}; border-radius: 4px; padding: 8px 10px; }
   .metric p { margin: 4px 0; font-size: 9pt; }
@@ -225,8 +225,8 @@ ${metricsChapter(d)}
 ${stressChapter(d)}
 ${narrativeChapter(d)}
 <footer class="report-footer">
-  <p><strong>Metodologi.</strong> Monte Carlo di browser dengan mesin perhitungan Lokavest, ${e(CASH_PATHS.toLocaleString('id-ID'))} jalur dan benih tetap, jadi input yang sama memberi hasil yang sama. Belum memuat pajak, penyusutan, inflasi, tren, musim, atau risiko hari tutup.</p>
-  <p class="disclaimer">Hasil ini adalah estimasi berdasarkan asumsi yang kamu masukkan, bukan probabilitas empiris, jaminan keuntungan, penilaian kredit, atau nasihat keuangan. Cek ulang asumsi dan kondisi lapangan sebelum berinvestasi.</p>
+  <p><strong>Cara hitung.</strong> Lokavest menghitung ${e(CASH_PATHS.toLocaleString('id-ID'))} kemungkinan di browser (metode Monte Carlo). Isian yang sama memberi hasil yang sama. Belum memuat pajak, penurunan nilai peralatan, kenaikan harga umum, tren, musim, atau risiko hari tutup.</p>
+  <p class="disclaimer">Hasil ini adalah estimasi dari isian yang kamu masukkan, bukan peluang yang diukur dari usaha nyata, jaminan untung, penilaian kredit, atau nasihat keuangan. Cek lagi isian dan kondisi lapangan sebelum mengeluarkan uang.</p>
 </footer>
 </body>
 </html>`;

@@ -1,13 +1,19 @@
-.fnarr { margin-bottom: 1.5rem; background: #FFFFFF; border: 1px solid #264879; border-radius: 8px; padding: 1.25rem; }
-.fnarr h2 { margin-top: 0; }
-.fnarr h3 { font-size: .9375rem; font-weight: 650; margin: 1rem 0 .5rem; }
-.fnarr p, .fnarr li { line-height: 1.65; }
-.fnarr-label { display: inline-block; font-size: .8125rem; font-weight: 600; padding: .25rem .625rem; border-radius: 6px; margin: 0 0 .5rem; }
-.fnarr-label.is-ai { background: #E4F3EE; color: #14614E; }
-.fnarr-label.is-template { background: #EAEFF7; color: #1B3769; }
-.fnarr-status { font-size: .875rem; color: #264879; margin: 0; }
-.fnarr-error { font-size: .875rem; margin: 0 0 .5rem; color: #8F2F17; }
-.fnarr-retry { font: inherit; background: none; border: 0; padding: 0; color: #1B3769; text-decoration: underline; cursor: pointer; }
-/* Key phrase: amber underline + weight, so it reads as emphasis rather than a link (links are navy). */
-.fnarr-key { font-weight: 650; color: #142033; text-decoration: underline; text-decoration-color: #E3A13B; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-skip-ink: auto; }
-.fnarr-disclaimer { font-size: .8125rem; margin: 1rem 0 0; color: #264879; }
+/* The explanation: a conclusion card, then what to watch and what to do next, side by side when there is room. */
+.fnarr { display: grid; gap: .625rem; margin-bottom: .5rem; padding: .5rem; border-radius: 20px; background: rgb(215 227 240 / .42); color: #142033; }
+.fnarr > h2 { margin: 0; padding: .375rem .625rem 0; }
+.fnarr-card { min-width: 0; padding: 1rem 1.125rem; border-radius: 14px; background: #FFFFFF; box-shadow: 0 1px 2px rgb(20 32 51 / .08), 0 8px 18px -14px rgb(20 32 51 / .35); }
+.fnarr-card h3 { display: flex; align-items: center; gap: .625rem; margin: 0 0 .5rem; }
+.fnarr-card h3::before { content: ""; width: .625rem; height: .625rem; border-radius: 50%; background: #264879; flex-shrink: 0; }
+.fnarr-card.is-risk h3::before { background: #D65C41; }
+.fnarr-card.is-next h3::before { background: #1F8A70; }
+.fnarr-headline { margin: 0 0 .25rem; font-size: 1.125rem; font-weight: 700; line-height: 1.45; }
+.fnarr-card :is(ul, ol) { margin: 0; padding-left: 1.25rem; }
+.fnarr-card li { padding-block: .375rem; font-size: .9375rem; line-height: 1.7; }
+.fnarr-card li + li { border-top: 1px solid rgb(20 32 51 / .1); }
+.fnarr-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .625rem; }
+.fnarr-key { font-weight: 700; }
+.fnarr-label { justify-self: start; margin: 0 .625rem; padding: .25rem .75rem; border-radius: 999px; background: #FFFFFF; font-size: 1rem; font-weight: 600; }
+.fnarr-status { margin: 0; padding-inline: .625rem; font-size: 1rem; }
+.fnarr-error { margin: 0; padding-inline: .625rem; font-size: 1rem; color: #142033; }
+.fnarr-retry { font: inherit; background: none; border: 0; padding: 0; color: #142033; text-decoration: underline; cursor: pointer; }
+.fnarr-disclaimer { margin: 0; padding: 0 .625rem .375rem; font-size: 1rem; line-height: 1.6; color: rgb(20 32 51 / .8); }

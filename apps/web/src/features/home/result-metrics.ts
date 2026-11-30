@@ -44,8 +44,8 @@ export function savedResult(plan: Plan): { result: CashResult; horizon: number }
 
 function spreadNote(spread: MetricSpread, format: (value: number) => string, base: string): string {
   const parts = [base];
-  if (spread.p10 !== null && spread.p90 !== null) parts.push(`Rentang P10–P90: ${format(spread.p10)} sampai ${format(spread.p90)}.`);
-  if (spread.computableShare < 1) parts.push(`Hanya ${pct(spread.computableShare)} jalur simulasi yang bisa dihitung.`);
+  if (spread.p10 !== null && spread.p90 !== null) parts.push(`Dari kurang laku sampai laris: ${format(spread.p10)} sampai ${format(spread.p90)}.`);
+  if (spread.computableShare < 1) parts.push(`Hanya ${pct(spread.computableShare)} kemungkinan yang bisa dihitung.`);
   return parts.join(' ');
 }
 
@@ -62,76 +62,76 @@ export function buildMetricCards(result: CashResult, horizon: number): MetricCar
     available: !noInvestment,
     tone: noInvestment ? 'neutral' : moderate === null ? 'bad' : 'good',
     chip: noInvestment ? UNAVAILABLE : moderate === null ? 'Belum tercapai' : 'Tercapai',
-    tooltip: 'Payback period: bulan pertama ketika akumulasi arus operasi (omzet dikurangi HPP dan biaya tetap, sebelum cicilan dan pajak) menutup investasi awal. Dihitung untuk skenario konservatif (P10), moderat (P50), dan optimistis (P90).',
-    interpretation: noInvestment ? 'Tidak ada investasi awal yang perlu dikembalikan.'
-      : moderate === null ? `Pada skenario moderat, investasi awal belum kembali dalam ${horizon} bulan.`
-      : `Pada skenario moderat, investasi awal kembali di bulan ke-${moderate}.`,
+    tooltip: 'Bulan pertama saat total untung usaha (uang masuk dikurangi modal bahan dan biaya rutin, sebelum cicilan dan pajak) sudah menutup biaya sebelum buka.',
+    interpretation: noInvestment ? 'Tidak ada biaya sebelum buka yang perlu kembali.'
+      : moderate === null ? `Biasanya, uang untuk buka usaha belum kembali dalam ${horizon} bulan.`
+      : `Biasanya, uang untuk buka usaha sudah kembali di bulan ke-${moderate}.`,
     rows: noInvestment ? undefined : [
-      { label: 'Konservatif', value: month(conservative, horizon) },
-      { label: 'Moderat', value: month(moderate, horizon) },
-      { label: 'Optimistis', value: month(optimistic, horizon) },
+      { label: 'Kalau kurang laku', value: month(conservative, horizon) },
+      { label: 'Biasanya', value: month(moderate, horizon) },
+      { label: 'Kalau laris', value: month(optimistic, horizon) },
     ],
-    note: noInvestment ? undefined : `${pct(result.paybackProbability)} jalur simulasi menutup investasi dalam ${horizon} bulan.`,
+    note: noInvestment ? undefined : `${pct(result.paybackProbability)} kemungkinan sudah balik modal dalam ${horizon} bulan.`,
   });
 
   // Break-even: customers per day.
   const be = result.breakEvenCustomers;
   cards.push({
-    id: 'break-even', label: 'Titik impas',
-    value: be === null ? UNAVAILABLE : `${int(be)} pelanggan/hari`,
+    id: 'break-even', label: 'Pembeli minimal supaya tidak rugi',
+    value: be === null ? UNAVAILABLE : `${int(be)} pembeli/hari`,
     available: be !== null, tone: 'neutral', chip: be === null ? UNAVAILABLE : 'Target harian',
-    tooltip: 'Break-even point: jumlah transaksi minimum per hari agar pendapatan menutup HPP, biaya tetap, dan cicilan pinjaman. Dibulatkan ke atas, belum termasuk pajak.',
-    interpretation: be === null ? 'Harga jual tidak menyisakan margin untuk menutup biaya tetap, jadi titik impas tidak bisa dicapai.'
-      : `Kamu perlu sekitar ${int(be)} pelanggan per hari agar usaha tidak rugi.`,
+    tooltip: 'Jumlah pembeli paling sedikit per hari supaya uang masuk menutup modal bahan, biaya rutin, dan cicilan. Dibulatkan ke atas, belum termasuk pajak.',
+    interpretation: be === null ? 'Harga jual tidak menyisakan uang untuk menutup biaya rutin, jadi usaha tidak bisa sampai tidak rugi.'
+      : `Kamu perlu sekitar ${int(be)} pembeli per hari supaya usaha tidak rugi.`,
   });
 
   // Cash-out probability.
   const cashOut = result.depletedProbability;
   cards.push({
-    id: 'cash-out', label: 'Peluang kas habis', value: pct(cashOut), available: true,
+    id: 'cash-out', label: 'Risiko uang habis', value: pct(cashOut), available: true,
     tone: cashOut < 0.1 ? 'good' : cashOut < 0.3 ? 'warn' : 'bad',
     chip: cashOut < 0.1 ? 'Rendah' : cashOut < 0.3 ? 'Sedang' : 'Tinggi',
-    tooltip: `Cash depletion probability: bagian dari ${int(result.paths)} jalur simulasi yang saldo kasnya di bawah nol setidaknya sekali dalam ${horizon} bulan. Ini estimasi berdasarkan asumsi, bukan probabilitas empiris.`,
-    interpretation: `Sekitar ${pct(cashOut)} skenario membuat kas menjadi negatif dalam ${horizon} bulan.`,
+    tooltip: `Dari ${int(result.paths)} kemungkinan, berapa persen yang uang tunainya pernah minus dalam ${horizon} bulan. Ini perkiraan dari isianmu, bukan peluang yang diukur dari usaha nyata.`,
+    interpretation: `Sekitar ${pct(cashOut)} kemungkinan membuat uang tunai jadi minus dalam ${horizon} bulan.`,
   });
 
   // ROI.
   const roiMid = roi.p50;
   cards.push({
-    id: 'roi', label: 'ROI', value: roiMid === null ? UNAVAILABLE : pct(roiMid), available: roiMid !== null,
+    id: 'roi', label: 'Untung dibanding biaya buka', value: roiMid === null ? UNAVAILABLE : pct(roiMid), available: roiMid !== null,
     tone: roiMid === null ? 'neutral' : roiMid > 0 ? 'good' : 'bad',
     chip: roiMid === null ? UNAVAILABLE : roiMid > 0 ? 'Untung' : 'Rugi',
-    tooltip: `Return on Investment: akumulasi laba operasional selama ${horizon} bulan dibagi investasi awal. Laba operasional = omzet − HPP − biaya tetap, sebelum cicilan dan pajak. Nilai utama memakai skenario moderat (P50).`,
-    interpretation: roiMid === null ? 'ROI tidak bisa dihitung karena tidak ada investasi awal.'
-      : roiMid > 0 ? `Dalam ${horizon} bulan, laba operasional setara ${pct(roiMid)} dari investasi awal.`
-      : `Dalam ${horizon} bulan, usaha belum menghasilkan laba operasional yang menutup investasi awal.`,
-    note: roiMid === null ? undefined : spreadNote(roi, pct, `Periode ${horizon} bulan, dari laba operasional ÷ investasi awal.`),
+    tooltip: `Total untung usaha selama ${horizon} bulan dibagi biaya sebelum buka. Untung di sini = uang masuk − modal bahan − biaya rutin, sebelum cicilan dan pajak. Memakai hasil yang biasanya terjadi.`,
+    interpretation: roiMid === null ? 'Tidak bisa dihitung karena tidak ada biaya sebelum buka.'
+      : roiMid > 0 ? `Dalam ${horizon} bulan, total untung usaha setara ${pct(roiMid)} dari biaya sebelum buka.`
+      : `Dalam ${horizon} bulan, usaha belum menghasilkan untung yang menutup biaya sebelum buka.`,
+    note: roiMid === null ? undefined : spreadNote(roi, pct, `Dihitung selama ${horizon} bulan.`),
   });
 
   // Profit margin.
   const pmMid = profitMargin.p50;
   cards.push({
-    id: 'profit-margin', label: 'Profit Margin', value: pmMid === null ? UNAVAILABLE : pct(pmMid), available: pmMid !== null,
+    id: 'profit-margin', label: 'Bagian untung dari penjualan', value: pmMid === null ? UNAVAILABLE : pct(pmMid), available: pmMid !== null,
     tone: pmMid === null ? 'neutral' : pmMid > 0 ? 'good' : 'bad',
     chip: pmMid === null ? UNAVAILABLE : pmMid > 0 ? 'Untung' : 'Rugi',
-    tooltip: `Profit Margin: laba operasional dibagi total pendapatan selama ${horizon} bulan. Nilai utama memakai skenario moderat (P50).`,
-    interpretation: pmMid === null ? 'Margin keuntungan tidak bisa dihitung karena pendapatan bernilai nol.'
-      : pmMid > 0 ? `Dari tiap Rp100 pendapatan, sekitar Rp${Math.round(pmMid * 100).toLocaleString('id-ID')} menjadi laba operasional.`
-      : 'Pendapatan belum cukup menutup HPP dan biaya tetap, jadi margin operasional negatif.',
-    note: pmMid === null ? undefined : spreadNote(profitMargin, pct, `Periode ${horizon} bulan.`),
+    tooltip: `Total untung usaha dibagi total uang masuk selama ${horizon} bulan. Memakai hasil yang biasanya terjadi.`,
+    interpretation: pmMid === null ? 'Tidak bisa dihitung karena tidak ada uang masuk.'
+      : pmMid > 0 ? `Dari tiap Rp100 uang masuk, sekitar Rp${Math.round(pmMid * 100).toLocaleString('id-ID')} menjadi untung usaha.`
+      : 'Uang masuk belum cukup menutup modal bahan dan biaya rutin, jadi usaha rugi.',
+    note: pmMid === null ? undefined : spreadNote(profitMargin, pct, `Dihitung selama ${horizon} bulan.`),
   });
 
   // Margin of safety.
   const mos = marginOfSafety.p50;
   cards.push({
-    id: 'margin-of-safety', label: 'Margin of Safety', value: mos === null ? UNAVAILABLE : pct(mos), available: mos !== null,
+    id: 'margin-of-safety', label: 'Batas aman penjualan turun', value: mos === null ? UNAVAILABLE : pct(mos), available: mos !== null,
     tone: mos === null ? 'neutral' : mos >= 0.2 ? 'good' : mos >= 0 ? 'warn' : 'bad',
-    chip: mos === null ? UNAVAILABLE : mos >= 0.2 ? 'Aman' : mos >= 0 ? 'Tipis' : 'Di bawah impas',
-    tooltip: 'Margin of Safety: selisih proyeksi penjualan dan penjualan di titik impas, dibagi proyeksi penjualan. Negatif berarti proyeksi penjualan belum mencapai titik impas. Nilai utama memakai skenario moderat (P50).',
-    interpretation: mos === null ? 'Tidak bisa dihitung karena penjualan nol atau titik impas tidak bisa dicapai.'
-      : mos >= 0 ? `Penjualan bisa turun sekitar ${pct(mos)} sebelum usaha mencapai titik impas.`
-      : `Proyeksi penjualan masih ${pct(Math.abs(mos))} di bawah titik impas.`,
-    note: mos === null ? undefined : spreadNote(marginOfSafety, pct, 'Dari proyeksi penjualan bulanan.'),
+    chip: mos === null ? UNAVAILABLE : mos >= 0.2 ? 'Aman' : mos >= 0 ? 'Tipis' : 'Masih rugi',
+    tooltip: 'Seberapa jauh perkiraan penjualan berada di atas batas supaya tidak rugi. Angka minus berarti perkiraan penjualan belum sampai batas itu. Memakai hasil yang biasanya terjadi.',
+    interpretation: mos === null ? 'Tidak bisa dihitung karena penjualan nol atau usaha tidak bisa sampai tidak rugi.'
+      : mos >= 0 ? `Penjualan boleh turun sekitar ${pct(mos)} sebelum usaha mulai rugi.`
+      : `Perkiraan penjualan masih ${pct(Math.abs(mos))} di bawah batas supaya tidak rugi.`,
+    note: mos === null ? undefined : spreadNote(marginOfSafety, pct, 'Dari perkiraan penjualan bulanan.'),
   });
   return cards;
 }

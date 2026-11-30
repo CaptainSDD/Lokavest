@@ -17,10 +17,12 @@ import { costSource, fixedKeys, investmentKeys } from './costs';
 import { salesSource } from './sales';
 import { fundingSummary } from './funding';
 import './cash-simulation.css';
+import './know-card.css';
+import './result-page.css';
 
 const TABS: { id: ResultTab; label: string }[] = [
-  { id: 'ringkasan', label: 'Ringkasan' }, { id: 'arus-kas', label: 'Arus kas' }, { id: 'kelayakan', label: 'Kelayakan' },
-  { id: 'uji-tekanan', label: 'Uji tekanan' }, { id: 'asumsi', label: 'Asumsi & sumber' },
+  { id: 'ringkasan', label: 'Ringkasan' }, { id: 'arus-kas', label: 'Uang tiap bulan' }, { id: 'kelayakan', label: 'Layak atau tidak' },
+  { id: 'uji-tekanan', label: 'Kalau keadaan memburuk' }, { id: 'asumsi', label: 'Asal angka' },
 ];
 const isTab = (value: string | null): value is ResultTab => TABS.some((tab) => tab.id === value);
 
@@ -69,20 +71,20 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
     : null;
   const narrative = useFinanceNarrative(summary, plan.businessType);
   const base = `/beranda/rencana/${plan.id}`;
-  if (!input || !result) return <section className="fsim-page"><h1>Tinjau asumsi terbaru dulu</h1><p>Lengkapi dan simpan tinjauan yang sesuai dengan rencanamu sebelum menjalankan simulasi. Hasil lama tidak ditampilkan untuk asumsi yang sudah berubah.</p><Link className="fh-primary" to={`${base}/tinjau`}>Ke tinjauan asumsi<Arrow /></Link></section>;
+  if (!input || !result) return <section className="fsim-page"><h1>Periksa isian terbaru dulu</h1><p>Lengkapi dan simpan pemeriksaan rencanamu sebelum melihat hasil. Hasil lama tidak ditampilkan kalau isianmu sudah berubah.</p><Link className="fh-primary" to={`${base}/tinjau`}>Periksa rencana<Arrow /></Link></section>;
   const selected = result.months[Math.min(month, horizon)]!;
   const funding = fundingSummary(input.funding, result.investment);
   const sourceRows = [
-    { name: 'Harga per transaksi', value: money(input.sales.price), source: salesSource(input.sales, 'price') },
-    { name: 'Pelanggan per hari', value: `${input.sales.customersLow}–${input.sales.customersHigh}`, source: `${salesSource(input.sales, 'customersLow')} / ${salesSource(input.sales, 'customersHigh')}` },
+    { name: 'Rata-rata belanja per pembeli', value: money(input.sales.price), source: salesSource(input.sales, 'price') },
+    { name: 'Pembeli per hari', value: `${input.sales.customersLow}–${input.sales.customersHigh}`, source: [...new Set([salesSource(input.sales, 'customersLow'), salesSource(input.sales, 'customersHigh')])].join(' / ') },
     { name: 'Hari buka per bulan', value: String(input.sales.days), source: salesSource(input.sales, 'days') },
-    { name: 'HPP per transaksi', value: money(input.costs.hpp), source: costSource(input.costs, 'hpp') },
-    { name: 'Investasi awal', value: money(result.investment), source: 'Rincian biaya rencana' },
-    { name: 'Biaya tetap per bulan', value: money(fixedKeys.reduce((total, key) => total + input.costs[key], 0)), source: 'Rincian biaya rencana' },
-    { name: 'Modal sendiri', value: money(input.funding.ownCapital), source: 'Isian pengguna' },
-    { name: 'Horizon simulasi', value: `${horizon} bulan`, source: 'Pengaturan simulasi' },
+    { name: 'Modal bahan atau barang per pembeli', value: money(input.costs.hpp), source: costSource(input.costs, 'hpp') },
+    { name: 'Biaya sebelum buka', value: money(result.investment), source: 'Rincian biaya rencana' },
+    { name: 'Biaya rutin per bulan', value: money(fixedKeys.reduce((total, key) => total + input.costs[key], 0)), source: 'Rincian biaya rencana' },
+    { name: 'Uang sendiri', value: money(input.funding.ownCapital), source: 'Isian pengguna' },
+    { name: 'Lama hitungan', value: `${horizon} bulan`, source: 'Pengaturan halaman ini' },
   ];
-  const investmentRows = { equipment: 'Peralatan', renovation: 'Renovasi dan persiapan', deposit: 'Deposit sewa' };
+  const investmentRows = { equipment: 'Peralatan', renovation: 'Renovasi dan persiapan', deposit: 'Uang jaminan sewa' };
   function changed() { setSaved(false); setError(''); }
   function exportPdf() {
     // Built synchronously, so the window opens inside the click and is not blocked.
@@ -95,85 +97,93 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
     } catch { target.close(); setExportError('Laporan gagal disiapkan. Coba lagi.'); }
   }
   function save() {
-    if (!onSave({ ...plan, status: 'simulated', cashSettings: { version: 1, modelVersion: FINANCE_MODEL_VERSION, months: horizon, salesChange, seed, snapshot } })) { setError('Pengaturan simulasi belum tersimpan. Izinkan penyimpanan browser lalu coba lagi. Hasil di layar tetap bisa diperiksa.'); return; }
+    if (!onSave({ ...plan, status: 'simulated', cashSettings: { version: 1, modelVersion: FINANCE_MODEL_VERSION, months: horizon, salesChange, seed, snapshot } })) { setError('Hasil belum tersimpan. Izinkan penyimpanan browser lalu coba lagi.'); return; }
     setSaved(true); setError('');
   }
   return <section className="fsim-page">
     <header className="fsim-result-header">
-      <div className="fh-heading"><h1>{plan.name}</h1><p>Hasil simulasi finansial</p></div>
+      <div className="fh-heading"><h1>{plan.name}</h1><p>Perkiraan hasil usahamu</p></div>
       <div className="fsim-header-actions">
-        <div className="fsim-controls"><label htmlFor="cash-horizon">Lama simulasi<select id="cash-horizon" value={horizon} onChange={(event) => { const next = Number(event.target.value) as CashHorizon; setHorizon(next); setMonth(next); changed(); }}>{CASH_HORIZONS.map((value) => <option key={value} value={value}>{value} bulan</option>)}</select></label></div>
-        <Link className="fh-secondary" to={`${base}/tinjau`}>Ubah asumsi</Link>
+        <div className="fsim-controls"><label htmlFor="cash-horizon">Lama hitungan<select id="cash-horizon" value={horizon} onChange={(event) => { const next = Number(event.target.value) as CashHorizon; setHorizon(next); setMonth(next); changed(); }}>{CASH_HORIZONS.map((value) => <option key={value} value={value}>{value} bulan</option>)}</select></label></div>
+        <Link className="fh-secondary" to={`${base}/tinjau`}>Ubah isian</Link>
         <button className="fh-primary" type="button" onClick={exportPdf} disabled={!stress}>Unduh laporan PDF</button>
       </div>
     </header>
     <div className="fsim-result-notices">
-      {!plan.signal && <p>Tanpa data lokasi. Perkiraan pelanggan mengikuti asumsi rencana.</p>}
-      {plan.signal && plan.signal.confidence < 60 && <p>Data lokasi terbatas. Periksa perkiraan pelanggan melalui survei langsung.</p>}
-      {(plan.sales?.source === 'example' || plan.costs?.source === 'example') && <p>Sebagian asumsi berawal dari contoh. Periksa tab Asumsi &amp; sumber.</p>}
+      {(!plan.signal || plan.sales?.source === 'example' || plan.costs?.source === 'example') && <p>{[plan.sales?.source === 'example' || plan.costs?.source === 'example' ? 'Sebagian angka masih contoh.' : '', !plan.signal ? 'Belum memakai data lokasi.' : ''].filter(Boolean).join(' ')}</p>}
+      {plan.signal && plan.signal.confidence < 60 && <p>Data lokasi terbatas. Cek jumlah pembeli di lokasi.</p>}
     </div>
     {result.issues.length > 0 ? <div className="fsim-concern" role="alert">
-      <h2>Simulasi belum bisa dijalankan</h2><ul>{result.issues.map((issue) => <li key={issue}>{issue}</li>)}</ul>
-      <Link to={base + '/tinjau'}>Periksa asumsi tersimpan</Link>
+      <h2>Hasil belum bisa dihitung</h2><ul>{result.issues.map((issue) => <li key={issue}>{issue}</li>)}</ul>
+      <Link to={base + '/tinjau'}>Periksa isian tersimpan</Link>
     </div> : <>
-    {!initialRunComplete && !stress && <div className="fsim-run-layer"><div className="fsim-run-status" role="status"><strong>Menyiapkan hasil simulasi</strong><progress aria-label="Menghitung uji tekanan dan sensitivitas" /><span>Menghitung uji tekanan dan sensitivitas…</span></div></div>}
+    {!initialRunComplete && !stress && <div className="fsim-run-layer"><div className="fsim-run-status" role="status"><strong>Menyiapkan hasil</strong><progress aria-label="Menghitung hasil kalau keadaan memburuk" /><span>Menghitung kalau keadaan memburuk…</span></div></div>}
     {exportError && <p className="fsim-error" role="alert">{exportError}</p>}
-    {(salesChange !== 0 || priceChange !== 0 || fixedChange !== 0) && <p className="fsim-scenario-note">Hasil di semua tab memakai uji “Bagaimana jika…?” yang sedang aktif. Atur ulang slider di tab Arus kas untuk kembali ke asumsi tersimpan.</p>}
-    <div className="fsim-tabs" role="tablist" aria-label="Hasil simulasi">{TABS.map((item) => <button key={item.id} type="button" role="tab" id={`result-tab-${item.id}`} aria-selected={tab === item.id} aria-controls={`result-panel-${item.id}`} tabIndex={tab === item.id ? 0 : -1} className="fsim-tab" onClick={() => openTab(item.id)} onKeyDown={onTabKey}>{item.label}</button>)}</div>
+    {(salesChange !== 0 || priceChange !== 0 || fixedChange !== 0) && <p className="fsim-scenario-note">Semua tab sedang memakai uji coba “Bagaimana jika…?”. Tekan Atur ulang di tab Uang tiap bulan untuk kembali ke isianmu.</p>}
+    <div className="fsim-tabs" role="tablist" aria-label="Hasil perkiraan">{TABS.map((item) => <button key={item.id} type="button" role="tab" id={`result-tab-${item.id}`} aria-selected={tab === item.id} aria-controls={`result-panel-${item.id}`} tabIndex={tab === item.id ? 0 : -1} className="fsim-tab" onClick={() => openTab(item.id)} onKeyDown={onTabKey}>{item.label}</button>)}</div>
     <div role="tabpanel" id="result-panel-ringkasan" aria-labelledby="result-tab-ringkasan" className="fsim-tabpanel" tabIndex={-1} hidden={tab !== 'ringkasan'}>
-      <ResultCards result={result} horizon={horizon} onOpen={() => openTab('kelayakan', 'panel')} />
+      <ResultCards result={result} horizon={horizon} customers={((input.sales.customersLow + input.sales.customersHigh) / 2) * (1 + salesChange / 100)} onOpen={() => openTab('kelayakan', 'panel')} />
       <div className="fsim-summary-detail">
-        <section className="fsim-chart-section" aria-label="Proyeksi saldo kas">
-          <h2>Proyeksi saldo kas</h2>
-          <ul className="fsim-legend" aria-label="Keterangan grafik"><li><i className="is-p10" />Konservatif (P10)</li><li><i className="is-p50" />Moderat (P50)</li><li><i className="is-p90" />Optimistis (P90)</li></ul>
-          <CashChart months={result.months} selected={month} onInspect={setMonth} />
-          <button className="fsim-inline-action" type="button" onClick={() => openTab('arus-kas', 'panel')}>Buka proyeksi kas</button>
-        </section>
-        <div className="fsim-summary-advice"><NarrativePanel state={narrative} /><button className="fsim-inline-action" type="button" onClick={() => openTab('uji-tekanan', 'panel')}>Uji tekanan</button></div>
+        <div className="fsim-summary-advice"><NarrativePanel state={narrative} /><button className="fsim-inline-action" type="button" onClick={() => openTab('uji-tekanan', 'panel')}>Coba kalau keadaan memburuk</button></div>
       </div>
     </div>
     <div role="tabpanel" id="result-panel-arus-kas" aria-labelledby="result-tab-arus-kas" className="fsim-tabpanel" tabIndex={-1} hidden={tab !== 'arus-kas'}>
-      <section className="fsim-whatif" aria-labelledby="whatif-heading"><h2 id="whatif-heading">Bagaimana jika…?</h2><p className="fsim-metrics-intro">Geser untuk melihat dampaknya. Rencana asli tidak berubah sampai kamu menyimpan pengaturan simulasi.</p>
-        <div className="fsim-sliders" role="group" aria-label="Uji skenario">
-        <SliderRow label="Perubahan pelanggan" value={salesChange} min={-50} max={50} step={5} onChange={(value) => { setSalesChange(value); changed(); }} hint="Mengubah rentang pelanggan per hari. Tidak menimpa penjualan tersimpan." />
-        <SliderRow label="Perubahan harga jual" value={priceChange} min={PRICE_CHANGE_RANGE.min} max={PRICE_CHANGE_RANGE.max} step={PRICE_CHANGE_RANGE.step} onChange={setPriceChange} hint="HPP per transaksi tetap, jadi harga lebih tinggi menambah margin. Hanya uji coba, tidak disimpan." />
-        <SliderRow label="Perubahan biaya tetap" value={fixedChange} min={FIXED_CHANGE_RANGE.min} max={FIXED_CHANGE_RANGE.max} step={FIXED_CHANGE_RANGE.step} onChange={setFixedChange} hint="Sewa, gaji, utilitas, internet, dan lainnya. Hanya uji coba, tidak disimpan." />
+      <section className="fsim-whatif" aria-labelledby="whatif-heading"><h2 id="whatif-heading">Bagaimana jika…?</h2><p className="fsim-metrics-intro">Geser untuk mencoba. Isianmu tidak berubah.</p>
+        <div className="fsim-sliders" role="group" aria-label="Coba ubah angka">
+        <SliderRow label="Jumlah pembeli" value={salesChange} min={-50} max={50} step={5} onChange={(value) => { setSalesChange(value); changed(); }} />
+        <SliderRow label="Harga jual" value={priceChange} min={PRICE_CHANGE_RANGE.min} max={PRICE_CHANGE_RANGE.max} step={PRICE_CHANGE_RANGE.step} onChange={setPriceChange} />
+        <SliderRow label="Biaya rutin" value={fixedChange} min={FIXED_CHANGE_RANGE.min} max={FIXED_CHANGE_RANGE.max} step={FIXED_CHANGE_RANGE.step} onChange={setFixedChange} />
       </div>
       </section>
-      <section className="fsim-chart-section" aria-labelledby="cash-chart-heading"><h2 id="cash-chart-heading">Rentang saldo kas</h2><p>Dalam rupiah · B0 = setelah investasi awal, sebelum usaha berjalan.</p>
-      <ul className="fsim-legend" aria-label="Keterangan grafik"><li><i className="is-p10" />Konservatif (P10) · batas bawah</li><li><i className="is-p50" />Moderat (P50) · median</li><li><i className="is-p90" />Optimistis (P90) · batas atas</li></ul>
+      <section className="fsim-chart-section" aria-labelledby="cash-chart-heading"><h2 id="cash-chart-heading">Uang tunaimu dari bulan ke bulan</h2><p>Bulan 0 adalah saat usaha baru buka.</p>
+      <ul className="fsim-legend" aria-label="Keterangan grafik"><li><i className="is-p10" />Kalau kurang laku</li><li><i className="is-p50" />Biasanya</li><li><i className="is-p90" />Kalau laris</li></ul>
       <CashChart months={result.months} selected={month} onInspect={setMonth} />
-      <p className="fsim-percentiles">P10 dan P90 adalah persentil 10 dan 90. Rentangnya mencakup sekitar 80% hasil tiap bulan, atau lebih jika ada nilai yang sama. P50 adalah median. Ini bukan batas terburuk–terbaik, dan garis median bukan satu jalur usaha.</p>
-      <label className="fsim-month-label" htmlFor="cash-month">Lihat bulan: {month === 0 ? '0 · kas awal' : month}<input id="cash-month" type="range" min="0" max={horizon} step="1" value={month} onChange={(event) => setMonth(Number(event.target.value))} /></label>
-      <dl className="fsim-inspector" aria-live="polite" aria-atomic="true"><div><dt>Konservatif (P10) · bulan {month}</dt><dd>{money(selected.p10)}</dd></div><div><dt>Moderat (P50) · bulan {month}</dt><dd>{money(selected.p50)}</dd></div><div><dt>Optimistis (P90) · bulan {month}</dt><dd>{money(selected.p90)}</dd></div></dl>
+      <label className="fsim-month-label" htmlFor="cash-month">Lihat bulan: {month === 0 ? '0 · uang awal' : month}<input id="cash-month" type="range" min="0" max={horizon} step="1" value={month} onChange={(event) => setMonth(Number(event.target.value))} /></label>
+      <dl className="fsim-inspector" aria-live="polite" aria-atomic="true"><div><dt>Kalau kurang laku</dt><dd>{money(selected.p10)}</dd></div><div><dt>Biasanya</dt><dd>{money(selected.p50)}</dd></div><div><dt>Kalau laris</dt><dd>{money(selected.p90)}</dd></div></dl>
+      <p className="fsim-percentiles">“Kalau kurang laku” dan “Kalau laris” bukan batas paling buruk atau paling baik.</p>
     </section>
-      {result.startingCash === 0 && <p className="fsim-concern">Kas awal Rp0. Seluruh dana terpakai untuk investasi awal, jadi bulan pertama yang rugi langsung membuat kas negatif.</p>}
-      <details className="fsim-table"><summary>Lihat angka setiap bulan</summary><div className="fsim-table-scroll" tabIndex={0} role="region" aria-label="Tabel saldo kas per bulan"><table><caption>Saldo kas dari {CASH_PATHS.toLocaleString('id-ID')} jalur simulasi</caption><thead><tr><th scope="col">Bulan</th><th scope="col">Konservatif (P10)</th><th scope="col">Moderat (P50)</th><th scope="col">Optimistis (P90)</th></tr></thead><tbody>{result.months.map((item) => <tr key={item.month}><th scope="row">{item.month}</th><td>{money(item.p10)}</td><td>{money(item.p50)}</td><td>{money(item.p90)}</td></tr>)}</tbody></table></div></details>
+      {result.startingCash === 0 && <p className="fsim-concern">Uang awal Rp0. Semua uang habis untuk biaya sebelum buka, jadi satu bulan rugi saja sudah membuat uang minus.</p>}
+      <details className="fsim-table"><summary>Lihat angka setiap bulan</summary><div className="fsim-table-scroll" tabIndex={0} role="region" aria-label="Tabel uang tunai per bulan"><table><caption>Uangmu di akhir tiap bulan</caption><thead><tr><th scope="col">Bulan</th><th scope="col">Kalau kurang laku</th><th scope="col">Biasanya</th><th scope="col">Kalau laris</th></tr></thead><tbody>{result.months.map((item) => <tr key={item.month}><th scope="row">{item.month}</th><td>{money(item.p10)}</td><td>{money(item.p50)}</td><td>{money(item.p90)}</td></tr>)}</tbody></table></div></details>
     </div>
     <div role="tabpanel" id="result-panel-kelayakan" aria-labelledby="result-tab-kelayakan" className="fsim-tabpanel" tabIndex={-1} hidden={tab !== 'kelayakan'}>
       <MetricCards result={result} horizon={horizon} />
-    <p className="fsim-metrics-intro">Kas diperiksa pada akhir bulan; kekurangan di tengah bulan belum dihitung. Balik modal diukur dari akumulasi arus operasi, bukan dari dana modal atau pinjaman.</p>
     </div>
     <div role="tabpanel" id="result-panel-uji-tekanan" aria-labelledby="result-tab-uji-tekanan" className="fsim-tabpanel" tabIndex={-1} hidden={tab !== 'uji-tekanan'}>
-      {stress ? <StressPanel view={stress} /> : <p role="status">Menghitung uji tekanan dan sensitivitas…</p>}
+      {stress ? <StressPanel view={stress} /> : <p role="status">Menghitung kalau keadaan memburuk…</p>}
     </div>
     <div role="tabpanel" id="result-panel-asumsi" aria-labelledby="result-tab-asumsi" className="fsim-tabpanel" tabIndex={-1} hidden={tab !== 'asumsi'}>
       <div className="fsim-sources-grid">
-        <section className="fsim-source-card"><h2>Sumber asumsi</h2>
-          <table><thead><tr><th scope="col">Asumsi</th><th scope="col">Nilai tersimpan</th><th scope="col">Sumber</th></tr></thead>
+        <section className="fsim-source-card"><h2>Angka yang dipakai</h2>
+          <table><thead><tr><th scope="col">Isian</th><th scope="col">Angka</th><th scope="col">Asalnya</th></tr></thead>
             <tbody>{sourceRows.map((row) => <tr key={row.name}><th scope="row">{row.name}</th><td>{row.value}</td><td>{row.source}</td></tr>)}</tbody>
           </table>
         </section>
-        <section className="fsim-source-card"><h2>Komponen investasi awal</h2>
+        <section className="fsim-source-card"><h2>Biaya sebelum buka</h2>
           <dl>{investmentKeys.map((key) => <div key={key}><dt>{investmentRows[key]}</dt><dd>{money(input.costs[key])}</dd></div>)}</dl>
-          <h2>Struktur modal</h2>
-          <dl><div><dt>Modal sendiri</dt><dd>{money(input.funding.ownCapital)}</dd></div><div><dt>Pinjaman</dt><dd>{money(input.funding.usesLoan ? input.funding.principal : 0)}</dd></div><div><dt>Kas awal</dt><dd>{money(funding.remainder)}</dd></div></dl>
-          <Link className="fsim-inline-action" to={`${base}/tinjau`}>Periksa asumsi tersimpan</Link>
+          <h2>Modalmu</h2>
+          <dl><div><dt>Uang sendiri</dt><dd>{money(input.funding.ownCapital)}</dd></div><div><dt>Pinjaman</dt><dd>{money(input.funding.usesLoan ? input.funding.principal : 0)}</dd></div><div><dt>Uang tunai saat mulai</dt><dd>{money(funding.remainder)}</dd></div></dl>
+          <Link className="fsim-inline-action" to={`${base}/tinjau`}>Periksa isian tersimpan</Link>
         </section>
       </div>
-      <details className="fsim-method" open><summary>Asumsi dan batas perhitungan</summary><ul><li>Monte Carlo di browser dengan mesin yang sama seperti di paket perhitungan Lokavest (<code>packages/scoring</code>): {CASH_PATHS.toLocaleString('id-ID')} jalur dengan benih tetap, jadi input yang sama selalu memberi hasil yang sama.</li><li>Tiap jalur menarik satu tingkat pelanggan dari distribusi segitiga pada rentang sepi–ramai (nilai tengah paling sering muncul), satu faktor harga (normal, simpangan 5%), lalu derau bulanan 8%. Tingkat penjualan ditarik sekali per jalur agar ketidakpastian tidak hilang karena dirata-rata antarbulan.</li><li>Ramp-up: {plan.sales?.rampMonths ? `penjualan mulai dari 40% lalu naik merata sampai normal dalam ${plan.sales.rampMonths} bulan, dari analisis lokasi` : 'tidak ada, karena rentang pelanggan tidak berasal dari analisis lokasi'}. Uji perubahan pelanggan mengalikan rentang tersebut; uji harga dan biaya tetap mengubah harga jual dan total biaya tetap (HPP per transaksi tetap).</li><li>Kas awal = modal sendiri + pinjaman − peralatan − renovasi − deposit. Deposit tidak dikembalikan selama horizon ini.</li><li>Setiap bulan: kas ditambah omzet × (1 − HPP ÷ harga), lalu dikurangi biaya tetap dan cicilan. Cicilan anuitas berhenti sesuai tenor; bunga 0% didukung. Semua transaksi diasumsikan langsung tunai dan HPP langsung dibayar.</li><li>Belum ada tren, musim, risiko hari tutup, pajak, penyusutan, tambahan modal, atau penjualan aset. Jalur diteruskan meski kas negatif untuk memperlihatkan kebutuhan dana, bukan berarti usaha bisa beroperasi tanpa dana.</li><li>Balik modal adalah saat akumulasi arus operasi pertama kali menutup investasi awal, bukan jaminan akan tetap tertutup pada bulan berikutnya. Peluang kas habis dan balik modal berbeda ukuran.</li><li>Hasil belum menjadi rekomendasi modal aman, penilaian kredit, atau pengganti pemeriksaan asumsi usaha.</li></ul></details>
+      <section className="fs-know" aria-labelledby="result-know-title">
+        <h2 id="result-know-title">Hal yang perlu kamu tahu</h2>
+        <ul>
+          <li>Ini perkiraan dari isianmu, bukan jaminan usaha berhasil atau saran meminjam.</li>
+          <li>Pajak, musim sepi, hari tutup mendadak, dan kerusakan alat belum dihitung.</li>
+          <li>Cek lagi angkamu langsung di lapangan.</li>
+        </ul>
+      </section>
+      <details className="fsim-method"><summary>Cara hitung yang lebih rinci</summary><ul>
+        <li>Lokavest menghitung {CASH_PATHS.toLocaleString('id-ID')} kemungkinan di browser (metode Monte Carlo) dengan mesin yang sama seperti paket perhitungan Lokavest. Isian yang sama selalu memberi hasil yang sama.</li>
+        <li>Di tiap percobaan, jumlah pembeli diambil sekali di antara angka sepi dan ramai (angka di sekitar tengah lebih sering muncul). Harga biasanya bergeser sekitar 5%, dan jumlah pembeli tiap bulan sekitar 8%.</li>
+        <li>Waktu sampai penjualan normal: {plan.sales?.rampMonths ? `penjualan mulai dari 40% lalu naik merata sampai normal dalam ${plan.sales.rampMonths} bulan, dari analisis lokasi` : 'tidak dipakai, karena jumlah pembeli tidak berasal dari analisis lokasi'}. Uji coba jumlah pembeli mengubah rentang tersebut; uji coba harga dan biaya rutin mengubah harga jual dan total biaya rutin (modal bahan per pembeli tetap).</li>
+        <li>Uang awal = uang sendiri + pinjaman − peralatan − renovasi − uang jaminan sewa. Uang jaminan tidak dikembalikan selama lama hitungan ini.</li>
+        <li>Uang diperiksa di akhir bulan, jadi kekurangan di tengah bulan belum dihitung.</li>
+        <li>Tiap bulan: uang tunai ditambah uang masuk dikurangi modal bahan, lalu dikurangi biaya rutin dan cicilan. Cicilan dihitung sama besar tiap bulan dan berhenti setelah lama cicilan selesai; bunga 0% juga bisa. Semua pembeli dianggap membayar tunai dan bahan langsung dibayar.</li>
+        <li>Balik modal adalah saat total untung usaha pertama kali menutup biaya sebelum buka; belum tentu tetap tertutup di bulan berikutnya. Risiko uang habis dan balik modal adalah dua ukuran yang berbeda.</li>
+      </ul></details>
     </div>
-    <div className="fsim-actions">{error && <p className="fsim-error" role="alert">{error}</p>}{saved && <p role="status">Simulasi tersimpan. Rencana ini sekarang berstatus “Sudah disimulasikan”.</p>}<button className="fh-primary" type="button" onClick={save}>Simpan pengaturan simulasi<Arrow /></button><Link className="fsim-home" to="/beranda">Kembali ke Beranda</Link></div>
+    <div className="fsim-actions">{error && <p className="fsim-error" role="alert">{error}</p>}{saved && <p role="status">Hasil tersimpan.</p>}<button className="fh-primary" type="button" onClick={save}>Simpan hasil<Arrow /></button><Link className="fsim-home" to="/beranda">Kembali ke Beranda</Link></div>
     </>}
   </section>;
 }

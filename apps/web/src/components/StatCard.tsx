@@ -35,7 +35,7 @@ export function StatCard({ label, value, tooltip, interpretation, chip, tone = '
     </header>
     {chip && <span className="stat-card-chip">{chip}</span>}
     <p className={`stat-card-value${/^[\d+\-−]/.test(value) ? '' : ' is-text'}`}>{value}</p>
-    <p className="stat-card-reading">{interpretation}</p>
+    {interpretation && <p className="stat-card-reading">{interpretation}</p>}
     {rows && <dl className="stat-card-rows">{rows.map((r) => <div key={r.label}><dt>{r.label}</dt><dd>{r.value}</dd></div>)}</dl>}
     {note && <p className="stat-card-note">{note}</p>}
   </article>;

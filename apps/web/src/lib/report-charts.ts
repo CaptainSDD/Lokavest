@@ -240,7 +240,7 @@ export function cashRangeChart(months: readonly RangeMonth[]): string {
   const xLabels = [0, Math.round(last / 2), last]
     .map((i) => `<text x="${x(i).toFixed(1)}" y="${height - 10}" text-anchor="middle" font-size="9" fill="${MUTED}">B${months[i]!.month}</text>`)
     .join('');
-  return `<svg class="cash-range" viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="Rentang saldo kas ${last} bulan: konservatif P10, moderat P50, optimistis P90">
+  return `<svg class="cash-range" viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="Perkiraan uang tunai ${last} bulan: saat kurang laku, biasanya, saat laris">
     ${grid}
     <path d="${band}" fill="${BRAND}" fill-opacity="0.10" />
     <line x1="${left}" x2="${right}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" stroke="${INK}" stroke-width="1" stroke-dasharray="3 3" />
@@ -249,5 +249,5 @@ export function cashRangeChart(months: readonly RangeMonth[]): string {
     <path d="${line('p50')}" fill="none" stroke="${BRAND}" stroke-width="2.4" />
     ${xLabels}
   </svg>
-  <div class="stack-keys"><span class="key"><i style="background:#D65C41"></i>Konservatif (P10)</span><span class="key"><i style="background:${BRAND}"></i>Moderat (P50)</span><span class="key"><i style="background:#1F8A70"></i>Optimistis (P90)</span><span class="key">Garis putus-putus hitam = kas nol</span></div>`;
+  <div class="stack-keys"><span class="key"><i style="background:#D65C41"></i>Kalau kurang laku</span><span class="key"><i style="background:${BRAND}"></i>Biasanya</span><span class="key"><i style="background:#1F8A70"></i>Kalau laris</span><span class="key">Garis putus-putus hitam = kas nol</span></div>`;
 }
