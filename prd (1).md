@@ -4,8 +4,8 @@ Simulator kelayakan finansial usaha mikro berbasis lokasi, Kota Semarang.
 
 | | |
 |---|---|
-| Status | Draft 1 · 26 November 2026 |
-| Acuan | Proposal Software Development SEVENT X 2026; [lokavest-scope.md](lokavest-scope.md) |
+| Status | Draft 2 · 28 November 2026 |
+| Acuan | Proposal Software Development SEVENT X 2026; [lokavest-scope.md](docs/lokavest-scope.md) |
 | Target rilis MVP | 30 November 2026 |
 | Platform | Website responsif (Android/Capacitor di luar MVP) |
 
@@ -32,7 +32,7 @@ KPI teknis:
 
 1. **Kebenaran hitung.** Titik impas, balik modal, arus kas deterministik, Return on Investment (ROI), Profit Margin, dan 
     Margin of Safety sesuai dengan hasil perhitungan manual menggunakan spreadsheet acuan dalam toleransi ±1% untuk 
-    tujuh kasus uji, masing-masing mewakili satu kategori usaha. Untuk
+    tujuh kasus uji, masing-masing mewakili satu kategori usaha.
 2. **Responsivitas.** 1.000 run Monte Carlo × 24 bulan selesai dalam ≤ 300 ms di
    browser (Chrome, laptop i5/Ryzen 5). Grafik ikut berubah ≤ 100 ms setelah
    slider dilepas.
@@ -43,8 +43,8 @@ KPI teknis:
 
 KPI pengguna, diuji dengan 5–10 calon pelaku UMKM:
 
-5. ≥ 80% peserta menyelesaikan alur "pilih titik → unduh PDF" tanpa bantuan,
-   dengan median waktu ≤ 5 menit.
+5. Dengan akun uji yang sudah masuk, ≥ 80% peserta menyelesaikan alur
+   "pilih titik → unduh PDF" tanpa bantuan, dengan median waktu ≤ 5 menit.
 6. Skor SUS (System Usability Scale) rata-rata ≥ 70.
 7. ≥ 80% peserta dapat menjelaskan arti "peluang kas habis" dengan kata-kata
    sendiri setelah membaca halaman hasil.
@@ -80,7 +80,7 @@ makan/cepat saji), `stationery` (fotokopi/percetakan/ATK), `minimarket`, `salon`
 ### Alur pengguna
 
 ```
-Beranda (dashboard ringkasan, US-14)
+Landing publik → Daftar / Masuk → Beranda akun (dashboard, US-14)
         → [1] Identitas usaha (nama + 1 dari 7 kategori)
         → [2] Lokasi: pilih titik di peta Semarang → analisis lokasi (API)
         → [3] Penjualan: rentang pelanggan/hari dari lokasi, bisa ditimpa
@@ -91,9 +91,16 @@ Beranda (dashboard ringkasan, US-14)
         → Unduh PDF  /  Bandingkan dengan lokasi lain
 ```
 
+Landing, pendaftaran, dan halaman masuk tersedia untuk pengunjung. Akun diperlukan
+untuk membuat, membuka, atau melanjutkan rencana, termasuk untuk mengakses
+dashboard, simulasi, perbandingan, dan PDF. Pengunjung yang membuka tautan rencana
+langsung diarahkan ke halaman masuk (US-15).
+
 ### User Stories dan Acceptance Criteria
 
-Fitur bertanda **[W]** wajib ada untuk MVP. Perbandingan dua lokasi ikut masuk MVP.
+Fitur bertanda **[W]** wajib ada untuk MVP. Perbandingan dua lokasi (US-13)
+ditargetkan untuk MVP dan menjadi fitur pertama yang dipotong jika jadwal tidak
+memungkinkan.
 
 #### US-1 · Pilih titik dan jenis usaha [W]
 
@@ -104,11 +111,11 @@ analisis memakai lokasi yang sebenarnya.*
   sekarang dihapus.
 - Titik di luar batas administratif Kota Semarang ditolak dengan pesan yang
   menyebut alasannya.
-- Setelah titik dikonfirmasi, langkah lokasi memanggil `POST /api/v1/analysis`.
-  Skor, komponen, dan confidence disimpan ke rencana.
-- Kegagalan API (`504`, `422 INSUFFICIENT_DATA`) ditampilkan dengan penjelasan.
-  Pengguna masih bisa lanjut memakai input manual, dan hasilnya diberi label
-  "tanpa data lokasi".
+- Setelah titik dikonfirmasi, langkah lokasi memanggil `POST /api/v1/analysis`
+  dengan token akun. Skor, komponen, dan confidence disimpan ke rencana.
+- Saat analisis gagal, termasuk `504` dan `422 INSUFFICIENT_DATA`, tampilkan
+  penyebab yang diketahui. Pengguna tetap bisa mengisi perkiraan pelanggan
+  secara manual. Hasil dan PDF diberi label "tanpa data lokasi".
 
 #### US-2 · Rentang pelanggan per hari dari lokasi [W]
 
@@ -118,13 +125,13 @@ fasilitas sekitar so that saya tidak menebak dari nol.*
 - Sistem menghasilkan rentang `[rendah, tinggi]` pelanggan per hari dari Demand
   Fit dan kategori usaha. Modelnya ada di `packages/scoring`.
 - Rumus dan parameter konversi ditampilkan di UI dan didokumentasikan di
-  `methodology.md`. Parameter yang belum didukung data diberi label "asumsi
-  simulasi".
+  [metodologi keuangan](docs/finance.md). Parameter yang belum didukung data
+  diberi label "asumsi simulasi".
 - Lokasi dengan Demand Fit lebih tinggi tidak pernah menghasilkan median
   pelanggan lebih rendah jika input lain sama. Hal ini dibuktikan dengan unit test
   monotonisitas.
 
-#### US-3 · Tekanan pesaing menurunkan pangsa dan ramp-up [W]
+#### US-3 · Tekanan pesaing mengurangi pangsa dan memperpanjang ramp-up [W]
 
 - Rasio saturasi dari `analyzeCompetition` menurunkan pangsa pelanggan dan
   memperpanjang durasi ramp-up, yaitu bulan sampai omzet mencapai kondisi stabil.
@@ -134,8 +141,9 @@ fasilitas sekitar so that saya tidak menebak dari nol.*
 
 #### US-4 · Kelengkapan data menentukan lebar band [W]
 
-- Lebar sebaran pelanggan dalam Monte Carlo diturunkan dari `confidenceScore`.
-  Confidence yang lebih rendah menghasilkan band P10–P90 yang lebih lebar.
+- Pada perkiraan otomatis, `confidenceScore` yang lebih rendah memperlebar
+  rentang pelanggan yang masuk ke Monte Carlo jika parameter lokasi lainnya sama.
+  P10–P90 kas tetap dihitung dari hasil simulasi.
 - Confidence di bawah 60 memunculkan label "data lokasi terbatas" di halaman
   hasil dan PDF.
 
@@ -143,6 +151,9 @@ fasilitas sekitar so that saya tidak menebak dari nol.*
 
 - Setiap kategori punya template investasi awal, HPP (% omzet atau Rp/transaksi),
   dan biaya tetap bulanan (sewa, gaji, utilitas, lain-lain).
+- Saat memakai template, seluruh item investasi awal, termasuk stok awal dan
+  perizinan, ditampilkan dan masuk ke total investasi. Total yang sama dipakai
+  untuk validasi modal, kas awal, balik modal, ROI, dashboard, dan PDF.
 - Setiap baris menampilkan sumber (judul + tautan/tahun) atau label **"contoh"**
   jika belum bersumber. Tidak ada angka tanpa salah satu dari keduanya.
 
@@ -150,8 +161,13 @@ fasilitas sekitar so that saya tidak menebak dari nol.*
 
 - Setiap nilai template dan nilai hasil lokasi dapat ditimpa.
 - Nilai yang ditimpa ditandai "diubah", dan ada tombol "kembalikan ke default".
-- Halaman tinjau asumsi (langkah 6) menampilkan sumber setiap angka: lokasi,
-  template, contoh, atau manual.
+- Perubahan batas pelanggan hanya mengubah rentang dan sumber nilai yang diedit.
+  Durasi ramp-up dipertahankan. Pengguna dapat mengubah atau mengembalikannya
+  melalui kontrol terpisah. Default ramp-up berasal dari analisis lokasi jika
+  tersedia. Tanpa analisis, default adalah 0 bulan dan dinyatakan saat tinjau.
+- Halaman tinjau asumsi (langkah 6) menampilkan setiap angka beserta sumbernya,
+  termasuk durasi ramp-up yang dipakai dan apakah nilainya berasal dari lokasi,
+  template, contoh, atau input manual.
 
 #### US-7 · Struktur modal [W]
 
@@ -168,6 +184,9 @@ fasilitas sekitar so that saya tidak menebak dari nol.*
 - Default 1.000 run dengan seed tetap per rencana.
 - Variabel acak minimal: pelanggan per hari dan harga rata-rata. Distribusi dan
   parameternya ditampilkan di halaman tinjau.
+- HPP dalam Rp/transaksi tetap konstan saat harga transaksi berubah dalam undian
+  Monte Carlo atau karena slider harga. HPP dalam persentase omzet mengikuti
+  pendapatan pada masing-masing jalur.
 - Berjalan di browser, dengan fungsi murni dari `packages/scoring`, tanpa
   panggilan API.
 
@@ -188,9 +207,16 @@ Acceptance Criteria
 
 - Titik impas (Break-Even Point): jumlah transaksi minimum per hari agar pendapatan mampu menutup HPP, biaya tetap, dan angsuran pinjaman.
 
-- Waktu balik modal (Payback Period): periode yang diperlukan hingga akumulasi arus kas yang relevan mampu mengembalikan investasi awal. Hasil ditampilkan untuk kondisi konservatif, moderat, dan optimistis. Apabila tidak tercapai, sistem menampilkan keterangan "tidak balik modal dalam N bulan".
+- Waktu balik modal (Payback Period) adalah bulan pertama ketika akumulasi
+  arus operasi setelah HPP dan biaya tetap, sebelum cicilan dan pajak, menutup
+  investasi awal. Hasil ditampilkan untuk skenario konservatif, moderat, dan
+  optimistis. Jika gagal tercapai, tampilkan "tidak balik modal dalam N bulan".
 
-- Peluang kas habis (Cash Depletion Probability): persentase simulasi yang menghasilkan saldo kas negatif pada periode analisis.
+- Peluang kas habis (Cash Depletion Probability) adalah persentase jalur
+  simulasi dengan saldo kas negatif pada akhir setidaknya satu bulan dalam
+  horizon. Hasil dan PDF menyebutkan waktu pemeriksaan ini. Kekurangan kas di
+  tengah bulan berada di luar perhitungan. Balik modal tetap memakai arus
+  operasi sesuai definisinya, sehingga perlu dibaca bersama risiko kas habis.
 
 - Return on Investment (ROI): persentase akumulasi laba operasional terhadap total investasi awal selama horizon simulasi 12, 18, atau 24 bulan. Sistem mencantumkan periode pengukuran dan basis perhitungan ROI.
 
@@ -221,17 +247,20 @@ Seluruh hasil bersifat estimatif dan bergantung pada parameter serta asumsi simu
 
 #### US-12 · Penjelasan hasil, saran AI, dan ringkasan PDF [W]
 
-- Server menyusun penjelasan dalam bahasa Indonesia sederhana dari hasil hitung
-  final. AI mengurutkan risiko dan langkah berikutnya yang telah disusun server.
-  Penjelasan tetap tersedia dengan urutan bawaan ketika AI tidak tersedia.
+- Halaman hasil langsung menampilkan penjelasan bawaan dalam bahasa Indonesia
+  dari hasil hitung final. Jika server AI tersedia, AI hanya mengurutkan risiko
+  dan langkah berikutnya yang telah disusun secara deterministik. Kegagalan
+  jaringan, timeout, atau respons tidak valid mempertahankan urutan bawaan.
 - PDF berisi identitas usaha, lokasi dan skor, asumsi beserta sumbernya, grafik P10/P50/P90, 
   seluruh metrik US-10 termasuk ROI, Profit Margin, dan Margin of Safety, hasil uji tekanan, 
   interpretasi finansial, serta disclaimer estimatif. Penjelasan hasil analisis menggunakan bahasa Indonesia 
   sederhana yang menjelaskan tingkat pengembalian investasi, persentase keuntungan, dan batas 
   aman penjualan berdasarkan hasil perhitungan sistem.
 - PDF dibuat di sisi klien, memakai ulang `report-export.ts`, ukuran ≤ 2 MB.
+  Jika analisis lokasi gagal, PDF menampilkan label "tanpa data lokasi" pada
+  bagian skor.
 
-#### US-13 · Bandingkan dua lokasi dari sisi balik modal [T, masuk MVP]
+#### US-13 · Bandingkan dua lokasi dari sisi balik modal [T, target MVP]
 
 *As a pelaku UMKM yang ekspansi, I want to membandingkan dua titik dengan asumsi
 biaya yang sama so that saya tahu lokasi mana yang lebih cepat balik modal.*
@@ -250,8 +279,8 @@ biaya yang sama so that saya tahu lokasi mana yang lebih cepat balik modal.*
 dalam satu layar so that saya bisa menilai mana yang paling layak tanpa membuka
 satu per satu.*
 
-- Halaman `/beranda` menampilkan dashboard bila pengguna punya minimal satu
-  rencana; tanpa rencana, tampil ajakan membuat rencana pertama.
+- Setelah masuk, halaman `/beranda` menampilkan dashboard bila pengguna punya
+  minimal satu rencana. Jika belum ada, tampilkan ajakan membuat rencana pertama.
 - Empat kartu ringkasan: jumlah rencana (tersimulasi vs draft), rata-rata balik
   modal skenario moderat, peluang kas habis tertinggi beserta nama rencananya, dan
   total investasi awal.
@@ -265,8 +294,10 @@ satu per satu.*
 - Tabel rencana terbaru: jenis, modal awal, balik modal, peluang kas habis, dan
   status. Draft menampilkan langkah terakhir yang diselesaikan.
 - Pengguna dapat berganti rencana terpilih tanpa memuat ulang halaman.
-- Semua angka berasal dari simulasi rencana itu sendiri; tidak ada angka contoh.
-  Rencana contoh bawaan tidak ikut dihitung.
+- Angka hasil pada dashboard berasal dari rencana pengguna dan memakai model,
+  asumsi, pengaturan tersimpan, seed, dan jumlah run yang sama dengan halaman
+  hasil saat rencana dibuka. Rencana draft hanya menampilkan angka yang sudah
+  tersimpan pada langkah isian terkait.
 - Layout satu kolom di layar sempit, tanpa gulir horizontal pada halaman.
 
 #### US-15 · Rencana tersimpan di akun [W]
@@ -274,17 +305,25 @@ satu per satu.*
 *As a calon wirausaha, I want to rencanaku tersimpan di akunku so that saya bisa
 melanjutkannya dari perangkat lain dan tidak kehilangannya.*
 
-- Pengguna yang sudah masuk: rencana dimuat dari akun, digabung dengan rencana di
-  perangkat, dan setiap simpanan dikirim ke akun di latar belakang.
+- Lindungi rute dashboard, rencana, simulasi, dan perbandingan dengan sesi akun.
+  Jika pengguna belum masuk, arahkan ke halaman masuk. Setelah berhasil masuk,
+  buka kembali tujuan internal awal jika dapat diakses akun tersebut. Gunakan
+  `/beranda` jika tujuan kosong, sudah dihapus, atau tidak dapat diakses.
+- Muat rencana dari akun, gabungkan dengan salinan perangkat yang terkait UID
+  akun tersebut, dan kirim setiap simpanan ke akun di latar belakang.
 - Bila perangkat dan akun berbeda untuk rencana yang sama, salinan dengan
   `updatedAt` terbaru menang; bila sama, salinan akun menang.
 - Rencana yang dihapus tidak muncul kembali, walau penghapusan ke akun gagal
   karena jaringan; penghapusan dicoba ulang pada pemuatan berikutnya.
-- Aplikasi tetap berfungsi tanpa akun atau tanpa jaringan dengan penyimpanan
-  perangkat sebagai salinan kerja. Status ditampilkan jelas: "Tersimpan di
-  akunmu", "Menyinkronkan ke akun…", "Belum tersinkron, dicoba lagi nanti", atau
-  "Tersimpan di perangkat ini".
-- Rencana contoh tidak pernah disinkronkan.
+- Saat jaringan putus dan sesi akun masih dikenali, pengguna dapat memakai
+  salinan kerja akun di perangkat. Simpan perubahan secara lokal. Coba ulang
+  sinkronisasi saat koneksi pulih atau saat halaman dimuat kembali. Tampilkan
+  status "Tersimpan di akunmu", "Menyinkronkan ke akun…",
+  "Belum tersinkron, dicoba lagi nanti", atau "Tersimpan di perangkat ini"
+  sesuai kondisi.
+- Draft tamu dari versi sebelumnya tetap ada di penyimpanan perangkat. Draft
+  tersebut tidak muncul di dashboard akun dan tidak diimpor atau disinkronkan
+  otomatis.
 - Batas 50 rencana per akun. Rencana ke-51 ditolak dengan pesan yang jelas.
 - Rencana hanya dapat dibaca dan ditulis oleh pemiliknya lewat API dengan token
   login yang diverifikasi; aturan Firestore menolak semua akses langsung dari
@@ -295,16 +334,17 @@ melanjutkannya dari perangkat lain dan tidak kehilangannya.*
 ### Non-Goals (MVP)
 
 - Aplikasi Android/APK dan pengujian pada perangkat.
+- Rencana tamu, halaman rencana contoh bawaan, dan impor draft tamu lama ke akun.
 - Fitur [T] lain: risiko lokasi sebagai hari tutup, rekomendasi modal aman, dan
   cek kesehatan bulanan.
-- Wilayah di luar Kota Semarang. Contoh Malang/Surabaya dihapus dari UI.
+- Wilayah di luar Kota Semarang.
 - Pencatatan transaksi, pembukuan, persediaan, dan operasional usaha (sesuai
   Batasan 1.6.4 proposal).
 - Sinkronisasi waktu nyata antarperangkat, penyuntingan bersama, dan berbagi
   rencana antarakun. Sinkronisasi ke akun hanya terjadi saat memuat dan saat
   menyimpan (US-15).
 - Pajak, depresiasi, dan inflasi.
-- Routing jarak jalan dan data banjir InaRISK (lihat [roadmap.md](roadmap.md)).
+- Routing jarak jalan dan data banjir InaRISK (lihat [roadmap.md](docs/roadmap.md)).
 
 ---
 
@@ -328,7 +368,7 @@ hasil simulasi dan template deterministik.
    tepat sekali. Jika bentuk, panjang, atau indeks tidak valid, pakai urutan
    bawaan. Pastikan judul, ringkasan, dan setiap kalimat tetap identik setelah
    pengurutan sehingga angka, tanda, satuan, dan skenario terjaga.
-2. **Golden set.** 20 kasus (7 kategori × kondisi sehat/berisiko/tidak balik
+2. **Golden set.** 21 kasus (7 kategori × kondisi sehat/berisiko/tidak balik
    modal). Kriteria lulus:
    - 100% menjaga angka dan makna hasil hitung, termasuk ketika memakai urutan bawaan;
    - ≥ 90% menyebut status balik modal dengan benar, termasuk "tidak balik modal";
@@ -378,12 +418,12 @@ apps/web (React 19 + Vite)                     apps/api (NestJS 11)
 - **RNG**: PRNG ber-seed yang ditulis di paket (mis. mulberry32), bukan
   `Math.random`.
 - **Simulasi di browser** supaya slider responsif dan API tidak terbebani. API
-  hanya dipakai untuk data lokasi dan narasi.
+  dipakai untuk data lokasi, pengurutan saran, dan sinkronisasi rencana.
 - **Penyimpanan rencana**: tipe `Plan` di `apps/web/src/features/home/plans.ts`
   diperluas dengan `signal`, `costs`, `capital`, `seed`, dan `updatedAt`.
-  Validasi saat baca tetap dipertahankan. `localStorage` adalah salinan kerja;
-  untuk pengguna yang sudah masuk, akun di `users/{uid}/plans/{planId}` adalah
-  salinan jangka panjang. Penggabungan memakai `updatedAt` (US-15).
+  Validasi saat baca tetap dipertahankan. `localStorage` per UID adalah salinan
+  kerja perangkat. `users/{uid}/plans/{planId}` adalah salinan akun jangka
+  panjang. Penggabungan kedua salinan memakai `updatedAt` (US-15).
 - **Dashboard** menghitung ulang simulasi di browser dengan seed dan jumlah run
   yang sama dengan halaman hasil. Angka dihitung dari pengaturan rencana yang tersimpan.
 
@@ -393,11 +433,11 @@ apps/web (React 19 + Vite)                     apps/api (NestJS 11)
 |---|---|---|
 | `POST /api/v1/analysis` | Ada | Dipanggil dari langkah lokasi wizard; butuh login |
 | `POST /api/v1/compare-locations` | Ada | Tidak dipakai US-13: skor kedua lokasi sudah tersimpan di rencana, balik modal dihitung di klien |
-| `POST /api/v1/finance/narrative` | Baru | Zod schema, throttling 10 per menit |
-| `GET/PUT/DELETE /api/v1/plans` | Baru | Rencana milik pemanggil (US-15); token diverifikasi, Zod, batas 50 rencana, edit terbaru menang |
+| `POST /api/v1/finance/narrative` | Ada | Token akun, skema Zod, throttling 10 per menit. Urutan bawaan tetap tersedia saat permintaan gagal. |
+| `GET/PUT/DELETE /api/v1/plans` | Ada | Rencana milik pemanggil (US-15); token diverifikasi, Zod, batas 50 rencana, edit terbaru menang |
 | Geoapify / Overpass / snapshot OSM | Ada | Sumber POI; snapshot menjaga demo saat jaringan gagal |
 | Photon geocoder | Ada | Pencarian alamat di langkah lokasi |
-| Firebase Auth | Ada | Login email/Google; app tetap jalan jika tidak dikonfigurasi |
+| Firebase Auth | Ada | Login email/Google. Jika layanan belum dikonfigurasi, landing tetap dapat dibuka dan workspace rencana meminta login. |
 | Firestore | Ada | Cache POI, profil, dan rencana pengguna (`users/{uid}/plans`); semua lewat Admin SDK, klien ditolak aturan |
 | Hosting | TBD | `architecture.md` menyebut Firebase Hosting + Cloud Run; perlu konfirmasi tim |
 
@@ -423,7 +463,16 @@ apps/web (React 19 + Vite)                     apps/api (NestJS 11)
   balik modal".
 - Verifikasi manual: 7 kasus acuan dihitung di spreadsheet dan dicocokkan (KPI
   #1).
-- Functional test alur utama: titik → simulasi → PDF, serta alur perbandingan.
+- Tes fungsional mencakup login lalu pembuatan rencana, akses langsung ke tautan
+  rencana sebelum login, serta kembali ke tujuan yang berhak diakses setelah
+  login. Uji juga batas antar-akun, alur titik → simulasi → PDF, dan perbandingan.
+- Tes pemulihan mencakup sesi akun yang dikenali saat offline, penyuntingan dan
+  penghapusan lokal, serta sinkronisasi saat koneksi kembali. Uji fallback
+  input manual saat analisis lokasi gagal dan urutan bawaan saat AI gagal.
+- Tes regresi finansial mencakup total template tujuh kategori, validasi modal
+  dengan seluruh investasi awal, override pelanggan yang mempertahankan
+  ramp-up, HPP tetap dalam Rp/transaksi saat harga berubah, serta kesesuaian
+  definisi risiko kas habis antara hasil dan PDF.
 - Pemeriksaan aksesibilitas dengan Lighthouse dan navigasi keyboard.
 
 ---
@@ -451,14 +500,27 @@ apps/web (React 19 + Vite)                     apps/api (NestJS 11)
 | Groq gagal, lambat, atau mengirim urutan yang tidak valid | Prioritas saran tidak tersedia | Validasi indeks dan urutan bawaan; timeout 8 detik |
 | Monte Carlo lambat di HP kelas bawah | Slider tersendat | Kurangi run saat slider digeser (mis. 200), lalu jalankan 1.000 run saat dilepas |
 | Dua perangkat mengedit rencana yang sama sebelum sempat sinkron | Edit lama tertimpa | Edit dengan `updatedAt` terbaru menang; server menolak menimpa salinan yang lebih baru; batas 50 rencana |
-| Penyimpanan akun gagal atau Firebase tidak dikonfigurasi | Rencana tidak tersinkron | Salinan kerja tetap di perangkat; status "Belum tersinkron" ditampilkan; dicoba ulang saat dimuat |
+| Firestore atau koneksi sinkronisasi gagal | Rencana belum tersinkron | Sesi yang masih dikenali memakai salinan kerja perangkat. Tampilkan status dan coba ulang saat koneksi pulih atau halaman dimuat. |
+| Firebase Auth tidak tersedia sebelum login | Pengguna belum dapat membuka workspace | Siapkan akun uji dan sesi aktif sebelum demo. Tampilkan pesan ketika proses masuk gagal. |
 | Nama paket `@framing/*`, ID Android `id.framing.app`, kunci localStorage lama, dan nama repo GitHub masih memakai Framing | Tidak terlihat pengguna, tetapi tidak seragam | Sengaja dipertahankan; ganti hanya bersama migrasi |
 
 ---
+
+## Skenario demo juri
+
+1. Siapkan akun uji, pastikan sesi aktif dan data peta untuk titik Semarang
+   tersedia. Demonstrasikan pembuatan rencana, analisis titik, konfirmasi
+   asumsi, simulasi, uji tekanan, dan ekspor PDF dari rencana tersebut.
+2. Saat sumber peta gagal, gunakan snapshot OSM jika tersedia. Jika skor tetap
+   tidak dapat dihitung, lanjutkan dengan estimasi pelanggan manual dan
+   perlihatkan label "tanpa data lokasi".
+3. Jika AI gagal, lanjutkan dengan penjelasan dan urutan saran bawaan.
+4. Jika sinkronisasi gagal pada sesi aktif, tunjukkan status simpan perangkat.
+   Setelah koneksi pulih, muat ulang pada perangkat kedua untuk menunjukkan
+   rencana tersinkron ke akun.
 
 ## Pertanyaan terbuka
 
 1. Sumber referensi biaya per kategori: siapa yang mengumpulkan, dan dari mana
    (literatur, survei harga, marketplace)?
 2. Target hosting final dan domain untuk link aplikasi di proposal.
-3. Apakah login wajib untuk demo juri, atau mode tanpa akun cukup?

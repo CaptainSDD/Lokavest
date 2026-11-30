@@ -448,3 +448,11 @@ Aktifkan TTL Firestore untuk field `expiresAt` di collection group
 Tetapkan `VITE_GEOCODER_BASE_URL` ke instans Photon yang Anda kelola jika
 pencarian alamat memerlukan jaminan kapasitas. Peta dan koordinat manual tetap
 tersedia saat pencarian alamat gagal.
+
+
+Untuk menguji tombol **Gunakan lokasi saat ini**, buka `http://localhost:5173`
+di komputer yang menjalankan Vite, atau buka situs dengan HTTPS. Browser
+memblokir geolokasi pada alamat IP jaringan lokal yang dibuka lewat HTTP.
+Izinkan **Lokasi** di pengaturan situs dan aktifkan layanan lokasi perangkat.
+Jika aplikasi dibuka dalam pratinjau tertanam yang memblokir geolokasi, buka
+situs langsung di tab baru.

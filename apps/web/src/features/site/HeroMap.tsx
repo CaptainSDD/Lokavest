@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject } from 'react';
 import { useCanvasLoop } from './motion';
 import { Icon, type IconName } from './icons';
+import { drawBuildings, prepareBuildings } from './hero-buildings';
 
 /** Written by the hero on scroll, read by the canvas every frame. No React state involved. */
-export type MapState = { dive: number; bfs: number; pins: number; reveal: number };
+export type MapState = { intro: number; dive: number; bfs: number; pins: number; reveal: number };
 export type MapPin = { id: IconName; label: string; name: string; x: number; y: number; d: number };
 /**
  * Built by apps/web/scripts/build-hero-map.mjs from the OSM snapshot. `seg`: roads the search
@@ -27,6 +28,10 @@ const GLOW_RADIUS = 320; // metres of road around a pin that light up in its col
 /** Pixels kept clear around the pins so their labels stay on screen. */
 const MARGIN_X = 150, MARGIN_Y = 100;
 const START_VIEW = 620; // metres from the centre to the nearest screen edge before the search
+const IDLE_INTERVAL = 5000;
+const IDLE_DURATION = 1150;
+const IDLE_REACH = 380; // metres along the roads
+const IDLE_TRAIL = 110;
 
 type Frame = { cx: number; cy: number; hx: number; hy: number };
 type Prepared = {
@@ -84,6 +89,32 @@ export function fitScale(w: number, h: number, halfX: number, halfY: number): nu
 
 const smooth = (v: number) => v * v * (3 - 2 * v);
 
+/** Draw a short moving band on the main roads east and west of the square. */
+function drawIdleGlint(ctx: CanvasRenderingContext2D, map: Prepared, scale: number, progress: number) {
+  const head = 75 + (IDLE_REACH + IDLE_TRAIL - 75) * progress;
+  const tail = head - IDLE_TRAIL;
+  const limit = Math.min(head, IDLE_REACH);
+  const seg = map.seg;
+  const path = new Path2D();
+  for (let i = 0; i < seg.length; i += STRIDE) {
+    const d0 = seg[i + 4]!, d1 = seg[i + 5]!;
+    if (d0 >= limit) break;
+    if (seg[i + 6] !== 0 || d1 <= tail) continue;
+    const x0 = seg[i]!, y0 = seg[i + 1]!, x1 = seg[i + 2]!, y1 = seg[i + 3]!;
+    if (Math.abs(x0 + x1) < .65 * Math.abs(y0 + y1)) continue;
+    const span = Math.max(1, d1 - d0);
+    const from = Math.max(0, (tail - d0) / span);
+    const to = Math.min(1, (limit - d0) / span);
+    path.moveTo(x0 + (x1 - x0) * from, y0 + (y1 - y0) * from);
+    path.lineTo(x0 + (x1 - x0) * to, y0 + (y1 - y0) * to);
+  }
+  ctx.strokeStyle = '#E3A13B';
+  ctx.globalAlpha = .62 * Math.sin(Math.PI * progress);
+  ctx.lineWidth = 1.8 / scale;
+  ctx.stroke(path);
+  ctx.globalAlpha = 1;
+}
+
 /**
  * Simpang Lima on a dark map. Scrolling widens the panel, then a search spreads from the
  * square along the real road network (each road lights up once its road distance from the
@@ -116,8 +147,20 @@ export function HeroMap({ state }: { state: MutableRefObject<MapState> }) {
 function MapCanvas({ data, state }: { data: HeroMapData; state: MutableRefObject<MapState> }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const prep = useRef<Prepared | null>(null);
+  const buildings = useRef<ReturnType<typeof prepareBuildings> | null>(null);
   const painted = useRef('');
-  useCanvasLoop(canvas, (ctx, w, h) => {
+  const idle = useRef({ startedAt: 0, cancelled: false });
+  useEffect(() => {
+    const cancel = () => { idle.current.cancelled = true; };
+    const onVisibility = () => { idle.current.startedAt = 0; };
+    window.addEventListener('scroll', cancel, { passive: true, once: true });
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('scroll', cancel);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
+  useCanvasLoop(canvas, (ctx, w, h, t) => {
     const st = state.current;
     if (!prep.current) prep.current = prepare(data);
     const P = prep.current;
@@ -125,7 +168,14 @@ function MapCanvas({ data, state }: { data: HeroMapData; state: MutableRefObject
     if (st.reveal >= 0.995) return; // covered by the light circle
     const F = P.frame;
     const end = fitScale(w, h, F.hx, F.hy);
-    const key = `${ctx.canvas.width}x${ctx.canvas.height}|${st.dive.toFixed(3)}|${st.bfs.toFixed(4)}|${st.pins.toFixed(3)}`;
+    let glint = 0;
+    if (t > 0 && st.dive === 0 && st.bfs === 0 && !idle.current.cancelled && !document.hidden) {
+      if (!idle.current.startedAt) idle.current.startedAt = t;
+      const elapsed = t - idle.current.startedAt;
+      const phase = elapsed % IDLE_INTERVAL;
+      if (elapsed >= IDLE_INTERVAL && phase < IDLE_DURATION) glint = Math.floor(phase / IDLE_DURATION * 48) / 48;
+    }
+    const key = `${ctx.canvas.width}x${ctx.canvas.height}|${st.intro.toFixed(3)}|${st.dive.toFixed(3)}|${st.bfs.toFixed(4)}|${st.pins.toFixed(3)}|${glint}`;
     if (key === painted.current) return;
     painted.current = key;
 
@@ -135,7 +185,11 @@ function MapCanvas({ data, state }: { data: HeroMapData; state: MutableRefObject
     const ax = w * (0.75 - 0.25 * eased), ay = h / 2;
     const start = (Math.min(w, h) / 2 / START_VIEW) * (0.82 + 0.18 * eased);
     const z = smooth(Math.min(1, st.bfs * 1.15));
-    const s = start + (end - start) * z;
+    const close = 1 - smooth(st.intro);
+    const tilt = close * .86;
+    const scene = 1 - smooth(Math.min(1, Math.max(0, (st.intro - .25) / .75)));
+    const s = (start + (end - start) * z) * (1 + 1.15 * close);
+    const groundY = s * Math.cos(tilt);
     const camX = F.cx * z, camY = F.cy * z;
     const ox = ax - camX * s, oy = ay - camY * s; // the square on screen
 
@@ -157,15 +211,36 @@ function MapCanvas({ data, state }: { data: HeroMapData; state: MutableRefObject
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#142033';
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-    ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * ox, dpr * oy);
+    if (scene > 0) {
+      ctx.globalAlpha = scene;
+      ctx.fillStyle = '#263B53';
+      ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+      ctx.globalAlpha = 1;
+    }
+    ctx.setTransform(dpr * s, 0, 0, dpr * groundY, dpr * ox, dpr * oy);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+    if (scene > 0) {
+      buildings.current ??= prepareBuildings();
+      ctx.globalAlpha = scene;
+      ctx.fillStyle = '#28534F';
+      ctx.fill(buildings.current.square);
+      ctx.globalAlpha = 1;
+    }
 
     const widths = [2.6, 1.6, 0.9], alphas = [0.34, 0.24, 0.14];
     for (let c = 2; c >= 0; c--) {
-      ctx.lineWidth = widths[c]! / s;
-      ctx.strokeStyle = `rgba(215,227,240,${alphas[c]})`;
+      ctx.lineWidth = widths[c]! / s + scene * (c === 0 ? 3 : 1.2);
+      ctx.strokeStyle = `rgba(215,227,240,${alphas[c]! + (c === 0 ? .22 : .12) * scene})`;
       ctx.stroke(P.base[c]!);
     }
+
+    if (scene > 0 && buildings.current) {
+      drawBuildings(ctx, buildings.current.buildings, tilt, scene, {
+        left: -ox / s, right: (w - ox) / s, top: -oy / groundY, bottom: (h - oy) / groundY,
+      });
+    }
+    if (glint > 0) drawIdleGlint(ctx, P, s, glint);
 
     const D = st.bfs * P.maxD;
     if (D > 0) {
@@ -227,7 +302,8 @@ function MapCanvas({ data, state }: { data: HeroMapData; state: MutableRefObject
       ctx.globalAlpha = 1;
     }
 
-    // The square itself.
+    // The marker remains round and in the same place as the camera levels out.
+    ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * ox, dpr * oy);
     ctx.fillStyle = '#E3A13B';
     ctx.beginPath(); ctx.arc(0, 0, 6 / s, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = 'rgba(227,161,59,.5)';

@@ -85,6 +85,25 @@
 /* Spacing and the display size also follow viewport height, so the whole hero fits a short laptop screen (e.g. 1280 × 600 at 100% zoom). */
 .lv-hero-copy { padding: clamp(1.5rem, 7svh, 6rem) clamp(1rem, 5.5vw, 5rem); display: flex; flex-direction: column; justify-content: center; gap: clamp(.875rem, 2.6svh, 1.5rem); }
 .lv-site .lv-hero-copy h1 { font-size: min(clamp(2.5rem, 6vw, 4.75rem), 11.5svh); }
+@media (prefers-reduced-motion: no-preference) {
+  .lv-hero-letter { position: relative; animation: lv-type-letter 1ms step-end var(--lv-type-delay) backwards; }
+  .lv-hero-letter::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 100%;
+    width: .035em;
+    height: .78em;
+    transform: translateY(-50%);
+    background: var(--lv-brand);
+    opacity: 0;
+    animation: lv-type-caret var(--lv-caret-hold) step-end var(--lv-type-delay);
+  }
+  .lv-hero-letter[data-last]::after { animation: lv-type-caret-blink .5s step-end var(--lv-type-delay) 2; }
+}
+@keyframes lv-type-letter { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lv-type-caret { from { opacity: 1; } to { opacity: 0; } }
+@keyframes lv-type-caret-blink { 0% { opacity: 1; } 55%, 100% { opacity: 0; } }
 .lv-hero-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
 .lv-hero-panel { position: relative; min-height: 60svh; background: var(--lv-text); overflow: hidden; }
 .lv-pin-reveal { display: none; }
@@ -123,8 +142,8 @@
   .lv-hero.is-dive .lv-hero-copy { position: absolute; inset: 0 50% 0 0; opacity: calc(1 - var(--dive)); transform: translate3d(calc(var(--dive) * -6%), 0, 0); will-change: opacity, transform; pointer-events: auto; }
   .lv-hero.is-dive .lv-hero-stage[data-open='true'] .lv-hero-copy { visibility: hidden; }
   .lv-hero.is-dive .lv-hero-panel { position: absolute; inset: 0; min-height: 0; clip-path: inset(0 0 0 calc(50% * (1 - var(--dive)))); will-change: clip-path; }
-  .lv-map-scroll { position: absolute; z-index: 2; bottom: 1.5rem; left: calc(50% + 1.5rem); display: inline-flex; align-items: center; gap: .625rem; padding: .5rem .75rem; background: var(--lv-text); border: 1px solid rgb(215 227 240 / .28); border-radius: 4px; color: var(--lv-on-dark); font-size: .8125rem; opacity: clamp(0, calc(1 - 2 * var(--dive)), 1); pointer-events: none; }
-  .lv-map-scroll span { display: block; width: .5rem; height: .5rem; margin-block-start: -.1875rem; border-right: 1.5px solid var(--lv-warning); border-bottom: 1.5px solid var(--lv-warning); transform: rotate(45deg); }
+  .lv-map-scroll { position: absolute; z-index: 2; bottom: 1.5rem; left: calc(50% + 1.5rem); display: inline-flex; align-items: center; gap: .625rem; padding: .5rem .75rem; background: var(--lv-card); border-radius: 4px; color: var(--lv-text); font-size: .8125rem; font-weight: 600; opacity: clamp(0, calc(1 - 2 * var(--dive)), 1); pointer-events: none; }
+  .lv-map-scroll span { display: block; width: .5rem; height: .5rem; margin-block-start: -.1875rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
   .lv-hero.is-dive .lv-pin-reveal { display: block; position: absolute; inset: 0; background: var(--lv-bg); clip-path: circle(calc(var(--reveal) * 150px + var(--reveal3) * 100vmax) at var(--ox, 50%) var(--oy, 50%)); visibility: hidden; will-change: clip-path; overflow: hidden; }
   .lv-hero.is-dive .lv-hero-stage[data-open='true'] .lv-pin-reveal { visibility: visible; }
   .lv-hero.is-dive .lv-pin-reveal .lv-problem { padding-block: clamp(1rem, 4vh, 2.5rem); height: 100%; display: grid; align-content: center; transform: scale(calc(1 + (1 - var(--reveal3)) * 1.15 * (1 - var(--reveal)))); transform-origin: var(--ox, 50%) var(--oy, 50%); will-change: transform; }
@@ -443,6 +462,7 @@
 .lv-final { background: var(--lv-brand); color: var(--lv-on-dark); isolation: isolate; overflow: hidden; }
 /* Photo of a small coffee shop (Unsplash, Keghan Crossland), faint on the brand blue so the text stays the subject. */
 .lv-final::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url('../../assets/kedai-kopi.jpg') center 55% / cover no-repeat; opacity: .16; mask-image: linear-gradient(90deg, rgb(0 0 0 / .45), #000 70%); }
+.lv-final::after { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: clamp(7rem, 15vw, 13rem); background: linear-gradient(to bottom, transparent, rgb(20 32 51 / .28) 34%, rgb(20 32 51 / .8) 74%, var(--lv-text) 99%); pointer-events: none; }
 .lv-final-inner .lv-reveal { display: grid; gap: 2rem; }
 .lv-final .lv-action { background: var(--lv-on-dark); color: var(--lv-text); }
 .lv-final .lv-action:hover { background: var(--lv-soft); }
@@ -458,8 +478,17 @@
 .lv-footer-cols a { font-size: .9375rem; color: var(--lv-on-dark-muted); transition: color .2s var(--lv-ease); }
 .lv-footer-cols a:hover { color: var(--lv-on-dark); }
 .lv-footer-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem clamp(1rem, 3vw, 1.5rem); font-size: .875rem; color: var(--lv-on-dark-muted); }
-.lv-wave { height: clamp(16rem, 56svh, 34rem); background: var(--lv-text); }
+.lv-wave {
+  --lv-wave-overlap: clamp(2.5rem, 5vw, 4rem);
+  position: relative;
+  margin-block-start: calc(-1 * var(--lv-wave-overlap));
+  height: calc(clamp(16rem, 56svh, 34rem) + var(--lv-wave-overlap));
+  background: linear-gradient(transparent var(--lv-wave-overlap), var(--lv-text) var(--lv-wave-overlap));
+}
 .lv-wave-frame { position: relative; height: 100%; max-width: 90rem; margin-inline: auto; }
+.lv-wave .lv-canvas {
+  mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / .28) var(--lv-wave-overlap), #000 calc(var(--lv-wave-overlap) + 4rem));
+}
 
 @media (prefers-reduced-motion: reduce) {
   .lv-site *, .lv-site *::before, .lv-site *::after { animation: none !important; transition: none !important; }

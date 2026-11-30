@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
@@ -82,8 +82,7 @@ function useScrollProgress(ref: React.RefObject<HTMLElement | null>, onChange: (
 
 export function SiteLanding() {
   const active = useActiveSection();
-  // The wave is pinned behind the page and so always "on screen"; what matters is whether the
-  // page has been lifted off it, i.e. whether the end of the page is in view.
+  // Start drawing just before the wave overlaps the end of the CTA.
   const end = useRef<HTMLDivElement>(null);
   const footerActive = useReached(end);
   useEffect(() => { document.title = 'Lokavest — Hitung dulu, buka usaha kemudian'; }, []);
@@ -122,6 +121,9 @@ function useDive(): boolean {
 const HERO_MAP_EXTRA_HOLD = 0.06;
 const HERO_TIMELINE_END = 1 + HERO_MAP_EXTRA_HOLD;
 const HERO_DIVE_STYLE = { '--lv-hero-height': `${100 + 1100 * HERO_TIMELINE_END}svh` } as CSSProperties;
+const HERO_TITLE = ['Hitung dulu,', 'buka usaha kemudian.'] as const;
+const HERO_TYPE_STEP = 32;
+const HERO_TYPE_LINE_PAUSE = 3;
 
 /**
  * Hero, then the problem section inside the same pinned stage (contentarchitecture pattern):
@@ -134,10 +136,10 @@ function Hero() {
   const dive = useDive();
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const map = useRef<MapState>({ dive: 1, bfs: 1, pins: 1, reveal: 0 });
+  const map = useRef<MapState>({ intro: 1, dive: 1, bfs: 1, pins: 1, reveal: 0 });
 
   useEffect(() => {
-    if (!dive) { map.current = { dive: 1, bfs: 1, pins: 1, reveal: 0 }; return; }
+    if (!dive) { map.current = { intro: 1, dive: 1, bfs: 1, pins: 1, reveal: 0 }; return; }
     let frame = 0;
     // The stage trails the scrollbar slightly so each stage plays out instead of snapping.
     const follow = smoothFollow((progress) => {
@@ -147,11 +149,12 @@ function Hero() {
       // amount, so the reveal and drain still use their original scroll distances.
       const p = progress * HERO_TIMELINE_END;
       const afterHold = p - HERO_MAP_EXTRA_HOLD;
-      const d = clamp01(p / 0.12);
+      const intro = clamp01(p / 0.055);
+      const d = clamp01((p - 0.055) / 0.12);
       const b = clamp01((p - 0.18) / 0.32);
       const pins = clamp01((p - 0.52) / 0.1);
       const r = clamp01((afterHold - 0.68) / 0.11);
-      map.current = { dive: d, bfs: b, pins, reveal: r };
+      map.current = { intro, dive: d, bfs: b, pins, reveal: r };
       node.style.setProperty('--dive', d.toFixed(3));
       node.style.setProperty('--pins', pins.toFixed(3));
       node.style.setProperty('--reveal', r.toFixed(3));
@@ -177,7 +180,33 @@ function Hero() {
     <section id="beranda" ref={section} className={`lv-hero ${dive ? 'is-dive' : ''}`} style={dive ? HERO_DIVE_STYLE : undefined} aria-labelledby="hero-title">
       <div ref={stage} className="lv-hero-stage" data-open="false">
         <div className="lv-hero-copy">
-          <h1 id="hero-title">Hitung dulu,<br />buka usaha kemudian.</h1>
+          <h1 id="hero-title" aria-label={HERO_TITLE.join(' ')}>
+            <span aria-hidden="true">
+              {HERO_TITLE.map((line, row) => (
+                <Fragment key={line}>
+                  {row > 0 && <br />}
+                  {[...line].map((character, column) => {
+                    if (character === ' ') return ' ';
+                    const endOfLine = column === line.length - 1;
+                    const lastLetter = endOfLine && row === HERO_TITLE.length - 1;
+                    const offset = row === 0 ? 0 : HERO_TITLE[0].length + HERO_TYPE_LINE_PAUSE;
+                    const nextStep = endOfLine ? HERO_TYPE_LINE_PAUSE + 1 : line[column + 1] === ' ' ? 2 : 1;
+                    return (
+                      <span
+                        key={column}
+                        className="lv-hero-letter"
+                        data-last={lastLetter || undefined}
+                        style={{
+                          '--lv-type-delay': `${(offset + column) * HERO_TYPE_STEP}ms`,
+                          '--lv-caret-hold': `${nextStep * HERO_TYPE_STEP}ms`,
+                        } as CSSProperties}
+                      >{character}</span>
+                    );
+                  })}
+                </Fragment>
+              ))}
+            </span>
+          </h1>
           <p className="lv-lead">Tandai calon lokasimu di peta, isi modal dan biaya, lalu lihat kapan usahamu balik modal dan seberapa besar risiko kasnya habis.</p>
           <div className="lv-hero-actions">
             <a href="#coba" className="lv-action">Coba contoh<Arrow /></a>

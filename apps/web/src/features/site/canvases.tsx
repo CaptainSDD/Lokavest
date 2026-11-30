@@ -110,10 +110,7 @@ export function WaveCanvas({ word = 'Lokavest', active }: { word?: string; activ
 
     const step = 7;
     const n = Math.ceil(W / step) + 1;
-    const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, '#1B3769'); grad.addColorStop(0.3, '#142033'); grad.addColorStop(1, '#142033');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
+    ctx.clearRect(0, 0, w, h);
     const bright = new Path2D(), dim = new Path2D();
     for (let i = 0; i < n; i++) {
       const x0 = i * step + 3;
