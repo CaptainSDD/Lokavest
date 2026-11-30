@@ -45,7 +45,7 @@ test('runs the local wizard, opens a PDF, and shows the same saved metrics in th
   await page.getByRole('button', { name: 'Simpan & periksa rencana' }).click();
   await page.locator('#review-ack').check();
   // Saving the review opens the simulation in the same action.
-  await page.getByRole('button', { name: 'Simpan & lihat perkiraan' }).click();
+  await page.getByRole('button', { name: 'Simpan & jalankan simulasi' }).click();
   await expect(page.getByRole('tab', { name: 'Ringkasan' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('heading', { name: 'Nanti untung atau rugi?' })).toBeVisible();
   await expect(page.getByText(/Tanpa data lokasi/).first()).toBeVisible();

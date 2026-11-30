@@ -22,7 +22,7 @@ import './workspace.css';
 import foxMascot from './fox-mascot.png';
 
 const base = '/beranda';
-const LocationFinanceComparison = lazy(() => import('./LocationFinanceComparison').then(({ LocationFinanceComparison }) => ({ default: LocationFinanceComparison })));
+const BusinessComparison = lazy(() => import('./BusinessComparison').then(({ BusinessComparison }) => ({ default: BusinessComparison })));
 const PlanDashboard = lazy(() => import('./PlanDashboard').then(({ PlanDashboard }) => ({ default: PlanDashboard })));
 const LocationMap = lazy(() => import('./LocationMap'));
 const steps = ['Identitas usaha', 'Lokasi usaha', 'Perkiraan penjualan', 'Biaya usaha', 'Modal dan pinjaman', 'Tinjau asumsi'];
@@ -221,7 +221,7 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
         {!isNew && <>{!guest && !(locationStep && repository.status === 'device') && syncStatus}{saveIssue}</>}
         {notice && <p className="fh-notice" role="status">{notice}</p>}
         {id && !plan && repository.status === 'syncing' ? <p role="status">Memuat rencana akun…</p> : isCompare ? <Suspense fallback={<p role="status">Menyiapkan perbandingan...</p>}>
-          <LocationFinanceComparison plans={localPlans} preferredId={new URLSearchParams(location.search).get('rencana')} />
+        <BusinessComparison plans={localPlans} preferredId={new URLSearchParams(location.search).get('rencana')} />
         </Suspense> : showEditor ? plan && !plan.example ? (
           isIdentity ? <>
             <PageHeading title="Identitas usaha" description="Ubah nama dan jenis usaha." />
