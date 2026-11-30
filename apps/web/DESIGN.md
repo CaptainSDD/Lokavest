@@ -224,10 +224,11 @@ hanya untuk isi bidang, tidak untuk teks.
   minimarket `#34D399`, laundry `#22D3EE`, apotek `#A78BFA`, salon `#F472B6`). Jalan dalam 320 m
   dari pin menyala dengan warna itu (glow), ada halo radial, titik pin diam (tanpa denyut), chip gelap
   bertepi warna pin. Warna ini tidak dipakai di luar peta atau untuk teks di latar terang.
-- Pada desktop, peta dibuka dari dekat dengan sudut miring. Jejak gedung dari OpenStreetMap
-  diekstrusi berdasarkan tinggi atau jumlah lantai yang tercatat, dengan tinggi ilustratif jika
-  datanya kosong. Awal gulir menjauhkan kamera dan meratakan sudut pandang ke peta gelap sebelum
-  panel melebar. Layar kecil dan pengaturan reduced motion langsung memakai tampak atas.
+- Pada desktop, Simpang Lima tampil sebagai maket di atas platform tanpa tembok dengan kamera
+  sekitar 47° di atas horizon. Jejak gedung berasal dari OpenStreetMap. Tinggi dan detail fasad
+  disajikan secara ilustratif. Saat digulir, platform melebar dan kamera berputar ke arah utara
+  serta tampak atas, lalu peta gelap mengambil alih. Layar kecil dan pengaturan reduced motion
+  langsung memakai tampak atas.
 - Sebelum scroll, titik Simpang Lima **menyala diam**. Garis tipis menghubungkannya ke label
   Simpang Lima, Semarang. Petunjuk gulir memudar saat peta melebar, lalu label lokasi memudar
   saat penelusuran dimulai. Petunjuk hanya muncul saat animasi gulir aktif.

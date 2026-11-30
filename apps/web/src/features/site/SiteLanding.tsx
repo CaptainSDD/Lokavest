@@ -1,9 +1,9 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import { BlueprintField } from './canvases';
-import { HeroMap, type MapState } from './HeroMap';
+import { HeroMap, MAP_FLAT_INTRO_PROGRESS, type MapState } from './HeroMap';
 import { Icon, type IconName } from './icons';
 import { FEATURE_ART } from './FeatureViz';
 import { HowRoad } from './HowRoad';
@@ -120,6 +120,9 @@ function useDive(): boolean {
 
 const HERO_MAP_EXTRA_HOLD = 0.06;
 const HERO_TIMELINE_END = 1 + HERO_MAP_EXTRA_HOLD;
+const HERO_MAP_INTRO_END = .055;
+const HERO_MAP_FULL = .175;
+const HERO_MAP_DARK_END = .215;
 const HERO_DIVE_STYLE = { '--lv-hero-height': `${100 + 1100 * HERO_TIMELINE_END}svh` } as CSSProperties;
 const HERO_TITLE = ['Hitung dulu,', 'buka usaha kemudian.'] as const;
 const HERO_TYPE_STEP = 32;
@@ -133,13 +136,16 @@ const HERO_TYPE_LINE_PAUSE = 3;
  * React re-render per frame.
  */
 function Hero() {
+  const [searchParams] = useSearchParams();
+  const mapVersion = searchParams.get('map');
+  const density = mapVersion === 'padat' ? 'dense' : mapVersion === 'awal' ? 'original' : 'medium';
   const dive = useDive();
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const map = useRef<MapState>({ intro: 1, dive: 1, bfs: 1, pins: 1, reveal: 0 });
+  const map = useRef<MapState>({ intro: 1, dive: 1, dark: 1, bfs: 1, pins: 1, reveal: 0 });
 
   useEffect(() => {
-    if (!dive) { map.current = { intro: 1, dive: 1, bfs: 1, pins: 1, reveal: 0 }; return; }
+    if (!dive) { map.current = { intro: 1, dive: 1, dark: 1, bfs: 1, pins: 1, reveal: 0 }; return; }
     let frame = 0;
     // The stage trails the scrollbar slightly so each stage plays out instead of snapping.
     const follow = smoothFollow((progress) => {
@@ -149,12 +155,17 @@ function Hero() {
       // amount, so the reveal and drain still use their original scroll distances.
       const p = progress * HERO_TIMELINE_END;
       const afterHold = p - HERO_MAP_EXTRA_HOLD;
-      const intro = clamp01(p / 0.055);
-      const d = clamp01((p - 0.055) / 0.12);
-      const b = clamp01((p - 0.18) / 0.32);
+      const intro = clamp01(p / HERO_MAP_INTRO_END);
+      const d = clamp01((p - HERO_MAP_INTRO_END) / (HERO_MAP_FULL - HERO_MAP_INTRO_END));
+      const fade = clamp01((p - HERO_MAP_FULL) / (HERO_MAP_DARK_END - HERO_MAP_FULL));
+      const mapDark = fade * fade * (3 - 2 * fade);
+      const b = clamp01((p - HERO_MAP_DARK_END) / (.5 - HERO_MAP_DARK_END));
       const pins = clamp01((p - 0.52) / 0.1);
       const r = clamp01((afterHold - 0.68) / 0.11);
-      map.current = { intro, dive: d, bfs: b, pins, reveal: r };
+      map.current = { intro, dive: d, dark: mapDark, bfs: b, pins, reveal: r };
+      node.style.setProperty('--lv-map-dark', mapDark.toFixed(3));
+      node.dataset.darkMap = intro >= MAP_FLAT_INTRO_PROGRESS ? 'true' : 'false';
+      node.dataset.scrollCueHidden = d >= .5 ? 'true' : 'false';
       node.style.setProperty('--dive', d.toFixed(3));
       node.style.setProperty('--pins', pins.toFixed(3));
       node.style.setProperty('--reveal', r.toFixed(3));
@@ -175,6 +186,16 @@ function Hero() {
     window.addEventListener('resize', schedule);
     return () => { window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); cancelAnimationFrame(frame); follow.stop(); };
   }, [dive]);
+
+  const scrollToMap = () => {
+    const box = section.current?.getBoundingClientRect();
+    if (!box) return;
+    const distance = Math.max(1, box.height - window.innerHeight);
+    window.scrollTo({
+      top: window.scrollY + box.top + distance * (HERO_MAP_DARK_END / HERO_TIMELINE_END),
+      behavior: 'smooth',
+    });
+  };
 
   return <>
     <section id="beranda" ref={section} className={`lv-hero ${dive ? 'is-dive' : ''}`} style={dive ? HERO_DIVE_STYLE : undefined} aria-labelledby="hero-title">
@@ -213,9 +234,9 @@ function Hero() {
           </div>
         </div>
         <div className="lv-hero-panel">
-          <HeroMap state={map} />
-          {dive && <p className="lv-map-scroll"><span aria-hidden="true" />Scroll</p>}
+          <HeroMap state={map} density={density} />
         </div>
+        {dive && <button type="button" className="lv-map-scroll" onClick={scrollToMap} aria-label="Gulir ke peta Simpang Lima"><Arrow /></button>}
         {dive && <div className="lv-pin-reveal"><Problem pinned /></div>}
       </div>
     </section>

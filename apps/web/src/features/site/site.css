@@ -141,9 +141,17 @@
   .lv-hero.is-dive .lv-hero-stage { position: sticky; top: var(--lv-header); height: calc(100svh - var(--lv-header)); min-height: 0; overflow: hidden; display: block; contain: layout paint; }
   .lv-hero.is-dive .lv-hero-copy { position: absolute; inset: 0 50% 0 0; opacity: calc(1 - var(--dive)); transform: translate3d(calc(var(--dive) * -6%), 0, 0); will-change: opacity, transform; pointer-events: auto; }
   .lv-hero.is-dive .lv-hero-stage[data-open='true'] .lv-hero-copy { visibility: hidden; }
-  .lv-hero.is-dive .lv-hero-panel { position: absolute; inset: 0; min-height: 0; clip-path: inset(0 0 0 calc(50% * (1 - var(--dive)))); will-change: clip-path; }
-  .lv-map-scroll { position: absolute; z-index: 2; bottom: 1.5rem; left: calc(50% + 1.5rem); display: inline-flex; align-items: center; gap: .625rem; padding: .5rem .75rem; background: var(--lv-card); border-radius: 4px; color: var(--lv-text); font-size: .8125rem; font-weight: 600; opacity: clamp(0, calc(1 - 2 * var(--dive)), 1); pointer-events: none; }
-  .lv-map-scroll span { display: block; width: .5rem; height: .5rem; margin-block-start: -.1875rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
+  .lv-hero.is-dive .lv-hero-panel {
+    position: absolute; inset: 0; min-height: 0;
+    background: var(--lv-bg);
+    background: color-mix(in srgb, var(--lv-bg), var(--lv-text) calc(var(--lv-map-dark, 0) * 100%));
+    clip-path: inset(0 0 0 calc(50% * (1 - var(--dive)))); will-change: clip-path;
+  }
+  .lv-hero.is-dive .lv-map-credit { color: var(--lv-text); text-shadow: 0 0 5px var(--lv-bg); }
+  .lv-hero.is-dive [data-dark-map='true'] .lv-map-credit { color: var(--lv-on-dark); text-shadow: 0 0 5px var(--lv-text); }
+  .lv-site .lv-map-scroll { position: absolute; z-index: 3; bottom: 1.5rem; left: 50%; transform: translateX(-50%); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--lv-text); color: color-mix(in srgb, var(--lv-text), var(--lv-on-dark) clamp(0%, calc(var(--dive) * 1800%), 100%)); opacity: clamp(0, calc(1 - 2 * var(--dive)), 1); }
+  [data-scroll-cue-hidden='true'] .lv-map-scroll { visibility: hidden; }
+  .lv-map-scroll svg { width: 34px; height: 34px; transform: rotate(90deg); filter: drop-shadow(0 0 1px var(--lv-bg)); }
   .lv-hero.is-dive .lv-pin-reveal { display: block; position: absolute; inset: 0; background: var(--lv-bg); clip-path: circle(calc(var(--reveal) * 150px + var(--reveal3) * 100vmax) at var(--ox, 50%) var(--oy, 50%)); visibility: hidden; will-change: clip-path; overflow: hidden; }
   .lv-hero.is-dive .lv-hero-stage[data-open='true'] .lv-pin-reveal { visibility: visible; }
   .lv-hero.is-dive .lv-pin-reveal .lv-problem { padding-block: clamp(1rem, 4vh, 2.5rem); height: 100%; display: grid; align-content: center; transform: scale(calc(1 + (1 - var(--reveal3)) * 1.15 * (1 - var(--reveal)))); transform-origin: var(--ox, 50%) var(--oy, 50%); will-change: transform; }

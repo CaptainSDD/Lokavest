@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject } from 'react';
 import { useCanvasLoop } from './motion';
 import { Icon, type IconName } from './icons';
-import { drawBuildings, prepareBuildings } from './hero-buildings';
+import { drawBuildings, drawModelDetails, modelProjection, prepareBuildings, projectedPolygon, type MapDensity, type MapProjection } from './hero-buildings';
 
 /** Written by the hero on scroll, read by the canvas every frame. No React state involved. */
-export type MapState = { intro: number; dive: number; bfs: number; pins: number; reveal: number };
+export type MapState = { intro: number; dive: number; dark: number; bfs: number; pins: number; reveal: number };
+export const MAP_FLAT_INTRO_PROGRESS = .76;
 export type MapPin = { id: IconName; label: string; name: string; x: number; y: number; d: number };
 /**
  * Built by apps/web/scripts/build-hero-map.mjs from the OSM snapshot. `seg`: roads the search
@@ -28,6 +29,9 @@ const GLOW_RADIUS = 320; // metres of road around a pin that light up in its col
 /** Pixels kept clear around the pins so their labels stay on screen. */
 const MARGIN_X = 150, MARGIN_Y = 100;
 const START_VIEW = 620; // metres from the centre to the nearest screen edge before the search
+const MODEL_TILT = 43 * Math.PI / 180;
+const MODEL_BEARING = 36 * Math.PI / 180;
+const MODEL_ZOOM = 1.42;
 const IDLE_INTERVAL = 5000;
 const IDLE_DURATION = 1150;
 const IDLE_REACH = 380; // metres along the roads
@@ -36,7 +40,7 @@ const IDLE_TRAIL = 110;
 type Frame = { cx: number; cy: number; hx: number; hy: number };
 type Prepared = {
   seg: Int16Array; n: number;
-  base: Path2D[]; buckets: Path2D[]; bucketOf: Uint8Array; glow: Path2D[];
+  base: Path2D[]; streets: number[][]; buckets: Path2D[]; bucketOf: Uint8Array; glow: Path2D[];
   maxD: number; step: number; frame: Frame;
 };
 
@@ -53,6 +57,7 @@ function prepare(data: HeroMapData): Prepared {
   const maxD = Math.max(...data.pins.map((p) => p.d)) + 120;
   const step = maxD / BUCKETS;
   const base = [new Path2D(), new Path2D(), new Path2D()];
+  const streets: number[][] = [[], [], []];
   const buckets = Array.from({ length: BUCKETS }, () => new Path2D());
   const glow = data.pins.map(() => new Path2D());
   const bucketOf = new Uint8Array(n).fill(255);
@@ -61,6 +66,7 @@ function prepare(data: HeroMapData): Prepared {
     const x0 = seg[o]!, y0 = seg[o + 1]!, x1 = seg[o + 2]!, y1 = seg[o + 3]!, d1 = seg[o + 5]!;
     const road = base[seg[o + 6]!]!;
     road.moveTo(x0, y0); road.lineTo(x1, y1);
+    if (Math.abs(x0) < 1700 && Math.abs(y0) < 1900) streets[seg[o + 6]!]!.push(x0, y0, x1, y1);
     if (d1 < maxD) {
       const b = Math.min(BUCKETS - 1, Math.floor(d1 / step));
       buckets[b]!.moveTo(x0, y0); buckets[b]!.lineTo(x1, y1);
@@ -77,7 +83,7 @@ function prepare(data: HeroMapData): Prepared {
     i += 2;
     for (let k = 0; k < count; k++, i += 2) (k === 0 ? road.moveTo(far[i]!, far[i + 1]!) : road.lineTo(far[i]!, far[i + 1]!));
   }
-  return { seg, n, base, buckets, bucketOf, glow, maxD, step, frame: pinFrame(data.pins) };
+  return { seg, n, base, streets, buckets, bucketOf, glow, maxD, step, frame: pinFrame(data.pins) };
 }
 
 /** Pixels per metre when every pin fits on screen with room for its label. */
@@ -90,7 +96,7 @@ export function fitScale(w: number, h: number, halfX: number, halfY: number): nu
 const smooth = (v: number) => v * v * (3 - 2 * v);
 
 /** Draw a short moving band on the main roads east and west of the square. */
-function drawIdleGlint(ctx: CanvasRenderingContext2D, map: Prepared, scale: number, progress: number) {
+function drawIdleGlint(ctx: CanvasRenderingContext2D, map: Prepared, scale: number, progress: number, project?: MapProjection['point']) {
   const head = 75 + (IDLE_REACH + IDLE_TRAIL - 75) * progress;
   const tail = head - IDLE_TRAIL;
   const limit = Math.min(head, IDLE_REACH);
@@ -105,8 +111,10 @@ function drawIdleGlint(ctx: CanvasRenderingContext2D, map: Prepared, scale: numb
     const span = Math.max(1, d1 - d0);
     const from = Math.max(0, (tail - d0) / span);
     const to = Math.min(1, (limit - d0) / span);
-    path.moveTo(x0 + (x1 - x0) * from, y0 + (y1 - y0) * from);
-    path.lineTo(x0 + (x1 - x0) * to, y0 + (y1 - y0) * to);
+    const begin: [number, number] = [x0 + (x1 - x0) * from, y0 + (y1 - y0) * from];
+    const end: [number, number] = [x0 + (x1 - x0) * to, y0 + (y1 - y0) * to];
+    path.moveTo(...(project ? project(...begin) : begin));
+    path.lineTo(...(project ? project(...end) : end));
   }
   ctx.strokeStyle = '#E3A13B';
   ctx.globalAlpha = .62 * Math.sin(Math.PI * progress);
@@ -115,12 +123,88 @@ function drawIdleGlint(ctx: CanvasRenderingContext2D, map: Prepared, scale: numb
   ctx.globalAlpha = 1;
 }
 
+function drawStreetRoads(ctx: CanvasRenderingContext2D, streets: number[][], { point }: MapProjection, opacity: number, half: number) {
+  ctx.globalAlpha = opacity;
+  const widths = [3.1, 1.65, .8], colors = ['#CABBA3', '#8298A0', '#597486'];
+  for (let c = 2; c >= 0; c--) {
+    const roads = streets[c]!;
+    const path = new Path2D();
+    for (let i = 0; i < roads.length; i += 4) {
+      const x = roads[i]!, y = roads[i + 1]!, u = roads[i + 2]!, v = roads[i + 3]!;
+      if (Math.min(x, u) > half || Math.max(x, u) < -half || Math.min(y, v) > half || Math.max(y, v) < -half) continue;
+      path.moveTo(...point(x, y)); path.lineTo(...point(u, v));
+    }
+    if (c < 2) {
+      ctx.lineWidth = widths[c]! + (c === 0 ? 2.4 : 1.2);
+      ctx.strokeStyle = '#263B50';
+      ctx.stroke(path);
+    }
+    ctx.lineWidth = widths[c]!;
+    ctx.strokeStyle = colors[c]!;
+    ctx.stroke(path);
+  }
+  ctx.globalAlpha = 1;
+}
+
+type ModelBounds = { left: number; top: number; right: number; bottom: number };
+
+function drawModelBase(ctx: CanvasRenderingContext2D, { point }: MapProjection, bounds: ModelBounds, orbit: number, opacity: number) {
+  const { left, top, right, bottom } = bounds;
+  const bevel = 9 * orbit, thickness = 55 * orbit;
+  const corners: [number, number][] = [
+    [left + bevel, top], [right - bevel, top], [right, top + bevel], [right, bottom - bevel],
+    [right - bevel, bottom], [left + bevel, bottom], [left, bottom - bevel], [left, top + bevel],
+  ];
+  const surface = new Path2D();
+  projectedPolygon(surface, corners, point);
+  ctx.save();
+  ctx.globalAlpha = opacity;
+  if (thickness > .1) {
+    const bottom = new Path2D();
+    projectedPolygon(bottom, corners, point, -thickness);
+    ctx.fillStyle = '#172535';
+    ctx.shadowColor = 'rgba(7,16,27,.66)';
+    ctx.shadowBlur = 26;
+    ctx.shadowOffsetY = 14;
+    ctx.fill(bottom);
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+    corners.forEach((a, i) => {
+      const b = corners[(i + 1) % corners.length]!;
+      const topA = point(...a), topB = point(...b);
+      if (topA[0] <= topB[0]) return;
+      const bottomA = point(...a, -thickness), bottomB = point(...b, -thickness);
+      const gradient = ctx.createLinearGradient(0, Math.min(topA[1], topB[1]), 0, Math.max(bottomA[1], bottomB[1]));
+      gradient.addColorStop(0, topA[1] > topB[1] ? '#40596E' : '#31495E');
+      gradient.addColorStop(1, '#182A3C');
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.moveTo(...topA); ctx.lineTo(...topB); ctx.lineTo(...bottomB); ctx.lineTo(...bottomA); ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#41586C';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+  }
+  const [, topY] = point(left, top), [, bottomY] = point(right, bottom);
+  const material = ctx.createLinearGradient(0, topY, 0, bottomY);
+  material.addColorStop(0, '#415A6A');
+  material.addColorStop(1, '#2A4358');
+  ctx.fillStyle = material;
+  ctx.fill(surface);
+  ctx.strokeStyle = '#81949E';
+  ctx.lineWidth = 1.4;
+  ctx.stroke(surface);
+  ctx.restore();
+  return surface;
+}
+
 /**
  * Simpang Lima on a dark map. Scrolling widens the panel, then a search spreads from the
  * square along the real road network (each road lights up once its road distance from the
  * square is reached), stops, and the places it found appear as glowing pins.
  */
-export function HeroMap({ state }: { state: MutableRefObject<MapState> }) {
+export function HeroMap({ state, density }: { state: MutableRefObject<MapState>; density: MapDensity }) {
   const [data, setData] = useState<HeroMapData | null>(null);
   useEffect(() => {
     let live = true;
@@ -129,7 +213,7 @@ export function HeroMap({ state }: { state: MutableRefObject<MapState> }) {
   }, []);
   const frame = data ? pinFrame(data.pins) : null;
   return <>
-    {data && <MapCanvas data={data} state={state} />}
+    {data && <MapCanvas key={density} data={data} state={state} density={density} />}
     <span className="lv-map-origin" aria-hidden="true">
       <i className="lv-map-core" />
       <span className="lv-map-origin-label"><b>Simpang Lima</b><small>Semarang</small></span>
@@ -144,7 +228,7 @@ export function HeroMap({ state }: { state: MutableRefObject<MapState> }) {
   </>;
 }
 
-function MapCanvas({ data, state }: { data: HeroMapData; state: MutableRefObject<MapState> }) {
+function MapCanvas({ data, state, density }: { data: HeroMapData; state: MutableRefObject<MapState>; density: MapDensity }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const prep = useRef<Prepared | null>(null);
   const buildings = useRef<ReturnType<typeof prepareBuildings> | null>(null);
@@ -175,21 +259,22 @@ function MapCanvas({ data, state }: { data: HeroMapData; state: MutableRefObject
       const phase = elapsed % IDLE_INTERVAL;
       if (elapsed >= IDLE_INTERVAL && phase < IDLE_DURATION) glint = Math.floor(phase / IDLE_DURATION * 48) / 48;
     }
-    const key = `${ctx.canvas.width}x${ctx.canvas.height}|${st.intro.toFixed(3)}|${st.dive.toFixed(3)}|${st.bfs.toFixed(4)}|${st.pins.toFixed(3)}|${glint}`;
+    const key = `${ctx.canvas.width}x${ctx.canvas.height}|${st.intro.toFixed(3)}|${st.dive.toFixed(3)}|${st.dark.toFixed(3)}|${st.bfs.toFixed(4)}|${st.pins.toFixed(3)}|${glint}`;
     if (key === painted.current) return;
     painted.current = key;
 
     // Camera: the square sits where the panel's centre is (75% → 50% as the panel widens),
     // grows slightly while the panel opens, then the view eases out and over to frame every pin.
     const eased = 1 - Math.pow(1 - st.dive, 2);
-    const ax = w * (0.75 - 0.25 * eased), ay = h / 2;
+    const ax = w * (0.75 - 0.25 * eased);
     const start = (Math.min(w, h) / 2 / START_VIEW) * (0.82 + 0.18 * eased);
     const z = smooth(Math.min(1, st.bfs * 1.15));
     const close = 1 - smooth(st.intro);
-    const tilt = close * .86;
-    const scene = 1 - smooth(Math.min(1, Math.max(0, (st.intro - .25) / .75)));
-    const s = (start + (end - start) * z) * (1 + 1.15 * close);
-    const groundY = s * Math.cos(tilt);
+    const orbit = 1 - smooth(Math.min(1, st.intro / MAP_FLAT_INTRO_PROGRESS));
+    const tilt = MODEL_TILT * orbit;
+    const scene = 1 - st.dark;
+    const s = (start + (end - start) * z) * (1 + (MODEL_ZOOM - 1) * close);
+    const ay = h * (.5 - .02 * close);
     const camX = F.cx * z, camY = F.cy * z;
     const ox = ax - camX * s, oy = ay - camY * s; // the square on screen
 
@@ -209,38 +294,60 @@ function MapCanvas({ data, state }: { data: HeroMapData; state: MutableRefObject
 
     const dpr = ctx.canvas.width / Math.max(1, w);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = '#142033';
-    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-    if (scene > 0) {
-      ctx.globalAlpha = scene;
-      ctx.fillStyle = '#263B53';
-      ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-      ctx.globalAlpha = 1;
-    }
-    ctx.setTransform(dpr * s, 0, 0, dpr * groundY, dpr * ox, dpr * oy);
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * ox, dpr * oy);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 
-    if (scene > 0) {
-      buildings.current ??= prepareBuildings();
-      ctx.globalAlpha = scene;
-      ctx.fillStyle = '#28534F';
-      ctx.fill(buildings.current.square);
-      ctx.globalAlpha = 1;
-    }
-
     const widths = [2.6, 1.6, 0.9], alphas = [0.34, 0.24, 0.14];
-    for (let c = 2; c >= 0; c--) {
-      ctx.lineWidth = widths[c]! / s + scene * (c === 0 ? 3 : 1.2);
-      ctx.strokeStyle = `rgba(215,227,240,${alphas[c]! + (c === 0 ? .22 : .12) * scene})`;
-      ctx.stroke(P.base[c]!);
+    if (scene < 1) {
+      for (let c = 2; c >= 0; c--) {
+        ctx.lineWidth = widths[c]! / s;
+        ctx.strokeStyle = `rgba(215,227,240,${alphas[c]})`;
+        ctx.stroke(P.base[c]!);
+      }
     }
 
-    if (scene > 0 && buildings.current) {
-      drawBuildings(ctx, buildings.current.buildings, tilt, scene, {
-        left: -ox / s, right: (w - ox) / s, top: -oy / groundY, bottom: (h - oy) / groundY,
-      });
+    if (scene > 0) {
+      buildings.current ??= prepareBuildings(density);
+      const projection = modelProjection(ox, oy, s, tilt, MODEL_BEARING * orbit);
+      const modelWidth = Math.min(w * .42, h * .68 / Math.cos(MODEL_TILT));
+      const initialHalf = modelWidth / (2 * start * MODEL_ZOOM * (Math.sin(MODEL_BEARING) + Math.cos(MODEL_BEARING)));
+      // Match the CSS panel clip as soon as the camera is overhead. A few pixels of bleed
+      // keep the platform's stroke and the rounded CSS progress from exposing a seam.
+      const fit = 1 - orbit;
+      const fitEdge = (initial: number, target: number) => initial + (target - initial) * fit;
+      const clipLeft = w * .5 * (1 - st.dive);
+      const bounds: ModelBounds = {
+        left: fitEdge(-initialHalf, (clipLeft - ox - 3) / s),
+        top: fitEdge(-initialHalf, (-oy - 3) / s),
+        right: fitEdge(initialHalf, (w - ox + 3) / s),
+        bottom: fitEdge(initialHalf, (h - oy + 3) / s),
+      };
+      const extent = Math.max(-bounds.left, -bounds.top, bounds.right, bounds.bottom);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const surface = drawModelBase(ctx, projection, bounds, orbit, scene);
+      ctx.save();
+      ctx.clip(surface);
+      const square = new Path2D();
+      projectedPolygon(square, buildings.current.square, projection.point);
+      ctx.globalAlpha = scene;
+      const lawn = ctx.createLinearGradient(0, oy - 90 * s, 0, oy + 90 * s);
+      lawn.addColorStop(0, '#7B9557');
+      lawn.addColorStop(1, '#4D754A');
+      ctx.fillStyle = lawn;
+      ctx.fill(square);
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#AAB481';
+      ctx.stroke(square);
+      drawStreetRoads(ctx, P.streets, projection, scene, extent);
+      drawModelDetails(ctx, buildings.current, projection, s, orbit, scene);
+      drawBuildings(ctx, buildings.current.buildings, projection, scene, extent);
+      if (glint > 0) drawIdleGlint(ctx, P, 1, glint, projection.point);
+      ctx.restore();
+      ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * ox, dpr * oy);
+    } else if (glint > 0) {
+      drawIdleGlint(ctx, P, s, glint);
     }
-    if (glint > 0) drawIdleGlint(ctx, P, s, glint);
 
     const D = st.bfs * P.maxD;
     if (D > 0) {
