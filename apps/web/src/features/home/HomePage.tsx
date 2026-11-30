@@ -55,8 +55,9 @@ function morph(go: () => void) {
 type NavItem = { to: string; label: string; icon: Parameters<typeof Icon>[0]['name']; end?: boolean };
 
 /** Lokavest brand as a navbar: the brand button toggles the menu, which starts open where there is room beside the map. */
+/** The one floating dropdown menu used on every workspace page; it starts closed everywhere. */
 function MapNav({ items }: { items: NavItem[] }) {
-  const [open, setOpen] = useState(() => window.matchMedia?.('(min-width: 64rem)').matches ?? true);
+  const [open, setOpen] = useState(false);
   return <nav className="fh-mapnav" aria-label="Menu Lokavest">
     <button type="button" className="fh-mapnav-toggle" aria-expanded={open} aria-controls="fh-mapnav-menu" onClick={() => setOpen((value) => !value)}>
       <Logo /><span className="fh-mapnav-chevron" aria-hidden="true" /><span className="visually-hidden">{open ? 'Tutup menu' : 'Buka menu'}</span>
@@ -126,7 +127,9 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
   const mapWorkspace = Boolean(plan && showEditor && step !== 'simulasi');
   const locationStep = mapWorkspace && step === 'lokasi';
   const resultWorkspace = step === 'simulasi';
-  const showRail = !isNew && !showEditor;
+  const deskPage = !isNew && !showEditor;
+  // Guests outside the location step (the public new-plan entry) keep a plain logo link.
+  const useMenu = !guest || locationStep;
   const isDashboard = location.pathname === base;
   const activePlan = localPlans.find((item) => item.id === recentId) ?? localPlans[0];
   const locationRoute = activePlan?.businessType ? `${base}/rencana/${activePlan.id}/lokasi` : `${base}/baru`;
@@ -189,29 +192,17 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
   </main></div>;
 
   const workspaceStyle = mapWorkspace ? (step === 'lokasi' ? 'is-map-workspace is-location-workspace' : 'is-map-workspace is-form-workspace')
-    : resultWorkspace ? 'is-result-workspace' : showRail ? 'is-desk-workspace' : 'is-entry-workspace';
+    : resultWorkspace ? 'is-result-workspace' : deskPage ? 'is-desk-workspace' : 'is-entry-workspace';
   const syncStatus = <p className="fh-preview" role="status">{planStatus[repository.status]}{repository.status === 'pending' && <> <button type="button" onClick={repository.retry}>Coba lagi</button></>}</p>;
   const saveIssue = repository.issue && <p role="alert" className="fh-notice">{repository.issue}</p>;
   return <div className={`lokavest-home ${workspaceStyle}`}>
     <a className="fh-skip-link" href="#home-main">Lompat ke isian</a>
     {isNew && <div className="fh-bgmap"><Suspense fallback={null}><LocationMap point={null} thumbnail /></Suspense></div>}
-    {showRail && <aside className="fh-rail">
-      <Link to={base} className="fh-rail-brand" aria-label="Lokavest, beranda"><Logo size={30} /></Link>
-      <nav aria-label="Ruang kerja">
-        <NavLink to={base} end><Icon name="home" />Beranda</NavLink>
-        <Link to={locationRoute}><Icon name="pin" />Analisis lokasi</Link>
-        <NavLink to={`${base}/rencana`} end><Icon name="plans" />Rencana usaha</NavLink>
-        <NavLink to={`${base}/bandingkan`}><Icon name="compare" />Bandingkan lokasi</NavLink>
-      </nav>
-      <NavLink className="fh-rail-account" to={`${base}/akun`}><Icon name="user" />Akun</NavLink>
-    </aside>}
     <div className="fh-shell">
-      <header className={`fh-header${locationStep ? ' is-nav' : isNew ? ' is-entry' : ''}`}>{locationStep ? <MapNav items={guest
+      {/* Same floating menu, same items in the same order, on every page; guests get the short list. */}
+      <header className={`fh-header${useMenu ? ' is-nav' : isNew ? ' is-entry' : ''}`}>{useMenu ? <MapNav items={guest
         ? [{ to: '/', label: 'Beranda', icon: 'home', end: true }, { to: '/login', label: 'Masuk', icon: 'user' }]
-        : [{ to: locationRoute, label: 'Analisis Lokasi', icon: 'pin' }, { to: base, label: 'Dashboard', icon: 'home', end: true }, { to: `${base}/rencana`, label: 'Daftar Usaha', icon: 'plans', end: true }, { to: `${base}/bandingkan`, label: 'Bandingkan Usaha', icon: 'compare' }, { to: `${base}/akun`, label: 'Akun', icon: 'user' }]} /> : guest ? <Link to="/" className="fh-brand" aria-label="Lokavest, beranda"><Logo /></Link> : isNew ? <span className="fh-brand"><Logo /></span> : <>
-        <Link to={base} className="fh-brand" aria-label="Lokavest, beranda"><Logo /></Link>
-        <Link to={`${base}/akun`} className="fh-account" aria-label="Buka akun"><Icon name="user" /></Link>
-      </>}</header>
+        : [{ to: locationRoute, label: 'Analisis Lokasi', icon: 'pin' }, { to: base, label: 'Dashboard', icon: 'home', end: true }, { to: `${base}/rencana`, label: 'Daftar Usaha', icon: 'plans', end: true }, { to: `${base}/bandingkan`, label: 'Bandingkan Usaha', icon: 'compare' }, { to: `${base}/akun`, label: 'Akun', icon: 'user' }]} /> : <Link to="/" className="fh-brand" aria-label="Lokavest, beranda"><Logo /></Link>}</header>
       {mapWorkspace && plan && <>
         <div ref={setMapDock} className="fh-map-canvas">
           {step !== 'lokasi' && <Suspense fallback={<p className="fl-map-loading" role="status">Menyiapkan peta…</p>}><LocationMap point={plan.coordinates ?? null} thumbnail /></Suspense>}
