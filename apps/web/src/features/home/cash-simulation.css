@@ -54,8 +54,8 @@
 
 .fsim-chart-section, .fsim-metrics section, .fsim-table, .fsim-method { background: #FFFFFF; border: 1px dashed #264879; border-radius: 8px; padding: 1.25rem; }
 .fsim-metrics section { border-bottom-width: 1px; padding-bottom: 1.25rem; }
-.fsim-chart text { font-family: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', monospace; }
-.fsim-value { font-family: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', monospace; font-weight: 550; }
+.fsim-chart text { font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; }
+.fsim-value { font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; font-weight: 550; }
 .fsim-band { fill: #D7E3F0; fill-opacity: 1; }
 .fsim-chart-section { margin-bottom: 1.5rem; } .fsim-metrics { margin-bottom: 1.5rem; }
 .fsim-metrics-intro { font-size: .8125rem; line-height: 1.65; margin: 0 0 1rem; }

@@ -18,6 +18,10 @@ const STEPS = [
   ['tinjau', 'Tinjau'],
 ] as const;
 
+/** Route order; a plan's `step` is the furthest step it has reached, and no later route may be opened. */
+export const STEP_ROUTES = ['identitas', 'lokasi', 'penjualan', 'biaya', 'modal', 'tinjau'] as const;
+export const stepNumber = (route: string) => route === 'simulasi' ? 6 : STEP_ROUTES.indexOf(route as (typeof STEP_ROUTES)[number]) + 1;
+
 export function PlanStepper({ plan, current, guestIdentityPath }: { plan: Plan; current: number; guestIdentityPath?: string }) {
   const missing = new Set(missingAssumptions(plan).map((section) => section.route));
   const base = `/beranda/rencana/${plan.id}`;
@@ -28,10 +32,11 @@ export function PlanStepper({ plan, current, guestIdentityPath }: { plan: Plan; 
         const n = index + 1;
         const isCurrent = n === current;
         const done = route === 'tinjau' ? isReviewCurrent(plan) : !missing.has(route);
-        const reachable = isCurrent || done || n <= plan.step;
-        const state = isCurrent ? 'is-current' : done ? 'is-done' : reachable ? 'is-open' : 'is-locked';
-        const body = <><span className="fh-stepper-n" aria-hidden="true">{done && !isCurrent ? <Check /> : n}</span><span className="fh-stepper-name">{name}</span>
-          {!isCurrent && <span className="visually-hidden">{done ? ', selesai' : reachable ? '' : ', belum bisa dibuka'}</span>}</>;
+        // Steps only move forward: earlier steps can be reopened to edit, later ones stay locked until reached with "Lanjut".
+        const reachable = isCurrent || n < current;
+        const state = isCurrent ? 'is-current' : !reachable ? 'is-locked' : done ? 'is-done' : 'is-open';
+        const body = <><span className="fh-stepper-n" aria-hidden="true">{done && reachable && !isCurrent ? <Check /> : n}</span><span className="fh-stepper-name">{name}</span>
+          {!isCurrent && <span className="visually-hidden">{!reachable ? ', belum bisa dibuka' : done ? ', selesai' : ''}</span>}</>;
         return <li key={route} className={state}>
           {reachable && !isCurrent ? <Link to={route === 'identitas' && guestIdentityPath ? guestIdentityPath : `${base}/${route}`}>{body}</Link>
             : <span aria-current={isCurrent ? 'step' : undefined} aria-disabled={isCurrent ? undefined : true}>{body}</span>}

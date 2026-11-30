@@ -15,13 +15,13 @@ export function PlanScene({ name }: { name: string }) {
       <path className="fh-scene-ln" d="M46 92H242L232 114H56Z" />
       <path className="fh-scene-dim" d="M104 80v12M184 80v12" />
       <rect className="fh-scene-ln fh-scene-sign" x="84" y="54" width="120" height="26" rx="3" />
-      <text className="fh-scene-tx" x="144" y="71" textAnchor="middle">{sign.toUpperCase()}</text>
+      <text className="fh-scene-tx" x="144" y="71" textAnchor="middle">{sign}</text>
       <rect className="fh-scene-ln" x="70" y="128" width="88" height="50" rx="2" />
       <path className="fh-scene-dim" d="M114 128v50M70 153h88" />
       <rect className="fh-scene-ln" x="176" y="128" width="40" height="68" />
       <circle className="fh-scene-ln" cx="207" cy="164" r="1.8" />
       <rect className="fh-scene-accf" x="181" y="136" width="30" height="13" rx="2" />
-      <text className="fh-scene-tx is-ink" x="196" y="145.5" textAnchor="middle">BUKA</text>
+      <text className="fh-scene-tx is-ink" x="196" y="145.5" textAnchor="middle">Buka</text>
       {[0, 1, 2].map((k) => <Coin key={`a${k}`} cx={264} cy={188 - k * 9} />)}
       {[0, 1, 2, 3, 4].map((k) => <Coin key={`b${k}`} cx={298} cy={188 - k * 9} />)}
       <g className="fh-scene-drop"><Coin cx={298} cy={136} /></g>
@@ -30,7 +30,7 @@ export function PlanScene({ name }: { name: string }) {
   </div>;
 }
 
-const CHECKLIST = ['LOKASI', 'PENJUALAN', 'BIAYA', 'MODAL'];
+const CHECKLIST = ['Lokasi', 'Penjualan', 'Biaya', 'Modal'];
 
 /**
  * Line-only clipboard for the empty corner above the storefront: the four plan steps the

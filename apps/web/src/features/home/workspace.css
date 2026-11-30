@@ -108,7 +108,6 @@
 .is-result-workspace .fsim-sources-grid { margin-bottom: var(--fsim-stack); }
 .is-result-workspace .fstress .stat-card-grid { margin-bottom: var(--fsim-stack); }
 .fsim-summary-detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--fsim-stack, .75rem); margin-top: var(--fsim-stack, .75rem); }
-.fsim-summary-advice .fnarr > * { max-width: 72ch; }
 .is-result-workspace .fsim-chart-section, .fsim-summary-advice, .fsim-source-card { min-width: 0; border: 1px solid var(--workspace-line); border-radius: 12px; background: #fff; padding: 1rem; }
 .fsim-summary-advice .fnarr { border: 0; padding: 0; margin: 0; }
 .fsim-inline-action { display: inline-flex; align-items: center; min-height: 3rem; color: var(--home-action); background: transparent; border: 0; text-decoration: underline !important; padding: 0; }
@@ -182,7 +181,7 @@
 .fh-stepper li.is-current .fh-stepper-name { font-weight: 650; }
 .fh-stepper li.is-locked > * { color: rgb(20 32 51 / .55); }
 .fh-stepper a:hover .fh-stepper-name { text-decoration: underline; text-underline-offset: 3px; }
-.fh-stepper-n { flex: none; display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 1px solid currentColor; font: 500 .75rem/1 'Geist Mono Variable', ui-monospace, monospace; }
+.fh-stepper-n { flex: none; display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 1px solid currentColor; font: 500 .75rem/1 'Geist Variable', ui-sans-serif, system-ui, sans-serif; }
 .fh-stepper li.is-done .fh-stepper-n { background: #1B3769; border-color: #1B3769; color: #F6F8FB; }
 .fh-stepper li.is-current .fh-stepper-n { background: #E3A13B; border-color: #E3A13B; color: #142033; }
 .fh-stepper-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -209,7 +208,7 @@
 @container work-panel (max-width: 30rem) { .lokavest-home .fh-step-buttons .fh-primary { flex: 1 1 100%; } .fh-step-buttons { justify-content: center; } }
 
 .fh-limits { margin-top: 1rem; border-top: 1px dashed #D7E3F0; }
-.fh-limits summary { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; cursor: pointer; list-style: none; font: 500 .75rem/1.2 'Geist Mono Variable', ui-monospace, monospace; letter-spacing: .04em; text-transform: uppercase; color: #142033; }
+.fh-limits summary { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; cursor: pointer; list-style: none; font: 500 .75rem/1.2 'Geist Variable', ui-sans-serif, system-ui, sans-serif; letter-spacing: 0; color: #142033; }
 .fh-limits summary::-webkit-details-marker { display: none; }
 .fh-limits summary::before { content: ""; width: .45rem; height: .45rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .3s ease-in-out; }
 .fh-limits[open] summary::before { transform: rotate(45deg); }
@@ -234,7 +233,7 @@
 }
 .fl-map.is-thumbnail { cursor: default; }
 .fl-map.is-thumbnail .fl-zone-label { display: none; }
-.fr-source { display: inline-block; margin-left: .5rem; padding: 1px 6px; border-radius: 2px; background: #D7E3F0; color: #142033; font: 500 .75rem/1.5 'Geist Mono Variable', ui-monospace, monospace; letter-spacing: .02em; text-transform: uppercase; vertical-align: middle; }
+.fr-source { display: inline-block; margin-left: .5rem; padding: 1px 6px; border-radius: 2px; background: #D7E3F0; color: #142033; font: 500 .75rem/1.5 'Geist Variable', ui-sans-serif, system-ui, sans-serif; letter-spacing: 0; vertical-align: middle; }
 .fr-sources { margin: 1rem 0 0; font-size: .8125rem; line-height: 1.6; }
 .fr-blocked, .fr-missing-note { font-size: .875rem; line-height: 1.6; }
 .fr-blocked { padding: .625rem .75rem; border-radius: 4px; background: #F6F8FB; border: 1px solid #D7E3F0; }
@@ -499,3 +498,20 @@ html:has(.is-form-workspace) { scroll-padding: 1rem 0 7rem; }
 @media (prefers-reduced-motion: reduce) { .fh-trash-lid { transition: none; } }
 /* Plan detail: the clipboard sits higher, level with the back link and badge, clear of the storefront below. */
 @media (min-width: 74rem) { .fh-detail:has(.stat-card-grid) .fh-sky { top: 0; } }
+
+
+/* ---- Side column (map + location card) on the form steps: one sticky block that runs to the bottom of the screen. ---- */
+.fh-side { display: contents; }
+@media (min-width: 64rem) {
+  .is-form-workspace .fh-side { display: flex; flex-direction: column; grid-column: 1; grid-row: 2 / span 3; align-self: start; position: sticky; top: calc(2rem + var(--fh-head)); height: calc(100svh - 3.25rem - var(--fh-head)); min-height: 22rem; border: 1px solid var(--workspace-line); border-radius: 12px; background: #fff; overflow: hidden; }
+  .is-form-workspace .fh-side .fh-map-canvas { position: relative; top: auto; flex: 1 1 auto; min-height: 9rem; height: auto; border: 0; border-radius: 0; }
+  .is-form-workspace .fh-side .fh-map-context { position: static; flex: none; width: auto; margin: 0; border: 0; border-top: 1px solid var(--workspace-line); border-radius: 0; max-height: 45%; overflow: auto; }
+}
+
+/* "Buka analisis" on the dashboard: a real call to action, with the chart icon and an arrow that leans forward on hover. */
+.lokavest-home .fh-primary.fh-analysis { display: inline-flex; align-items: center; justify-content: center; gap: .625rem; min-height: 3.25rem; padding: .75rem 1.25rem 0 1.125rem; padding-block: .75rem; border: 0; border-radius: 14px; background: linear-gradient(135deg, #264879 0%, #1B3769 55%, #142033 100%); color: #fff; font-weight: 650; box-shadow: 0 10px 22px -12px rgb(27 55 105 / .7); transition: transform .25s cubic-bezier(.22, 1, .36, 1), box-shadow .25s; }
+.lokavest-home .fh-primary.fh-analysis > svg:first-child { color: #E3A13B; }
+.lokavest-home .fh-primary.fh-analysis > svg:last-child { transition: transform .25s cubic-bezier(.22, 1, .36, 1); }
+.lokavest-home .fh-primary.fh-analysis:hover { transform: translateY(-1px); box-shadow: 0 14px 26px -12px rgb(27 55 105 / .85); }
+.lokavest-home .fh-primary.fh-analysis:hover > svg:last-child { transform: translateX(3px); }
+@media (prefers-reduced-motion: reduce) { .lokavest-home .fh-primary.fh-analysis, .lokavest-home .fh-primary.fh-analysis > svg:last-child { transition: none; } }

@@ -75,7 +75,7 @@
 .fh-sky-ln { stroke: rgb(27 55 105 / .3); stroke-width: 1.5; }
 .fh-sky-dim { stroke: rgb(27 55 105 / .14); stroke-width: 1.5; }
 .fh-sky-paper { fill: #FFFFFF; }
-.fh-sky-tx { fill: rgb(27 55 105 / .55); font: 600 11px 'Geist Mono Variable', ui-monospace, monospace; letter-spacing: .08em; }
+.fh-sky-tx { fill: rgb(27 55 105 / .55); font: 600 11px 'Geist Variable', ui-sans-serif, system-ui, sans-serif; letter-spacing: .08em; }
 /* Ticks draw in one after another, hold, then reset: a quiet loop of "langkah selesai". */
 .fh-sky-tick { stroke: #E3A13B; stroke-width: 2.5; stroke-dasharray: 1; stroke-dashoffset: 1; animation: fh-sky-tick 5s ease-out infinite both; }
 .fh-sky-pencil { animation: fh-scene-bob 3.4s ease-in-out infinite; }
@@ -98,7 +98,7 @@
 .fh-scene-soft { fill: #D7E3F0; }
 .fh-scene-accf { fill: #E3A13B; }
 .fh-scene-coin { fill: #F3C77A; }
-.fh-scene-tx { fill: #1B3769; font: 600 11px 'Geist Mono Variable', ui-monospace, monospace; letter-spacing: .06em; }
+.fh-scene-tx { fill: #1B3769; font: 600 11px 'Geist Variable', ui-sans-serif, system-ui, sans-serif; letter-spacing: .06em; }
 .fh-scene-tx.is-ink { fill: #142033; font-size: 8px; }
 .fh-scene-drop { animation: fh-scene-bob 2.8s ease-in-out infinite; }
 .fh-scene-fox { position: absolute; left: 0; bottom: 6%; width: 24%; height: auto; transform: rotate(-8deg); filter: drop-shadow(0 6px 10px rgb(20 32 51 / .18)); }
@@ -181,9 +181,8 @@
 
 /* Lokavest design system (apps/web/DESIGN.md): mono labels, tegak, bingkai putus-putus, progres piksel */
 .lokavest-home { font-style: normal; }
-.lokavest-home :is(.fh-primary, .fh-secondary, .fh-new, .fh-skip, .fh-filters button, .fh-delete-link) { font-family: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', monospace; font-size: .8125rem; font-weight: 450; letter-spacing: .04em; text-transform: uppercase; transition: background-color .3s ease-in-out, color .3s ease-in-out; }
-.lokavest-home :is(.fh-step-label, .fh-badges, .fh-section-title, .fh-row-action) { font-family: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', monospace; letter-spacing: .02em; }
-.lokavest-home :is(.fh-step-label, .fh-badge, .fh-example) { text-transform: uppercase; }
+.lokavest-home :is(.fh-primary, .fh-secondary, .fh-new, .fh-skip, .fh-filters button, .fh-delete-link) { font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; font-size: .8125rem; font-weight: 450; letter-spacing: 0; transition: background-color .3s ease-in-out, color .3s ease-in-out; }
+.lokavest-home :is(.fh-step-label, .fh-badges, .fh-section-title, .fh-row-action) { font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; letter-spacing: 0; }
 .lokavest-home :is(.fh-panel, .fh-recent, .fh-plan-row, .fh-empty) { border: 1px dashed #264879; background: #FFFFFF; }
 .lokavest-home :is(.fh-progress, .fh-chart) { background: #FFFFFF; border: 1px dashed #264879; }
 .lokavest-home progress { height: .75rem; border-radius: 0; background: transparent; }
@@ -194,7 +193,7 @@
 .lokavest-home :is(input, select, textarea):focus-visible { outline: 2px solid #1B3769; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .lokavest-home * { transition: none !important; animation: none !important; } }
 
-.lokavest-home .fh-section-title { font-size: .8125rem; font-weight: 500; text-transform: uppercase; letter-spacing: .04em; }
+.lokavest-home .fh-section-title { font-size: .8125rem; font-weight: 500; letter-spacing: 0; }
 
 .fh-field-origin { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .75rem; font-size: .8rem; }
 .lokavest-home .fh-field-reset { min-height: 2.75rem; padding: .3rem .5rem; border: 0; background: transparent; color: var(--home-ink); font-size: .8rem; text-decoration: underline; }

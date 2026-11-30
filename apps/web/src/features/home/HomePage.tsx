@@ -15,7 +15,7 @@ import { Select } from '../../components/Select';
 import { morph, settleMorph } from './view-morph';
 import { CATEGORY_OPTIONS, categoryLabel } from './finance-plan';
 import { Logo } from '../site/Logo';
-import { NewPlanStepper } from './StepChrome';
+import { NewPlanStepper, PlanStepper, STEP_ROUTES, stepNumber } from './StepChrome';
 import { EntryVisual } from './EntryVisual';
 import './home.css';
 import './workspace.css';
@@ -28,7 +28,7 @@ const LocationMap = lazy(() => import('./LocationMap'));
 const steps = ['Identitas usaha', 'Lokasi usaha', 'Perkiraan penjualan', 'Biaya usaha', 'Modal dan pinjaman', 'Tinjau asumsi'];
 const money = (n: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
 
-function Icon({ name }: { name: 'home' | 'plans' | 'user' | 'arrow' | 'back' | 'plus' | 'pin' | 'compare' }) {
+function Icon({ name }: { name: 'home' | 'plans' | 'user' | 'arrow' | 'back' | 'plus' | 'pin' | 'compare' | 'chart' }) {
   const paths = {
     home: 'm3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
     plans: 'M8 3H5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1h-3M8 2h8v4H8ZM8 11h8M8 16h5',
@@ -36,6 +36,7 @@ function Icon({ name }: { name: 'home' | 'plans' | 'user' | 'arrow' | 'back' | '
     arrow: 'M4 12h16m-6-6 6 6-6 6', back: 'M20 12H4m6-6-6 6 6 6', plus: 'M12 5v14M5 12h14',
     pin: 'M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
     compare: 'M5 20V12m7 8V4m7 16v-5M3 20h18',
+    chart: 'M3 3v18h18M7 15l4-4 3 3 6-7',
   };
   return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]} /></svg>;
 }
@@ -124,12 +125,12 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
   const showEditor = id !== undefined && (stepIsValid || isIdentity);
   const all = isExamples ? examplePlans : localPlans;
   const plan = id ? [...localPlans, ...examplePlans].find((item) => item.id === id) : undefined;
-  const mapWorkspace = Boolean(plan && showEditor && step !== 'simulasi');
+  // The identity step uses the same page as creating a plan (stepper, form, storefront), not the map workspace.
+  const entryLayout = isNew || Boolean(isIdentity && plan && !plan.example);
+  const mapWorkspace = Boolean(plan && showEditor && step !== 'simulasi' && !entryLayout);
   const locationStep = mapWorkspace && step === 'lokasi';
   const resultWorkspace = step === 'simulasi';
-  const deskPage = !isNew && !showEditor;
-  // Guests outside the location step (the public new-plan entry) keep a plain logo link.
-  const useMenu = !guest || locationStep;
+  const deskPage = !entryLayout && !showEditor;
   const isDashboard = location.pathname === base;
   const activePlan = localPlans.find((item) => item.id === recentId) ?? localPlans[0];
   const name = account?.displayName?.trim() || account?.email?.split('@')[0];
@@ -155,7 +156,7 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
   }, [guest, handoffId, id, plan?.id, plan?.example, storageKey]);
 
   useEffect(() => {
-    document.title = (plan?.name ?? (isAccount ? 'Akun' : isList ? 'Rencana usaha' : isNew ? 'Rencana baru' : isCompare ? 'Bandingkan lokasi' : 'Beranda')) + ' — Lokavest';
+    document.title = (plan?.name ?? (isAccount ? 'Akun' : isList ? 'Rencana usaha' : isNew ? 'Rencana baru' : isCompare ? 'Bandingkan lokasi' : 'Laporan')) + ' — Lokavest';
   }, [plan?.name, isAccount, isList, isNew, isCompare]);
 
   useEffect(() => {
@@ -195,15 +196,41 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
   // The plain "saved on this device" line is noise; only real sync states (syncing, synced, pending) are shown.
   const syncStatus = repository.status === 'device' ? null : <p className="fh-preview" role="status">{planStatus[repository.status]}{repository.status === 'pending' && <> <button type="button" onClick={repository.retry}>Coba lagi</button></>}</p>;
   const saveIssue = repository.issue && <p role="alert" className="fh-notice">{repository.issue}</p>;
+  /** Step 1 page: the stepper, the identity form and the storefront. Used for a new plan and for editing identity later. */
+  const entryContent = (existing?: Plan) => <>
+    <section className="fh-first-plan" aria-labelledby="first-plan-title">
+      {existing ? <PlanStepper plan={existing} current={1} guestIdentityPath={guest ? `${newPlanEntry}?rencana=${existing.id}` : undefined} /> : <NewPlanStepper />}
+      <div className="fh-first-plan-heading">
+        <h1 id="first-plan-title">{existing ? 'Identitas usaha' : 'Rencana usaha baru'}</h1>
+      </div>
+      <FirstPlanForm
+        key={existing?.id ?? guestDraft?.id}
+        plan={existing ?? guestDraft}
+        onPreview={setEntryPreview}
+        feedback={<>{saveIssue}{repository.status === 'pending' && syncStatus}</>}
+        onContinue={(value) => {
+          if (!save(value)) return;
+          // Always forward to the next step; the brand and the map morph into their location-step places.
+          if (guest) morph(() => navigate(planEntryLocation(value.id)));
+          else morph(() => navigate(`${base}/rencana/${value.id}/lokasi`));
+        }}
+        onSkip={existing || guest ? undefined : (value) => {
+          if (value && !save(value)) return;
+          navigate(base, { state: value ? { notice: 'Isianmu tersimpan sebagai draf. Lanjutkan kapan saja.' } : null });
+        }}
+      />
+    </section>
+    <EntryVisual name={entryPreview.name} category={entryPreview.category} />
+  </>;
   return <div className={`lokavest-home ${workspaceStyle}`}>
     <a className="fh-skip-link" href="#home-main">Lompat ke isian</a>
-    {isNew && <div className="fh-bgmap"><Suspense fallback={null}><LocationMap point={null} thumbnail /></Suspense></div>}
+    {entryLayout && <div className="fh-bgmap"><Suspense fallback={null}><LocationMap point={null} thumbnail /></Suspense></div>}
     <div className="fh-shell">
       {/* Same floating menu, same items in the same order, on every page; guests get the short list. */}
-      <header className={`fh-header${useMenu ? ' is-nav' : isNew ? ' is-entry' : ''}`}>{useMenu ? <MapNav items={guest
+      <header className="fh-header is-nav"><MapNav items={guest
         ? [{ to: '/', label: 'Beranda', icon: 'home', end: true }, { to: '/login', label: 'Masuk', icon: 'user' }]
-        : [{ to: `${base}/baru`, label: 'Buat Rencana Usaha', icon: 'plus' }, { to: base, label: 'Dashboard', icon: 'home', end: true }, { to: `${base}/rencana`, label: 'Daftar Usaha', icon: 'plans', end: true }, { to: `${base}/bandingkan`, label: 'Bandingkan Usaha', icon: 'compare' }, { to: `${base}/akun`, label: 'Akun', icon: 'user' }]} /> : <Link to="/" className="fh-brand" aria-label="Lokavest, beranda"><Logo /></Link>}</header>
-      {mapWorkspace && plan && <>
+        : [{ to: `${base}/baru`, label: 'Buat Rencana Usaha', icon: 'plus' }, { to: base, label: 'Laporan', icon: 'chart', end: true }, { to: `${base}/rencana`, label: 'Daftar Usaha', icon: 'plans', end: true }, { to: `${base}/bandingkan`, label: 'Bandingkan Usaha', icon: 'compare' }, { to: `${base}/akun`, label: 'Akun', icon: 'user' }]} /></header>
+      {mapWorkspace && plan && <div className="fh-side">
         <div ref={setMapDock} className="fh-map-canvas">
           {step !== 'lokasi' && <Suspense fallback={<p className="fl-map-loading" role="status">Menyiapkan peta…</p>}><LocationMap point={plan.coordinates ?? null} thumbnail /></Suspense>}
         </div>
@@ -214,55 +241,26 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
           <p>{plan.category || 'Jenis usaha belum dipilih'}</p>
           <Link to={`${base}/rencana/${plan.id}/lokasi`} onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return; event.preventDefault(); morph(() => navigate(`${base}/rencana/${plan.id}/lokasi`)); }}>Ubah titik lokasi</Link>
         </aside>}
-      </>}
+      </div>}
       {/* The dock only has a box on the location step (desktop): it carries the minimize handle on the panel's left edge, outside the panel's own scroll clipping. */}
       <div className={`fh-panel-dock${locationStep && panelHidden ? ' is-minimized' : ''}`}>
-      <main ref={mainRef} id="home-main" tabIndex={-1} className={mapWorkspace ? 'fh-work-panel fl-page' : stepIsValid ? 'fl-page' : isNew ? 'fh-detail fh-entry-card' : isAccount || id ? 'fh-detail' : undefined}>
-        {!isNew && <>{!guest && !(locationStep && repository.status === 'device') && syncStatus}{saveIssue}</>}
+      <main ref={mainRef} id="home-main" tabIndex={-1} className={mapWorkspace ? 'fh-work-panel fl-page' : stepIsValid ? 'fl-page' : entryLayout ? 'fh-detail fh-entry-card' : isAccount || id ? 'fh-detail' : undefined}>
+        {!entryLayout && <>{!guest && !(locationStep && repository.status === 'device') && syncStatus}{saveIssue}</>}
         {notice && <p className="fh-notice" role="status">{notice}</p>}
         {id && !plan && repository.status === 'syncing' ? <p role="status">Memuat rencana akun…</p> : isCompare ? <Suspense fallback={<p role="status">Menyiapkan perbandingan...</p>}>
         <BusinessComparison plans={localPlans} preferredId={new URLSearchParams(location.search).get('rencana')} />
         </Suspense> : showEditor ? plan && !plan.example ? (
-          isIdentity ? <>
-            <PageHeading title="Identitas usaha" description="Ubah nama dan jenis usaha." />
-            <FirstPlanForm key={plan.id} plan={plan} onContinue={(value) => {
-              if (save(value)) navigate(base + '/rencana/' + value.id + (value.businessType === plan.businessType ? '/tinjau' : '/lokasi'));
-            }} />
-          </> : stepIsValid && <PlanWizard step={step} plan={plan} onSave={save} mapDock={mapDock}
+          isIdentity ? entryContent(plan) : stepIsValid && (!plan.example && plan.step < stepNumber(step) ? <Navigate to={`${base}/rencana/${plan.id}/${STEP_ROUTES[Math.max(0, plan.step - 1)]}`} replace /> : <PlanWizard step={step} plan={plan} onSave={save} mapDock={mapDock}
             onSignal={(patch) => repository.update(plan.id, patch)}
             onRequireSignIn={guest ? () => navigate(`/login?rencana=${plan.id}`) : undefined}
             guestIdentityPath={guest ? `${newPlanEntry}?rencana=${plan.id}` : undefined}
-            actions={guest || step === 'tinjau' || step === 'simulasi' ? null : <DeletePlan plan={plan} fromAccount={account !== null} onDelete={() => deleteDraft(plan)} />} />
+            actions={guest || step === 'tinjau' || step === 'simulasi' ? null : <DeletePlan plan={plan} fromAccount={account !== null} onDelete={() => deleteDraft(plan)} />} />)
         ) : <>{guest ? <Link className="fh-back" to={newPlanEntry}>Mulai rencana usaha</Link> : <Back />}<PageHeading title="Rencana tidak ditemukan." description={guest ? 'Mulai rencana baru di tab ini.' : 'Pilih rencana yang tersimpan.'} /></> : isAccount ? <>
           <PageHeading title="Akunmu" description="Tempatmu mengelola akses Lokavest." />
           <section className="fh-panel"><h2>{account ? 'Sudah masuk' : 'Pratinjau lokal'}</h2><p>{account?.email ?? 'Penyimpanan tersedia di perangkat ini.'}</p>
             {account && <button className="fh-primary" onClick={() => void signOutUser().then(() => navigate('/login', { replace: true })).catch(() => setNotice('Belum berhasil keluar. Periksa koneksi lalu coba lagi.'))}>Keluar dari akun<Icon name="arrow" /></button>}
           </section>
-        </> : isNew ? <>
-          <section className="fh-first-plan" aria-labelledby="first-plan-title">
-            <NewPlanStepper />
-            <div className="fh-first-plan-heading">
-              <h1 id="first-plan-title">Rencana usaha baru</h1>
-            </div>
-            <FirstPlanForm
-              key={guestDraft?.id}
-              plan={guestDraft}
-              onPreview={setEntryPreview}
-              feedback={<>{saveIssue}{repository.status === 'pending' && syncStatus}</>}
-              onContinue={(value) => {
-                if (!save(value)) return;
-                // The brand and the map morph into their location-step places (see the lv-brand / lv-map view transitions).
-                if (guest) morph(() => navigate(planEntryLocation(value.id)));
-                else morph(() => navigate(`${base}/rencana/${value.id}/lokasi`));
-              }}
-              onSkip={guest ? undefined : (value) => {
-                if (value && !save(value)) return;
-                navigate(base, { state: value ? { notice: 'Isianmu tersimpan sebagai draf. Lanjutkan kapan saja.' } : null });
-              }}
-            />
-          </section>
-          <EntryVisual name={entryPreview.name} category={entryPreview.category} />
-        </> : id ? plan ? plan.step === 6 && !plan.example && plan.status !== 'simulated' ? <Navigate to={`${base}/rencana/${plan.id}/tinjau`} replace /> : plan.step === 5 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/modal`} replace /> : plan.step === 4 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/biaya`} replace /> : plan.step === 3 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/penjualan`} replace /> : plan.step === 2 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/lokasi`} replace /> : <>
+        </> : isNew ? entryContent() : id ? plan ? plan.step === 6 && !plan.example && plan.status !== 'simulated' ? <Navigate to={`${base}/rencana/${plan.id}/tinjau`} replace /> : plan.step === 5 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/modal`} replace /> : plan.step === 4 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/biaya`} replace /> : plan.step === 3 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/penjualan`} replace /> : plan.step === 2 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/lokasi`} replace /> : <>
           <Back />
           <PlanSky />
           <div className="fh-detail-heading"><Badge plan={plan} /><h1>{plan.name}</h1><p className="fh-location"><Icon name="pin" />{plan.location || 'Lokasi belum diisi'}</p></div>
@@ -278,9 +276,9 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
           </>}
           {!plan.example && <DeletePlan plan={plan} fromAccount={account !== null} onDelete={() => deleteDraft(plan)} />}
         </> : <><Back /><PageHeading title="Rencana tidak ditemukan." description="Pilih rencana lain dari daftar usahamu." /><Link className="fh-primary" to={`${base}/rencana`}>Lihat rencana<Icon name="arrow" /></Link></> : <>
-          <div className="fh-title-row"><PageHeading title={isExamples ? 'Contoh rencana' : isList ? 'Rencana usaha' : name ? `Halo, ${name}` : 'Beranda'} description={isExamples ? 'Lihat contoh draft dan gambaran hasil sebelum membuat rencana sendiri.' : isList ? 'Lanjutkan draft atau buka hasil simulasi.' : 'Ringkasan rencana usahamu.'} />
+          <div className="fh-title-row"><PageHeading title={isExamples ? 'Contoh rencana' : isList ? 'Rencana usaha' : name ? `Halo, ${name}` : 'Laporan'} description={isExamples ? 'Lihat contoh draft dan gambaran hasil sebelum membuat rencana sendiri.' : isList ? 'Lanjutkan draft atau buka hasil simulasi.' : 'Ringkasan rencana usahamu.'} />
             {localPlans.length > 0 && <div className="fh-page-actions">
-              {isDashboard && activePlan?.status === 'simulated' && <Link className="fh-secondary" to={`${base}/rencana/${activePlan.id}/simulasi`}>Buka analisis</Link>}
+              {isDashboard && activePlan?.status === 'simulated' && <Link className="fh-primary fh-analysis" to={`${base}/rencana/${activePlan.id}/simulasi`}><Icon name="compare" /><span>Buka analisis</span><Icon name="arrow" /></Link>}
               {isList && localPlans.length > 1 && <Link className="fh-secondary" to={`${base}/bandingkan`}>Bandingkan lokasi</Link>}
             </div>}
           </div>
@@ -297,7 +295,7 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
       </button>}
       </div>
     </div>
-    {!isNew && !showEditor && <nav className="fh-nav" aria-label="Navigasi utama"><div><NavLink to={base} end><Icon name="home" />Beranda</NavLink><NavLink to={`${base}/rencana`}><Icon name="plans" />Rencana</NavLink><NavLink to={`${base}/akun`}><Icon name="user" />Akun</NavLink></div></nav>}
+    {!isNew && !showEditor && <nav className="fh-nav" aria-label="Navigasi utama"><div><NavLink to={base} end><Icon name="chart" />Laporan</NavLink><NavLink to={`${base}/rencana`}><Icon name="plans" />Rencana</NavLink><NavLink to={`${base}/akun`}><Icon name="user" />Akun</NavLink></div></nav>}
   </div>;
 }
 
@@ -389,7 +387,7 @@ function FirstPlanForm({ plan, feedback, onContinue, onSkip, onPreview }: {
     </div>
     {feedback}
     <div className="fh-identity-actions">
-      <button className="fh-primary" type="submit">{plan && plan.step > 1 ? 'Simpan identitas' : 'Lanjut pilih lokasi'}<Icon name="arrow" /></button>
+      <button className="fh-primary" type="submit">Lanjut pilih lokasi<Icon name="arrow" /></button>
       {onSkip && <div className="fh-skip-row">
         <button className="fh-skip" type="button" onClick={() => onSkip(hasInput ? draft(1) : null)}>Nanti saja</button>
       </div>}

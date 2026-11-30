@@ -838,7 +838,6 @@ input {
   font-size: var(--text-xs);
   font-weight: 650;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -1058,7 +1057,6 @@ input {
   display: block;
   font-size: var(--text-xs);
   font-weight: 650;
-  text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--muted);
 }
@@ -1455,7 +1453,6 @@ select:hover {
 .gauge-business {
   font-size: var(--text-xs);
   font-weight: 650;
-  text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted);
   text-align: center;
@@ -3325,7 +3322,6 @@ p.error {
   margin: 0;
   font-size: var(--text-xs);
   font-weight: 650;
-  text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--muted);
 }
@@ -8197,7 +8193,6 @@ p.error {
   font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--sekunder-strong);
 }
 
@@ -8581,5 +8576,5 @@ p.error {
 /* Lokavest design system (apps/web/DESIGN.md) */
 body { font-style: normal; font-variant-numeric: tabular-nums; }
 :is(.chip, .tab, .tabs button, .button-primary, .button-secondary, .tour-progress, .tour-actions button, .panel-eyebrow, .eyebrow) { font-family: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', monospace; letter-spacing: .03em; }
-:is(.button-primary, .button-secondary) { text-transform: uppercase; font-size: .8125rem; font-weight: 450; transition: background-color .3s ease-in-out, color .3s ease-in-out; }
+:is(.button-primary, .button-secondary) { font-size: .8125rem; font-weight: 450; transition: background-color .3s ease-in-out, color .3s ease-in-out; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }

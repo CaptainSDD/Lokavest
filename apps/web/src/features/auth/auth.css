@@ -81,7 +81,7 @@
 /* Lokavest design system: kartu formulir putih di atas latar #F6F8FB */
 .lokavest-auth-content { background: #FFFFFF; border: 1px solid #D7E3F0; border-radius: 8px; padding: clamp(1.25rem, 5vw, 2rem); }
 .lokavest-auth-content h1 { font-size: clamp(1.75rem, 6vw, 2.25rem); font-weight: 500; letter-spacing: -.03em; }
-.lokavest-auth :is(.lokavest-auth-primary, .lokavest-auth-secondary, .lokavest-auth-google, .lokavest-auth-guest) { font-family: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', monospace; font-size: .8125rem; font-weight: 450; letter-spacing: .04em; text-transform: uppercase; transition: background-color .3s ease-in-out, color .3s ease-in-out; }
+.lokavest-auth :is(.lokavest-auth-primary, .lokavest-auth-secondary, .lokavest-auth-google, .lokavest-auth-guest) { font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; font-size: .8125rem; font-weight: 450; letter-spacing: 0; transition: background-color .3s ease-in-out, color .3s ease-in-out; }
 .lokavest-auth-field-label { font-weight: 550; }
 .lokavest-auth-input-row { background: #FFFFFF; }
 @media (prefers-reduced-motion: reduce) { .lokavest-auth * { transition: none !important; } }

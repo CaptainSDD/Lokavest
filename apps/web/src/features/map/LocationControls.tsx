@@ -2,6 +2,7 @@ import { BUSINESS_TYPES, type BusinessType, type LatLng } from '@framing/scoring
 import { BUSINESS_TYPE_LABELS } from '../../lib/copy';
 import { formatCoordinate } from '../../lib/format';
 import { isBusinessType } from '../../lib/location';
+import { Select } from '../../components/Select';
 
 /** How many points the location card is collecting. */
 export type PointMode = 'satu' | 'dua';
@@ -44,21 +45,10 @@ interface BusinessTypePickerProps {
 
 export function BusinessTypePicker({ businessType, onBusinessTypeChange }: BusinessTypePickerProps) {
   return (
-    <label className="field location-field" data-tour="business-type">
-      <span className="field-label">Jenis usaha</span>
-      <select
-        value={businessType}
-        onChange={(event) => {
-          if (isBusinessType(event.target.value)) onBusinessTypeChange(event.target.value);
-        }}
-      >
-        {BUSINESS_TYPES.map((type) => (
-          <option key={type} value={type}>
-            {BUSINESS_TYPE_LABELS[type]}
-          </option>
-        ))}
-      </select>
-    </label>
+    <div className="field location-field" data-tour="business-type">
+      <span className="field-label" id="map-business-type-label">Jenis usaha</span>
+      <Select labelledBy="map-business-type-label" value={businessType} options={BUSINESS_TYPES.map((type) => ({ value: type, label: BUSINESS_TYPE_LABELS[type] }))} onChange={(value) => { if (isBusinessType(value)) onBusinessTypeChange(value); }} />
+    </div>
   );
 }
 

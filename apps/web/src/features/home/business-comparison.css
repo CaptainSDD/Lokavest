@@ -11,7 +11,8 @@
     --bc-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
     display: grid;
     gap: 40px;
-    max-width: 1120px;
+    /* Fills the page like every other screen: the old 1120px cap left it hugging the left edge now the side rail is gone. */
+    max-width: none;
     font-variant-numeric: tabular-nums;
 }
 
@@ -52,7 +53,7 @@
     gap: 16px;
 }
 
-.bc-pickers label {
+.bc-pickers > div {
     display: grid;
     gap: 8px;
     color: var(--bc-muted);

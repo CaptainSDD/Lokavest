@@ -5,6 +5,7 @@ import type { Plan } from './plans';
 import { savedResult } from './result-metrics';
 import './plan-dashboard.css';
 import './business-comparison.css';
+import { Select } from '../../components/Select';
 
 const percent = new Intl.NumberFormat('id-ID', { style: 'percent', maximumFractionDigits: 1 });
 const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
@@ -181,12 +182,8 @@ export function BusinessComparison({ plans, preferredId }: { plans: Plan[]; pref
         <div className="fh-heading"><h1 id="compare-business-title">Bandingkan dua usaha</h1><p>Pilih dua rencana tersimulasi. Kategori dan lokasinya boleh berbeda.</p></div>
         {candidates.length < 2 ? <p>Simpan hasil simulasi untuk minimal dua rencana agar bisa dibandingkan. <Link to="/beranda/rencana">Buka daftar rencana</Link></p> : first && second && <>
             <div className="bc-pickers">
-                <label>Usaha A<select value={first.id} onChange={(event) => { setFirstId(event.target.value); setSecondId(''); }}>
-                    {candidates.map((plan) => <option value={plan.id} key={plan.id}>{plan.name}</option>)}
-                </select></label>
-                <label>Usaha B<select value={second.id} onChange={(event) => setSecondId(event.target.value)}>
-                    {alternatives.map((plan) => <option value={plan.id} key={plan.id}>{plan.name}</option>)}
-                </select></label>
+                <div><span id="bc-pick-a">Usaha A</span><Select labelledBy="bc-pick-a" value={first.id} options={candidates.map((plan) => ({ value: plan.id, label: plan.name }))} onChange={(value) => { setFirstId(value); setSecondId(''); }} /></div>
+                <div><span id="bc-pick-b">Usaha B</span><Select labelledBy="bc-pick-b" value={second.id} options={alternatives.map((plan) => ({ value: plan.id, label: plan.name }))} onChange={setSecondId} /></div>
             </div>
             {blocked && <p role="alert">Salah satu rencana punya asumsi yang perlu diperiksa ulang sebelum bisa dibandingkan. Buka rencananya dan periksa tinjauan asumsi.</p>}
             {values && !blocked && <>

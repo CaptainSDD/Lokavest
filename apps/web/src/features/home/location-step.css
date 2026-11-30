@@ -46,13 +46,13 @@
 .fl-confirm textarea { min-height: 4.5rem; }
 .fl-confirm .fh-caption { margin: .5rem 0 .25rem; }
 .fl-coord-details { margin: 0 0 1rem; font-size: .8125rem; }
-.fl-coord-details summary { cursor: pointer; min-height: 2.75rem; display: flex; align-items: center; font-family: 'Geist Mono Variable', ui-monospace, monospace; font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; }
-.fl-coord-details .fl-coordinate { margin: 0; font-family: 'Geist Mono Variable', ui-monospace, monospace; }
+.fl-coord-details summary { cursor: pointer; min-height: 2.75rem; display: flex; align-items: center; font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; font-size: .75rem; letter-spacing: 0; }
+.fl-coord-details .fl-coordinate { margin: 0; font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; }
 .fl-cancel-edit { display: block; margin: .5rem auto 0; min-height: 2.75rem; border: 0; background: none; color: var(--home-ink); font-size: .8125rem; text-decoration: underline; text-underline-offset: 3px; }
 .fl-address-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .75rem; align-items: start; }
 .fl-address-pin { margin-top: .15rem; }
 .fl-address { margin: 0; font-size: .9375rem; font-weight: 600; line-height: 1.45; color: #142033; overflow-wrap: anywhere; }
-.fl-edit { min-height: 2.75rem; padding: 0 .875rem; border: 0; border-radius: 4px; background: #D7E3F0; color: #142033; font-family: 'Geist Mono Variable', ui-monospace, monospace; font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; transition: background-color .3s ease-in-out; }
+.fl-edit { min-height: 2.75rem; padding: 0 .875rem; border: 0; border-radius: 4px; background: #D7E3F0; color: #142033; font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; font-size: .75rem; letter-spacing: 0; transition: background-color .3s ease-in-out; }
 .fl-edit:hover { background: color-mix(in srgb, #D7E3F0 80%, #1B3769); }
 .fl-saved { margin-top: 1rem; }
 .fl-saved > .fh-primary { margin-top: 1rem; }
@@ -61,7 +61,7 @@
 .fl-score, .fl-tracing { position: relative; border-radius: 12px; background: #142033; color: #F6F8FB; padding: 1.125rem 1.125rem 1rem; overflow: hidden; }
 .fl-score::before, .fl-tracing::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(rgb(246 248 251 / .09) 1px, transparent 1.2px); background-size: 12px 12px; mask-image: linear-gradient(to bottom, #000, transparent 70%); }
 .fl-score > *, .fl-tracing > * { position: relative; }
-.fl-score-title { margin: 0; font-family: 'Geist Mono Variable', ui-monospace, monospace; font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; color: rgb(246 248 251 / .78); }
+.fl-score-title { margin: 0; font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; font-size: .75rem; letter-spacing: 0; color: rgb(246 248 251 / .78); }
 .fl-gauge { position: relative; max-width: 15rem; margin: .5rem auto 0; }
 .fl-gauge svg { display: block; width: 100%; height: auto; overflow: visible; }
 .fl-gauge path { fill: none; }
@@ -69,16 +69,16 @@
 .fl-gauge-track { stroke: rgb(246 248 251 / .12); stroke-width: 14; }
 .fl-gauge-arc { stroke: #E3A13B; stroke-width: 14; animation: fl-arc 1.2s cubic-bezier(.2,.7,.2,1) both .15s; }
 .fl-gauge-dot { fill: #F6F8FB; stroke: #E3A13B; stroke-width: 4; animation: fl-fade .3s ease-out both 1.2s, fl-glow 2.4s ease-in-out infinite 1.6s; }
-.fl-gauge-end { fill: rgb(246 248 251 / .72); font-family: 'Geist Mono Variable', ui-monospace, monospace; font-size: 9px; }
+.fl-gauge-end { fill: rgb(246 248 251 / .72); font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; font-size: 9px; }
 .fl-gauge-value { position: absolute; left: 0; right: 0; bottom: .6rem; margin: 0; display: grid; justify-items: center; line-height: 1; }
 .fl-gauge-value strong { font-size: 3.25rem; font-weight: 600; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.fl-gauge-value span { margin-top: .35rem; font-family: 'Geist Mono Variable', ui-monospace, monospace; font-size: .6875rem; letter-spacing: .04em; text-transform: uppercase; color: rgb(246 248 251 / .78); }
+.fl-gauge-value span { margin-top: .35rem; font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; font-size: .6875rem; letter-spacing: 0; color: rgb(246 248 251 / .78); }
 .fl-score-headline { margin: .875rem 0 0; font-size: .9375rem; font-weight: 550; line-height: 1.45; text-align: center; text-wrap: balance; }
 .fl-score-facts { margin: 1rem 0 0; display: grid; }
 .fl-score-facts > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .75rem; padding: .7rem 0; border-top: 1px dashed rgb(246 248 251 / .18); }
 .fl-score-facts dt { display: flex; align-items: center; gap: .5rem; font-size: .8125rem; font-weight: 550; }
 .fl-score-facts dd { display: contents; margin: 0; }
-.fl-fact-value { grid-column: 2; grid-row: 1; font-family: 'Geist Mono Variable', ui-monospace, monospace; font-size: .9375rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.fl-fact-value { grid-column: 2; grid-row: 1; font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; font-size: .9375rem; font-weight: 500; font-variant-numeric: tabular-nums; }
 .fl-fact-value small { font-size: .6875rem; color: rgb(246 248 251 / .72); }
 .fl-fact-note { grid-column: 1 / -1; margin-top: .3rem; font-size: .75rem; line-height: 1.5; color: rgb(246 248 251 / .74); }
 .fl-swatch { width: 14px; height: 8px; border-radius: 2px; }
@@ -88,7 +88,7 @@
 .fl-cells i.is-on { background: #D7E3F0; }
 .fl-rivals i { width: 10px; height: 10px; background: #F6F8FB; }
 .fl-rivals i.is-part { opacity: .4; }
-.fl-rivals b { font-family: 'Geist Mono Variable', ui-monospace, monospace; font-size: .75rem; line-height: 10px; margin-left: 2px; }
+.fl-rivals b { font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; font-size: .75rem; line-height: 10px; margin-left: 2px; }
 
 /* Tracing: roads lit outward from the pin, as in the landing hero's "menelusuri jalan". */
 .fl-tracing { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 1rem; align-items: center; }
@@ -106,7 +106,7 @@
 .fl-map path.fl-zone.is-scan.is-z1 { animation-delay: 0s, .3s; }
 .fl-map path.fl-zone.is-scan.is-z2 { animation-delay: 0s, .6s; }
 .fl-map .fl-zone-label { border: 0; background: transparent; display: grid; place-items: center; pointer-events: none; }
-.fl-map .fl-zone-label span { padding: 1px 6px; border-radius: 2px; background: #F6F8FB; color: #1B3769; border: 1px solid #D7E3F0; font: 500 10px/1.5 'Geist Mono Variable', ui-monospace, monospace; letter-spacing: .04em; white-space: nowrap; }
+.fl-map .fl-zone-label span { padding: 1px 6px; border-radius: 2px; background: #F6F8FB; color: #1B3769; border: 1px solid #D7E3F0; font: 500 10px/1.5 'Geist Variable', ui-sans-serif, system-ui, sans-serif; letter-spacing: .04em; white-space: nowrap; }
 .fl-map .fl-business-pin { overflow: visible; }
 .fl-map .fl-pin-body { position: relative; display: block; filter: drop-shadow(0 6px 6px rgb(20 32 51 / .3)); animation: fl-drop .6s cubic-bezier(.3,1.5,.5,1) both; }
 .fl-map .fl-pin-halo { position: absolute; left: 12px; top: 37px; width: 16px; height: 16px; border-radius: 50%; background: rgb(227 161 59 / .55); animation: fl-ping 2.4s ease-out infinite .6s; }

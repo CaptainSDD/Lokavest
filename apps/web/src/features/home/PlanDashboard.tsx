@@ -6,6 +6,7 @@ import { type Plan } from './plans';
 import { savedResult, buildMetricCards } from './result-metrics';
 import './cash-simulation.css';
 import './plan-dashboard.css';
+import { Select } from '../../components/Select';
 
 const money = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
 const compactMoney = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', notation: 'compact', maximumFractionDigits: 1 });
@@ -52,9 +53,7 @@ export function PlanDashboard({ plans, recentId }: { plans: Plan[]; recentId: st
     {selected && balance ? <section aria-labelledby="dashboard-cash-heading">
       <div className="fhd-section-header">
         <h2 id="dashboard-cash-heading">Uang tunai {selected.horizon} bulan</h2>
-        <label>Pilih rencana<select value={selected.plan.id} onChange={(event) => { setSelectedId(event.target.value); setActiveMonth(null); }}>
-          {simulations.map(({ plan }) => <option key={plan.id} value={plan.id}>{plan.name}</option>)}
-        </select></label>
+        <div className="ui-field"><span id="dash-pick-plan">Pilih rencana</span><Select labelledBy="dash-pick-plan" value={selected.plan.id} options={simulations.map(({ plan }) => ({ value: plan.id, label: plan.name }))} onChange={(value) => { setSelectedId(value); setActiveMonth(null); }} /></div>
       </div>
       <div className="fhd-projection">
         <div className="fhd-panel">

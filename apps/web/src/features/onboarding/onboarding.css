@@ -144,4 +144,4 @@
   .onboarding-next { transition: none; }
 }
 
-.lokavest-onboarding :is(button, .onboarding-skip) { font-family: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', monospace; font-size: .8125rem; letter-spacing: .04em; text-transform: uppercase; }
+.lokavest-onboarding :is(button, .onboarding-skip) { font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; font-size: .8125rem; letter-spacing: 0; }

@@ -19,6 +19,7 @@ import { fundingSummary } from './funding';
 import './cash-simulation.css';
 import './know-card.css';
 import './result-page.css';
+import { Select } from '../../components/Select';
 
 const TABS: { id: ResultTab; label: string }[] = [
   { id: 'ringkasan', label: 'Ringkasan' }, { id: 'arus-kas', label: 'Uang tiap bulan' }, { id: 'kelayakan', label: 'Layak atau tidak' },
@@ -104,7 +105,7 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
     <header className="fsim-result-header">
       <div className="fh-heading"><h1>{plan.name}</h1><p>Perkiraan hasil usahamu</p></div>
       <div className="fsim-header-actions">
-        <div className="fsim-controls"><label htmlFor="cash-horizon">Lama hitungan<select id="cash-horizon" value={horizon} onChange={(event) => { const next = Number(event.target.value) as CashHorizon; setHorizon(next); setMonth(next); changed(); }}>{CASH_HORIZONS.map((value) => <option key={value} value={value}>{value} bulan</option>)}</select></label></div>
+        <div className="fsim-controls"><div className="ui-field is-inline"><span id="cash-horizon-label">Lama hitungan</span><Select labelledBy="cash-horizon-label" value={String(horizon)} options={CASH_HORIZONS.map((value) => ({ value: String(value), label: `${value} bulan` }))} onChange={(value) => { const next = Number(value) as CashHorizon; setHorizon(next); setMonth(next); changed(); }} /></div></div>
         <Link className="fh-secondary" to={`${base}/tinjau`}>Ubah isian</Link>
         <button className="fh-primary" type="button" onClick={exportPdf} disabled={!stress}>Unduh laporan PDF</button>
       </div>

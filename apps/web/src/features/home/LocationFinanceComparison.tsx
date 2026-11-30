@@ -4,6 +4,7 @@ import { simulateCash } from './cash-engine';
 import type { Plan } from './plans';
 import { savedResult } from './result-metrics';
 import './plan-dashboard.css';
+import { Select } from '../../components/Select';
 
 const percent = new Intl.NumberFormat('id-ID', { style: 'percent', maximumFractionDigits: 1 });
 
@@ -42,12 +43,8 @@ export function LocationFinanceComparison({ plans, preferredId }: { plans: Plan[
     <Link to="/beranda/rencana">Kembali ke rencana</Link>
     <div className="fh-heading"><h1 id="compare-title">Bandingkan dua lokasi</h1><p>Pilih dua rencana tersimulasi dengan kategori sama dan titik berbeda.</p></div>
     {!first ? <p>Simulasikan satu rencana untuk mulai membandingkan.</p> : <div className="fhd-section-header">
-      <label>Lokasi A<select value={first.id} onChange={(event) => { setFirstId(event.target.value); setSecondId(''); }}>
-        {candidates.map((plan) => <option value={plan.id} key={plan.id}>{plan.name}</option>)}
-      </select></label>
-      {second && <label>Lokasi B<select value={second.id} onChange={(event) => setSecondId(event.target.value)}>
-        {alternatives.map((plan) => <option value={plan.id} key={plan.id}>{plan.name}</option>)}
-      </select></label>}
+      <div className="ui-field"><span id="lfc-pick-a">Lokasi A</span><Select labelledBy="lfc-pick-a" value={first.id} options={candidates.map((plan) => ({ value: plan.id, label: plan.name }))} onChange={(value) => { setFirstId(value); setSecondId(''); }} /></div>
+      {second && <div className="ui-field"><span id="lfc-pick-b">Lokasi B</span><Select labelledBy="lfc-pick-b" value={second.id} options={alternatives.map((plan) => ({ value: plan.id, label: plan.name }))} onChange={setSecondId} /></div>}
     </div>}
     {first && !second && <p>Salin rencana ini, pilih titik lain, lalu simulasikan salinannya. <Link to={'/beranda/rencana/' + first.id}>Buka rencana</Link></p>}
     {first && second && values && <div>
