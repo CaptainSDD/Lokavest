@@ -46,13 +46,15 @@ export function SiteFooter({ active }: { active: boolean }) {
     <footer className="lv-footer" aria-labelledby="lv-footer-title">
       <h2 id="lv-footer-title" className="sr-only">Lokavest</h2>
       <div className="lv-footer-frame">
-        <nav className="lv-footer-cols" aria-label="Tautan footer">
-          <div><p>Halaman</p><ul>{FOOTER_PAGE.map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}</ul></div>
-          <div><p>Akun</p><ul>{FOOTER_ACCOUNT.map(([to, label]) => <li key={to}><Link to={to}>{label}</Link></li>)}</ul></div>
-        </nav>
+        <div className="lv-footer-top">
+          <nav className="lv-footer-cols" aria-label="Tautan footer">
+            <div><p>Halaman</p><ul>{FOOTER_PAGE.map(([id, label]) => <li key={id}><a href={`#${id}`}>{label}</a></li>)}</ul></div>
+            <div><p>Akun</p><ul>{FOOTER_ACCOUNT.map(([to, label]) => <li key={to}><Link to={to}>{label}</Link></li>)}</ul></div>
+          </nav>
+          <a href="#beranda" className="lv-tagbtn"><Shuffle text="KE ATAS" /></a>
+        </div>
         <div className="lv-footer-row">
           <p>© 2026 Lokavest</p>
-          <a href="#beranda" className="lv-tagbtn"><Shuffle text="KE ATAS" /></a>
         </div>
       </div>
     </footer>

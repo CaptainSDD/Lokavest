@@ -119,7 +119,10 @@ function useDive(): boolean {
 }
 
 const HERO_MAP_EXTRA_HOLD = 0.06;
-const HERO_TIMELINE_END = 1 + HERO_MAP_EXTRA_HOLD;
+// The tank rests full for about two screens after the reveal (DRAIN_START), then drains over DRAIN_LENGTH,
+// 1.5× the old distance so Rp30 jt visibly runs out; the track grows by the same amount.
+const DRAIN_START = 0.97, DRAIN_LENGTH = 0.30;
+const HERO_TIMELINE_END = HERO_MAP_EXTRA_HOLD + DRAIN_START + DRAIN_LENGTH + 0.02;
 const HERO_MAP_INTRO_END = .055;
 const HERO_MAP_FULL = .175;
 const HERO_MAP_DARK_END = .215;
@@ -127,6 +130,46 @@ const HERO_DIVE_STYLE = { '--lv-hero-height': `${100 + 1100 * HERO_TIMELINE_END}
 const HERO_TITLE = ['Hitung dulu,', 'buka usaha kemudian.'] as const;
 const HERO_TYPE_STEP = 32;
 const HERO_TYPE_LINE_PAUSE = 3;
+/** Second line of the hero title: each one finishes "Hitung dulu," and stays on screen ~5 s. */
+const HERO_TAGLINES = [HERO_TITLE[1], 'baru sewa tempat.', 'baru keluarkan modal.', 'baru belanja stok.'] as const;
+const TAG_TYPE = 45, TAG_ERASE = 25, TAG_GAP = 250, TAG_CYCLE = 5000;
+
+/**
+ * Types the current tagline, holds it, erases it and types the next, one cycle every 5 s.
+ * The h1 keeps a fixed aria-label, so screen readers hear one stable title, not the loop.
+ */
+function TypedTagline({ startMs }: { startMs: number }) {
+  const reduced = usePrefersReducedMotion();
+  const [{ index, length }, setTyped] = useState({ index: 0, length: HERO_TAGLINES[0].length });
+  useEffect(() => {
+    if (reduced) { setTyped({ index: 0, length: HERO_TAGLINES[0].length }); return; }
+    let timer = 0, i = 0, n = 0, typing = true;
+    setTyped({ index: 0, length: 0 });
+    const tick = () => {
+      const text = HERO_TAGLINES[i]!;
+      if (typing) {
+        n += 1;
+        if (n < text.length) timer = window.setTimeout(tick, TAG_TYPE);
+        else { typing = false; timer = window.setTimeout(tick, TAG_CYCLE - text.length * (TAG_TYPE + TAG_ERASE) - TAG_GAP); }
+      } else {
+        n -= 1;
+        if (n > 0) timer = window.setTimeout(tick, TAG_ERASE);
+        else { typing = true; i = (i + 1) % HERO_TAGLINES.length; timer = window.setTimeout(tick, TAG_GAP); }
+      }
+      setTyped({ index: i, length: n });
+    };
+    timer = window.setTimeout(tick, startMs);
+    return () => window.clearTimeout(timer);
+  }, [reduced, startMs]);
+  const text = HERO_TAGLINES[index]!;
+  // The untyped rest stays in the layout (invisible), so every word already sits on its final
+  // line before it is typed instead of jumping down mid-word.
+  return <span className="lv-hero-tagline">
+    {text.slice(0, length)}
+    {!reduced && <span className="lv-hero-caret-anchor"><span className="lv-hero-caret" /></span>}
+    <span className="lv-hero-untyped">{text.slice(length)}</span>
+  </span>;
+}
 
 /**
  * Hero, then the problem section inside the same pinned stage (contentarchitecture pattern):
@@ -171,7 +214,7 @@ function Hero() {
       node.style.setProperty('--reveal', r.toFixed(3));
       node.style.setProperty('--reveal3', (r * r * r).toFixed(4));
       node.dataset.open = r > 0 ? 'true' : 'false';
-      node.style.setProperty('--drain', clamp01((afterHold - 0.80) / 0.20).toFixed(3));
+      node.style.setProperty('--drain', clamp01((afterHold - DRAIN_START) / DRAIN_LENGTH).toFixed(3));
     }, 260);
     const apply = () => {
       frame = 0;
@@ -203,22 +246,20 @@ function Hero() {
         <div className="lv-hero-copy">
           <h1 id="hero-title" aria-label={HERO_TITLE.join(' ')}>
             <span aria-hidden="true">
-              {HERO_TITLE.map((line, row) => (
+              {HERO_TITLE.map((line, row) => row > 0
+                ? <Fragment key={line}><br /><TypedTagline startMs={(HERO_TITLE[0].length + HERO_TYPE_LINE_PAUSE) * HERO_TYPE_STEP} /></Fragment>
+                : (
                 <Fragment key={line}>
-                  {row > 0 && <br />}
                   {[...line].map((character, column) => {
                     if (character === ' ') return ' ';
                     const endOfLine = column === line.length - 1;
-                    const lastLetter = endOfLine && row === HERO_TITLE.length - 1;
-                    const offset = row === 0 ? 0 : HERO_TITLE[0].length + HERO_TYPE_LINE_PAUSE;
                     const nextStep = endOfLine ? HERO_TYPE_LINE_PAUSE + 1 : line[column + 1] === ' ' ? 2 : 1;
                     return (
                       <span
                         key={column}
                         className="lv-hero-letter"
-                        data-last={lastLetter || undefined}
                         style={{
-                          '--lv-type-delay': `${(offset + column) * HERO_TYPE_STEP}ms`,
+                          '--lv-type-delay': `${column * HERO_TYPE_STEP}ms`,
                           '--lv-caret-hold': `${nextStep * HERO_TYPE_STEP}ms`,
                         } as CSSProperties}
                       >{character}</span>

@@ -99,8 +99,15 @@
     opacity: 0;
     animation: lv-type-caret var(--lv-caret-hold) step-end var(--lv-type-delay);
   }
-  .lv-hero-letter[data-last]::after { animation: lv-type-caret-blink .5s step-end var(--lv-type-delay) 2; }
 }
+/* Rotating second line (TypedTagline): inline-block keeps the line's height while it is erased empty. */
+/* Longer taglines wrap to a second line; the title reserves three lines so nothing below jumps. */
+.lv-hero-tagline { display: inline-block; max-width: 100%; }
+.lv-site .lv-hero-copy h1 { min-height: 3lh; }
+.lv-hero-untyped { visibility: hidden; }
+/* The caret hangs off a zero-width inline anchor, so it adds no width and no line-break opportunity mid-word. */
+.lv-hero-caret-anchor { position: relative; }
+.lv-hero-caret { position: absolute; inset-block-start: 50%; inset-inline-start: .02em; width: .035em; height: .78em; transform: translateY(-50%); background: var(--lv-brand); animation: lv-type-caret-blink 1s step-end infinite; }
 @keyframes lv-type-letter { from { opacity: 0; } to { opacity: 1; } }
 @keyframes lv-type-caret { from { opacity: 1; } to { opacity: 0; } }
 @keyframes lv-type-caret-blink { 0% { opacity: 1; } 55%, 100% { opacity: 0; } }
@@ -470,7 +477,10 @@
 .lv-final { background: var(--lv-brand); color: var(--lv-on-dark); isolation: isolate; overflow: hidden; }
 /* Photo of a small coffee shop (Unsplash, Keghan Crossland), faint on the brand blue so the text stays the subject. */
 .lv-final::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url('../../assets/kedai-kopi.jpg') center 55% / cover no-repeat; opacity: .16; mask-image: linear-gradient(90deg, rgb(0 0 0 / .45), #000 70%); }
-.lv-final::after { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: clamp(7rem, 15vw, 13rem); background: linear-gradient(to bottom, transparent, rgb(20 32 51 / .28) 34%, rgb(20 32 51 / .8) 74%, var(--lv-text) 99%); pointer-events: none; }
+/* Long, eased fade into the footer colour (many stops, so no visible band); the wave lines only
+   start once this has reached solid --lv-text, so blue → navy → lines reads as one surface. */
+.lv-final::after { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: clamp(14rem, 32vw, 24rem); pointer-events: none;
+  background: linear-gradient(to bottom, rgb(20 32 51 / 0), rgb(20 32 51 / .06) 15%, rgb(20 32 51 / .18) 30%, rgb(20 32 51 / .38) 45%, rgb(20 32 51 / .6) 60%, rgb(20 32 51 / .8) 74%, rgb(20 32 51 / .94) 87%, var(--lv-text) 100%); }
 .lv-final-inner .lv-reveal { display: grid; gap: 2rem; }
 .lv-final .lv-action { background: var(--lv-on-dark); color: var(--lv-text); }
 .lv-final .lv-action:hover { background: var(--lv-soft); }
@@ -480,6 +490,15 @@
 .lv-page-end { height: 0; }
 .lv-footer { background: var(--lv-text); color: var(--lv-on-dark); }
 .lv-footer-frame { max-width: 90rem; margin-inline: auto; }
+/* Link columns on the left, "KE ATAS" in the top-right corner, aligned with the column headings. */
+.lv-footer-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.lv-footer-top > .lv-tagbtn { flex: none; margin: 3.5rem clamp(1rem, 3vw, 1.5rem) 0 0; }
+/* Phones: no room beside the two columns, so the button sits above them, still on the right. */
+@media (max-width: 40rem) {
+  .lv-footer-top { flex-direction: column-reverse; align-items: stretch; gap: 0; }
+  .lv-footer-top > .lv-tagbtn { align-self: flex-end; margin-top: 1.5rem; }
+  .lv-footer-top .lv-footer-cols { padding-top: 1.5rem; }
+}
 .lv-footer-cols { display: grid; grid-template-columns: repeat(2, minmax(9rem, 13rem)); gap: 2rem; padding: 3.5rem clamp(1rem, 3vw, 1.5rem) 3rem; }
 .lv-footer-cols p { font-size: .875rem; font-weight: 600; margin-bottom: .875rem; }
 .lv-footer-cols ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .625rem; }
@@ -495,7 +514,7 @@
 }
 .lv-wave-frame { position: relative; height: 100%; max-width: 90rem; margin-inline: auto; }
 .lv-wave .lv-canvas {
-  mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / .28) var(--lv-wave-overlap), #000 calc(var(--lv-wave-overlap) + 4rem));
+  mask-image: linear-gradient(to bottom, transparent var(--lv-wave-overlap), rgb(0 0 0 / .12) calc(var(--lv-wave-overlap) + 3rem), rgb(0 0 0 / .45) calc(var(--lv-wave-overlap) + 7rem), #000 calc(var(--lv-wave-overlap) + 12rem));
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -578,6 +597,9 @@
    and at its end, where the cash tank has finished draining. */
 html:has(.lv-site) { scroll-snap-type: y proximity; }
 .lv-site .lv-section:not(.is-pinned) { scroll-snap-align: start; }
+/* "Cara kerja" is taller than the screen, so the browser also snaps to its bottom edge, which
+   yanked the page back up around stop 6. Let this section scroll freely. */
+.lv-site .lv-section.lv-how { scroll-snap-align: none; }
 .lv-site .lv-hero.is-dive { scroll-snap-align: start end; }
 @media (prefers-reduced-motion: no-preference) { html:has(.lv-site) { scroll-behavior: smooth; } }
 @media (prefers-reduced-motion: reduce) { html:has(.lv-site) { scroll-snap-type: none; } }
