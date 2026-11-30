@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { choosePandanaranFromSearch } from './location-search';
 import { type Plan } from '../../apps/web/src/features/home/plans';
 import { reviewSnapshot } from '../../apps/web/src/features/home/review';
 
@@ -20,10 +21,7 @@ test('runs the local wizard, opens a PDF, and shows the same saved metrics in th
   await page.getByRole('option', { name: /kedai kopi/i }).click();
   await page.getByRole('button', { name: 'Lanjut pilih lokasi' }).click();
 
-  await page.getByText('Masukkan koordinat secara manual').click();
-  await page.getByLabel('Lintang', { exact: true }).fill('-6.9797');
-  await page.getByLabel('Bujur', { exact: true }).fill('110.4116');
-  await page.getByRole('button', { name: 'Gunakan koordinat' }).click();
+  await choosePandanaranFromSearch(page);
   await page.getByLabel('Alamat atau patokan usaha').fill('Jl. Pandanaran, Semarang');
   await page.screenshot({ path: info.outputPath('location-desktop.png') });
   await page.getByRole('button', { name: 'Konfirmasi lokasi' }).click();

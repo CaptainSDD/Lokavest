@@ -4,7 +4,6 @@
 .fh-page-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .fh-page-actions :is(.fh-primary, .fh-secondary) { width: auto; margin: 0; }
 .fh-mascot { display: block; width: 4.5rem; height: auto; margin: 0 0 1rem; }
-.fh-first-plan-heading .fh-mascot { flex: none; width: 3.25rem; margin: 0; }
 .lokavest-home .fh-empty { background: #fff; border: 1px solid var(--workspace-line); border-radius: 14px; }
 .is-desk-workspace .fh-title-row h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); text-wrap: initial; overflow-wrap: anywhere; }
 .is-desk-workspace .fhd { gap: 1.2rem; }
@@ -57,7 +56,6 @@
 .fh-work-panel .fl-error { color: #8d301f; }
 .fh-work-panel :is(input, select, textarea):user-invalid { border-color: #b04631; background: #fff1ed; }
 .fh-work-panel :is(.fc-error, .ff-error, .fr-error, .fs-error) { border: 1px solid #e9b6a8; border-radius: 8px; background: #fff1ed; color: #8d301f; padding: .65rem .8rem; }
-.fh-work-panel .fl-manual { margin-top: .5rem; }
 .fh-work-panel :is(.fc-summary, .fr-calculation, .fr-review-group) { border-radius: 12px; }
 .fr-plan-summary { display: grid; gap: .25rem; margin-bottom: .8rem; padding: .8rem 1rem; border-radius: 12px; background: #1b3769; color: #f6f8fb; overflow-wrap: anywhere; }
 .fr-plan-summary strong { font-size: 1.12rem; }
@@ -153,9 +151,9 @@
   .fh-map-canvas { position: absolute; inset: 0; grid-area: auto; }
   .fh-map-canvas .fl-map-frame { height: 100%; }
   .fh-map-canvas .fl-map { height: 100%; }
-  .fh-map-canvas .fl-attribution { position: absolute; bottom: 0; left: 0; z-index: 1; padding: .1rem .4rem; }
-  .fh-map-canvas .fl-map .leaflet-top { top: auto; bottom: 5rem; }
-  .fh-map-canvas .fl-map .fl-pick-center { bottom: 1.5rem; }
+  .fh-map-canvas .fl-attribution { position: absolute; bottom: .5rem; left: 1.15rem; z-index: 1; padding: .1rem .5rem; border-radius: 6px; background: rgb(255 255 255 / .75); }
+  .fh-map-canvas .fl-map .leaflet-top.leaflet-left { top: auto; bottom: 2.25rem; }
+  .fh-map-canvas .fl-map .leaflet-left .leaflet-control { margin-left: 1.15rem; }
   .fh-map-canvas .fl-tile-error { right: auto; left: 1rem; top: 13rem; max-width: 16rem; }
   .fh-map-context { z-index: 1; width: min(17rem, 100%); border-radius: 12px; box-shadow: 0 4px 18px #213b4524; }
   .fh-work-panel { position: relative; align-self: start; max-height: 100%; overflow: auto; overscroll-behavior: contain; border-radius: 14px; padding: 1.3rem; box-shadow: 0 10px 36px #213b4530; }
@@ -272,3 +270,231 @@ html:has(.is-form-workspace) { scroll-padding: 1rem 0 7rem; }
 .fh-skip-link:focus { top: 1rem; }
 .fl-location-step > .fh-step-actions { margin-top: 1.25rem; }
 .fr-review-step > .fr-blocked, .fr-review-step > .fr-ack { margin-top: 1.25rem; }
+
+/* ---- Location step: the Lokavest brand is the navbar. The toggle is the brand; the menu opens beneath it. ---- */
+.fh-header.is-nav { display: block; min-height: 0; }
+.fh-mapnav ul { list-style: none; margin: 0; padding: .25rem 0 .5rem; display: grid; gap: .125rem; border-top: 1px solid var(--workspace-line); }
+.fh-mapnav-toggle { display: flex; align-items: center; justify-content: space-between; gap: .75rem; width: 100%; min-height: 3rem; padding: 0; border: 0; background: none; color: var(--home-ink); font: inherit; font-weight: 750; text-align: left; cursor: pointer; }
+.fh-mapnav-chevron { flex: none; width: .5rem; height: .5rem; margin-inline: .25rem .125rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-135deg) translate(-1px, -1px); transition: transform .3s cubic-bezier(.16, 1, .3, 1); }
+.fh-mapnav-toggle[aria-expanded="false"] .fh-mapnav-chevron { transform: rotate(45deg); }
+.fh-mapnav li a { display: flex; align-items: center; gap: .65rem; min-height: 3rem; padding: .35rem .6rem; border-radius: 8px; color: var(--home-ink); font-size: .875rem; text-decoration: none; transition: background-color .2s ease-out; }
+.fh-mapnav li a:hover { background: #eef3f8; }
+.fh-mapnav li a.active { background: #d7e3f0; font-weight: 650; }
+.fh-mapnav li svg { flex: none; }
+@media (min-width: 64rem) {
+  .is-map-workspace .fh-header.is-nav { padding: 0 .35rem; min-width: 14rem; }
+  .is-map-workspace .fh-mapnav-toggle { padding-inline: .35rem; }
+}
+@media (max-width: 63.99rem) {
+  .is-map-workspace .fh-header.is-nav { background: #fff; border: 1px solid var(--workspace-line); border-radius: 12px; padding: 0 .5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .fh-mapnav-chevron, .fh-mapnav li a { transition: none; } }
+
+/* Navbar glass: the map shows through, blurred enough to keep the labels readable. */
+@supports (backdrop-filter: blur(1px)) {
+  .is-map-workspace .fh-header.is-nav { background: rgb(255 255 255 / .6); border: 1px solid rgb(255 255 255 / .65); -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5); box-shadow: 0 8px 28px rgb(33 59 69 / .18), inset 0 1px 0 rgb(255 255 255 / .7); }
+  .is-map-workspace .fh-mapnav ul { border-top-color: rgb(27 55 105 / .14); }
+  .is-map-workspace .fh-mapnav li a:hover { background: rgb(255 255 255 / .55); }
+  .is-map-workspace .fh-mapnav li a.active { background: rgb(215 227 240 / .75); }
+}
+
+/* Location step, desktop: the work panel floats over the map as glass, like the navbar. Mobile stacks it below the map, so it stays solid there. */
+@media (min-width: 64rem) {
+  @supports (backdrop-filter: blur(1px)) {
+    .is-location-workspace .fh-work-panel { background: rgb(255 255 255 / .8); border: 1px solid rgb(255 255 255 / .7); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); box-shadow: 0 10px 36px rgb(33 59 69 / .22), inset 0 1px 0 rgb(255 255 255 / .7); }
+    .is-location-workspace .fh-step-actions { background: rgb(255 255 255 / .55); box-shadow: none; }
+    .is-location-workspace .fh-work-panel .fl-selection { border-top-color: rgb(27 55 105 / .18); }
+    .is-location-workspace .fl-search input, .is-location-workspace .fl-confirm textarea { background: rgb(255 255 255 / .85); }
+  }
+}
+
+/* ---- Colorize: the two glass panels take brand hues. Navbar = cool navy-tinted glass; work panel = warm ivory glass.
+   Navy marks the current place and the action, wheat/orange (the pin colour) is the single accent. ---- */
+.fh-mapnav li a.active { background: #1B3769; color: #F6F8FB; font-weight: 650; }
+.fh-mapnav li a.active svg { color: #E3A13B; }
+.fh-mapnav li a:hover:not(.active) { background: rgb(27 55 105 / .09); }
+.fh-mapnav-toggle .lv-logo { color: #1B3769; }
+@supports (backdrop-filter: blur(1px)) {
+  .is-map-workspace .fh-header.is-nav { background: rgb(255 255 255 / .58); border-color: rgb(255 255 255 / .7); }
+  .is-map-workspace .fh-mapnav li a.active { background: #1B3769; }
+  .is-map-workspace .fh-mapnav li a:hover:not(.active) { background: rgb(27 55 105 / .09); }
+}
+@media (min-width: 64rem) {
+  @supports (backdrop-filter: blur(1px)) {
+    .is-location-workspace .fh-work-panel { background: rgb(255 255 255 / .8); border-color: rgb(255 255 255 / .75); }
+    .is-location-workspace .fh-step-actions { background: rgb(255 255 255 / .55); }
+    .is-location-workspace .fh-work-panel .fh-heading h1 { color: #1B3769; }
+    .is-location-workspace .fl-locate { background: rgb(255 255 255 / .6); border-color: rgb(27 55 105 / .22); }
+    .is-location-workspace .fl-locate:hover:not(:disabled) { background: rgb(255 255 255 / .9); }
+    .is-location-workspace .fl-locate svg { color: #B8700A; }
+    .is-location-workspace .fl-search input:focus-visible, .is-location-workspace .fl-confirm textarea:focus-visible { border-color: #E3A13B; }
+  }
+}
+
+/* ---- Typeset: location panel. Body copy 15-16px, one clear step between heading, lead, label and helper. ---- */
+.is-location-workspace .fh-work-panel .fh-heading { margin: .5rem 0 1.25rem; }
+.is-location-workspace .fh-work-panel .fh-heading h1 { font-size: clamp(1.6rem, 2.2vw, 2rem); line-height: 1.12; letter-spacing: -.03em; text-wrap: balance; margin-bottom: .5rem; }
+.is-location-workspace .fh-work-panel .fh-heading p { font-size: 1rem; line-height: 1.55; color: #3a4f66; max-width: 36ch; }
+.is-location-workspace .fl-search label, .is-location-workspace .fl-confirm label { font-size: .9375rem; }
+.is-location-workspace .fl-message { font-size: .9375rem; line-height: 1.55; margin: .75rem 0 0; }
+.is-location-workspace .fl-address { font-size: 1.0625rem; line-height: 1.4; }
+.is-location-workspace .fl-selection h2 { font-size: 1.0625rem; letter-spacing: -.01em; }
+.is-location-workspace .fl-confirm .fh-caption { font-size: .8125rem; line-height: 1.55; color: #3a4f66; }
+.is-location-workspace .fl-coordinate { font-variant-numeric: tabular-nums; }
+
+/* ---- Location step buttons, in the glass theme: sans labels, one orange accent in the arrow; delete carries a trash mark. ---- */
+.lokavest-home .fl-location-step .fh-primary { min-height: 3.25rem; border-radius: 12px; font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; font-size: 1rem; font-weight: 650; letter-spacing: -.005em; text-transform: none; background: linear-gradient(180deg, #264780, #1B3769); box-shadow: 0 6px 16px -6px rgb(27 55 105 / .55), inset 0 1px 0 rgb(255 255 255 / .18); transition: transform .2s cubic-bezier(.16, 1, .3, 1), box-shadow .2s ease-out; }
+.lokavest-home .fl-location-step .fh-primary svg { color: #E3A13B; transition: transform .25s cubic-bezier(.16, 1, .3, 1); }
+.lokavest-home .fl-location-step .fh-primary:hover:not(:disabled) { box-shadow: 0 10px 22px -8px rgb(27 55 105 / .6), inset 0 1px 0 rgb(255 255 255 / .2); }
+.lokavest-home .fl-location-step .fh-primary:hover:not(:disabled) svg { transform: translateX(3px); }
+.is-location-workspace .fl-edit { min-height: 2.5rem; padding: 0 1rem; border: 1px solid rgb(27 55 105 / .2); border-radius: 999px; background: rgb(255 255 255 / .7); color: #1B3769; font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; font-size: .875rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.is-location-workspace .fl-edit:hover { background: #fff; }
+.lokavest-home .fh-delete-link { gap: .5rem; color: #8d301f; text-decoration: none; }
+.lokavest-home .fh-delete-link:hover { text-decoration: underline; text-underline-offset: .22em; }
+@media (prefers-reduced-motion: reduce) { .lokavest-home .fl-location-step .fh-primary, .lokavest-home .fl-location-step .fh-primary svg { transition: none; } }
+
+/* ---- Hierarchy: one job at a time. No point yet = search leads. A point exists = review the address first, search folds into a quiet link. ---- */
+.is-location-workspace .fh-work-panel .fl-selection { margin-top: .25rem; padding-top: 0; border-top: 0; }
+.is-location-workspace .fl-selection h2 { margin-bottom: .75rem; font-size: 1.125rem; font-weight: 700; color: #1B3769; }
+.fl-research-toggle { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; margin-top: 1rem; padding: 0; border: 0; background: none; color: #1B3769; font: 600 .9375rem/1.2 'Geist Variable', ui-sans-serif, system-ui, sans-serif; text-decoration: underline; text-decoration-color: rgb(27 55 105 / .35); text-underline-offset: .25em; cursor: pointer; }
+.fl-research-toggle:hover { text-decoration-color: currentColor; }
+.fl-research { margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed rgb(27 55 105 / .2); }
+.fl-research-close { min-height: 2.75rem; padding: 0; border: 0; background: none; color: #1B3769; font: 600 .875rem/1.2 'Geist Variable', ui-sans-serif, system-ui, sans-serif; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
+/* The sticky bar no longer lets text show through behind the button. */
+@media (min-width: 64rem) {
+  @supports (backdrop-filter: blur(1px)) {
+    .is-location-workspace .fh-step-actions { background: rgb(255 255 255 / .88); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  }
+}
+
+/* ---- New-plan page: a quiet map behind the form, and the brand/map that morph into the location step. ---- */
+.fh-bgmap { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--home-bg); }
+.fh-bgmap .fl-map-frame { height: 100%; border: 0; border-radius: 0; background: transparent; }
+.fh-bgmap .fl-map { height: 100%; background: transparent; opacity: .2; filter: saturate(.6); }
+.fh-bgmap .fl-attribution { position: absolute; bottom: .5rem; left: 1rem; z-index: 1; padding: .1rem .5rem; border-radius: 6px; background: rgb(255 255 255 / .75); pointer-events: auto; }
+.fh-stepper + .fh-first-plan-heading { margin: .25rem 0 1.5rem; }
+.fh-first-plan .fh-stepper { margin-bottom: 1.5rem; }
+.fh-bgmap, .fh-map-canvas { view-transition-name: lv-map; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .01s !important; }
+}
+
+/* ---- Position callout (device GPS result): title + body, amber when the user has to act. ---- */
+.fl-callout { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .75rem; align-items: start; margin: 1rem 0 0; padding: .875rem 1rem; border-radius: 12px; background: #FFF3DF; color: #6b4200; }
+.fl-callout p { margin: 0; font-size: .9375rem; line-height: 1.5; }
+.fl-callout strong { display: block; margin-bottom: .125rem; font-weight: 700; color: #5a3600; }
+.fl-callout-mark { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #E3A13B; color: #2d1b00; font: 700 .875rem/1 'Geist Variable', ui-sans-serif, system-ui, sans-serif; }
+.fl-callout.is-ok { background: #EAF2FB; color: #1B3769; }
+.fl-callout.is-ok strong { color: #1B3769; }
+.fl-callout.is-ok .fl-callout-mark { background: #1B3769; color: #F6F8FB; }
+@media (min-width: 64rem) { @supports (backdrop-filter: blur(1px)) { .is-location-workspace .fl-callout.is-warn { background: rgb(255 243 223 / .85); } .is-location-workspace .fl-callout.is-ok { background: rgb(234 242 251 / .8); } } }
+
+/* ---- Saved address: one step quieter than the heading. Delete: a calm pill below a divider, red only as ink. ---- */
+.is-location-workspace .fl-address { font-size: .9375rem; font-weight: 600; line-height: 1.45; }
+.is-location-workspace .fl-selection h2 { font-size: .8125rem; font-weight: 650; letter-spacing: .02em; color: #3a4f66; margin-bottom: .625rem; }
+.lokavest-home .fh-delete-action { display: flex; justify-content: center; margin: 1rem 0 0; padding-top: 1rem; border-top: 1px dashed rgb(27 55 105 / .2); }
+.lokavest-home .fh-delete-link { gap: .5rem; min-height: 2.5rem; padding: 0 1.125rem; border: 1px solid rgb(141 48 31 / .28); border-radius: 999px; background: rgb(255 255 255 / .6); color: #8d301f; font: 600 .875rem/1 'Geist Variable', ui-sans-serif, system-ui, sans-serif; letter-spacing: 0; text-transform: none; text-decoration: none; transition: background-color .2s ease-out, border-color .2s ease-out; }
+.lokavest-home .fh-delete-link:hover { background: #fff1ed; border-color: rgb(141 48 31 / .55); text-decoration: none; }
+
+/* Location step: the action stays at the end of the content, in flow. A sticky bar floated over search results. */
+.is-location-workspace .fh-step-actions { position: static; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; margin-top: 1.25rem; padding: 1rem 0 0; }
+@media (min-width: 64rem) { @supports (backdrop-filter: blur(1px)) { .is-location-workspace .fh-step-actions { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; } } }
+
+/* ---- New-plan form as a glass card, the same material as the navbar and the location panel. It morphs into that panel (lv-panel). ---- */
+.fh-entry-card { container: work-panel / inline-size; width: 100%; max-width: 34rem; padding: 1.5rem; border: 1px solid rgb(255 255 255 / .75); border-radius: 14px; background: rgb(255 255 255 / .86); box-shadow: 0 10px 36px rgb(33 59 69 / .18), inset 0 1px 0 rgb(255 255 255 / .7); }
+@supports (backdrop-filter: blur(1px)) { .fh-entry-card { background: rgb(255 255 255 / .78); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); } }
+.fh-entry-card .fh-first-plan-heading h1 { font-size: clamp(1.6rem, 2.2vw, 2rem); letter-spacing: -.03em; }
+.fh-entry-card .fh-stepper { margin-top: 0; }
+.fh-entry-card, .fh-work-panel { view-transition-name: lv-panel; }
+@media (max-width: 40rem) { .fh-entry-card { padding: 1.125rem; } }
+
+/* New-plan page, desktop: a narrower card pinned to the left edge, so the right side of the map stays free for a visual. */
+@media (min-width: 64rem) {
+  .fh-entry-card { max-width: 30rem; margin-inline: auto; }
+  .is-entry-workspace .fh-shell { max-width: 90rem; }
+}
+
+/* One card holds the form and the visual; the visual keeps its own inner card. Wide screens only. */
+@media (min-width: 72rem) {
+  .fh-entry-card { max-width: 62rem; display: grid; grid-template-columns: minmax(0, 28rem) minmax(0, 1fr); gap: 2rem; padding: 1.25rem; }
+  .fh-entry-card > .fh-notice { grid-column: 1 / -1; }
+  .fh-entry-card .fh-first-plan { container: work-panel / inline-size; padding: .5rem .25rem .5rem .5rem; }
+}
+
+/* ---- New plan -> location: one choreography. ----
+   The logo glides from the page corner into the navbar, which grows around it; the form card reshapes into the right panel
+   (old content fades out fast, new content fades in late, neither is stretched); the visual lets go first; the map swells to full. */
+.fh-header.is-entry .lv-logo, .fh-mapnav-toggle .lv-logo { view-transition-name: lv-logo; }
+.fh-entry-visual { view-transition-name: lv-visual; }
+::view-transition-group(root) { animation-duration: .5s; }
+::view-transition-group(lv-logo), ::view-transition-group(lv-panel), ::view-transition-group(lv-map) { animation-duration: .75s; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+/* Panel: keep content at its own size inside the morphing frame, and cross-fade in sequence rather than together. */
+::view-transition-old(lv-panel), ::view-transition-new(lv-panel) { height: 100%; width: 100%; object-fit: none; object-position: left top; mix-blend-mode: normal; animation-duration: .75s; }
+::view-transition-old(lv-panel) { animation-name: lv-fade-out; animation-timing-function: ease-out; animation-duration: .32s; }
+::view-transition-new(lv-panel) { animation-name: lv-fade-in; animation-timing-function: ease-out; animation-duration: .4s; animation-delay: .3s; }
+/* Map: plain cross-fade under the morph. */
+::view-transition-old(lv-map), ::view-transition-new(lv-map) { height: 100%; object-fit: cover; }
+/* Visual: leads the panel to the right. It moves faster and further than the form (.42s vs .75s) and is gone by about .34s, so the panel lands on a clear stage. */
+::view-transition-group(lv-visual) { animation: none; }
+::view-transition-old(lv-visual) { transform-origin: 70% 50%; animation: lv-visual-move .42s cubic-bezier(.33, 0, .15, 1) both, lv-visual-fade .28s cubic-bezier(.4, 0, 1, 1) .06s both; will-change: transform, opacity; }
+::view-transition-new(lv-visual) { animation: none; opacity: 0; }
+/* Navbar: its card opens around the arriving logo; the menu items follow in sequence. */
+.is-location-workspace .fh-mapnav li { animation: lv-item-in .5s cubic-bezier(.22, 1, .36, 1) both; }
+.is-location-workspace .fh-mapnav li:nth-child(1) { animation-delay: .45s; }
+.is-location-workspace .fh-mapnav li:nth-child(2) { animation-delay: .52s; }
+.is-location-workspace .fh-mapnav li:nth-child(3) { animation-delay: .59s; }
+.is-location-workspace .fh-mapnav li:nth-child(4) { animation-delay: .66s; }
+.is-location-workspace .fh-mapnav li:nth-child(5) { animation-delay: .73s; }
+@keyframes lv-fade-out { to { opacity: 0; } }
+@keyframes lv-fade-in { from { opacity: 0; } }
+@keyframes lv-visual-move { to { transform: translateX(55%) scale(.9); } }
+@keyframes lv-visual-fade { to { opacity: 0; } }
+@keyframes lv-item-in { from { opacity: 0; translate: -8px 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .is-location-workspace .fh-mapnav li { animation: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* Navbar card: animated live, not as a named view-transition group. A group is a flat image and loses backdrop-filter, which made
+   the card look see-through mid-motion and then pop. Live, the blur stays on the whole time. */
+.is-map-workspace .fh-header.is-nav { animation: lv-nav-open .6s cubic-bezier(.22, 1, .36, 1) .2s both; }
+@keyframes lv-nav-open { from { opacity: 0; } }
+@supports (backdrop-filter: blur(1px)) {
+  .is-map-workspace .fh-header.is-nav { background: rgb(255 255 255 / .7); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); }
+}
+@media (prefers-reduced-motion: reduce) { .is-map-workspace .fh-header.is-nav { animation: none; } }
+
+/* Navbar menu: opens and closes by height, not by popping. 0fr -> 1fr animates the real content height. */
+.fh-mapnav-body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .5s cubic-bezier(.22, 1, .36, 1); }
+.fh-mapnav-body[data-open="false"] { grid-template-rows: 0fr; }
+.fh-mapnav-body > ul { min-height: 0; overflow: hidden; opacity: 1; transition: opacity .35s ease-out .05s, padding .5s cubic-bezier(.22, 1, .36, 1), border-color .3s; }
+.fh-mapnav-body[data-open="false"] > ul { opacity: 0; padding-block: 0; border-top-color: transparent; transition-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { .fh-mapnav-body, .fh-mapnav-body > ul { transition: none; } }
+
+/* New-plan page: the logo shares the card's left edge at every width (card widths: 34rem, 30rem from 64rem, 62rem from 72rem). */
+.fh-header.is-entry { width: 100%; max-width: 34rem; margin-inline: auto; }
+@media (min-width: 64rem) { .fh-header.is-entry { max-width: 30rem; } }
+@media (min-width: 72rem) { .fh-header.is-entry { max-width: 62rem; } }
+
+/* ---- Location step, desktop: a handle on the panel's left edge slides the glass panel off to the right, and back. ----
+   The handle lives in the dock, not in the panel, so the panel's own scroll clipping cannot cut it off.
+   Hidden = visibility:hidden after the slide, which also drops the panel's fields from the tab order. */
+.fh-panel-dock { display: contents; }
+.fh-panel-handle { display: none; }
+@media (min-width: 64rem) {
+  .is-location-workspace .fh-shell { overflow-x: clip; }
+  .is-location-workspace .fh-panel-dock { grid-area: editor; align-self: start; position: relative; display: flex; flex-direction: column; min-width: 0; max-height: 100%; pointer-events: none; }
+  .is-location-workspace .fh-panel-dock .fh-work-panel { flex: 0 1 auto; min-height: 0; max-height: none; pointer-events: auto; transition: transform .5s cubic-bezier(.16, 1, .3, 1), opacity .3s ease-out, visibility 0s; }
+  .is-location-workspace .fh-panel-dock.is-minimized .fh-work-panel { transform: translateX(calc(100% + 2rem)); opacity: 0; visibility: hidden; pointer-events: none; transition: transform .5s cubic-bezier(.16, 1, .3, 1), opacity .3s ease-in, visibility 0s linear .5s; }
+  .is-location-workspace .fh-panel-handle { position: absolute; z-index: 3; top: 50%; left: 0; display: grid; place-items: center; width: 2rem; height: 3.5rem; padding: 0; border: 1px solid rgb(255 255 255 / .75); border-radius: 12px; background: rgb(255 255 255 / .86); color: #1B3769; box-shadow: 0 6px 20px rgb(33 59 69 / .22), inset 0 1px 0 rgb(255 255 255 / .7); cursor: pointer; pointer-events: auto; transform: translate(-50%, -50%); transition: left .5s cubic-bezier(.16, 1, .3, 1), transform .5s cubic-bezier(.16, 1, .3, 1), border-radius .5s ease-out, background-color .2s ease-out; }
+  @supports (backdrop-filter: blur(1px)) { .is-location-workspace .fh-panel-handle { background: rgb(255 255 255 / .78); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); } }
+  .is-location-workspace .fh-panel-handle:hover { background: #fff; }
+  .is-location-workspace .fh-panel-handle:focus-visible { outline: 2px solid #E3A13B; outline-offset: 2px; }
+  .is-location-workspace .fh-panel-handle svg { transition: transform .5s cubic-bezier(.16, 1, .3, 1); }
+  /* Minimized: the handle parks on the right edge of the screen as a pull tab, chevron flipped to point back at the panel. */
+  .is-location-workspace .fh-panel-dock.is-minimized .fh-panel-handle { left: calc(100% + 1.15rem); transform: translate(-100%, -50%); border-radius: 12px 0 0 12px; border-right: 0; }
+  .is-location-workspace .fh-panel-dock.is-minimized .fh-panel-handle svg { transform: rotate(180deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-location-workspace .fh-panel-dock .fh-work-panel, .is-location-workspace .fh-panel-handle, .is-location-workspace .fh-panel-handle svg { transition: none !important; }
+}

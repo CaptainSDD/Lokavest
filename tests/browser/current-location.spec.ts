@@ -11,28 +11,28 @@ test('uses the current location in Semarang and preserves the business pin outsi
 
   const locate = page.getByRole('button', { name: 'Gunakan lokasi saat ini' });
   await locate.click();
-  await expect(page.getByText(/Posisimu ditemukan\. Akurasi sekitar 25 meter/)).toBeVisible();
+  await expect(page.getByText(/Akurasi sekitar 25 meter/)).toBeVisible();
   // The raw coordinate sits behind a disclosure in the editing card.
   await page.getByText('Koordinat titik').click();
   await expect(page.getByText('-6.979700, 110.411600', { exact: true })).toBeVisible();
-  // Once saved, the map context card carries the stored pin.
-  const pin = page.locator('.fh-map-coordinates');
 
   await page.getByLabel('Alamat atau patokan usaha').fill('Jl. Pandanaran, Semarang');
   await page.getByRole('button', { name: 'Konfirmasi lokasi' }).click();
   await expect(page.getByRole('heading', { name: 'Lokasi tersimpan' })).toBeVisible();
-  await expect(pin).toHaveText('-6.97970, 110.41160');
 
+  // With a pin chosen, search folds away behind one link.
+  const searchAgain = page.getByRole('button', { name: 'Cari alamat lain' });
   await context.setGeolocation({ latitude: -6.979085, longitude: 110.413696, accuracy: 500 });
+  await searchAgain.click();
   await locate.click();
-  await expect(page.getByText(/Posisi perangkat masih perkiraan kasar.*500 meter/)).toBeVisible();
-  await expect(pin).toHaveText('-6.97970, 110.41160');
+  await expect(page.getByText(/Akurasi sekitar 500 meter/)).toBeVisible();
   await expect(page.locator('.fl-address')).toHaveText('Jl. Pandanaran, Semarang');
 
   await context.setGeolocation({ latitude: -7.98, longitude: 112.63, accuracy: 25 });
   // A new document starts with a fresh geolocation cache.
   await page.reload();
+  await searchAgain.click();
   await locate.click();
-  await expect(page.getByText(/Posisimu ditemukan di luar Kota Semarang/)).toBeVisible();
-  await expect(pin).toHaveText('-6.97970, 110.41160');
+  await expect(page.getByText(/Posisimu di luar Kota Semarang/)).toBeVisible();
+  await expect(page.locator('.fl-address')).toHaveText('Jl. Pandanaran, Semarang');
 });

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { choosePandanaranFromSearch } from './location-search';
 
 test('the mobile menu exposes its links in keyboard order and returns focus on Escape', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -78,10 +79,7 @@ test('visitors try the example, then sign in only when ready to analyze their ow
   await page.getByLabel('Nama usaha').fill('Kopi Pandanaran');
   await page.getByLabel('Jenis usaha').selectOption('beverages');
   await page.getByRole('button', { name: 'Lanjut pilih lokasi' }).click();
-  await page.getByText('Masukkan koordinat secara manual').click();
-  await page.getByLabel('Lintang', { exact: true }).fill('-6.9797');
-  await page.getByLabel('Bujur', { exact: true }).fill('110.4116');
-  await page.getByRole('button', { name: 'Gunakan koordinat' }).click();
+  await choosePandanaranFromSearch(page);
   await page.getByLabel('Alamat atau patokan usaha').fill('Jl. Pandanaran, Semarang');
   expect(analyses).toEqual([]);
 
@@ -100,7 +98,6 @@ test('visitors try the example, then sign in only when ready to analyze their ow
 
   await expect(page).toHaveURL(/\/beranda\/rencana\/[^/]+\/lokasi$/);
   await expect(page.getByLabel('Alamat atau patokan usaha')).toHaveValue('Jl. Pandanaran, Semarang');
-  await expect(page.getByLabel('Lokasi rencana')).toContainText('Minuman');
   await expect(page.getByText(/Klik Analisis lokasi/)).toBeVisible();
   expect(analyses).toEqual([]);
 

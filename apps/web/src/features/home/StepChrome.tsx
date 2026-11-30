@@ -41,6 +41,24 @@ export function PlanStepper({ plan, current, guestIdentityPath }: { plan: Plan; 
   </nav>;
 }
 
+/** The same six named steps before a plan exists (the identity step): step 1 is current, the rest are locked. */
+export function NewPlanStepper() {
+  return <nav className="fh-stepper" aria-label="Langkah rencana">
+    <p className="visually-hidden">Langkah 1 dari {STEPS.length}</p>
+    <ol>
+      {STEPS.map(([route, name], index) => {
+        const current = index === 0;
+        return <li key={route} className={current ? 'is-current' : 'is-locked'}>
+          <span aria-current={current ? 'step' : undefined} aria-disabled={current ? undefined : true}>
+            <span className="fh-stepper-n" aria-hidden="true">{index + 1}</span><span className="fh-stepper-name">{name}</span>
+            {!current && <span className="visually-hidden">, belum bisa dibuka</span>}
+          </span>
+        </li>;
+      })}
+    </ol>
+  </nav>;
+}
+
 export function StepActions({ status, children }: { status?: ReactNode; children: ReactNode }) {
   return <div className="fh-step-actions">
     {status && <div className="fh-step-status">{status}</div>}

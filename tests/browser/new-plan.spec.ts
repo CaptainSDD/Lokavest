@@ -12,7 +12,6 @@ test('Enter validates the current step and continues to location once the identi
   await page.goto(newPlan);
   const name = page.getByRole('textbox', { name: 'Nama usaha' });
   const category = page.getByRole('combobox', { name: 'Jenis usaha' });
-  await expect(name).toHaveAccessibleDescription('Boleh pakai nama sementara.');
   await expect(category.getByRole('option')).toHaveCount(8);
   await expect(page.getByText('Tersimpan di perangkat ini', { exact: true })).toHaveCount(0);
 
@@ -30,12 +29,11 @@ test('Enter validates the current step and continues to location once the identi
   await category.selectOption('beverages');
   await name.press('Enter');
   await expect(page).toHaveURL(/\/beranda\/rencana\/[^/]+\/lokasi$/);
-  await expect(page.getByText('Tersimpan di perangkat ini', { exact: true })).toBeVisible();
+  await expect(page.getByText('Tersimpan di perangkat ini', { exact: true })).toHaveCount(0);
 });
 
 test('Nanti saja leaves an empty form without a draft and keeps a partial draft', async ({ page }) => {
   await page.goto(newPlan);
-  await expect(page.getByText('Isianmu akan disimpan sebagai draf.')).toHaveCount(0);
   await page.getByRole('button', { name: 'Nanti saja' }).click();
   await expect(page.getByRole('heading', { name: 'Belum ada rencana usaha' })).toBeVisible();
   expect(await page.evaluate((key) => localStorage.getItem(key), localPlansKey)).toBeNull();
@@ -43,7 +41,6 @@ test('Nanti saja leaves an empty form without a draft and keeps a partial draft'
   await page.goto(newPlan);
   await page.getByRole('textbox', { name: 'Nama usaha' }).fill('Kopi Draf');
   const skip = page.getByRole('button', { name: 'Nanti saja' });
-  await expect(skip).toHaveAccessibleDescription('Isianmu akan disimpan sebagai draf.');
   await skip.click();
   await expect(page).toHaveURL(/\/beranda$/);
   await expect(page.getByText('Isianmu tersimpan sebagai draf. Lanjutkan kapan saja.')).toBeVisible();

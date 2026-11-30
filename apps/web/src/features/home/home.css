@@ -128,7 +128,7 @@
 .fh-select-field { display: flex; flex-direction: column; gap: .5rem; }
 .fh-select-field > .fh-control-label { font-size: .875rem; font-weight: 600; color: var(--home-ink); }
 .fh-form :is(input, select) { min-width: 0; width: 100%; min-height: 3.5rem; padding: .875rem 1rem; border: 1px solid var(--home-ink); border-radius: 4px; background: #FFFFFF; color: var(--home-ink); font-size: 1rem; font-weight: 400; }
-.fh-form input::placeholder { color: var(--home-muted); }
+.fh-form input::placeholder { color: var(--home-muted); opacity: .45; }
 .fh-form fieldset { min-width: 0; padding: 1.25rem; border: 1px solid var(--home-outline); border-radius: 8px; display: grid; gap: 1rem; }
 .fh-form legend { padding-inline: .375rem; font-size: .875rem; font-weight: 600; }
 .fh-form .fh-caption { margin: -.5rem 0 0; }
