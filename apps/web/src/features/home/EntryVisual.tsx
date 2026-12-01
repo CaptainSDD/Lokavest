@@ -16,7 +16,8 @@ function signSize(name: string) {
   return n <= 9 ? 1.9 : n <= 14 ? 1.5 : n <= 22 ? 1.2 : 1;
 }
 
-export function EntryVisual({ name = '', category }: { name?: string; category?: string }) {
+/** `editing`: the name field has focus, so the sign shows a typing caret; clicking the sign calls `onEdit` (focus the field). */
+export function EntryVisual({ name = '', category, editing = false, onEdit }: { name?: string; category?: string; editing?: boolean; onEdit?: () => void }) {
   const label = name.trim();
   const type = CATEGORY_OPTIONS.find((option) => option.label === category)?.value;
   const [shown, setShown] = useState(type);
@@ -58,7 +59,7 @@ export function EntryVisual({ name = '', category }: { name?: string; category?:
           <rect x="24" y="14" width="172" height="48" rx="7" fill="#1B3769" stroke="#F6F8FB" strokeWidth="3" />
           <path d="M31 16.5h158" stroke="#fff" strokeOpacity=".22" strokeWidth="1.6" strokeLinecap="round" />
         </svg>
-        <div className="fev-sign">
+        <div className={`fev-sign${editing ? ' is-typing' : ''}`} onClick={onEdit}>
           <strong className={label ? '' : 'is-empty'} style={{ '--fev-size': signSize(label || 'Nama usahamu') } as CSSProperties}>{label || 'Nama usahamu'}</strong>
           {shownLabel && <span>{shownLabel}</span>}
         </div>

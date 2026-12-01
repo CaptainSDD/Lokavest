@@ -105,6 +105,7 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
   const [filter, setFilter] = useState('all');
   const [mapDock, setMapDock] = useState<HTMLDivElement | null>(null);
   const [entryPreview, setEntryPreview] = useState({ name: '', category: '' });
+  const [nameEditing, setNameEditing] = useState(false);
   const [handoffFailed, setHandoffFailed] = useState(false);
   const [handoffAttempts, setHandoffAttempts] = useState(0);
   const [panelHidden, setPanelHidden] = useState(false);
@@ -207,6 +208,7 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
         key={existing?.id ?? guestDraft?.id}
         plan={existing ?? guestDraft}
         onPreview={setEntryPreview}
+        onEditing={setNameEditing}
         feedback={<>{saveIssue}{repository.status === 'pending' && syncStatus}</>}
         onContinue={(value) => {
           if (!save(value)) return;
@@ -220,7 +222,7 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
         }}
       />
     </section>
-    <EntryVisual name={entryPreview.name} category={entryPreview.category} />
+    <EntryVisual name={entryPreview.name} category={entryPreview.category} editing={nameEditing} onEdit={() => document.getElementById('business-name')?.focus()} />
   </>;
   return <div className={`lokavest-home ${workspaceStyle}`}>
     <a className="fh-skip-link" href="#home-main">Lompat ke isian</a>
@@ -330,8 +332,9 @@ function DeletePlan({ plan, fromAccount, onDelete }: { plan: Plan; fromAccount: 
   </div>;
 }
 
-function FirstPlanForm({ plan, feedback, onContinue, onSkip, onPreview }: {
+function FirstPlanForm({ plan, feedback, onContinue, onSkip, onPreview, onEditing }: {
   plan?: Plan;
+  onEditing?: (editing: boolean) => void;
   onPreview?: (preview: { name: string; category: string }) => void;
   feedback?: React.ReactNode;
   onContinue: (plan: Plan) => void;
@@ -377,7 +380,7 @@ function FirstPlanForm({ plan, feedback, onContinue, onSkip, onPreview }: {
   return <form className="fh-form fh-identity-form" noValidate onSubmit={submit}>
     <div className="fh-identity-field">
       <label htmlFor="business-name">Nama usaha</label>
-      <input id="business-name" ref={nameInput} required maxLength={80} value={name} onChange={(event) => setName(event.target.value)} placeholder="Misalnya, Kedai Kopi Pagi" autoComplete="off" aria-invalid={missingName || undefined} aria-describedby={missingName ? 'business-name-error' : undefined} />
+      <input id="business-name" ref={nameInput} onFocus={() => onEditing?.(true)} onBlur={() => onEditing?.(false)} required maxLength={80} value={name} onChange={(event) => setName(event.target.value)} placeholder="Misalnya, Kedai Kopi Pagi" autoComplete="off" aria-invalid={missingName || undefined} aria-describedby={missingName ? 'business-name-error' : undefined} />
       {missingName && <p className="fh-field-error" id="business-name-error" role="alert">Isi nama usaha terlebih dahulu.</p>}
     </div>
     <div className="fh-identity-field">
