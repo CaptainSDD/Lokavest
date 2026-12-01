@@ -68,6 +68,11 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
     input && result && result.issues.length === 0 ? [input, settings, result.finance] : null, [input, result, settings]);
   const stress = useStressView(stressWork);
   useEffect(() => { if (stress) setInitialRunComplete(true); }, [stress]);
+  useEffect(() => {
+    if (!saved) return;
+    const timer = window.setTimeout(() => setSaved(false), 5000);
+    return () => window.clearTimeout(timer);
+  }, [saved]);
   const summary = input && result && stress
     ? buildFinanceSummary({ category: plan.category, signal: plan.signal, sales: input.sales, salesChange, result, horizon, stress })
     : null;
@@ -111,11 +116,15 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
         <Link className="fh-secondary" to={`${base}/tinjau`}>Ubah isian</Link>
         {!short && <button className="fh-primary" type="button" onClick={exportPdf} disabled={!stress}>Unduh laporan PDF</button>}
       </div>
+      {/* Context as small labels on their own slim line under the title: always visible, never a full-width block ahead of the results. */}
+      {!short && <ul className="rx-tags" aria-label="Catatan hasil">
+        {(plan.sales?.source === 'example' || plan.costs?.source === 'example') && <li><button type="button" onClick={() => openTab('asumsi', 'panel')}>Ada angka contoh</button></li>}
+        {!plan.signal && <li><span>Tanpa data lokasi</span></li>}
+        {plan.signal && plan.signal.confidence < 60 && <li><span>Data lokasi terbatas</span></li>}
+        {(salesChange !== 0 || priceChange !== 0 || fixedChange !== 0) && <li className="is-trial"><span role="status">Sedang uji coba</span>
+          <button type="button" onClick={() => { setSalesChange(0); setPriceChange(0); setFixedChange(0); changed(); }}>Atur ulang</button></li>}
+      </ul>}
     </header>
-    {!short && <div className="fsim-result-notices">
-      {(!plan.signal || plan.sales?.source === 'example' || plan.costs?.source === 'example') && <p>{[plan.sales?.source === 'example' || plan.costs?.source === 'example' ? 'Sebagian angka masih contoh.' : '', !plan.signal ? 'Belum memakai data lokasi.' : ''].filter(Boolean).join(' ')}</p>}
-      {plan.signal && plan.signal.confidence < 60 && <p>Data lokasi terbatas. Cek jumlah pembeli di lokasi.</p>}
-    </div>}
     {short ? <div role="alert"><ShortfallCard total={funding.total} investment={result.investment}>
       <Link className="sf-action" to={`${base}/modal`}>Perbaiki modal</Link>
       <Link className="sf-action is-secondary" to={`${base}/biaya`}>Kurangi biaya</Link>
@@ -125,13 +134,17 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
     </div> : <>
     {!initialRunComplete && !stress && <div className="fsim-run-layer"><div className="fsim-run-status" role="status"><strong>Menyiapkan hasil</strong><progress aria-label="Menghitung hasil kalau keadaan memburuk" /><span>Menghitung kalau keadaan memburuk…</span></div></div>}
     {exportError && <p className="fsim-error" role="alert">{exportError}</p>}
-    {(salesChange !== 0 || priceChange !== 0 || fixedChange !== 0) && <p className="fsim-scenario-note">Semua tab sedang memakai uji coba “Bagaimana jika…?”. Tekan Atur ulang di tab Uang tiap bulan untuk kembali ke isianmu.</p>}
     <div className="fsim-tabs" role="tablist" aria-label="Hasil perkiraan">{TABS.map((item) => <button key={item.id} type="button" role="tab" id={`result-tab-${item.id}`} aria-selected={tab === item.id} aria-controls={`result-panel-${item.id}`} tabIndex={tab === item.id ? 0 : -1} className="fsim-tab" onClick={() => openTab(item.id)} onKeyDown={onTabKey}>{item.label}</button>)}</div>
     <div role="tabpanel" id="result-panel-ringkasan" aria-labelledby="result-tab-ringkasan" className="fsim-tabpanel" tabIndex={-1} hidden={tab !== 'ringkasan'}>
-      <ResultCards result={result} horizon={horizon} customers={((input.sales.customersLow + input.sales.customersHigh) / 2) * (1 + salesChange / 100)} onOpen={() => openTab('kelayakan', 'panel')} />
+      <ResultCards result={result} horizon={horizon} onOpenMonthly={() => openTab('arus-kas', 'panel')} customers={((input.sales.customersLow + input.sales.customersHigh) / 2) * (1 + salesChange / 100)} />
       <div className="fsim-summary-detail">
-        <div className="fsim-summary-advice"><NarrativePanel state={narrative} /><button className="fsim-inline-action" type="button" onClick={() => openTab('uji-tekanan', 'panel')}>Coba kalau keadaan memburuk</button></div>
+        <div className="fsim-summary-advice"><NarrativePanel state={narrative} /></div>
       </div>
+      {/* Ways onward are text links: they only repeat the tabs, so they must not compete with "Simpan hasil". */}
+      <p className="rx-next">Baca juga:
+        <button type="button" onClick={() => openTab('kelayakan', 'panel')}>Lihat penilaian lengkap</button>
+        <button type="button" onClick={() => openTab('uji-tekanan', 'panel')}>Coba kalau keadaan memburuk</button>
+      </p>
     </div>
     <div role="tabpanel" id="result-panel-arus-kas" aria-labelledby="result-tab-arus-kas" className="fsim-tabpanel" tabIndex={-1} hidden={tab !== 'arus-kas'}>
       <section className="fsim-whatif" aria-labelledby="whatif-heading"><h2 id="whatif-heading">Bagaimana jika…?</h2><p className="fsim-metrics-intro">Geser untuk mencoba. Isianmu tidak berubah.</p>
@@ -189,7 +202,13 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
         <li>Balik modal adalah saat total untung usaha pertama kali menutup biaya sebelum buka; belum tentu tetap tertutup di bulan berikutnya. Risiko uang habis dan balik modal adalah dua ukuran yang berbeda.</li>
       </ul></details>
     </div>
-    <div className="fsim-actions">{error && <p className="fsim-error" role="alert">{error}</p>}{saved && <p role="status">Hasil tersimpan.</p>}<button className="fh-primary" type="button" onClick={save}>Simpan hasil<Arrow /></button><Link className="fsim-home" to="/beranda">Kembali ke Beranda</Link></div>
+    <div className="fsim-actions">{error && <p className="fsim-error" role="alert">{error}</p>}<Link className="fsim-home" to="/beranda"><Arrow back />Kembali ke Beranda</Link><button className="fh-primary" type="button" onClick={save}>Simpan hasil</button></div>
+    {/* The live region stays mounted so screen readers announce the pop-up when its text appears. */}
+    <div className="rx-toast-region" role="status">{saved && <div className="rx-toast">
+      <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor" /><path d="M6.8 12.4l3.4 3.4 7-7.2" fill="none" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <p>Perubahan berhasil disimpan</p>
+      <button type="button" aria-label="Tutup pemberitahuan" onClick={() => setSaved(false)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg></button>
+    </div>}</div>
     </>}
   </section>;
 }

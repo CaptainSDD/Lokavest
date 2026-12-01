@@ -28,13 +28,19 @@ export function StatCard({ label, value, tooltip, interpretation, chip, tone = '
       <h3>{label}</h3>
       <span className="stat-card-tip">
         <button type="button" className="stat-card-info" aria-label={`Arti ${label}`} aria-expanded={open} aria-describedby={open ? tipId : undefined}
-          onClick={() => setOpen((v) => !v)} onBlur={() => setOpen(false)} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}
-          onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>i</button>
+          onClick={() => setOpen(true)} onBlur={() => setOpen(false)} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}
+          onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+          <svg width="24" height="24" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true">
+            <circle cx="256" cy="256" r="232.5" fill="none" stroke="currentColor" strokeWidth="47" />
+            <circle cx="256" cy="140" r="31" />
+            <rect x="232.5" y="217" width="47" height="186" rx="23.5" />
+          </svg>
+        </button>
         {open && <span role="tooltip" id={tipId} className="stat-card-tooltip">{tooltip}</span>}
       </span>
     </header>
     {chip && <span className="stat-card-chip">{chip}</span>}
-    <p className={`stat-card-value${/^[\d+\-−]/.test(value) ? '' : ' is-text'}`}>{value}</p>
+    <p className="stat-card-value">{value}</p>
     {interpretation && <p className="stat-card-reading">{interpretation}</p>}
     {rows && <dl className="stat-card-rows">{rows.map((r) => <div key={r.label}><dt>{r.label}</dt><dd>{r.value}</dd></div>)}</dl>}
     {note && <p className="stat-card-note">{note}</p>}

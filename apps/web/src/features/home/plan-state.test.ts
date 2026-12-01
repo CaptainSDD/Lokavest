@@ -69,7 +69,7 @@ it('shows "Tidak tersedia" for metrics the engine could not compute', () => {
 it('says payback was not reached within the horizon', () => {
   const { result, horizon } = savedResult(simulated)!;
   const card = buildMetricCards({ ...result, payback: { conservative: null, moderate: null, optimistic: 5 } }, horizon).find((c) => c.id === 'payback')!;
-  expect(card.value).toBe('Belum balik modal dalam 12 bulan');
+  expect(card.value).toBe('Lebih dari 12 bulan');
   expect(card.rows![2]!.value).toBe('Bulan 5');
 });
 

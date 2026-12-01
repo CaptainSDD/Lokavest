@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { buildFinanceNarrative, narrativeIsSafe, type BusinessType, type FinanceNarrative, type FinanceSummary } from '@framing/scoring';
 import { fetchFinanceNarrative } from '../../lib/api';
 import { useIdToken } from '../auth/useIdToken';
+import ReportCard from './ReportCard';
 import './narrative-panel.css';
 
 type RemoteNarrative = { key: string; narrative: FinanceNarrative | null };
@@ -58,14 +59,12 @@ export default function NarrativePanel({ state }: { state: NarrativeState }) {
     {state.loading && <p className="fnarr-status" role="status">Menyusun saran…</p>}
     {state.error && <p className="fnarr-error" role="alert">Urutan saran belum bisa disesuaikan. <button type="button" className="fnarr-retry" onClick={retry}>Coba lagi</button></p>}
     <div className="fnarr-pair">
-      <section className="fnarr-card is-next">
-        <h3>Yang perlu kamu lakukan</h3>
+      <ReportCard heading="h3" icon="check" title="Yang perlu kamu lakukan" line="Kerjakan satu per satu sebelum mulai.">
         <ol>{narrative.nextSteps.map((step) => <li key={step}><Marked text={step} /></li>)}</ol>
-      </section>
-      <section className="fnarr-card is-risk">
-        <h3>Hati-hati dengan ini</h3>
+      </ReportCard>
+      <ReportCard heading="h3" icon="alert" title="Hati-hati dengan ini" line="Hal yang bisa membuat uangmu habis.">
         <ul>{narrative.risks.map((risk) => <li key={risk}><Marked text={risk} /></li>)}</ul>
-      </section>
+      </ReportCard>
     </div>
     <p className="fnarr-disclaimer">
       {narrative.generatedBy === 'ai'

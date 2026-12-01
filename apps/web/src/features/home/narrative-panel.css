@@ -6,13 +6,13 @@
 .fnarr-card h3::before { content: ""; width: .625rem; height: .625rem; border-radius: 50%; background: #264879; flex-shrink: 0; }
 .fnarr-card.is-risk h3::before { background: #D65C41; }
 .fnarr-card.is-next h3::before { background: #1F8A70; }
-.fnarr-headline { margin: 0 0 .25rem; font-size: 1.125rem; font-weight: 700; line-height: 1.45; }
+.fnarr-headline { margin: 0 0 .25rem; font-size: 1.125rem; font-weight: 600; line-height: 1.45; }
 .fnarr-card :is(ul, ol) { margin: 0; padding-left: 1.25rem; }
 .fnarr-card li { padding-block: .375rem; font-size: .9375rem; line-height: 1.7; }
 .fnarr-card li + li { border-top: 1px solid rgb(20 32 51 / .1); }
 .fnarr-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .625rem; }
-.fnarr-key { font-weight: 700; }
-.fnarr-label { justify-self: start; margin: 0 .625rem; padding: .25rem .75rem; border-radius: 999px; background: #FFFFFF; font-size: 1rem; font-weight: 600; }
+.fnarr-key { font-weight: 600; }
+.fnarr-label { justify-self: start; margin: 0 .625rem; padding: .25rem .75rem; border-radius: 999px; background: #FFFFFF; font-size: 1rem; font-weight: 500; }
 .fnarr-status { margin: 0; padding-inline: .625rem; font-size: 1rem; }
 .fnarr-error { margin: 0; padding-inline: .625rem; font-size: 1rem; color: #142033; }
 .fnarr-retry { font: inherit; background: none; border: 0; padding: 0; color: #142033; text-decoration: underline; cursor: pointer; }

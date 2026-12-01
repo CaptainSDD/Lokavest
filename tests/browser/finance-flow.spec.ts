@@ -48,7 +48,7 @@ test('runs the local wizard, opens a PDF, and shows the same saved metrics in th
   await page.getByRole('button', { name: 'Simpan & jalankan simulasi' }).click();
   await expect(page.getByRole('tab', { name: 'Ringkasan' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('heading', { name: 'Kapan modalmu kembali?' })).toBeVisible();
-  await expect(page.getByText(/Belum memakai data lokasi/).first()).toBeVisible();
+  await expect(page.getByText('Tanpa data lokasi', { exact: true }).first()).toBeVisible();
   const summaryA11y = await new AxeBuilder({ page }).include('#home-main').analyze();
   expect(summaryA11y.violations.map(({ id, nodes }) => ({ id, nodes: nodes.map((node) => node.failureSummary) }))).toEqual([]);
   await page.screenshot({ path: info.outputPath('simulation-desktop.png') });
@@ -79,6 +79,7 @@ test('runs the local wizard, opens a PDF, and shows the same saved metrics in th
   await popup.close();
 
   await page.getByRole('button', { name: 'Simpan hasil' }).click();
+  await expect(page.getByText('Perubahan berhasil disimpan', { exact: true })).toBeVisible();
   await page.goto('/mulai');
   await expect(page).toHaveURL(/\/beranda$/);
   await expect(page.getByRole('heading', { name: 'Ringkasan rencana' })).toBeVisible();

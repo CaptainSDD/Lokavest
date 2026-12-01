@@ -58,7 +58,7 @@ export function buildMetricCards(result: CashResult, horizon: number): MetricCar
   const noInvestment = result.investment <= 0;
   cards.push({
     id: 'payback', label: 'Balik modal',
-    value: noInvestment ? UNAVAILABLE : moderate === null ? `Belum balik modal dalam ${horizon} bulan` : `Bulan ${moderate}`,
+    value: noInvestment ? UNAVAILABLE : moderate === null ? `Lebih dari ${horizon} bulan` : `Bulan ${moderate}`,
     available: !noInvestment,
     tone: noInvestment ? 'neutral' : moderate === null ? 'bad' : 'good',
     chip: noInvestment ? UNAVAILABLE : moderate === null ? 'Belum tercapai' : 'Tercapai',
