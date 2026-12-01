@@ -189,15 +189,7 @@
 .lokavest-home .fsim-page :is(.fx-card, .fx-rank) { border: 1px solid var(--rx-card-line); border-radius: 12px; box-shadow: none; }
 
 /* Notes about the numbers: small labels under the title, so the results start straight after the header. */
-.lokavest-home .fsim-page .rx-tags { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .5rem; margin: .625rem 0 0; padding: 0; list-style: none; }
-.lokavest-home .fsim-page .rx-tags:empty { display: none; }
-.lokavest-home .fsim-page .rx-tags li { display: flex; align-items: center; gap: .375rem; }
-.lokavest-home .fsim-page .rx-tags li > :is(span, button) { display: inline-flex; align-items: center; gap: .375rem; min-height: 2rem; padding: 0 .75rem; border: 1px solid #D7E3F0; border-radius: 999px; background: #F6F8FB; color: var(--rx-ink); font-size: .9375rem; font-weight: 500; line-height: 1.4; }
-.lokavest-home .fsim-page .rx-tags li > :first-child::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: #E3A13B; flex-shrink: 0; }
-.lokavest-home .fsim-page .rx-tags button { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-.lokavest-home .fsim-page .rx-tags li.is-trial > button { border-color: var(--rx-ink); background: var(--rx-ink); color: #FFFFFF; text-decoration: none; }
 .lokavest-home .fsim-page .fsim-tabs { margin-top: .25rem; }
-.lokavest-home .fsim-page .fsim-result-header .rx-tags { flex: 0 0 100%; margin: -.25rem 0 0; }
 /* "Saved" pop-up, after the user's reference: pale green, green edge, solid tick, close button. Text is a darker green so it stays readable on the pale fill. */
 .lokavest-home .fsim-page .rx-toast-region { position: fixed; z-index: 60; top: 1rem; left: 50%; transform: translateX(-50%); width: min(28rem, calc(100vw - 2rem)); pointer-events: none; }
 .lokavest-home .fsim-page .rx-toast { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .875rem; padding: .875rem .625rem .875rem 1.25rem; border: 1.5px solid #22BF5B; border-radius: 6px; background: #E9F9F0; box-shadow: 0 10px 24px -14px rgb(20 32 51 / .45); pointer-events: auto; animation: rx-toast-in .22s ease-out; }
@@ -210,3 +202,83 @@
 @media (prefers-reduced-motion: reduce) { .lokavest-home .fsim-page .rx-toast { animation: none; } }
 @media (max-width: 25rem) { .lokavest-home .fsim-page .rx-toast { gap: .625rem; padding-left: .875rem; } }
 .lokavest-home .fsim-page .rx-more { justify-self: start; align-self: flex-start; min-height: 2.75rem; margin: 0; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #1B3769; font: 500 1rem/1.4 var(--rx-font); text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
+
+.lokavest-home .fsim-page.has-top-tabs .fsim-tabpanel { margin-top: 1.25rem; }
+
+/* Monthly money tab, compact: chart and all three sliders are visible together without scrolling on a laptop screen. */
+.is-result-workspace #result-panel-arus-kas:not([hidden]) { row-gap: .75rem; }
+.lokavest-home .fsim-page #result-panel-arus-kas { margin-top: .75rem; }
+.lokavest-home .fsim-page #result-panel-arus-kas :is(.fsim-whatif, .fsim-chart-section) h2 { margin: 0; font-size: 1.0625rem; line-height: 1.35; }
+.lokavest-home .fsim-page #result-panel-arus-kas :is(.fsim-whatif, .fsim-chart-section) > p { margin: .125rem 0 0; font-size: .875rem; line-height: 1.45; }
+.lokavest-home .fsim-page #result-panel-arus-kas .fsim-chart-section { padding: .75rem 1rem; }
+.lokavest-home .fsim-page #result-panel-arus-kas .fsim-legend { gap: .25rem 1rem; margin: .375rem 0 0; }
+.lokavest-home .fsim-page #result-panel-arus-kas .fsim-legend li { font-size: .875rem; }
+.lokavest-home .fsim-page #result-panel-arus-kas .fsim-sliders { gap: .5rem; margin-top: .5rem; }
+.lokavest-home .fsim-page #result-panel-arus-kas .slider-row { gap: 0; padding: .375rem .75rem; }
+.lokavest-home .fsim-page #result-panel-arus-kas .slider-row-head { grid-template-columns: minmax(0, 1fr) 3.5rem auto; gap: .5rem; }
+.lokavest-home .fsim-page #result-panel-arus-kas .slider-row-head label { font-size: .9375rem; font-weight: 500; }
+.lokavest-home .fsim-page #result-panel-arus-kas .slider-row-value { font-size: 1rem; }
+.lokavest-home .fsim-page #result-panel-arus-kas .slider-row-reset { min-height: 1.75rem; padding: 0 .625rem; font-size: .8125rem; }
+.lokavest-home .fsim-page #result-panel-arus-kas .slider-row input[type=range] { min-height: 1.75rem; margin: 0; }
+.lokavest-home .fsim-page #result-panel-arus-kas .slider-row-scale { font-size: .8125rem; line-height: 1.2; }
+.lokavest-home .fsim-page #result-panel-arus-kas .fsim-month-section { grid-area: 2 / 1 / 3 / -1; }
+.lokavest-home .fsim-page #result-panel-arus-kas .fsim-month-label { margin: 0; gap: .25rem; font-size: 1rem; }
+.lokavest-home .fsim-page #result-panel-arus-kas .fsim-inspector { margin: .5rem 0; }
+
+/* First screen of Ringkasan: the three answers that matter sit side by side, whole. Money details follow on the second row. */
+.lokavest-home .fsim-page .fsim-result-header { margin-bottom: 0; row-gap: .5rem; }
+.lokavest-home .fsim-page .fsim-result-header .fh-heading { margin: 0; }
+@media (min-width: 64rem) {
+  .lokavest-home .fsim-page .rx-summary { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .75rem; }
+  .lokavest-home .fsim-page .rx-summary > .rc, .lokavest-home .fsim-page .rx-summary > .rc.is-wide { grid-column: span 2; }
+  .lokavest-home .fsim-page .rx-summary > .rc:last-child { grid-column: span 4; }
+  .lokavest-home .fsim-page .rx-summary .rc { gap: .625rem; padding: .75rem; }
+  .lokavest-home .fsim-page .rx-summary .rc-panel { padding: .75rem; }
+  /* On the wide card the chart and its three values stand next to each other. */
+  .lokavest-home .fsim-page .rx-summary > .rc:last-child .rc-panel { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-content: center; align-items: center; gap: .25rem 1rem; }
+  .lokavest-home .fsim-page .rx-summary > .rc:last-child .rx-projection { grid-row: span 2; }
+}
+/* Where cards are narrow, the status chip moves under the title instead of squeezing it. */
+@media (max-width: 40rem), (min-width: 64rem) and (max-width: 80rem) { .lokavest-home .fsim-page .rc > header > .rx-chip { grid-column: 2; justify-self: start; } }
+
+/* The card padding already spaces the first panel; no extra margin once the tabs and toolbar are outside. */
+.lokavest-home .fsim-page.has-top-tabs .fsim-tabpanel, .lokavest-home .fsim-page.has-top-tabs #result-panel-arus-kas { margin-top: 0; }
+
+/* One row with the menu: tabs fill the middle, the plan actions close the row. Same height and top offset as the menu button, and it stays in reach while scrolling. */
+.lokavest-home .fh-tabs-slot { display: flex; gap: .5rem; position: sticky; top: 1rem; z-index: 39; height: 3.25rem; margin: -4.5rem 0 .75rem 16rem; }
+@media (max-width: 71.99rem) { .lokavest-home .fh-tabs-slot { display: none; } }
+.lokavest-home .fh-tabs-slot > #result-tabs-slot { flex: 1; min-width: 0; }
+.lokavest-home .fh-tabs-slot > #result-tools-slot { flex: none; }
+.lokavest-home .fh-tabs-slot .rx-tabbar, .lokavest-home .fh-tabs-slot .fsim-page.is-toolbar .fsim-header-actions { display: flex; align-items: center; gap: .25rem; height: 100%; box-sizing: border-box; margin: 0; padding: .25rem; border: 1px solid #D7E3F0; border-radius: 12px; background: #FFFFFF; box-shadow: 0 8px 24px -18px rgb(20 32 51 / .35); }
+.lokavest-home .fh-tabs-slot .fsim-tabs { display: flex; flex: 1; gap: .125rem; min-width: 0; height: 100%; margin: 0; padding: 0; overflow-x: auto; overflow-y: hidden; border: 0; border-radius: 8px; background: none; box-shadow: none; scrollbar-width: none; }
+.lokavest-home .fh-tabs-slot .fsim-tab { flex: 1 0 auto; min-height: 0; padding: 0 .625rem; border: 0; border-radius: 8px; background: transparent; color: #142033; font: 500 .875rem/1.2 'Geist Variable', ui-sans-serif, system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+.lokavest-home .fh-tabs-slot .fsim-tab:hover { background: #F6F8FB; }
+.lokavest-home .fh-tabs-slot .fsim-tab:focus-visible { outline: 2px solid #142033; outline-offset: -2px; }
+.lokavest-home .fh-tabs-slot .fsim-tab[aria-selected="true"] { background: #142033; color: #FFFFFF; }
+.lokavest-home .fh-tabs-slot .rx-scroll { display: grid; flex: none; place-items: center; width: 2rem; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 8px; background: #F6F8FB; color: #1B3769; cursor: pointer; }
+.lokavest-home .fh-tabs-slot .rx-scroll:hover { background: #D7E3F0; }
+.lokavest-home .fh-tabs-slot .fsim-page.is-toolbar { height: 100%; margin: 0; padding: 0; border: 0; background: none; }
+.lokavest-home .fh-tabs-slot .fsim-page.is-toolbar .ui-field > span, .lokavest-home .fh-tabs-slot .fsim-page.is-toolbar .rx-edit span, .lokavest-home .fh-tabs-slot .fsim-page.is-toolbar .fh-primary span > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.lokavest-home .fh-tabs-slot .fsim-page.is-toolbar .ui-field.is-inline { gap: 0; }
+.lokavest-home .fh-tabs-slot .fsim-page.is-toolbar .fsim-header-actions :is(.ui-select-button, .rx-edit, .fh-primary) { min-height: 0; height: 2.625rem; margin: 0; padding: 0 .625rem; border-radius: 8px; }
+.lokavest-home .fh-tabs-slot .fsim-page.is-toolbar .fsim-header-actions .ui-select-button { min-width: 6.5rem; border: 1px solid #D7E3F0; }
+.lokavest-home .fh-tabs-slot .fsim-page.is-toolbar .fsim-header-actions .rx-edit { justify-content: center; width: 2.625rem; padding: 0; border: 1px solid #D7E3F0; }
+.lokavest-home .fh-tabs-slot .fsim-page.is-toolbar .fsim-header-actions .fh-primary { gap: .375rem; }
+/* The report keeps its own title, on one small line. */
+.lokavest-home .fsim-page.has-top-tabs .fsim-result-header { display: flex; margin: 0 0 .625rem; }
+.lokavest-home .fsim-page.has-top-tabs .fsim-result-header .fh-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .125rem .625rem; }
+
+/* Inside the card (narrow screens) the action buttons keep their full wording. */
+.lokavest-home .fsim-page :is(.rx-edit, .fsim-header-actions .fh-primary) svg { flex: none; }
+.lokavest-home .fsim-page .fsim-header-actions .fh-primary > span { white-space: pre; }
+
+/* Metric cards, calmer: one outline per card. The icon, status and info button lose their own boxes, and the explanation steps back behind the figure. */
+.lokavest-home .fsim-page .stat-card { gap: .5rem; padding: 1rem 1.125rem; }
+.lokavest-home .fsim-page .stat-card-head { gap: .5rem; }
+.lokavest-home .fsim-page .stat-card-head h3 { line-height: 1.35; }
+.lokavest-home .fsim-page .stat-card-head .rc-icon { width: 1.25rem; height: 1.25rem; border: 0; border-radius: 0; background: none; color: #1B3769; }
+.lokavest-home .fsim-page .stat-card-info { width: 2rem; height: 2rem; margin: -.375rem -.375rem -.375rem 0; }
+.lokavest-home .fsim-page .stat-card-info svg { width: 1.125rem; height: 1.125rem; }
+.lokavest-home .fsim-page .stat-card-result { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .75rem; margin-top: .25rem; }
+.lokavest-home .fsim-page .stat-card-result .stat-card-chip { align-self: center; padding: 0; border: 0; background: none; color: var(--rx-quiet); font-weight: 500; }
+.lokavest-home .fsim-page .stat-card-reading { color: var(--rx-quiet); line-height: 1.55; }

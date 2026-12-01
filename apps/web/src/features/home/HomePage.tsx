@@ -232,6 +232,8 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
       <header className="fh-header is-nav"><MapNav items={guest
         ? [{ to: '/', label: 'Beranda', icon: 'home', end: true }, { to: '/login', label: 'Masuk', icon: 'user' }]
         : [{ to: `${base}/baru`, label: 'Buat Rencana Usaha', icon: 'plus' }, { to: base, label: 'Laporan', icon: 'chart', end: true }, { to: `${base}/rencana`, label: 'Daftar Usaha', icon: 'plans', end: true }, { to: `${base}/bandingkan`, label: 'Bandingkan Usaha', icon: 'compare' }, { to: `${base}/akun`, label: 'Akun', icon: 'user' }]} /></header>
+      {/* On wide screens the result page puts its tabs and actions here, on the menu's row (see CashSimulation). */}
+      {resultWorkspace && <div className="fh-tabs-slot"><div id="result-tabs-slot" /><div id="result-tools-slot" /></div>}
       {mapWorkspace && plan && <div className="fh-side">
         <div ref={setMapDock} className="fh-map-canvas">
           {step !== 'lokasi' && <Suspense fallback={<p className="fl-map-loading" role="status">Menyiapkan peta…</p>}><LocationMap point={plan.coordinates ?? null} thumbnail /></Suspense>}

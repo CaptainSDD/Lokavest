@@ -7,13 +7,21 @@ const ICONS = {
   wallet: 'M4 7h15a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a2 2 0 0 1 2-2h11M16 13.5h.01',
   chart: 'M4 4v16h16M7 15l4-4 3 2 5-6',
   check: 'M4 12.5 9 17.5 20 6.5',
+  trend: 'M3 17l6-6 4 4 8-8M15 7h6v6',
+  pie: 'M12 3a9 9 0 1 0 9 9h-9zM15.5 3.700A9 9 0 0 1 20.300 8.500h-4.800z',
+  shield: 'M12 3l8 3v6c0 4.500-3.200 7.700-8 9-4.800-1.300-8-4.500-8-9V6zM8.500 12l2.500 2.500 4.500-4.500',
 };
+
+/** One line icon, drawn the same way on every result card. */
+export function CardIcon({ name }: { name: keyof typeof ICONS }) {
+  return <span className="rc-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[name]} /></svg></span>;
+}
 
 /** The report's one card shape, taken from the landing page: icon, title, one sentence, then one picture. */
 export default function ReportCard({ icon, title, line, wide = false, chip, heading: Heading = 'h2', children }: { icon: keyof typeof ICONS; title: string; line: ReactNode; wide?: boolean; chip?: ReactNode; heading?: 'h2' | 'h3'; children: ReactNode }) {
   return <section className={`rc${wide ? ' is-wide' : ''}`}>
     <header>
-      <span className="rc-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[icon]} /></svg></span>
+      <CardIcon name={icon} />
       <div><Heading>{title}</Heading><p>{line}</p></div>
       {chip}
     </header>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
 import type { Plan } from './plans';
 import { isReviewCurrent, matchesReviewSnapshot, reviewSnapshot } from './review';
@@ -13,6 +14,7 @@ import { buildFinanceSummary } from './narrative-summary';
 import { useStressView } from './useStressView';
 import { buildFinanceReportData, writeFinanceReport } from './finance-report';
 import ResultCards, { type ResultTab } from './ResultCards';
+import ResultTabBar from './ResultTabBar';
 import { costSource, fixedKeys, investmentKeys } from './costs';
 import { salesSource } from './sales';
 import { fundingSummary } from './funding';
@@ -21,11 +23,28 @@ import './cash-simulation.css';
 import './know-card.css';
 import './result-page.css';
 import { Select } from '../../components/Select';
+import './result-type.css';
 
 const TABS: { id: ResultTab; label: string }[] = [
   { id: 'ringkasan', label: 'Ringkasan' }, { id: 'arus-kas', label: 'Uang tiap bulan' }, { id: 'kelayakan', label: 'Layak atau tidak' },
   { id: 'uji-tekanan', label: 'Kalau keadaan memburuk' }, { id: 'asumsi', label: 'Asal angka' },
 ];
+/** On wide screens the tabs and the plan actions move up onto the menu's row. */
+function useTopSlots() {
+  const [slots, setSlots] = useState<{ tabs: HTMLElement; tools: HTMLElement } | null>(null);
+  useEffect(() => {
+    const wide = window.matchMedia('(min-width: 72rem)');
+    const place = () => {
+      const tabs = document.getElementById('result-tabs-slot');
+      const tools = document.getElementById('result-tools-slot');
+      setSlots(wide.matches && tabs && tools ? { tabs, tools } : null);
+    };
+    place();
+    wide.addEventListener('change', place);
+    return () => wide.removeEventListener('change', place);
+  }, []);
+  return slots;
+}
 const isTab = (value: string | null): value is ResultTab => TABS.some((tab) => tab.id === value);
 
 const money = (value: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: Math.abs(value) > 0 && Math.abs(value) < 1 ? 4 : 0 }).format(value);
@@ -43,6 +62,7 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
   const [exportError, setExportError] = useState('');
   const [initialRunComplete, setInitialRunComplete] = useState(false);
   const [params, setParams] = useSearchParams();
+  const slots = useTopSlots();
   const requested = params.get('tab');
   const tab: ResultTab = isTab(requested) ? requested : 'ringkasan';
   /** `focus`: 'tab' after arrow keys, 'panel' when a Ringkasan card sends the reader to the detail. */
@@ -108,23 +128,19 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
     if (!onSave({ ...plan, status: 'simulated', cashSettings: { version: 1, modelVersion: FINANCE_MODEL_VERSION, months: horizon, salesChange, seed, snapshot } })) { setError('Hasil belum tersimpan. Izinkan penyimpanan browser lalu coba lagi.'); return; }
     setSaved(true); setError('');
   }
-  return <section className="fsim-page">
-    <header className="fsim-result-header">
-      <div className="fh-heading"><h1>{plan.name}</h1><p>Perkiraan hasil usahamu</p></div>
-      <div className="fsim-header-actions">
+  const tabList = <div className="fsim-tabs" role="tablist" aria-label="Hasil perkiraan">{TABS.map((item) => <button key={item.id} type="button" role="tab" id={`result-tab-${item.id}`} aria-selected={tab === item.id} aria-controls={`result-panel-${item.id}`} tabIndex={tab === item.id ? 0 : -1} className="fsim-tab" onClick={() => openTab(item.id)} onKeyDown={onTabKey}>{item.label}</button>)}</div>;
+  const actions = <div className="fsim-header-actions">
         {!short && <div className="fsim-controls"><div className="ui-field is-inline"><span id="cash-horizon-label">Lama hitungan</span><Select labelledBy="cash-horizon-label" value={String(horizon)} options={CASH_HORIZONS.map((value) => ({ value: String(value), label: `${value} bulan` }))} onChange={(value) => { const next = Number(value) as CashHorizon; setHorizon(next); setMonth(next); changed(); }} /></div></div>}
-        <Link className="fh-secondary" to={`${base}/tinjau`}>Ubah isian</Link>
-        {!short && <button className="fh-primary" type="button" onClick={exportPdf} disabled={!stress}>Unduh laporan PDF</button>}
-      </div>
-      {/* Context as small labels on their own slim line under the title: always visible, never a full-width block ahead of the results. */}
-      {!short && <ul className="rx-tags" aria-label="Catatan hasil">
-        {(plan.sales?.source === 'example' || plan.costs?.source === 'example') && <li><button type="button" onClick={() => openTab('asumsi', 'panel')}>Ada angka contoh</button></li>}
-        {!plan.signal && <li><span>Tanpa data lokasi</span></li>}
-        {plan.signal && plan.signal.confidence < 60 && <li><span>Data lokasi terbatas</span></li>}
-        {(salesChange !== 0 || priceChange !== 0 || fixedChange !== 0) && <li className="is-trial"><span role="status">Sedang uji coba</span>
-          <button type="button" onClick={() => { setSalesChange(0); setPriceChange(0); setFixedChange(0); changed(); }}>Atur ulang</button></li>}
-      </ul>}
-    </header>
+        <Link className="fh-secondary rx-edit" to={`${base}/tinjau`} title="Ubah isian"><ToolIcon path="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" /><span>Ubah isian</span></Link>
+        {!short && <button className="fh-primary" type="button" onClick={exportPdf} disabled={!stress} title="Unduh laporan PDF"><ToolIcon path="M12 4v11M7 11l5 5 5-5M5 20h14" /><span><span>Unduh laporan </span>PDF</span></button>}
+      </div>;
+  return <section className={`fsim-page${slots ? ' has-top-tabs' : ''}`}>
+    <div className="fsim-result-header">
+      <div className="fh-heading"><h1>{plan.name}</h1><p>{salesChange !== 0 || priceChange !== 0 || fixedChange !== 0 ? 'Memakai angka uji coba dari tab Uang tiap bulan' : 'Perkiraan hasil usahamu'}</p></div>
+      {!slots && actions}
+    </div>
+    {/* The wrapper keeps the result styles when the actions sit outside the report card. */}
+    {slots && createPortal(<div className="fsim-page is-toolbar">{actions}</div>, slots.tools)}
     {short ? <div role="alert"><ShortfallCard total={funding.total} investment={result.investment}>
       <Link className="sf-action" to={`${base}/modal`}>Perbaiki modal</Link>
       <Link className="sf-action is-secondary" to={`${base}/biaya`}>Kurangi biaya</Link>
@@ -134,7 +150,7 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
     </div> : <>
     {!initialRunComplete && !stress && <div className="fsim-run-layer"><div className="fsim-run-status" role="status"><strong>Menyiapkan hasil</strong><progress aria-label="Menghitung hasil kalau keadaan memburuk" /><span>Menghitung kalau keadaan memburuk…</span></div></div>}
     {exportError && <p className="fsim-error" role="alert">{exportError}</p>}
-    <div className="fsim-tabs" role="tablist" aria-label="Hasil perkiraan">{TABS.map((item) => <button key={item.id} type="button" role="tab" id={`result-tab-${item.id}`} aria-selected={tab === item.id} aria-controls={`result-panel-${item.id}`} tabIndex={tab === item.id ? 0 : -1} className="fsim-tab" onClick={() => openTab(item.id)} onKeyDown={onTabKey}>{item.label}</button>)}</div>
+    {slots ? createPortal(<ResultTabBar selected={tab}>{tabList}</ResultTabBar>, slots.tabs) : tabList}
     <div role="tabpanel" id="result-panel-ringkasan" aria-labelledby="result-tab-ringkasan" className="fsim-tabpanel" tabIndex={-1} hidden={tab !== 'ringkasan'}>
       <ResultCards result={result} horizon={horizon} onOpenMonthly={() => openTab('arus-kas', 'panel')} customers={((input.sales.customersLow + input.sales.customersHigh) / 2) * (1 + salesChange / 100)} />
       <div className="fsim-summary-detail">
@@ -156,7 +172,10 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
       </section>
       <section className="fsim-chart-section" aria-labelledby="cash-chart-heading"><h2 id="cash-chart-heading">Uang tunaimu dari bulan ke bulan</h2><p>Bulan 0 adalah saat usaha baru buka.</p>
       <ul className="fsim-legend" aria-label="Keterangan grafik"><li><i className="is-p10" />Kalau kurang laku</li><li><i className="is-p50" />Biasanya</li><li><i className="is-p90" />Kalau laris</li></ul>
-      <CashChart months={result.months} selected={month} onInspect={setMonth} />
+      <CashChart months={result.months} selected={month} onInspect={setMonth} height={230} />
+    </section>
+      {/* Reading one month sits in its own full-width row, so the chart and the three sliders fit on the first screen. */}
+      <section className="fsim-chart-section fsim-month-section" aria-label="Angka per bulan">
       <label className="fsim-month-label" htmlFor="cash-month">Lihat bulan: {month === 0 ? '0 · uang awal' : month}<input id="cash-month" type="range" min="0" max={horizon} step="1" value={month} onChange={(event) => setMonth(Number(event.target.value))} /></label>
       <dl className="fsim-inspector" aria-live="polite" aria-atomic="true"><div><dt>Kalau kurang laku</dt><dd>{money(selected.p10)}</dd></div><div><dt>Biasanya</dt><dd>{money(selected.p50)}</dd></div><div><dt>Kalau laris</dt><dd>{money(selected.p90)}</dd></div></dl>
       <p className="fsim-percentiles">“Kalau kurang laku” dan “Kalau laris” bukan batas paling buruk atau paling baik.</p>
@@ -212,4 +231,5 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
     </>}
   </section>;
 }
+function ToolIcon({ path }: { path: string }) { return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg>; }
 function Arrow({ back = false }: { back?: boolean }) { return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d={back ? 'M20 12H4m6-6-6 6 6 6' : 'M4 12h16m-6-6 6 6-6 6'} /></svg>; }

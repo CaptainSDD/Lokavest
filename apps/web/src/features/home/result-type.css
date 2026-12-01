@@ -1,0 +1,39 @@
+/*
+ * One type scale for the five result tabs, matched to the Laporan page.
+ * The older result styles set sizes in many places at different specificity, so this file is imported last
+ * and uses !important for font-size only. Change sizes here, not in the individual panels.
+ *
+ *   title 1.625rem · figure 1.375rem · tab heading 1.125rem · card heading 1rem
+ *   sub-figure .9375rem · reading .875rem · labels and buttons .8125rem
+ */
+
+/* Reading text. :where() keeps this the weakest rule, so every tier below can override it. */
+.lokavest-home .fsim-page :where(p, li, td, th, dt, dd, summary, small, label, caption) { font-size: .875rem !important; }
+
+/* Labels, buttons, chips, legends and chart text. */
+.lokavest-home .fsim-page :is(button, a.fh-secondary, a.fsim-home, a.fsim-inline-action, .ui-field > span, .ui-select-button, .rx-chip, .stat-card-chip,
+  .fsim-legend li, .fsim-chart text, .slider-row-scale, .slider-row-reset, .fnarr-disclaimer, .rx-next, .rx-next button, .rx-more, .fx-gauge-head small) { font-size: .8125rem !important; }
+
+/* Sub-figures. */
+.lokavest-home .fsim-page :is(.rx-keyed dd, .rx-timeline dd, .rx-compare dd, .fsim-inspector dd, .slider-row-value, .fstress dd, .fx-level strong) { font-size: .9375rem !important; }
+
+/* Card headings. */
+.lokavest-home .fsim-page :is(.rc header :is(h2, h3), .stat-card-head h3, .fsim-source-card h2, .fs-know h2, .fstress h4, .fx-rank h3, .fx-gauge-head > span, .fx-number,
+  #result-panel-arus-kas :is(.fsim-whatif, .fsim-chart-section) h2) { font-size: 1rem !important; }
+
+/* Tab headings. */
+.lokavest-home .fsim-page :is(#metric-cards-heading, #narrative-heading, .fstress > h2) { font-size: 1.125rem !important; }
+
+/* Figures that answer the question. */
+.lokavest-home .fsim-page :is(.rx-big, .stat-card-value, .fx-card h3) { font-size: 1.375rem !important; }
+.lokavest-home .fsim-page .fx-gauge-head strong { font-size: 2.5rem !important; }
+.lokavest-home .fsim-page .fsim-result-header h1 { font-size: 1.625rem !important; }
+
+/* Controls shrink with their text; every target stays at least 40px tall. */
+.lokavest-home .fsim-page .fsim-header-actions :is(.fh-primary, .fh-secondary, .ui-select-button) { min-height: 2.5rem; padding-block: .375rem; border-radius: 10px; }
+.lokavest-home .fsim-page .fsim-actions :is(.fh-primary, .fsim-home) { min-height: 2.75rem; padding-block: .5rem; border-radius: 10px; }
+
+/* On the wide layout the plan name is a label above the report, not a headline. */
+.lokavest-home .fsim-page.has-top-tabs .fsim-result-header h1 { margin: 0; font-size: 1.125rem !important; line-height: 1.3; }
+.lokavest-home .fsim-page.has-top-tabs .fsim-result-header .fh-heading p { margin: 0; font-size: .8125rem !important; }
+.lokavest-home .fh-tabs-slot .fsim-tab { font-size: .875rem !important; }

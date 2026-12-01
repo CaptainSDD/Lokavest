@@ -5,6 +5,8 @@ export type StatTone = 'good' | 'warn' | 'bad' | 'neutral';
 
 export type StatCardProps = {
   label: string;
+  /** Small picture beside the title, so the cards can be told apart at a glance. */
+  icon?: ReactNode;
   value: string;
   /** Technical definition, opened from the "i" button. */
   tooltip: string;
@@ -20,11 +22,12 @@ export type StatCardProps = {
 };
 
 /** A single headline number with its definition and reading. */
-export function StatCard({ label, value, tooltip, interpretation, chip, tone = 'neutral', unavailable = false, rows, note }: StatCardProps) {
+export function StatCard({ label, icon, value, tooltip, interpretation, chip, tone = 'neutral', unavailable = false, rows, note }: StatCardProps) {
   const [open, setOpen] = useState(false);
   const tipId = useId();
   return <article className={`stat-card is-${tone}${unavailable ? ' is-unavailable' : ''}`}>
     <header className="stat-card-head">
+      {icon}
       <h3>{label}</h3>
       <span className="stat-card-tip">
         <button type="button" className="stat-card-info" aria-label={`Arti ${label}`} aria-expanded={open} aria-describedby={open ? tipId : undefined}
@@ -39,8 +42,11 @@ export function StatCard({ label, value, tooltip, interpretation, chip, tone = '
         {open && <span role="tooltip" id={tipId} className="stat-card-tooltip">{tooltip}</span>}
       </span>
     </header>
-    {chip && <span className="stat-card-chip">{chip}</span>}
-    <p className="stat-card-value">{value}</p>
+    {/* The answer and its verdict read as one line: the figure first, the status beside it. */}
+    <div className="stat-card-result">
+      <p className="stat-card-value">{value}</p>
+      {chip && <span className="stat-card-chip">{chip}</span>}
+    </div>
     {interpretation && <p className="stat-card-reading">{interpretation}</p>}
     {rows && <dl className="stat-card-rows">{rows.map((r) => <div key={r.label}><dt>{r.label}</dt><dd>{r.value}</dd></div>)}</dl>}
     {note && <p className="stat-card-note">{note}</p>}
