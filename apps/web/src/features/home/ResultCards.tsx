@@ -1,5 +1,6 @@
 import type { CashResult } from './cash-engine';
 import { buildMetricCards, type MetricCardSpec } from './result-metrics';
+import CashChart from './CashChart';
 
 export type ResultTab = 'ringkasan' | 'arus-kas' | 'kelayakan' | 'uji-tekanan' | 'asumsi';
 
@@ -57,6 +58,18 @@ export default function ResultCards({ result, horizon, customers, onOpen }: { re
         <p>Ini cadanganmu kalau penjualan sedang sepi.</p>
       </article>
     </div>
+
+    <section className="rx-projection fsim-chart-section" aria-labelledby="rx-projection-title">
+      <div className="rx-projection-heading">
+        <div><h2 id="rx-projection-title">Perkiraan uang tunai</h2><p>Perubahan saldo dari bulan buka sampai bulan ke-{horizon}.</p></div>
+        <button type="button" onClick={onOpen}>Lihat per bulan</button>
+      </div>
+      <ul className="fsim-legend" aria-label="Keterangan garis grafik">
+        <li><i className="is-p10" />Kalau kurang laku</li><li><i />Biasanya</li><li><i className="is-p90" />Kalau laris</li>
+      </ul>
+      <CashChart months={result.months} selected={horizon} height={220} animate />
+      <p className="rx-projection-note">Di atas garis nol berarti masih ada uang tunai. Area berwarna menunjukkan rentang perkiraan, bukan hasil terburuk dan terbaik.</p>
+    </section>
 
     <section className="rx-end" aria-labelledby="rx-end-title">
       <h2 id="rx-end-title">Uangmu setelah {horizon} bulan</h2>

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { buildFinanceNarrative, type FinanceNarrative, type FinanceSummary } from '@framing/scoring';
 import { z } from 'zod';
@@ -18,6 +18,8 @@ function reorder(items: string[], order: number[]): string[] | null {
 
 @Injectable()
 export class FinanceNarrativeService {
+  private readonly logger = new Logger(FinanceNarrativeService.name);
+
   constructor(private readonly config: ConfigService<Env, true>) {}
 
   async explain(summary: FinanceSummary): Promise<FinanceNarrative> {
@@ -25,15 +27,18 @@ export class FinanceNarrativeService {
     const apiKey = this.config.get('GROQ_API_KEY', { infer: true });
     if (apiKey === undefined) return fallback;
 
+    const model = this.config.get('GROQ_MODEL', { infer: true });
     try {
       const response = await fetch(GROQ_URL, {
         method: 'POST',
         signal: AbortSignal.timeout(this.config.get('GROQ_TIMEOUT_MS', { infer: true })),
         headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: this.config.get('GROQ_MODEL', { infer: true }),
+          model,
           temperature: 0,
-          max_tokens: 100,
+          // Model penalaran (gpt-oss) memakai token untuk berpikir; beri ruang dan batasi usahanya.
+          max_tokens: model.startsWith('openai/gpt-oss') ? 500 : 100,
+          ...(model.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {}),
           response_format: { type: 'json_object' },
           messages: [
             {
@@ -44,17 +49,31 @@ export class FinanceNarrativeService {
           ],
         }),
       });
-      if (!response.ok) return fallback;
+      if (!response.ok) {
+        this.logger.warn(`Groq HTTP ${response.status}: ${(await response.text()).slice(0, 200)}. Memakai template.`);
+        return fallback;
+      }
       const body = await response.json() as { choices?: Array<{ message?: { content?: string } }> };
       const content = body.choices?.[0]?.message?.content;
-      if (!content) return fallback;
+      if (!content) {
+        this.logger.warn('Groq tidak mengembalikan isi. Memakai template.');
+        return fallback;
+      }
 
       const parsed = rankingSchema.safeParse(JSON.parse(content));
-      if (!parsed.success) return fallback;
+      if (!parsed.success) {
+        this.logger.warn(`Format urutan dari Groq tidak sesuai: ${content.slice(0, 200)}. Memakai template.`);
+        return fallback;
+      }
       const risks = reorder(fallback.risks, parsed.data.risks);
       const nextSteps = reorder(fallback.nextSteps, parsed.data.nextSteps);
-      return risks && nextSteps ? { ...fallback, risks, nextSteps, generatedBy: 'ai' } : fallback;
-    } catch {
+      if (!risks || !nextSteps) {
+        this.logger.warn(`Indeks urutan dari Groq tidak valid: ${content.slice(0, 200)}. Memakai template.`);
+        return fallback;
+      }
+      return { ...fallback, risks, nextSteps, generatedBy: 'ai' };
+    } catch (error) {
+      this.logger.warn(`Panggilan Groq gagal: ${error instanceof Error ? error.message : String(error)}. Memakai template.`);
       return fallback;
     }
   }

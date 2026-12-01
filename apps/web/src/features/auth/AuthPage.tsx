@@ -7,6 +7,7 @@ import { resendVerificationEmail } from '../../lib/verification';
 import { planEntryLocation, requestedPlanId } from '../home/plan-entry';
 import { AuthField } from './AuthField';
 import { AuthSheet } from './AuthSheet';
+import { firebaseFieldError } from './field-errors';
 import { ensureAccountProfile } from './profile';
 import { emailSchema, fieldErrors, loginSchema, signupSchema, usernameSchema } from './schemas';
 import { useAuthState } from './useAuthState';
@@ -39,6 +40,8 @@ export function AuthPage({ mode }: { mode: Mode }) {
   const [success, setSuccess] = useState(false);
   const [verificationSent, setVerificationSent] = useState(false);
   const form = useRef<HTMLFormElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [focusTick, setFocusTick] = useState(0);
   const available = authState.status === 'signed-in' || authState.status === 'signed-out';
   const busy = pending !== null;
   const previewLogin = mode === 'login' && authState.status === 'unavailable' && !planId;
@@ -47,9 +50,30 @@ export function AuthPage({ mode }: { mode: Mode }) {
     document.title = `${mode === 'signup' ? 'Buat akun' : mode === 'reset' ? 'Pulihkan kata sandi' : 'Masuk'} — Lokavest`;
   }, [mode]);
 
+  // Focus moves to the first invalid field only when a submit raises errors. Editing a
+  // field clears its error, and that must not pull focus away from where the visitor types.
   useEffect(() => {
-    if (Object.keys(errors).length > 0) form.current?.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus();
-  }, [errors]);
+    if (focusTick > 0) form.current?.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus();
+  }, [focusTick]);
+
+  // The heading changes to the outcome; move focus with it so a screen reader reads it.
+  useEffect(() => {
+    if (success) heading.current?.focus();
+  }, [success]);
+
+  const raise = (next: Errors) => {
+    setErrors(next);
+    setFocusTick((tick) => tick + 1);
+  };
+  const edit = (field: keyof Errors, set: (value: string) => void) => (value: string) => {
+    set(value);
+    setErrors((previous) => {
+      if (previous[field] === undefined) return previous;
+      const next = { ...previous };
+      delete next[field];
+      return next;
+    });
+  };
 
   const begin = (operation: Pending): boolean => {
     if (pendingRef.current) return false;
@@ -65,8 +89,11 @@ export function AuthPage({ mode }: { mode: Mode }) {
   };
   const showError = (error: unknown) => {
     if (isAuthCancelled(error)) return;
-    if (error instanceof ApiError && error.code === 'USERNAME_TAKEN' && mode === 'signup' && !createdViaGoogle) {
-      setErrors({ username: 'Nama pengguna ini sudah dipakai. Coba yang lain.' });
+    const fieldError = createdUser === null ? firebaseFieldError(error) : null;
+    if (fieldError !== null) {
+      raise({ [fieldError.field]: fieldError.message });
+    } else if (error instanceof ApiError && error.code === 'USERNAME_TAKEN' && mode === 'signup' && !createdViaGoogle) {
+      raise({ username: 'Nama pengguna ini sudah dipakai. Coba yang lain.' });
     } else if (error instanceof ApiError) {
       setMessage('Akun berhasil diautentikasi, tetapi profil belum tersimpan. Periksa koneksi lalu coba lagi.');
     } else {
@@ -99,7 +126,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
     if (createdUser !== null) {
       if (mode === 'signup' && !createdViaGoogle) {
         const parsedUsername = usernameSchema.safeParse(username);
-        if (!parsedUsername.success) { setErrors({ username: parsedUsername.error.issues[0]?.message }); return; }
+        if (!parsedUsername.success) { raise({ username: parsedUsername.error.issues[0]?.message }); return; }
       }
       if (!begin('email')) return;
       setErrors({});
@@ -117,7 +144,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
     }
     if (mode === 'reset') {
       const parsed = emailSchema.safeParse(email);
-      if (!parsed.success) { setErrors({ email: parsed.error.issues[0]?.message }); return; }
+      if (!parsed.success) { raise({ email: parsed.error.issues[0]?.message }); return; }
       if (!begin('email')) return;
       setErrors({});
       try {
@@ -134,7 +161,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
     const parsed = mode === 'signup'
       ? signupSchema.safeParse({ email, username, password })
       : loginSchema.safeParse({ email, password });
-    if (!parsed.success) { setErrors(fieldErrors(parsed)); return; }
+    if (!parsed.success) { raise(fieldErrors(parsed)); return; }
     setErrors({});
     if (!begin('email')) return;
     try {
@@ -177,7 +204,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
         <div className="lokavest-auth-mark" aria-hidden="true">
           <img src={foxMark} width={44} height={39} alt="" />
         </div>
-        <h1>{success ? mode === 'reset' ? 'Cek kotak masukmu.' : 'Akunmu sudah siap.' : mode === 'signup' ? <>Mulai langkah<br />usahamu.</> : mode === 'reset' ? <>Lupa kata sandi?<br />Kita bantu.</> : planId ? 'Masuk untuk analisis lokasi.' : <>Selamat datang<br />kembali.</>}</h1>
+        <h1 ref={heading} tabIndex={-1}>{success ? mode === 'reset' ? 'Cek kotak masukmu.' : 'Akunmu sudah siap.' : mode === 'signup' ? <>Mulai langkah<br />usahamu.</> : mode === 'reset' ? <>Lupa kata sandi?<br />Kita bantu.</> : planId ? 'Masuk untuk analisis lokasi.' : <>Selamat datang<br />kembali.</>}</h1>
         <p className="lokavest-auth-deck">
           {success
             ? mode === 'reset'
@@ -219,9 +246,9 @@ export function AuthPage({ mode }: { mode: Mode }) {
             )}
             {createdUser !== null && <p className="lokavest-auth-notice">Selesaikan profil akun <strong>{createdUser.email}</strong> untuk melanjutkan.</p>}
             <form className="lokavest-auth-form" noValidate onSubmit={(event) => void submit(event)} ref={form} aria-busy={busy}>
-              {mode === 'signup' && !createdViaGoogle && <AuthField label="Nama pengguna" type="text" value={username} onChange={setUsername} error={errors.username} hint="3–20 karakter, diawali huruf. Boleh angka dan garis bawah." autoComplete="username" disabled={busy} />}
-              {createdUser === null && <AuthField label="Email" type="email" value={email} onChange={setEmail} error={errors.email} autoComplete="email" disabled={busy} />}
-              {mode !== 'reset' && createdUser === null && <AuthField label="Kata sandi" type="password" value={password} onChange={setPassword} error={errors.password} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} hint={mode === 'signup' ? 'Minimal 8 karakter, dengan huruf dan angka.' : undefined} disabled={busy} />}
+              {mode === 'signup' && !createdViaGoogle && <AuthField label="Nama pengguna" name="username" type="text" value={username} onChange={edit('username', setUsername)} error={errors.username} hint="3–20 karakter, diawali huruf. Boleh angka dan garis bawah." autoComplete="username" disabled={busy} />}
+              {createdUser === null && <AuthField label="Email" name="email" type="email" value={email} onChange={edit('email', setEmail)} error={errors.email} autoComplete="email" disabled={busy} />}
+              {mode !== 'reset' && createdUser === null && <AuthField label="Kata sandi" name="password" type="password" value={password} onChange={edit('password', setPassword)} error={errors.password} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} hint={mode === 'signup' ? 'Minimal 8 karakter, dengan huruf dan angka.' : undefined} disabled={busy} />}
               {mode === 'login' && createdUser === null && <Link className="lokavest-auth-forgot" to={`/lupa-sandi${authQuery}`}>Lupa kata sandi?</Link>}
               <button className="lokavest-auth-primary" type="submit" disabled={busy || (!available && !previewLogin)}>
                 <span>{pending === 'email' ? 'Memproses…' : createdUser !== null ? 'Selesaikan profil' : mode === 'signup' ? 'Buat akun' : mode === 'reset' ? 'Kirim tautan pemulihan' : 'Masuk'}</span><ForwardArrow />

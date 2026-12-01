@@ -67,6 +67,11 @@ export default function NarrativePanel({ state }: { state: NarrativeState }) {
         <ul>{narrative.risks.map((risk) => <li key={risk}><Marked text={risk} /></li>)}</ul>
       </section>
     </div>
-    <p className="fnarr-disclaimer">Ini perkiraan, bukan jaminan.{narrative.generatedBy === 'ai' && ' Urutan saran dibantu AI.'}</p>
+    <p className="fnarr-disclaimer">
+      {narrative.generatedBy === 'ai'
+        ? 'Saran ini disusun asisten AI dari hasil hitunganmu, lalu diurutkan sesuai yang paling penting. '
+        : 'Saran ini disusun otomatis dari hasil hitunganmu. '}
+      Ini perkiraan, bukan jaminan.
+    </p>
   </section>;
 }

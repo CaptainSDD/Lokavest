@@ -354,7 +354,7 @@ melanjutkannya dari perangkat lain dan tidak kehilangannya.*
 
 | Kebutuhan | Pemakaian |
 |---|---|
-| Groq API, `llama-3.1-8b-instant` | Mengurutkan risiko dan langkah berikutnya. Panggilan dan kunci berada di server. |
+| Groq API, `openai/gpt-oss-20b` | Mengurutkan risiko dan langkah berikutnya. Panggilan dan kunci berada di server. |
 | Template deterministik | Menyusun judul, ringkasan, risiko, dan saran dari hasil hitung. Urutan bawaan dipakai ketika Groq tidak tersedia atau keluarannya tidak valid. |
 | `POST /api/v1/finance/narrative` | Menerima angka hasil dan ID kategori serta preset yang dikenali. Mengembalikan `{ headline, summary, risks, nextSteps, generatedBy }`. |
 

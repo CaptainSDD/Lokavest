@@ -83,7 +83,7 @@ export const envSchema = z.object({
   GEOAPIFY_MAX_PLACES: z.coerce.number().int().positive().default(1000),
   /** Optional LLM provider for turning deterministic scores into plain-language explanations. */
   GROQ_API_KEY: optionalString,
-  GROQ_MODEL: z.string().default('llama-3.1-8b-instant'),
+  GROQ_MODEL: z.string().default('openai/gpt-oss-20b'),
   GROQ_TIMEOUT_MS: z.coerce.number().int().positive().default(8_000),
   /**
    * SMTP, used to send the account verification email ourselves instead of

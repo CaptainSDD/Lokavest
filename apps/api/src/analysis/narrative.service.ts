@@ -64,7 +64,8 @@ export class NarrativeService {
         body: JSON.stringify({
           model: this.config.get('GROQ_MODEL', { infer: true }),
           temperature: 0.2,
-          max_tokens: 700,
+          max_tokens: 1500,
+          ...(String(this.config.get('GROQ_MODEL', { infer: true })).startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {}),
           response_format: { type: 'json_object' },
           messages: [
             {

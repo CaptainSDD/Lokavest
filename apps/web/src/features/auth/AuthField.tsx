@@ -8,6 +8,8 @@ interface AuthFieldProps {
   error?: string;
   /** The rule the field enforces, said before it is broken rather than after. */
   hint?: string;
+  /** Lets password managers and Android autofill recognise the field. */
+  name?: string;
   autoComplete?: string;
   autoFocus?: boolean;
   disabled?: boolean;
@@ -33,6 +35,16 @@ function EyeOffIcon() {
   );
 }
 
+/** Marks an error by shape as well as colour, so it reads without the red. */
+function AlertIcon() {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+      <circle cx="10" cy="10" r="7.5" />
+      <path d="M10 6.2v4.6M10 13.7h.01" />
+    </svg>
+  );
+}
+
 /**
  * One labelled input in the Studio Sheet, shared by both doors.
  *
@@ -42,7 +54,7 @@ function EyeOffIcon() {
  * reason — eight characters with a letter and a digit is a real thing to type on
  * a phone keyboard.
  */
-export function AuthField({ label, type, value, onChange, error, hint, autoComplete, autoFocus, disabled }: AuthFieldProps) {
+export function AuthField({ label, type, value, onChange, error, hint, name, autoComplete, autoFocus, disabled }: AuthFieldProps) {
   const id = useId();
   const errorId = `${id}-error`;
   const hintId = `${id}-hint`;
@@ -62,6 +74,7 @@ export function AuthField({ label, type, value, onChange, error, hint, autoCompl
       <div className="lokavest-auth-input-row" data-invalid={invalid}>
         <input
           id={id}
+          name={name}
           type={isPassword && revealed ? 'text' : type}
           className="lokavest-auth-input"
           value={value}
@@ -90,14 +103,15 @@ export function AuthField({ label, type, value, onChange, error, hint, autoCompl
         )}
       </div>
 
+      {invalid && (
+        <p className="lokavest-auth-field-error" id={errorId} role="alert">
+          <AlertIcon />
+          <span>{error}</span>
+        </p>
+      )}
       {hint !== undefined && (
         <p className="lokavest-auth-field-hint" id={hintId}>
           {hint}
-        </p>
-      )}
-      {invalid && (
-        <p className="lokavest-auth-field-error" id={errorId} role="alert">
-          {error}
         </p>
       )}
     </div>
