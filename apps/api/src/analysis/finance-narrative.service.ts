@@ -1,20 +1,23 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { buildFinanceNarrative, type FinanceNarrative, type FinanceSummary } from '@framing/scoring';
+import { buildFinanceNarrative, explanationFacts, fillExplanation, type FinanceNarrative, type FinanceSummary } from '@framing/scoring';
 import { z } from 'zod';
 import type { Env } from '../config/env';
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
-const rankingSchema = z.object({
-  risks: z.array(z.number().int().nonnegative()).max(5),
-  nextSteps: z.array(z.number().int().nonnegative()).max(3),
-}).strict();
+const explanationSchema = z.object({ explanation: z.string().min(1).max(2_000) }).strict();
 
-function reorder(items: string[], order: number[]): string[] | null {
-  if (order.length !== items.length || new Set(order).size !== items.length || order.some((index) => index >= items.length)) return null;
-  return order.map((index) => items[index]!);
-}
+const SYSTEM_PROMPT = [
+  'Kamu menjelaskan hasil simulasi arus kas usaha kecil kepada calon pemilik usaha yang belum paham keuangan.',
+  'Tulis 3 sampai 5 kalimat bahasa Indonesia sederhana, sapa dengan "kamu", tanpa istilah teknis.',
+  'Jelaskan APA ARTINYA hasil itu: apakah perkiraan pembeli cukup dibanding titik impas, seberapa cepat modal kembali, seberapa besar bahaya uang habis, dan apa yang paling mengancam (pakai uji tekanan bila ada).',
+  'ATURAN KERAS: jangan menulis angka atau digit apa pun. Untuk menyebut angka, tulis penanda persis seperti di daftar "fakta", misalnya {risiko_uang_habis}. Hanya pakai kunci yang ada di daftar itu.',
+  'Boleh menandai satu sampai tiga frasa penting dengan **tebal**. Jangan pakai format lain (judul, daftar, tanda kutip miring).',
+  'Jangan menjanjikan hasil. Jangan bilang pasti untung atau pasti rugi. Ingatkan sekali bahwa ini perkiraan dari asumsi.',
+  'Ikuti bendera: bila "pembeliKurang" benar, jangan bilang pembeli sudah cukup; bila "berisiko" benar, jangan bilang aman; bila "balikModal" salah, jangan bilang modal kembali.',
+  'Jawab hanya JSON: {"explanation": "..."}.',
+].join(' ');
 
 @Injectable()
 export class FinanceNarrativeService {
@@ -24,6 +27,7 @@ export class FinanceNarrativeService {
 
   async explain(summary: FinanceSummary): Promise<FinanceNarrative> {
     const fallback = buildFinanceNarrative(summary);
+    const facts = explanationFacts(summary);
     const apiKey = this.config.get('GROQ_API_KEY', { infer: true });
     if (apiKey === undefined) return fallback;
 
@@ -37,15 +41,23 @@ export class FinanceNarrativeService {
           model,
           temperature: 0,
           // Model penalaran (gpt-oss) memakai token untuk berpikir; beri ruang dan batasi usahanya.
-          max_tokens: model.startsWith('openai/gpt-oss') ? 500 : 100,
+          max_tokens: model.startsWith('openai/gpt-oss') ? 900 : 350,
           ...(model.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {}),
           response_format: { type: 'json_object' },
           messages: [
+            { role: 'system', content: SYSTEM_PROMPT },
             {
-              role: 'system',
-              content: 'Urutkan risiko dan langkah dari paling relevan bagi calon pemilik usaha. Kembalikan JSON berisi risks dan nextSteps. Setiap nilai adalah daftar indeks, mulai dari nol. Gunakan setiap indeks tepat sekali.',
+              role: 'user',
+              content: JSON.stringify({
+                kategori: summary.categoryLabel,
+                bendera: {
+                  balikModal: summary.paybackModerate !== null,
+                  berisiko: summary.cashOutPct >= 30,
+                  pembeliKurang: summary.medianCustomersPerDay < summary.breakEvenCustomersPerDay,
+                },
+                fakta: facts,
+              }),
             },
-            { role: 'user', content: JSON.stringify({ summary, risks: fallback.risks, nextSteps: fallback.nextSteps }) },
           ],
         }),
       });
@@ -60,18 +72,17 @@ export class FinanceNarrativeService {
         return fallback;
       }
 
-      const parsed = rankingSchema.safeParse(JSON.parse(content));
+      const parsed = explanationSchema.safeParse(JSON.parse(content));
       if (!parsed.success) {
-        this.logger.warn(`Format urutan dari Groq tidak sesuai: ${content.slice(0, 200)}. Memakai template.`);
+        this.logger.warn(`Format penjelasan dari Groq tidak sesuai: ${content.slice(0, 200)}. Memakai template.`);
         return fallback;
       }
-      const risks = reorder(fallback.risks, parsed.data.risks);
-      const nextSteps = reorder(fallback.nextSteps, parsed.data.nextSteps);
-      if (!risks || !nextSteps) {
-        this.logger.warn(`Indeks urutan dari Groq tidak valid: ${content.slice(0, 200)}. Memakai template.`);
+      const explanation = fillExplanation(parsed.data.explanation, facts);
+      if (explanation === null) {
+        this.logger.warn(`Penjelasan dari Groq melanggar aturan angka atau bahasa: ${parsed.data.explanation.slice(0, 200)}. Memakai template.`);
         return fallback;
       }
-      return { ...fallback, risks, nextSteps, generatedBy: 'ai' };
+      return { ...fallback, explanation, generatedBy: 'ai' };
     } catch (error) {
       this.logger.warn(`Panggilan Groq gagal: ${error instanceof Error ? error.message : String(error)}. Memakai template.`);
       return fallback;

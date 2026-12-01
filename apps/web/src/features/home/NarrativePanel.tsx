@@ -48,16 +48,20 @@ export function Marked({ text }: { text: string }) {
 }
 
 /**
- * Only the advice: what to do, then what to watch. The narrative's conclusion paragraph is not repeated
- * here because the cards above already show those numbers; the PDF still prints it.
+ * First what the result means, in plain words (the only part an AI model writes, with every number filled
+ * in from the calculation), then the fixed advice: what to do, and what to watch. The headline and the
+ * factual summary are not repeated here because the cards above already show those numbers; the PDF prints them.
  */
 export default function NarrativePanel({ state }: { state: NarrativeState }) {
   const { narrative, retry } = state;
   if (!narrative) return null;
   return <section className="fnarr" aria-labelledby="narrative-heading" aria-busy={state.loading}>
-    <h2 id="narrative-heading">Saran untukmu</h2>
-    {state.loading && <p className="fnarr-status" role="status">Menyusun saran…</p>}
-    {state.error && <p className="fnarr-error" role="alert">Urutan saran belum bisa disesuaikan. <button type="button" className="fnarr-retry" onClick={retry}>Coba lagi</button></p>}
+    <h2 id="narrative-heading">Apa artinya hasil ini</h2>
+    {state.loading && <p className="fnarr-status" role="status">Menyusun penjelasan…</p>}
+    {state.error && <p className="fnarr-error" role="alert">Penjelasan AI belum tersedia, jadi yang tampil versi otomatis. <button type="button" className="fnarr-retry" onClick={retry}>Coba lagi</button></p>}
+    <ReportCard heading="h3" icon="chart" title="Penjelasan untukmu" line="Arti hasil hitungan tadi, dengan bahasa sehari-hari." wide>
+      <p className="fnarr-explain"><Marked text={narrative.explanation} /></p>
+    </ReportCard>
     <div className="fnarr-pair">
       <ReportCard heading="h3" icon="check" title="Yang perlu kamu lakukan" line="Kerjakan satu per satu sebelum mulai.">
         <ol>{narrative.nextSteps.map((step) => <li key={step}><Marked text={step} /></li>)}</ol>
@@ -68,8 +72,8 @@ export default function NarrativePanel({ state }: { state: NarrativeState }) {
     </div>
     <p className="fnarr-disclaimer">
       {narrative.generatedBy === 'ai'
-        ? 'Saran ini disusun asisten AI dari hasil hitunganmu, lalu diurutkan sesuai yang paling penting. '
-        : 'Saran ini disusun otomatis dari hasil hitunganmu. '}
+        ? 'Penjelasan ditulis asisten AI dari hasil hitunganmu; semua angkanya dari mesin hitung Lokavest. Saran di bawahnya disusun otomatis. '
+        : 'Penjelasan dan saran ini disusun otomatis dari hasil hitunganmu. '}
       Ini perkiraan, bukan jaminan.
     </p>
   </section>;

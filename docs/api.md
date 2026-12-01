@@ -939,6 +939,14 @@ Two aspects of this contract are deliberate and worth flagging:
   dengan salinan lama tidak memunculkan kembali rencana itu. Permintaan ulang
   aman.
 - `POST /api/v1/finance/narrative` menerima angka hasil, `businessType`, dan
-  `stress[].id` dari `sales-30`, `fixed-20`, atau `ramp-3`. AI dapat mengurutkan
-  saran yang disusun dari hasil simulasi. Respons memakai bentuk yang sama
-  ketika layanan AI menggunakan urutan bawaan.
+  `stress[].id` dari `sales-30`, `fixed-20`, atau `ramp-3`. Respons berisi
+  `headline`, `summary`, `explanation`, `risks`, `nextSteps`, dan `generatedBy`
+  (`ai` atau `template`). Hanya `explanation` yang dapat ditulis AI: model
+  menulis teks dengan penanda seperti `{risiko_uang_habis}` tanpa satu digit pun,
+  lalu server mengisi penanda itu dari angka yang dikirim. Teks yang berisi digit,
+  penanda tak dikenal, klaim kepastian, format selain `**tebal**`, atau lebih dari
+  6 kalimat ditolak. `headline`, `summary`, `risks`, dan `nextSteps` selalu dari
+  template dengan urutan tetap. Bila kunci AI tidak ada, permintaan gagal, atau
+  teks ditolak, `explanation` memakai versi template dan `generatedBy: "template"`.
+  Web memeriksa ulang bahwa setiap angka di `explanation` ada di hasil simulasi
+  sebelum menampilkannya.

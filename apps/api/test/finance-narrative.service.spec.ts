@@ -30,23 +30,38 @@ describe('FinanceNarrativeService', () => {
     expect(spy).not.toHaveBeenCalled();
   });
 
-  it('lets the model rank advice while all text and numbers come from the template', async () => {
-    groq({ risks: [1, 0], nextSteps: [2, 0, 1] });
+  it('lets the model write the explanation while every number comes from the calculation', async () => {
+    groq({ explanation: 'Perkiraan {pembeli_perkiraan} sudah di atas titik impas {pembeli_impas}, jadi **usaha mulai untung**. Biasanya usaha {balik_modal_biasa}, dengan risiko uang habis {risiko_uang_habis}. Ini perkiraan, belum pasti terjadi.' });
     const base = await service().explain(summary);
-    const ranked = await service('k').explain(summary);
-    expect(ranked).toEqual({
-      ...base, generatedBy: 'ai', risks: [base.risks[1], base.risks[0]], nextSteps: [base.nextSteps[2], base.nextSteps[0], base.nextSteps[1]],
-    });
+    const out = await service('k').explain(summary);
+    expect(out.generatedBy).toBe('ai');
+    expect(out.explanation).toContain('22 pembeli per hari sudah di atas titik impas 14,2 pembeli per hari');
+    expect(out.explanation).toContain('balik modal pada bulan ke-11');
+    expect(out.explanation).toContain('risiko uang habis 12%');
+    // Headline, summary and advice are untouched and keep their order.
+    expect({ ...out, explanation: base.explanation, generatedBy: 'template' }).toEqual(base);
+  });
+
+  it('sends only numbers, the category label and flags, never free text from the user', async () => {
+    const spy = groq({ explanation: 'x' });
+    await service('k').explain(summary);
+    const body = JSON.parse((spy.mock.calls[0]![1] as RequestInit).body as string);
+    const user = JSON.parse(body.messages[1].content);
+    expect(Object.keys(user).sort()).toEqual(['bendera', 'fakta', 'kategori']);
+    expect(user.fakta.risiko_uang_habis).toBe('12%');
   });
 
   it.each([
-    { summary: 'ROI positif 35,5%, peluang kas negatif 11%.' },
-    { risks: [0, 0], nextSteps: [0, 1, 2] },
-    { risks: [0, 9], nextSteps: [0, 1, 2] },
-    { risks: [0], nextSteps: [0, 1, 2] },
-  ])('uses the template if Groq returns an invalid ranking', async (ranking) => {
-    groq(ranking);
-    expect((await service('k').explain(summary)).generatedBy).toBe('template');
+    ['digits written by the model', { explanation: 'Usaha balik modal di bulan ke-9 dan risiko uang habis {risiko_uang_habis}, jadi tetap hati-hati.' }],
+    ['unknown markers', { explanation: 'Sewa {sewa_bulanan} besar, jadi usaha perlu {pembeli_impas} supaya tidak rugi di bulan awal.' }],
+    ['a promise of certainty', { explanation: 'Usaha ini pasti untung karena perkiraan {pembeli_perkiraan} lewat titik impas {pembeli_impas}.' }],
+    ['the old ranking shape', { risks: [1, 0], nextSteps: [2, 0, 1] }],
+    ['an empty explanation', { explanation: '' }],
+  ])('uses the template if Groq returns %s', async (_label, content) => {
+    groq(content);
+    const out = await service('k').explain(summary);
+    expect(out).toEqual(await service().explain(summary));
+    expect(out.generatedBy).toBe('template');
   });
 
   it('uses the template on failed requests', async () => {

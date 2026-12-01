@@ -19,13 +19,23 @@ it('contains every required section, escapes names and labels the template hones
   expect(html).not.toContain('**');
 });
 
-it('reports AI ranking only for advice based on the current scenario', () => {
+it('reports an AI explanation only when its numbers match the current scenario', () => {
   const { narrative } = build(input);
   expect(narrative).not.toBeNull();
-  const ranked = { ...narrative!.narrative, generatedBy: 'ai' as const };
-  expect(financeReportHtml(build(input, ranked))).toContain('Saran diurutkan AI');
+  const written = { ...narrative!.narrative, generatedBy: 'ai' as const };
+  expect(financeReportHtml(build(input, written))).toContain('Penjelasan ditulis AI');
   const altered = { ...input, sales: { ...input.sales, customersLow: 1, customersHigh: 3 } };
-  expect(financeReportHtml(build(altered, ranked))).not.toContain('Saran diurutkan AI');
+  expect(financeReportHtml(build(altered, written))).not.toContain('Penjelasan ditulis AI');
+});
+
+it('prints the explanation in the report and falls back to the template for an unsafe AI text', () => {
+  const { narrative } = build(input);
+  const base = narrative!.narrative;
+  expect(financeReportHtml(build(input))).toContain('Artinya untukmu');
+  const forged = { ...base, generatedBy: 'ai' as const, explanation: 'Risiko uang habis hanya 5%, jadi usaha ini aman sekali untuk dijalankan.' };
+  const html = financeReportHtml(build(input, forged));
+  expect(html).not.toContain('aman sekali');
+  expect(html).not.toContain('Penjelasan ditulis AI');
 });
 
 it('prints Tidak tersedia, not 0, when a metric cannot be computed', () => {

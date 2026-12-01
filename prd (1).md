@@ -248,9 +248,12 @@ Seluruh hasil bersifat estimatif dan bergantung pada parameter serta asumsi simu
 #### US-12 · Penjelasan hasil, saran AI, dan ringkasan PDF [W]
 
 - Halaman hasil langsung menampilkan penjelasan bawaan dalam bahasa Indonesia
-  dari hasil hitung final. Jika server AI tersedia, AI hanya mengurutkan risiko
-  dan langkah berikutnya yang telah disusun secara deterministik. Kegagalan
-  jaringan, timeout, atau respons tidak valid mempertahankan urutan bawaan.
+  dari hasil hitung final. Jika server AI tersedia, AI menulis paragraf penjelasan
+  tentang arti hasil itu. AI tidak boleh menulis angka: ia memakai penanda yang
+  diisi server dari hasil hitung, dan teks yang berisi digit, penanda asing, atau
+  klaim kepastian ditolak. Risiko dan langkah berikutnya tetap disusun secara
+  deterministik dengan urutan tetap. Kegagalan jaringan, timeout, atau respons
+  tidak valid mempertahankan penjelasan bawaan.
 - PDF berisi identitas usaha, lokasi dan skor, asumsi beserta sumbernya, grafik P10/P50/P90, 
   seluruh metrik US-10 termasuk ROI, Profit Margin, dan Margin of Safety, hasil uji tekanan, 
   interpretasi finansial, serta disclaimer estimatif. Penjelasan hasil analisis menggunakan bahasa Indonesia 

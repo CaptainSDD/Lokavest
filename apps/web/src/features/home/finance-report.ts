@@ -184,11 +184,12 @@ function narrativeChapter(d: FinanceReportData): string {
   const n = d.narrative;
   if (!n) return chapter('Penjelasan hasil', '', '<p class="notice">Penjelasan belum tersedia karena jumlah pembeli supaya tidak rugi tidak bisa dihitung dari isian ini.</p>');
   const label = n.source === 'ai'
-    ? 'Saran diurutkan AI · angka dan penjelasan berasal dari hasil simulasi.'
+    ? 'Penjelasan ditulis AI · semua angka berasal dari hasil simulasi, saran disusun otomatis.'
     : 'Penjelasan otomatis · disusun dari rumus tetap, bukan AI.';
   // Escape first, then turn the narrative's `**key phrase**` marks into bold emphasis.
   const m = (text: string) => e(text).replace(/\*\*(.+?)\*\*/g, '<strong class="key">$1</strong>');
   return chapter('Penjelasan hasil', '', `<p class="notice"><strong>${e(label)}</strong></p><h4>${m(n.narrative.headline)}</h4><p>${m(n.narrative.summary)}</p>
+    <h4>Artinya untukmu</h4><p>${m(n.narrative.explanation)}</p>
     <h4>Perlu diwaspadai</h4><ul>${n.narrative.risks.map((r) => `<li>${m(r)}</li>`).join('')}</ul>
     <h4>Langkah selanjutnya</h4><ul>${n.narrative.nextSteps.map((s) => `<li>${m(s)}</li>`).join('')}</ul>`);
 }

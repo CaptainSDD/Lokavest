@@ -33,6 +33,8 @@ export interface FinanceSummary {
 export interface FinanceNarrative {
   headline: string;
   summary: string;
+  /** Plain-language reading of what the result means. The only text an AI model writes. */
+  explanation: string;
   risks: string[];
   nextSteps: string[];
   generatedBy: 'ai' | 'template';
@@ -58,6 +60,103 @@ function pctText(value: number | null): string {
 
 function paybackText(months: number | null, horizon: number): string {
   return months === null ? `belum balik modal dalam ${horizon} bulan` : `balik modal pada bulan ke-${months}`;
+}
+
+/** Largest cash-out risk among the stress presets, only when it is worse than the base case. */
+function worstStress(s: FinanceSummary) {
+  const worst = [...s.stress].sort((a, b) => b.cashOutPct - a.cashOutPct)[0];
+  return worst && worst.cashOutPct > s.cashOutPct ? worst : undefined;
+}
+
+/**
+ * Every number the explanation may mention, already formatted. An AI model never
+ * writes a digit: it writes `{key}` and the server fills it from this map, so a wrong
+ * number cannot be produced, only a wrong choice of which true number to mention.
+ */
+export function explanationFacts(s: FinanceSummary): Record<string, string> {
+  const facts: Record<string, string> = {
+    biaya_sebelum_buka: formatMoney(s.initialInvestment),
+    uang_untuk_jalan: formatMoney(s.openingCash),
+    balik_modal_biasa: paybackText(s.paybackModerate, s.horizonMonths),
+    balik_modal_kurang_laku: paybackText(s.paybackConservative, s.horizonMonths),
+    balik_modal_laris: paybackText(s.paybackOptimistic, s.horizonMonths),
+    risiko_uang_habis: `${s.cashOutPct}%`,
+    pembeli_impas: `${id.format(s.breakEvenCustomersPerDay)} pembeli per hari`,
+    pembeli_perkiraan: `${id.format(s.medianCustomersPerDay)} pembeli per hari`,
+    roi: pctText(s.roiPct),
+    bagian_untung: pctText(s.profitMarginPct),
+    batas_aman: pctText(s.marginOfSafetyPct),
+    horizon: `${s.horizonMonths} bulan`,
+  };
+  if (s.monthlyInstallment > 0) facts.cicilan_per_bulan = formatMoney(s.monthlyInstallment);
+  if (s.hasLocationData && s.locationScore !== undefined) facts.skor_lokasi = `${Math.round(s.locationScore)} dari 100`;
+  const worst = worstStress(s);
+  if (worst) {
+    facts.uji_terberat = worst.label;
+    facts.uji_terberat_risiko = `${worst.cashOutPct}%`;
+  }
+  return facts;
+}
+
+const EXPLANATION_MIN_CHARS = 40;
+const EXPLANATION_MAX_CHARS = 900;
+const EXPLANATION_MAX_SENTENCES = 6;
+const NUMBER_TOKEN = /\d+(?:[.,]\d+)?/g;
+// A claim of certainty. "belum pasti" / "tidak dijamin" are honest hedges, so they are removed first.
+const PROMISE = /\b(?:pasti|dijamin|menjamin|bebas risiko|tanpa risiko|tak berisiko)\b/i;
+const HEDGED = /\b(?:tidak|belum|bukan|tak)\s+(?:pasti|dijamin|menjamin)\b/gi;
+const BOLD = /\*\*[^*\n]+?\*\*/g;
+
+/** Rules on the wording itself, independent of which numbers appear. */
+function wordingProblem(text: string): boolean {
+  return PROMISE.test(text.replace(HEDGED, ''))
+    || /[<>#`[\]{}]/.test(text)
+    || text.replace(BOLD, '').includes('*')
+    || (text.match(/[.!?](?:\s|$)/g) ?? []).length > EXPLANATION_MAX_SENTENCES;
+}
+
+const lengthOk = (text: string) => text.length >= EXPLANATION_MIN_CHARS && text.length <= EXPLANATION_MAX_CHARS;
+
+/**
+ * Turns the model's text, written with `{key}` markers, into the final explanation.
+ * Returns `null` when the text breaks any rule, so the caller keeps the template.
+ */
+export function fillExplanation(raw: string, facts: Record<string, string>): string | null {
+  const text = raw.trim();
+  if (/\d/.test(text)) return null; // the model may not write numbers
+  const keys = [...text.matchAll(/\{([a-z_]+)\}/g)].map((m) => m[1]!);
+  if (keys.some((key) => !(key in facts))) return null;
+  const outsideMarkers = text.replace(/\{[a-z_]+\}/g, '');
+  if (/[{}_]/.test(outsideMarkers) || wordingProblem(outsideMarkers)) return null;
+  const filled = text.replace(/\{([a-z_]+)\}/g, (_, key: string) => facts[key]!);
+  return lengthOk(filled) ? filled : null;
+}
+
+/** Client-side check: no certainty claims, and every number is one the calculation produced. */
+export function explanationIsSafe(text: string, s: FinanceSummary): boolean {
+  if (typeof text !== 'string' || !lengthOk(text) || wordingProblem(text)) return false;
+  const allowed = new Set(Object.values(explanationFacts(s)).flatMap((value) => value.match(NUMBER_TOKEN) ?? []));
+  return (text.match(NUMBER_TOKEN) ?? []).every((token) => allowed.has(token));
+}
+
+/** The built-in explanation: facts first, then what they mean. Filled through the same markers. */
+function templateExplanation(s: FinanceSummary): string {
+  const facts = explanationFacts(s);
+  const enough = s.medianCustomersPerDay >= s.breakEvenCustomersPerDay;
+  const parts: string[] = [
+    enough
+      ? 'Perkiraan **{pembeli_perkiraan}** sudah mencapai titik impas **{pembeli_impas}**, jadi di hari biasa usaha mulai menghasilkan untung.'
+      : 'Usaha butuh **{pembeli_impas}** supaya tidak rugi, sedangkan perkiraanmu **{pembeli_perkiraan}**, jadi di hari biasa usaha masih rugi.',
+    'Biasanya usaha **{balik_modal_biasa}**.',
+    s.cashOutPct >= 30
+      ? '**Risiko uang habis {risiko_uang_habis}** termasuk tinggi, jadi siapkan uang cadangan atau kurangi biaya buka.'
+      : s.cashOutPct > 0
+        ? 'Risiko uang habis **{risiko_uang_habis}** cukup kecil, tetapi tetap ada.'
+        : 'Dalam simulasi ini uang tidak sampai habis selama {horizon}, tetapi hasilnya tetap bergantung pada isianmu.',
+  ];
+  if ('uji_terberat' in facts) parts.push('Pada uji tekanan "{uji_terberat}", risiko uang habis naik jadi **{uji_terberat_risiko}**.');
+  parts.push('Semua ini perkiraan dari asumsi yang kamu isi, bukan jaminan.');
+  return parts.join(' ').replace(/\{([a-z_]+)\}/g, (_, key: string) => facts[key] ?? '');
 }
 
 /**
@@ -101,18 +200,18 @@ export function buildFinanceNarrative(s: FinanceSummary): FinanceNarrative {
     reached && !risky ? '**Bandingkan dengan lokasi lain** sebelum memutuskan.' : '**Kurangi biaya buka atau tambah uang**, lalu hitung lagi.',
     '**Datangi lokasi saat ramai dan sepi**, lalu hitung calon pembelinya.',
   ];
-  return { headline, summary, risks, nextSteps, generatedBy: 'template' };
+  return { headline, summary, explanation: templateExplanation(s), risks, nextSteps, generatedBy: 'template' };
 }
 
-function sameLines(a: string[], b: string[]): boolean {
-  return JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
-}
-
-/** A remote narrative can reorder advice, with every claim preserved verbatim. */
+/**
+ * A remote narrative may only replace the explanation. Headline, summary and advice
+ * must match the calculation exactly, in the same order.
+ */
 export function narrativeIsSafe(n: FinanceNarrative, s: FinanceSummary): boolean {
   const expected = buildFinanceNarrative(s);
-  return n.headline === expected.headline && n.summary === expected.summary
-    && Array.isArray(n.risks) && sameLines(n.risks, expected.risks)
-    && Array.isArray(n.nextSteps) && sameLines(n.nextSteps, expected.nextSteps)
-    && (n.generatedBy === 'ai' || n.generatedBy === 'template');
+  const sameList = (a: unknown, b: string[]) => Array.isArray(a) && JSON.stringify(a) === JSON.stringify(b);
+  if (n.headline !== expected.headline || n.summary !== expected.summary) return false;
+  if (!sameList(n.risks, expected.risks) || !sameList(n.nextSteps, expected.nextSteps)) return false;
+  if (n.generatedBy === 'template') return n.explanation === expected.explanation;
+  return n.generatedBy === 'ai' && explanationIsSafe(n.explanation, s);
 }
