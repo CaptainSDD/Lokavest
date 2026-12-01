@@ -5,7 +5,7 @@ describe('firebaseFieldError', () => {
   it('puts a duplicate email under the email field', () => {
     expect(firebaseFieldError({ code: 'auth/email-already-in-use' })).toEqual({
       field: 'email',
-      message: 'Email ini sudah terdaftar. Coba login, atau pakai email lain.',
+      message: 'Email ini sudah terdaftar. Masuk dengan email ini, atau pakai email lain.',
     });
   });
 

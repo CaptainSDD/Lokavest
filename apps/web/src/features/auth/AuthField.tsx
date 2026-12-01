@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 
 interface AuthFieldProps {
   label: string;
@@ -8,6 +8,14 @@ interface AuthFieldProps {
   error?: string;
   /** The rule the field enforces, said before it is broken rather than after. */
   hint?: string;
+  /** Live rule checklist shown in place of a hint (signup password). */
+  rules?: { label: string; met: boolean }[];
+  /** Lets the page check a filled field when the visitor leaves it. */
+  onBlur?: () => void;
+  /** A small link set at the end of the label row, e.g. "Lupa kata sandi?". */
+  labelAside?: ReactNode;
+  /** A recovery link shown right under this field's error. */
+  action?: ReactNode;
   /** Lets password managers and Android autofill recognise the field. */
   name?: string;
   autoComplete?: string;
@@ -45,6 +53,14 @@ function AlertIcon() {
   );
 }
 
+function RuleIcon({ met }: { met: boolean }) {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      {met ? <path d="m3.5 8.3 2.9 2.9 6.1-6.4" /> : <circle cx="8" cy="8" r="5.25" />}
+    </svg>
+  );
+}
+
 /**
  * One labelled input in the Studio Sheet, shared by both doors.
  *
@@ -54,22 +70,26 @@ function AlertIcon() {
  * reason — eight characters with a letter and a digit is a real thing to type on
  * a phone keyboard.
  */
-export function AuthField({ label, type, value, onChange, error, hint, name, autoComplete, autoFocus, disabled }: AuthFieldProps) {
+export function AuthField({ label, type, value, onChange, error, hint, rules, onBlur, labelAside, action, name, autoComplete, autoFocus, disabled }: AuthFieldProps) {
   const id = useId();
   const errorId = `${id}-error`;
   const hintId = `${id}-hint`;
   const invalid = error !== undefined;
   const isPassword = type === 'password';
   const [revealed, setRevealed] = useState(false);
-  const described = [invalid ? errorId : null, hint !== undefined ? hintId : null].filter(
+  const hasHint = hint !== undefined || rules !== undefined;
+  const described = [invalid ? errorId : null, hasHint ? hintId : null].filter(
     (token): token is string => token !== null,
   );
 
   return (
     <div className="lokavest-auth-field">
-      <label className="lokavest-auth-field-label" htmlFor={id}>
-        {label}
-      </label>
+      <div className="lokavest-auth-label-row">
+        <label className="lokavest-auth-field-label" htmlFor={id}>
+          {label}
+        </label>
+        {labelAside}
+      </div>
 
       <div className="lokavest-auth-input-row" data-invalid={invalid}>
         <input
@@ -79,6 +99,7 @@ export function AuthField({ label, type, value, onChange, error, hint, name, aut
           className="lokavest-auth-input"
           value={value}
           onChange={(event) => onChange(event.target.value)}
+          onBlur={onBlur}
           autoComplete={autoComplete}
           autoFocus={autoFocus}
           disabled={disabled}
@@ -103,13 +124,34 @@ export function AuthField({ label, type, value, onChange, error, hint, name, aut
         )}
       </div>
 
+      {/* No role="alert" here: a failed submit moves focus to the first invalid field,
+          which reads this message through aria-describedby, and the form announces one
+          summary. Per-field alerts would fire several announcements at once. */}
       {invalid && (
-        <p className="lokavest-auth-field-error" id={errorId} role="alert">
+        <p className="lokavest-auth-field-error" id={errorId}>
           <AlertIcon />
           <span>{error}</span>
         </p>
       )}
-      {hint !== undefined && (
+      {invalid && action}
+      {rules !== undefined && (
+        <ul className="lokavest-auth-rules" id={hintId}>
+          {rules.map((rule) => (
+            <li key={rule.label} data-met={rule.met} data-missed={invalid && value !== '' && !rule.met}>
+              <RuleIcon met={rule.met} />
+              <span>{rule.label}</span>
+              <span className="lokavest-auth-sr">{rule.met ? ', terpenuhi' : ', belum'}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {/* Always mounted so screen readers pick it up; the text changes only when a rule flips. */}
+      {rules !== undefined && (
+        <p className="lokavest-auth-sr" aria-live="polite">
+          {value === '' ? '' : `${rules.filter((rule) => rule.met).length} dari ${rules.length} syarat kata sandi terpenuhi`}
+        </p>
+      )}
+      {rules === undefined && hint !== undefined && (
         <p className="lokavest-auth-field-hint" id={hintId}>
           {hint}
         </p>

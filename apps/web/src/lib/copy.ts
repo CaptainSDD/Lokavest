@@ -215,11 +215,11 @@ export function errorMessage(error: unknown): string {
     case 'NETWORK_ERROR':
       return import.meta.env.DEV
         ? `Tidak bisa menghubungi API di ${API_BASE_URL}. Apakah servernya jalan? Nyalakan dengan npm run dev:api.`
-        : 'Tidak bisa menghubungi server Lokavest. Periksa koneksi Anda, lalu coba lagi.';
+        : 'Tidak bisa menghubungi server Lokavest. Periksa koneksi internetmu, lalu coba lagi.';
     case 'USERNAME_TAKEN':
-      return 'Username ini sudah dipakai orang lain. Coba username yang lain.';
+      return 'Nama pengguna ini sudah dipakai orang lain. Coba nama yang lain.';
     case 'UNAUTHORIZED':
-      return 'Sesi login sudah tidak valid. Silakan login ulang.';
+      return 'Sesi masukmu sudah berakhir. Silakan masuk lagi.';
     default:
       return error.message || GENERIC_ERROR;
   }
@@ -237,9 +237,9 @@ export function firebaseAuthErrorMessage(error: unknown): string {
   const code = typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : '';
   switch (code) {
     case 'auth/email-already-in-use':
-      return 'Email ini sudah terdaftar. Coba login, atau pakai email lain.';
+      return 'Email ini sudah terdaftar. Masuk dengan email ini, atau pakai email lain.';
     case 'auth/invalid-email':
-      return 'Format email tidak valid.';
+      return 'Email belum lengkap. Contoh: nama@gmail.com';
     case 'auth/weak-password':
       return 'Kata sandi terlalu lemah. Gunakan minimal 8 karakter, campur huruf dan angka.';
     case 'auth/user-not-found':
@@ -251,7 +251,7 @@ export function firebaseAuthErrorMessage(error: unknown): string {
     case 'auth/too-many-requests':
       return 'Terlalu banyak percobaan gagal. Tunggu sebentar, lalu coba lagi.';
     case 'auth/network-request-failed':
-      return 'Tidak bisa menghubungi server. Periksa koneksi Anda.';
+      return 'Tidak bisa menghubungi server. Periksa koneksi internetmu, lalu coba lagi.';
     case 'auth/not-configured':
       return 'Masuk akun belum tersedia saat ini. Kamu tetap bisa mencoba Lokavest tanpa akun.';
     case 'auth/popup-blocked':

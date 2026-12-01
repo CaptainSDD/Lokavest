@@ -8,7 +8,7 @@ const USERNAME_PATTERN = /^[a-zA-Z][a-zA-Z0-9_]{2,19}$/;
 const PASSWORD_HAS_LETTER = /[a-zA-Z]/;
 const PASSWORD_HAS_NUMBER = /[0-9]/;
 
-export const emailSchema = z.string().trim().min(1, 'Email wajib diisi').email('Format email tidak valid');
+export const emailSchema = z.string().trim().min(1, 'Email wajib diisi.').email('Email belum lengkap. Contoh: nama@gmail.com');
 
 /**
  * 3–20 characters, starting with a letter, letters/numbers/underscore only.
@@ -18,29 +18,48 @@ export const emailSchema = z.string().trim().min(1, 'Email wajib diisi').email('
 export const usernameSchema = z
   .string()
   .trim()
-  .min(3, 'Username minimal 3 karakter')
-  .max(20, 'Username maksimal 20 karakter')
-  .regex(USERNAME_PATTERN, 'Username harus diawali huruf, dan hanya boleh huruf, angka, atau garis bawah');
+  .min(1, 'Nama pengguna wajib diisi.')
+  .min(3, 'Nama pengguna minimal 3 karakter.')
+  .max(20, 'Nama pengguna maksimal 20 karakter.')
+  .regex(USERNAME_PATTERN, 'Awali dengan huruf, lalu pakai huruf, angka, atau garis bawah saja.');
+
+/** The three signup rules, shown as a live checklist while the visitor types. */
+export function passwordRules(value: string): { label: string; short: string; met: boolean }[] {
+  return [
+    { label: '8 karakter atau lebih', short: 'minimal 8 karakter', met: value.length >= 8 },
+    { label: 'Ada huruf', short: 'ada huruf', met: PASSWORD_HAS_LETTER.test(value) },
+    { label: 'Ada angka', short: 'ada angka', met: PASSWORD_HAS_NUMBER.test(value) },
+  ];
+}
+
+function joinIndonesian(items: string[]): string {
+  return items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} dan ${items[items.length - 1]}`;
+}
 
 /**
  * Stricter than Firebase Auth's own bare minimum of 6 characters — a floor
- * we don't control, so we add a floor of our own on top of it.
+ * we don't control, so we add a floor of our own on top of it. One message names
+ * every missing rule, so the visitor fixes them in one pass.
  */
-export const passwordSchema = z
-  .string()
-  .min(8, 'Kata sandi minimal 8 karakter')
-  .refine((value) => PASSWORD_HAS_LETTER.test(value), 'Kata sandi harus mengandung huruf')
-  .refine((value) => PASSWORD_HAS_NUMBER.test(value), 'Kata sandi harus mengandung angka');
+export const passwordSchema = z.string().superRefine((value, context) => {
+  if (value === '') {
+    context.addIssue({ code: z.ZodIssueCode.custom, message: 'Kata sandi wajib diisi.' });
+    return;
+  }
+  const missing = passwordRules(value).filter((rule) => !rule.met).map((rule) => rule.short);
+  if (missing.length > 0) context.addIssue({ code: z.ZodIssueCode.custom, message: `Kata sandi belum lengkap: ${joinIndonesian(missing)}.` });
+});
 
+// No username at signup: the account gets a stable internal handle, the same way a
+// Google signup does (see ensureAccountProfile). Nothing in the product shows it.
 export const signupSchema = z.object({
   email: emailSchema,
-  username: usernameSchema,
   password: passwordSchema,
 });
 
 export const loginSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1, 'Kata sandi wajib diisi'),
+  password: z.string().min(1, 'Kata sandi wajib diisi.'),
 });
 
 export type SignupInput = z.infer<typeof signupSchema>;

@@ -256,7 +256,19 @@ hanya untuk isi bidang, tidak untuk teks.
 - Label di atas input, 14px, bobot 550.
 - Input: latar `#FFFFFF`, garis `1px solid #264879`, sudut 4px, tinggi 48px. Fokus:
   garis `--lv-brand` + `outline: 2px solid --lv-brand` offset 2px.
-- Pesan error di bawah input, `--lv-danger`, diawali ikon, diumumkan `role="alert"`.
+- Pesan error di bawah input, teks navy dengan ikon dan bingkai `--lv-danger`, dibaca lewat
+  `aria-describedby` saat fokus pindah ke isian salah pertama. Tidak ada alert per isian dan tidak
+  ada ringkasan galat (formulir cuma dua isian). Galat yang punya jalan keluar menautkannya: salah sandi
+  → "Lupa kata sandi?", email sudah terdaftar → "Masuk dengan email ini" (email dibawa lewat state router).
+- Isian yang sudah diisi diperiksa saat ditinggalkan (blur); isian kosong baru ditegur saat kirim.
+- Syarat kata sandi daftar tampil sebagai daftar periksa hidup (lingkaran → centang `--lv-success`).
+- Masuk/daftar: tombol 48px, sudut 8px, label 16px bobot 550 dengan panah di tengah; tidak menempel.
+  Layar lebar: panel kanan foto dengan struk rencana contoh (`exampleCosts('Laundry')`, `PlanReceipt`);
+  di bawah 64rem struk yang sama tampil sebagai strip ringkas tanpa kotak (garis putus-putus atas-bawah).
+  Struk hanya di halaman daftar; halaman masuk dan pulihkan sandi tanpa struk.
+- Di bawah tombol daftar: "Daftar gratis. Datamu hanya dipakai untuk menyimpan rencanamu." (tier Gratis Rp0).
+- "Lupa kata sandi?" ada di baris label kata sandi; area sentuhnya diperluas lewat `::after`.
+- Daftar hanya meminta email dan kata sandi; akun mendapat handle internal seperti pendaftaran Google.
 
 ### Footer situs (Isidor + highseat, model tirai)
 - **Blok tautan menempel langsung di bawah section terakhir**: dua kolom pendek gaya highseat

@@ -6,16 +6,16 @@ import { firebaseAuthErrorMessage } from '../../lib/copy';
 import { resendVerificationEmail } from '../../lib/verification';
 import { planEntryLocation, requestedPlanId } from '../home/plan-entry';
 import { AuthField } from './AuthField';
+import { PlanReceipt } from './PlanReceipt';
 import { AuthSheet } from './AuthSheet';
 import { firebaseFieldError } from './field-errors';
 import { ensureAccountProfile } from './profile';
-import { emailSchema, fieldErrors, loginSchema, signupSchema, usernameSchema } from './schemas';
+import { emailSchema, fieldErrors, loginSchema, passwordRules, passwordSchema, signupSchema } from './schemas';
 import { useAuthState } from './useAuthState';
-import foxMark from '../../assets/lokavest-fox.png';
 
 type Mode = 'login' | 'signup' | 'reset';
 type Pending = 'email' | 'google' | 'verification' | null;
-type Errors = Partial<Record<'email' | 'username' | 'password', string>>;
+type Errors = Partial<Record<'email' | 'password', string>>;
 
 export function ResetPasswordPage() {
   return <AuthPage mode="reset" />;
@@ -24,14 +24,18 @@ export function ResetPasswordPage() {
 export function AuthPage({ mode }: { mode: Mode }) {
   const authState = useAuthState();
   const navigate = useNavigate();
-  const planId = requestedPlanId(useLocation().search);
+  const location = useLocation();
+  const planId = requestedPlanId(location.search);
+  // "Masuk dengan email ini" from signup hands the address over in router state, never the URL.
+  const handedEmail = (location.state as { email?: unknown } | null)?.email;
   const authQuery = planId ? `?rencana=${planId}` : '';
   const destination = planId ? planEntryLocation(planId) : '/mulai';
-  const [email, setEmail] = useState('');
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState(typeof handedEmail === 'string' ? handedEmail : '');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<Errors>({});
   const [message, setMessage] = useState<string | null>(null);
+  // Wrong credentials point straight at the reset page instead of leaving a dead end.
+  const [suggestReset, setSuggestReset] = useState(false);
   const [pending, setPending] = useState<Pending>(null);
   const pendingRef = useRef(false);
   const [activeFlow, setActiveFlow] = useState(false);
@@ -65,6 +69,18 @@ export function AuthPage({ mode }: { mode: Mode }) {
     setErrors(next);
     setFocusTick((tick) => tick + 1);
   };
+  // Leaving a filled field checks it straight away, so mistakes surface one at a time
+  // instead of all at once on submit. Empty fields are left alone until submit.
+  const check = (field: keyof Errors, value: string) => () => {
+    if (mode !== 'signup' && field === 'password') return;
+    if (value.trim() === '') return;
+    const schema = field === 'email' ? emailSchema : passwordSchema;
+    const result = schema.safeParse(value);
+    if (!result.success) {
+      const message = result.error.issues[0]?.message;
+      setErrors((previous) => ({ ...previous, [field]: message }));
+    }
+  };
   const edit = (field: keyof Errors, set: (value: string) => void) => (value: string) => {
     set(value);
     setErrors((previous) => {
@@ -81,6 +97,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
     setPending(operation);
     setActiveFlow(true);
     setMessage(null);
+    setSuggestReset(false);
     return true;
   };
   const end = () => {
@@ -92,11 +109,11 @@ export function AuthPage({ mode }: { mode: Mode }) {
     const fieldError = createdUser === null ? firebaseFieldError(error) : null;
     if (fieldError !== null) {
       raise({ [fieldError.field]: fieldError.message });
-    } else if (error instanceof ApiError && error.code === 'USERNAME_TAKEN' && mode === 'signup' && !createdViaGoogle) {
-      raise({ username: 'Nama pengguna ini sudah dipakai. Coba yang lain.' });
     } else if (error instanceof ApiError) {
-      setMessage('Akun berhasil diautentikasi, tetapi profil belum tersimpan. Periksa koneksi lalu coba lagi.');
+      setMessage('Akunmu sudah terhubung, tapi profilnya belum tersimpan. Periksa koneksi internetmu, lalu tekan Simpan ulang profil.');
     } else {
+      const code = typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : '';
+      setSuggestReset(mode === 'login' && ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(code));
       setMessage(firebaseAuthErrorMessage(error));
     }
   };
@@ -124,14 +141,10 @@ export function AuthPage({ mode }: { mode: Mode }) {
     }
     if (!available || pendingRef.current) return;
     if (createdUser !== null) {
-      if (mode === 'signup' && !createdViaGoogle) {
-        const parsedUsername = usernameSchema.safeParse(username);
-        if (!parsedUsername.success) { raise({ username: parsedUsername.error.issues[0]?.message }); return; }
-      }
       if (!begin('email')) return;
       setErrors({});
       try {
-        await ensureAccountProfile(createdUser, mode === 'signup' && !createdViaGoogle ? username.trim() : undefined);
+        await ensureAccountProfile(createdUser);
         if (mode === 'signup' && !createdViaGoogle) {
           let sent = false;
           try { await resendVerificationEmail(createdUser); sent = true; } catch { /* Retry from the confirmation screen. */ }
@@ -159,7 +172,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
     }
 
     const parsed = mode === 'signup'
-      ? signupSchema.safeParse({ email, username, password })
+      ? signupSchema.safeParse({ email, password })
       : loginSchema.safeParse({ email, password });
     if (!parsed.success) { raise(fieldErrors(parsed)); return; }
     setErrors({});
@@ -169,7 +182,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
         ? await signUp(parsed.data.email, parsed.data.password)
         : await signIn(parsed.data.email, parsed.data.password)).user;
       setCreatedUser(user);
-      await ensureAccountProfile(user, mode === 'signup' ? username.trim() : undefined);
+      await ensureAccountProfile(user);
       if (mode === 'signup') {
         let sent = false;
         try { await resendVerificationEmail(user); sent = true; } catch { /* Display the real send status below. */ }
@@ -199,12 +212,9 @@ export function AuthPage({ mode }: { mode: Mode }) {
 
   const disabled = busy || !available;
   return (
-    <AuthSheet backTo={planId ? destination : undefined}>
+    <AuthSheet backTo={planId ? destination : undefined} receipt={mode === 'signup'}>
       <section className="lokavest-auth-content">
-        <div className="lokavest-auth-mark" aria-hidden="true">
-          <img src={foxMark} width={44} height={39} alt="" />
-        </div>
-        <h1 ref={heading} tabIndex={-1}>{success ? mode === 'reset' ? 'Cek kotak masukmu.' : 'Akunmu sudah siap.' : mode === 'signup' ? <>Mulai langkah<br />usahamu.</> : mode === 'reset' ? <>Lupa kata sandi?<br />Kita bantu.</> : planId ? 'Masuk untuk analisis lokasi.' : <>Selamat datang<br />kembali.</>}</h1>
+        <h1 ref={heading} tabIndex={-1}>{success ? mode === 'reset' ? 'Cek kotak masukmu.' : 'Akunmu sudah siap.' : mode === 'signup' ? <>Mulai langkah <br />usahamu.</> : mode === 'reset' ? <>Lupa kata sandi? <br />Kita bantu.</> : planId ? 'Masuk untuk analisis lokasi.' : <>Selamat datang <br />kembali.</>}</h1>
         <p className="lokavest-auth-deck">
           {success
             ? mode === 'reset'
@@ -213,17 +223,24 @@ export function AuthPage({ mode }: { mode: Mode }) {
                 ? `Tautan verifikasi sudah dikirim ke ${createdUser?.email ?? email}. Buka emailnya untuk memverifikasi akunmu.`
                 : 'Akun berhasil dibuat, tetapi email verifikasi belum terkirim. Coba kirim lagi atau lanjut ke Lokavest.'
             : mode === 'signup'
-              ? 'Buat akun untuk mulai merencanakan langkah usahamu bersama Lokavest.'
+              ? 'Simpan rencana dan hitungan modalmu, lanjutkan kapan saja.'
               : mode === 'reset'
                 ? 'Masukkan email akunmu. Kami akan mengirim tautan untuk membuat kata sandi baru.'
-                : planId ? 'Setelah masuk, kamu akan kembali ke lokasi dan jenis usaha yang sudah dipilih.' : 'Masuk untuk melanjutkan langkah usahamu bersama Lokavest.'}
+                : planId ? 'Setelah masuk, kamu akan kembali ke lokasi dan jenis usaha yang sudah dipilih.' : 'Rencana dan hitunganmu menunggu di akunmu.'}
         </p>
+        {!success && mode === 'signup' && !planId && <PlanReceipt compact />}
 
+        <div className="lokavest-auth-panel">
         {authState.status === 'unavailable' && (
           <p className="lokavest-auth-notice" role="status">{previewLogin ? 'Mode pratinjau. Tekan Masuk tanpa mengisi email atau kata sandi untuk melanjutkan ke Lokavest.' : planId ? 'Layanan akun belum tersedia. Kembali ke pilihan lokasi atau coba lagi nanti.' : 'Layanan akun belum tersedia dalam pratinjau ini. Kembali ke halaman masuk untuk melanjutkan ke Lokavest.'}</p>
         )}
         {authState.status === 'loading' && <p className="lokavest-auth-notice" role="status">Menyiapkan akses akun…</p>}
-        {message !== null && <p className="lokavest-auth-error" role="alert">{message}</p>}
+        {message !== null && (
+          <p className="lokavest-auth-error" role="alert">
+            <FormAlertIcon />
+            <span>{message}{suggestReset && <> <Link to={`/lupa-sandi${authQuery}`}>Lupa kata sandi?</Link></>}</span>
+          </p>
+        )}
 
         {success ? (
           <div className="lokavest-auth-success-actions">
@@ -241,24 +258,28 @@ export function AuthPage({ mode }: { mode: Mode }) {
                 <button className="lokavest-auth-google" type="button" onClick={() => void google()} disabled={disabled} aria-busy={pending === 'google'}>
                   <GoogleMark /><span>{pending === 'google' ? 'Menghubungkan ke Google…' : 'Lanjutkan dengan Google'}</span>
                 </button>
-                <div className="lokavest-auth-divider"><span>atau gunakan email</span></div>
+                <div className="lokavest-auth-divider"><span>{mode === 'signup' ? 'atau daftar dengan email' : 'atau masuk dengan email'}</span></div>
               </>
             )}
-            {createdUser !== null && <p className="lokavest-auth-notice">Selesaikan profil akun <strong>{createdUser.email}</strong> untuk melanjutkan.</p>}
+            {createdUser !== null && <p className="lokavest-auth-notice">Akun <strong>{createdUser.email}</strong> sudah terhubung. Tinggal simpan profilnya untuk melanjutkan.</p>}
             <form className="lokavest-auth-form" noValidate onSubmit={(event) => void submit(event)} ref={form} aria-busy={busy}>
-              {mode === 'signup' && !createdViaGoogle && <AuthField label="Nama pengguna" name="username" type="text" value={username} onChange={edit('username', setUsername)} error={errors.username} hint="3–20 karakter, diawali huruf. Boleh angka dan garis bawah." autoComplete="username" disabled={busy} />}
-              {createdUser === null && <AuthField label="Email" name="email" type="email" value={email} onChange={edit('email', setEmail)} error={errors.email} autoComplete="email" disabled={busy} />}
-              {mode !== 'reset' && createdUser === null && <AuthField label="Kata sandi" name="password" type="password" value={password} onChange={edit('password', setPassword)} error={errors.password} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} hint={mode === 'signup' ? 'Minimal 8 karakter, dengan huruf dan angka.' : undefined} disabled={busy} />}
-              {mode === 'login' && createdUser === null && <Link className="lokavest-auth-forgot" to={`/lupa-sandi${authQuery}`}>Lupa kata sandi?</Link>}
+              {createdUser === null && <AuthField label="Email" name="email" type="email" value={email} onChange={edit('email', setEmail)} error={errors.email} onBlur={check('email', email)} autoComplete="email" disabled={busy}
+                action={mode === 'signup' && errors.email?.startsWith('Email ini sudah terdaftar') ? <Link className="lokavest-auth-recover" to={`/login${authQuery}`} state={{ email: email.trim() }}>Masuk dengan email ini<ForwardArrow /></Link> : undefined} />}
+              {mode !== 'reset' && createdUser === null && <AuthField label="Kata sandi" name="password" type="password" value={password} onChange={edit('password', setPassword)} error={errors.password} onBlur={check('password', password)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} rules={mode === 'signup' ? passwordRules(password) : undefined} disabled={busy}
+                labelAside={mode === 'login' ? <Link className="lokavest-auth-forgot" to={`/lupa-sandi${authQuery}`}>Lupa kata sandi?</Link> : undefined} />}
               <button className="lokavest-auth-primary" type="submit" disabled={busy || (!available && !previewLogin)}>
-                <span>{pending === 'email' ? 'Memproses…' : createdUser !== null ? 'Selesaikan profil' : mode === 'signup' ? 'Buat akun' : mode === 'reset' ? 'Kirim tautan pemulihan' : 'Masuk'}</span><ForwardArrow />
+                <span>{pending === 'email' ? 'Memproses…' : createdUser !== null ? 'Simpan ulang profil' : mode === 'signup' ? 'Buat akun' : mode === 'reset' ? 'Kirim tautan pemulihan' : 'Masuk'}</span><ForwardArrow />
               </button>
+              {mode === 'signup' && createdUser === null && (
+                <p className="lokavest-auth-assure"><ShieldIcon />Daftar gratis. Datamu hanya dipakai untuk menyimpan rencanamu.</p>
+              )}
             </form>
             <p className="lokavest-auth-switch">
               {mode === 'signup' ? <>Sudah punya akun? <Link to={`/login${authQuery}`}>Masuk</Link></> : mode === 'reset' ? <Link to={`/login${authQuery}`}>Kembali ke halaman masuk</Link> : <>Belum punya akun? <Link to={`/signup${authQuery}`}>Daftar</Link></>}
             </p>
           </>
         )}
+        </div>
       </section>
     </AuthSheet>
   );
@@ -266,6 +287,14 @@ export function AuthPage({ mode }: { mode: Mode }) {
 
 function ForwardArrow() {
   return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>;
+}
+
+function ShieldIcon() {
+  return <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 2.5 4 5v4.6c0 3.7 2.6 6.6 6 7.9 3.4-1.3 6-4.2 6-7.9V5l-6-2.5Z" /><path d="m7.4 10 1.9 1.9 3.4-3.6" /></svg>;
+}
+
+function FormAlertIcon() {
+  return <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5" /><path d="M10 6.2v4.6M10 13.7h.01" /></svg>;
 }
 
 function GoogleMark() {
