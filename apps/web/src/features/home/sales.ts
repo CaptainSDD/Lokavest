@@ -41,11 +41,11 @@ export function exampleSales(category: string): SalesAssumptions {
 export function salesSource(sales: SalesAssumptions, key: SalesKey): string {
   const baseline = sales.defaults?.[key];
   if (!baseline) {
-    if (!sales.defaults && sales.source === 'example') return 'Berawal dari contoh';
+    if (!sales.defaults && sales.source === 'example') return 'Berawal dari angka sementara';
     if (!sales.defaults && sales.source === 'lokasi' && (key === 'customersLow' || key === 'customersHigh')) return 'Dari analisis lokasi';
     return 'Manual';
   }
   const location = baseline.source === 'lokasi';
-  if (sales[key] === baseline.value) return location ? 'Dari analisis lokasi' : 'Contoh (bukan data pasar)';
-  return location ? 'Manual (diubah dari lokasi)' : 'Manual (diubah dari contoh)';
+  if (sales[key] === baseline.value) return location ? 'Dari analisis lokasi' : 'Angka sementara (bukan data pasar)';
+  return location ? 'Manual (diubah dari lokasi)' : 'Manual (diubah dari angka sementara)';
 }

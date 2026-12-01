@@ -346,7 +346,7 @@ const ASKS: { art: string; q: string; a: string; span: string }[] = [
   { art: 'score', q: 'Lokasinya bagus nggak?', a: 'Skor 0 sampai 100 dari kampus, kantor, permukiman, dan akses jalan di sekitar tokomu.', span: 's4' },
   { art: 'rivals', q: 'Berapa saingan di dekatku?', a: 'Dihitung toko sejenis dalam 800 m sampai 1,5 km.', span: 's4' },
   { art: 'buyers', q: 'Berapa yang beli per hari?', a: 'Perkiraan awal dari lokasimu. Ubah kalau sudah kamu amati sendiri.', span: 's4' },
-  { art: 'costs', q: 'Biayanya berapa? Aku belum tahu.', a: 'Mulai dari angka contoh, ganti satu per satu.', span: 's5' },
+  { art: 'costs', q: 'Biayanya berapa? Aku belum tahu.', a: 'Mulai dari angka sementara, ganti satu per satu.', span: 's5' },
   { art: 'fan', q: 'Nanti untung atau rugi?', a: 'Bukan satu tebakan: ribuan kemungkinan dicoba, dari bulan sepi sampai ramai. Kamu lihat yang terburuk, tengah, dan terbaik.', span: 's7 is-lead' },
   { art: 'even', q: 'Kapan modalku balik?', a: 'Berapa pembeli per hari supaya tidak rugi, dan bulan ke berapa modal kembali.', span: 's4' },
   { art: 'quiet', q: 'Bagaimana kalau tokonya sepi?', a: 'Turunkan pembeli dan lihat apakah kasmu masih bertahan.', span: 's5' },
@@ -388,7 +388,7 @@ function Glossary() {
 
 const FAQ = [
   ['Harus login dulu?', 'Kamu bisa mencoba contoh serta memilih jenis usaha dan titik lokasi tanpa akun. Masuk saat siap menganalisis lokasimu sendiri.'],
-  ['Data lokasinya dari mana?', 'Fasilitas di sekitar titikmu diambil dari OpenStreetMap dan Overture Maps. Angka penjualan dan biaya berasal dari isianmu, dengan contoh sebagai titik awal.'],
+  ['Data lokasinya dari mana?', 'Fasilitas di sekitar titikmu diambil dari OpenStreetMap dan Overture Maps. Angka penjualan dan biaya berasal dari isianmu, dengan angka sementara sebagai titik awal.'],
   ['Seberapa akurat hasilnya?', 'Hasil Lokavest adalah perkiraan dari asumsi, bukan ramalan pasti. Karena itu kami selalu menampilkan rentang, bukan satu angka. Tetap survei lokasi di jam ramai dan sepi sebelum memutuskan.'],
   ['Wilayahnya di mana saja?', 'Saat ini khusus Kota Semarang. Titik di luar batas kota akan ditolak dengan penjelasan.'],
   ['Jenis usaha apa saja?', 'Tujuh jenis: laundry, minuman atau kedai kopi, warung makan, fotokopi dan ATK, minimarket, salon atau barbershop, dan apotek.'],

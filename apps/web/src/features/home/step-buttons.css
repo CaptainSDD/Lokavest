@@ -13,10 +13,10 @@
 /* Blocked but still focusable: the reason is written above the buttons. */
 .lokavest-home :is(.fs-sales-step, .fr-review-step) .fh-step-buttons .fh-primary[aria-disabled="true"] { background: #D7E3F0; color: #142033; cursor: not-allowed; }
 .lokavest-home .sf-reason-bar { margin: 0 0 .5rem; color: #8F2F17; font-size: .875rem; font-weight: 600; line-height: 1.5; }
-.lokavest-home .sf-reason-bar.is-info { color: #142033; font-weight: 500; }
+
 /* Draft saved: green button, plus an alert with the way to the saved draft. */
-.lokavest-home :is(.fs-sales-step, .fr-review-step) .fh-step-buttons .fh-draft.is-saved { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-color: #1E6B45; background: #1E6B45; color: #FFFFFF; }
-.lokavest-home :is(.fs-sales-step, .fr-review-step) .fh-step-buttons .fh-draft.is-saved:hover { background: #175537; }
-.lokavest-home .fs-saved-alert { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin: 0 0 .5rem; padding: .75rem 1rem; border: 1.5px solid #1E6B45; border-radius: 12px; background: #E7F4EC; color: #14452D; font-size: .875rem; line-height: 1.5; }
+.lokavest-home :is(.fs-sales-step, .fr-review-step) .fh-step-buttons .fh-draft.is-saved { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-color: #8FD1AE; background: #DDF5E8; color: #11603C; }
+.lokavest-home :is(.fs-sales-step, .fr-review-step) .fh-step-buttons .fh-draft.is-saved:hover { background: #CDEEDC; }
+.lokavest-home .fs-saved-alert { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin: 0 0 .5rem; padding: .75rem 1rem; border: 1.5px solid #B5E2CA; border-radius: 12px; background: #EEFAF3; color: #14452D; font-size: .875rem; line-height: 1.5; }
 .lokavest-home .fs-saved-alert p { margin: 0; }
 .lokavest-home .fs-saved-alert a { display: inline-flex; align-items: center; gap: .375rem; min-height: 2.75rem; color: #14452D; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }

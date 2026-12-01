@@ -62,7 +62,7 @@ export function buildMetricCards(result: CashResult, horizon: number): MetricCar
     available: !noInvestment,
     tone: noInvestment ? 'neutral' : moderate === null ? 'bad' : 'good',
     chip: noInvestment ? UNAVAILABLE : moderate === null ? 'Belum tercapai' : 'Tercapai',
-    tooltip: 'Bulan pertama saat total untung usaha (uang masuk dikurangi modal bahan dan biaya rutin, sebelum cicilan dan pajak) sudah menutup biaya sebelum buka.',
+    tooltip: 'Bulan pertama saat total untung usaha (uang masuk dikurangi biaya bahan dan biaya rutin, sebelum cicilan dan pajak) sudah menutup biaya sebelum buka.',
     interpretation: noInvestment ? 'Tidak ada biaya sebelum buka yang perlu kembali.'
       : moderate === null ? `Biasanya, uang untuk buka usaha belum kembali dalam ${horizon} bulan.`
       : `Biasanya, uang untuk buka usaha sudah kembali di bulan ke-${moderate}.`,
@@ -80,7 +80,7 @@ export function buildMetricCards(result: CashResult, horizon: number): MetricCar
     id: 'break-even', label: 'Pembeli minimal supaya tidak rugi',
     value: be === null ? UNAVAILABLE : `${int(be)} pembeli/hari`,
     available: be !== null, tone: 'neutral', chip: be === null ? UNAVAILABLE : 'Target harian',
-    tooltip: 'Jumlah pembeli paling sedikit per hari supaya uang masuk menutup modal bahan, biaya rutin, dan cicilan. Dibulatkan ke atas, belum termasuk pajak.',
+    tooltip: 'Jumlah pembeli paling sedikit per hari supaya uang masuk menutup biaya bahan, biaya rutin, dan cicilan. Dibulatkan ke atas, belum termasuk pajak.',
     interpretation: be === null ? 'Harga jual tidak menyisakan uang untuk menutup biaya rutin, jadi usaha tidak bisa sampai tidak rugi.'
       : `Kamu perlu sekitar ${int(be)} pembeli per hari supaya usaha tidak rugi.`,
   });
@@ -101,7 +101,7 @@ export function buildMetricCards(result: CashResult, horizon: number): MetricCar
     id: 'roi', label: 'Untung dibanding biaya buka', value: roiMid === null ? UNAVAILABLE : pct(roiMid), available: roiMid !== null,
     tone: roiMid === null ? 'neutral' : roiMid > 0 ? 'good' : 'bad',
     chip: roiMid === null ? UNAVAILABLE : roiMid > 0 ? 'Untung' : 'Rugi',
-    tooltip: `Total untung usaha selama ${horizon} bulan dibagi biaya sebelum buka. Untung di sini = uang masuk − modal bahan − biaya rutin, sebelum cicilan dan pajak. Memakai hasil yang biasanya terjadi.`,
+    tooltip: `Total untung usaha selama ${horizon} bulan dibagi biaya sebelum buka. Untung di sini = uang masuk − biaya bahan − biaya rutin, sebelum cicilan dan pajak. Memakai hasil yang biasanya terjadi.`,
     interpretation: roiMid === null ? 'Tidak bisa dihitung karena tidak ada biaya sebelum buka.'
       : roiMid > 0 ? `Dalam ${horizon} bulan, total untung usaha setara ${pct(roiMid)} dari biaya sebelum buka.`
       : `Dalam ${horizon} bulan, usaha belum menghasilkan untung yang menutup biaya sebelum buka.`,
@@ -117,7 +117,7 @@ export function buildMetricCards(result: CashResult, horizon: number): MetricCar
     tooltip: `Total untung usaha dibagi total uang masuk selama ${horizon} bulan. Memakai hasil yang biasanya terjadi.`,
     interpretation: pmMid === null ? 'Tidak bisa dihitung karena tidak ada uang masuk.'
       : pmMid > 0 ? `Dari tiap Rp100 uang masuk, sekitar Rp${Math.round(pmMid * 100).toLocaleString('id-ID')} menjadi untung usaha.`
-      : 'Uang masuk belum cukup menutup modal bahan dan biaya rutin, jadi usaha rugi.',
+      : 'Uang masuk belum cukup menutup biaya bahan dan biaya rutin, jadi usaha rugi.',
     note: pmMid === null ? undefined : spreadNote(profitMargin, pct, `Dihitung selama ${horizon} bulan.`),
   });
 

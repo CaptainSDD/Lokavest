@@ -11,7 +11,7 @@ const build = (i: CashInput, shown: FinanceNarrative | null = null) => buildFina
 
 it('contains every required section, escapes names and labels the template honestly', () => {
   const html = financeReportHtml(build(input));
-  for (const text of ['Balik modal', 'Pembeli minimal supaya tidak rugi', 'Risiko uang habis', 'Untung dibanding biaya buka', 'Bagian untung dari penjualan', 'Batas aman penjualan turun', 'Kalau keadaan memburuk', 'bukan AI', 'estimasi', 'Berawal dari contoh', 'Kopi &lt;Test&gt;']) expect(html).toContain(text);
+  for (const text of ['Balik modal', 'Pembeli minimal supaya tidak rugi', 'Risiko uang habis', 'Untung dibanding biaya buka', 'Bagian untung dari penjualan', 'Batas aman penjualan turun', 'Kalau keadaan memburuk', 'bukan AI', 'estimasi', 'Berawal dari angka sementara', 'Kopi &lt;Test&gt;']) expect(html).toContain(text);
   expect(html).not.toContain('Kopi <Test>');
   expect(html).not.toContain('Penjelasan AI');
   expect(html).toContain('Tidak tersedia'); // no location signal on this plan

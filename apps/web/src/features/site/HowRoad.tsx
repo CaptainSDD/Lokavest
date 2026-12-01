@@ -14,7 +14,7 @@ const STOPS: Stop[] = [
   { title: 'Pilih jenis usaha', line: 'Misalnya laundry kiloan. Ada tujuh jenis, dari kedai kopi sampai apotek.', Art: ArtShop },
   { title: 'Tandai lokasinya', line: 'Klik calon tokomu di peta Semarang. Lokavest membaca sekitarnya.', Art: ArtMap },
   { title: 'Perkirakan pembeli', line: 'Dari lokasi itu, kira-kira 12 sampai 28 orang mampir per hari.', Art: ArtWalkers },
-  { title: 'Catat biaya', line: 'Mesin, renovasi, sewa. Belum tahu angkanya? Mulai dari contoh.', Art: ArtReceipt },
+  { title: 'Catat biaya', line: 'Mesin, renovasi, sewa. Belum tahu angkanya? Mulai dari angka sementara.', Art: ArtReceipt },
   { title: 'Atur modal', line: 'Berapa dari tabunganmu, berapa pinjaman, dan cicilan per bulannya.', Art: ArtCoins },
   { title: 'Lihat masa depan kas', line: 'Kapan modalmu kembali, dan seberapa aman kasmu di bulan sepi.', Art: ArtChart },
 ];

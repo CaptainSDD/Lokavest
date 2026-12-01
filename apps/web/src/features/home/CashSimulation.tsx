@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import type { Plan } from './plans';
 import { isReviewCurrent, matchesReviewSnapshot, reviewSnapshot } from './review';
 import { CASH_HORIZONS, CASH_PATHS, CASH_SEED, FIXED_CHANGE_RANGE, PRICE_CHANGE_RANGE, isCashSettings, simulateCash, type CashHorizon } from './cash-engine';
@@ -18,7 +18,6 @@ import ResultTabBar from './ResultTabBar';
 import { costSource, fixedKeys, investmentKeys } from './costs';
 import { salesSource } from './sales';
 import { fundingSummary } from './funding';
-import { ShortfallCard } from './ShortfallCard';
 import './cash-simulation.css';
 import './know-card.css';
 import './result-page.css';
@@ -99,19 +98,20 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
   const narrative = useFinanceNarrative(summary, plan.businessType);
   const base = `/beranda/rencana/${plan.id}`;
   if (!input || !result) return <section className="fsim-page"><h1>Periksa isian terbaru dulu</h1><p>Lengkapi dan simpan pemeriksaan rencanamu sebelum melihat hasil. Hasil lama tidak ditampilkan kalau isianmu sudah berubah.</p><Link className="fh-primary" to={`${base}/tinjau`}>Periksa rencana<Arrow /></Link></section>;
+  // A plan that cannot be computed has no result page: the review step explains why in a popup.
+  if (result.issues.length > 0) return <Navigate to={`${base}/tinjau`} replace state={{ blocked: true }} />;
   const selected = result.months[Math.min(month, horizon)]!;
   const funding = fundingSummary(input.funding, result.investment);
   const sourceRows = [
     { name: 'Rata-rata belanja per pembeli', value: money(input.sales.price), source: salesSource(input.sales, 'price') },
     { name: 'Pembeli per hari', value: `${input.sales.customersLow}–${input.sales.customersHigh}`, source: [...new Set([salesSource(input.sales, 'customersLow'), salesSource(input.sales, 'customersHigh')])].join(' / ') },
     { name: 'Hari buka per bulan', value: String(input.sales.days), source: salesSource(input.sales, 'days') },
-    { name: 'Modal bahan atau barang per pembeli', value: money(input.costs.hpp), source: costSource(input.costs, 'hpp') },
+    { name: 'Biaya bahan per pembeli', value: money(input.costs.hpp), source: costSource(input.costs, 'hpp') },
     { name: 'Biaya sebelum buka', value: money(result.investment), source: 'Rincian biaya rencana' },
     { name: 'Biaya rutin per bulan', value: money(fixedKeys.reduce((total, key) => total + input.costs[key], 0)), source: 'Rincian biaya rencana' },
     { name: 'Modal', value: money(input.funding.ownCapital), source: 'Isian pengguna' },
     { name: 'Lama hitungan', value: `${horizon} bulan`, source: 'Pengaturan halaman ini' },
   ];
-  const short = funding.remainder < 0;
   const investmentRows = { equipment: 'Peralatan', renovation: 'Renovasi dan persiapan', deposit: 'Uang jaminan sewa' };
   function changed() { setSaved(false); setError(''); }
   function exportPdf() {
@@ -130,9 +130,9 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
   }
   const tabList = <div className="fsim-tabs" role="tablist" aria-label="Hasil perkiraan">{TABS.map((item) => <button key={item.id} type="button" role="tab" id={`result-tab-${item.id}`} aria-selected={tab === item.id} aria-controls={`result-panel-${item.id}`} tabIndex={tab === item.id ? 0 : -1} className="fsim-tab" onClick={() => openTab(item.id)} onKeyDown={onTabKey}>{item.label}</button>)}</div>;
   const actions = <div className="fsim-header-actions">
-        {!short && <div className="fsim-controls"><div className="ui-field is-inline"><span id="cash-horizon-label">Lama hitungan</span><Select labelledBy="cash-horizon-label" value={String(horizon)} options={CASH_HORIZONS.map((value) => ({ value: String(value), label: `${value} bulan` }))} onChange={(value) => { const next = Number(value) as CashHorizon; setHorizon(next); setMonth(next); changed(); }} /></div></div>}
+        <div className="fsim-controls"><div className="ui-field is-inline"><span id="cash-horizon-label">Lama hitungan</span><Select labelledBy="cash-horizon-label" value={String(horizon)} options={CASH_HORIZONS.map((value) => ({ value: String(value), label: `${value} bulan` }))} onChange={(value) => { const next = Number(value) as CashHorizon; setHorizon(next); setMonth(next); changed(); }} /></div></div>
         <Link className="fh-secondary rx-edit" to={`${base}/tinjau`} title="Ubah isian"><ToolIcon path="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" /><span>Ubah isian</span></Link>
-        {!short && <button className="fh-primary" type="button" onClick={exportPdf} disabled={!stress} title="Unduh laporan PDF"><ToolIcon path="M12 4v11M7 11l5 5 5-5M5 20h14" /><span><span>Unduh laporan </span>PDF</span></button>}
+        <button className="fh-primary" type="button" onClick={exportPdf} disabled={!stress} title="Unduh laporan PDF"><ToolIcon path="M12 4v11M7 11l5 5 5-5M5 20h14" /><span><span>Unduh laporan </span>PDF</span></button>
       </div>;
   return <section className={`fsim-page${slots ? ' has-top-tabs' : ''}`}>
     <div className="fsim-result-header">
@@ -141,13 +141,6 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
     </div>
     {/* The wrapper keeps the result styles when the actions sit outside the report card. */}
     {slots && createPortal(<div className="fsim-page is-toolbar">{actions}</div>, slots.tools)}
-    {short ? <div role="alert"><ShortfallCard total={funding.total} investment={result.investment}>
-      <Link className="sf-action" to={`${base}/modal`}>Perbaiki modal</Link>
-      <Link className="sf-action is-secondary" to={`${base}/biaya`}>Kurangi biaya</Link>
-    </ShortfallCard></div> : result.issues.length > 0 ? <div className="fsim-concern" role="alert">
-      <h2>Hasil belum bisa dihitung</h2><ul>{result.issues.map((issue) => <li key={issue}>{issue}</li>)}</ul>
-      <Link to={base + '/tinjau'}>Periksa isian tersimpan</Link>
-    </div> : <>
     {!initialRunComplete && !stress && <div className="fsim-run-layer"><div className="fsim-run-status" role="status"><strong>Menyiapkan hasil</strong><progress aria-label="Menghitung hasil kalau keadaan memburuk" /><span>Menghitung kalau keadaan memburuk…</span></div></div>}
     {exportError && <p className="fsim-error" role="alert">{exportError}</p>}
     {slots ? createPortal(<ResultTabBar selected={tab}>{tabList}</ResultTabBar>, slots.tabs) : tabList}
@@ -214,10 +207,10 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
       <details className="fsim-method"><summary>Cara hitung yang lebih rinci</summary><ul>
         <li>Lokavest menghitung {CASH_PATHS.toLocaleString('id-ID')} kemungkinan di browser (metode Monte Carlo) dengan mesin yang sama seperti paket perhitungan Lokavest. Isian yang sama selalu memberi hasil yang sama.</li>
         <li>Di tiap percobaan, jumlah pembeli diambil sekali di antara angka sepi dan ramai (angka di sekitar tengah lebih sering muncul). Harga biasanya bergeser sekitar 5%, dan jumlah pembeli tiap bulan sekitar 8%.</li>
-        <li>Waktu sampai penjualan normal: {plan.sales?.rampMonths ? `penjualan mulai dari 40% lalu naik merata sampai normal dalam ${plan.sales.rampMonths} bulan, dari analisis lokasi` : 'tidak dipakai, karena jumlah pembeli tidak berasal dari analisis lokasi'}. Uji coba jumlah pembeli mengubah rentang tersebut; uji coba harga dan biaya rutin mengubah harga jual dan total biaya rutin (modal bahan per pembeli tetap).</li>
+        <li>Waktu sampai penjualan normal: {plan.sales?.rampMonths ? `penjualan mulai dari 40% lalu naik merata sampai normal dalam ${plan.sales.rampMonths} bulan, dari analisis lokasi` : 'tidak dipakai, karena jumlah pembeli tidak berasal dari analisis lokasi'}. Uji coba jumlah pembeli mengubah rentang tersebut; uji coba harga dan biaya rutin mengubah harga jual dan total biaya rutin (biaya bahan per pembeli tetap).</li>
         <li>Uang awal = modal + pinjaman − peralatan − renovasi − uang jaminan sewa. Uang jaminan tidak dikembalikan selama lama hitungan ini.</li>
         <li>Uang diperiksa di akhir bulan, jadi kekurangan di tengah bulan belum dihitung.</li>
-        <li>Tiap bulan: uang tunai ditambah uang masuk dikurangi modal bahan, lalu dikurangi biaya rutin dan cicilan. Cicilan dihitung sama besar tiap bulan dan berhenti setelah lama cicilan selesai; bunga 0% juga bisa. Semua pembeli dianggap membayar tunai dan bahan langsung dibayar.</li>
+        <li>Tiap bulan: uang tunai ditambah uang masuk dikurangi biaya bahan, lalu dikurangi biaya rutin dan cicilan. Cicilan dihitung sama besar tiap bulan dan berhenti setelah lama cicilan selesai; bunga 0% juga bisa. Semua pembeli dianggap membayar tunai dan bahan langsung dibayar.</li>
         <li>Balik modal adalah saat total untung usaha pertama kali menutup biaya sebelum buka; belum tentu tetap tertutup di bulan berikutnya. Risiko uang habis dan balik modal adalah dua ukuran yang berbeda.</li>
       </ul></details>
     </div>
@@ -228,7 +221,6 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
       <p>Perubahan berhasil disimpan</p>
       <button type="button" aria-label="Tutup pemberitahuan" onClick={() => setSaved(false)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg></button>
     </div>}</div>
-    </>}
   </section>;
 }
 function ToolIcon({ path }: { path: string }) { return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg>; }

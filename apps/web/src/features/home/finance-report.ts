@@ -69,7 +69,7 @@ const COST_LABELS: Record<CostKey, string> = {
   equipment: 'Peralatan (sebelum buka)',
   renovation: 'Renovasi dan persiapan (sebelum buka)',
   deposit: 'Uang jaminan sewa (sebelum buka)',
-  hpp: 'Modal bahan atau barang per pembeli',
+  hpp: 'Biaya bahan per pembeli',
   rent: 'Sewa per bulan',
   wages: 'Gaji per bulan',
   utilities: 'Listrik dan air per bulan',
@@ -141,8 +141,8 @@ function assumptionsChapter(d: FinanceReportData): string {
     ? `<p class="notice">Uji coba yang aktif saat laporan dibuat: pembeli ${e(signed(settings.salesChange))}, harga jual ${e(signed(settings.priceChange ?? 0))}, biaya rutin ${e(signed(settings.fixedChange ?? 0))}. Semua hasil di laporan ini sudah memakai uji coba tersebut.</p>`
     : '<p class="muted">Tanpa uji coba: pembeli, harga, dan biaya rutin sama dengan isian tersimpan.</p>';
   const example = sales.source === 'example' || costs.source === 'example'
-    ? '<p class="notice">Sebagian isian berawal dari contoh. Asal setiap angka tertera pada tabel.</p>' : '';
-  return chapter('Isian dan asal angkanya', 'Setiap angka berasal dari isian pengguna, contoh, atau analisis lokasi, sesuai kolom asal.',
+    ? '<p class="notice">Sebagian isian berawal dari angka sementara. Asal setiap angka tertera pada tabel.</p>' : '';
+  return chapter('Isian dan asal angkanya', 'Setiap angka berasal dari isian pengguna, angka sementara, atau analisis lokasi, sesuai kolom asal.',
     `${scenario}${example}<h3>Penjualan</h3>${table(['Isian', 'Nilai', 'Asal angka'], salesRows, 1)}<h3>Biaya</h3>${table(['Biaya', 'Nilai', 'Asal angka'], costRows, 1)}<h3>Modal dan pinjaman</h3>${table(['Modal', 'Nilai', 'Asal angka'], fundRows, 1)}`);
 }
 

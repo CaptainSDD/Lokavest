@@ -18,16 +18,21 @@
 .fr-group-title { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 .75rem; min-height: 2.75rem; }
 .fr-group-title .fr-badge { grid-column: 1 / -1; grid-row: 2; justify-self: start; margin-bottom: .25rem; }
 .fr-group-title .fr-group-links { grid-column: 2; grid-row: 1; }
-/* Two edit links do not fit beside the title on a phone, so they take the second line. */
-.fr-group-title.has-many .fr-group-links { grid-column: 1 / -1; grid-row: 2; margin-left: 0; }
 .fr-group-title.is-plain { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; padding-inline: .125rem; }
 .fr-group-title.is-plain .fr-badge { margin-bottom: 0; }
 .fr-group { padding: .375rem 1.25rem .5rem; }
 .fr-badge { display: inline-flex; align-items: center; gap: .375rem; padding: .2rem .625rem; border-radius: 999px; background: var(--fr-tray); font-size: .8125rem; font-weight: 600; line-height: 1.5; }
 .fr-badge::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: #E3A13B; flex-shrink: 0; }
-.fr-group-links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-left: auto; }
-.lokavest-home .fr-group-links a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--fr-ink); font-size: .875rem; font-weight: 650; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
-.lokavest-home .fr-group-links a:hover { text-decoration-thickness: 2px; }
+.fr-group-links { display: flex; justify-content: flex-end; gap: .375rem; margin-left: auto; }
+/* Every card's edit buttons look the same and sit on the title row, top right. */
+#root .fr-review-step .fr-group-links a { min-height: 2.5rem; gap: .35rem; padding: 0 .75rem; font-size: .8125rem; white-space: nowrap; }
+/* Two buttons beside the title: a little tighter, so the title stays on one line. */
+#root .fr-review-step .fr-group-title.has-many { column-gap: .375rem; }
+#root .fr-review-step .fr-group-title.has-many .fr-group-links { gap: .25rem; }
+#root .fr-review-step .fr-group-title.has-many .fr-group-links a { gap: .25rem; padding: 0 .55rem; }
+/* Phones: no room beside the two-button title, so those two take their own line. */
+@media (max-width: 40rem) { #root .fr-review-step .fr-group-title.has-many .fr-group-links { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; margin-left: 0; } }
+.fr-group-links a::before { content: "✎"; font-size: .875rem; line-height: 1; }
 
 /* The verdict reads before the balance, so a reassuring number never arrives ahead of the bad news. */
 .fr-verdict { position: relative; margin: 0; padding: .25rem .625rem .375rem 1.75rem; max-width: 60ch; font-size: 1rem; font-weight: 600; line-height: 1.55; text-wrap: pretty; }
@@ -121,3 +126,5 @@
   .fr-calculation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .fr-review-step > .fs-know { margin-top: 1.25rem; }
+/* Marks where the monthly costs start in the breakdown: gold lettering (dark enough to read), a touch larger. */
+.lokavest-home .fr-review-step .fr-detail h3.fr-monthly { color: #9C6C00; font-size: .9375rem; font-weight: 700; }

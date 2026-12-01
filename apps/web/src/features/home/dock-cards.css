@@ -1,0 +1,43 @@
+/* Summary box under the donut cards on the capital and review steps. */
+.dc-summary { display: grid; gap: .375rem; padding: .75rem 1rem; background: #FFFFFF; border: 1px solid rgb(20 32 51 / .1); border-radius: 14px; box-shadow: 0 8px 20px -14px rgb(20 32 51 / .4); color: #142033; }
+.dc-summary p { margin: 0; font-size: .875rem; line-height: 1.5; }
+.dc-summary dl { display: grid; gap: .125rem; margin: 0; }
+.dc-summary dl > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 .75rem; font-size: .875rem; }
+.dc-summary dd { margin: 0 0 0 auto; font-weight: 750; font-variant-numeric: tabular-nums; }
+.dc-summary dl > div:first-child { font-weight: 650; }
+.dc-summary dl > div:first-child dd { font-size: 1.375rem; }
+.dc-summary .dc-quiet { color: #3A4F66; font-size: .8125rem; }
+.lokavest-home .dc-summary .fr-verdict { padding-block: 0; font-size: .9375rem; }
+.lokavest-home .dc-summary a.cr-edit { margin-top: .125rem; }
+
+/* Loan: the monthly payment first, then the loan, its interest, and the total underneath. */
+.dc-summary .dc-loan-none { display: grid; color: #3A4F66; }
+.dc-loan-none strong { color: #142033; font-size: 1.25rem; font-weight: 750; }
+.dc-loan { display: grid; gap: .5rem; }
+.dc-summary .dc-loan-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .75rem; }
+.dc-loan-head span { font-size: 1.0625rem; font-weight: 700; }
+.dc-loan-head strong { margin-left: auto; font-size: clamp(1.75rem, 2.4vw, 2.25rem); font-weight: 750; line-height: 1.15; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.dc-summary .dc-loan dl > div, .dc-summary .dc-loan dl > div:first-child { font-weight: 500; font-size: .9375rem; }
+.dc-summary .dc-loan dl > div:first-child dd { font-size: .9375rem; }
+.dc-summary .dc-loan dl > div:last-child { margin-top: .125rem; padding-top: .375rem; border-top: 1px solid rgb(20 32 51 / .12); font-weight: 700; }
+.dc-summary .dc-loan dl > div:last-child dd { font-size: 1.125rem; }
+/* The review cards carry one row more than the cost cards, so the donut gives up a little height. */
+.fh-result-dock .dc-result.is-tall .cr-donut { width: min(10rem, 100%, max(5.5rem, calc(100vh - 43rem))); }
+@media (max-height: 800px) {
+  .fh-result-dock .dc-result .cr-month { gap: .25rem; padding: .625rem .75rem; }
+  .fh-result-dock .dc-result .cr-month dl > div { padding: .125rem 0; }
+  .fh-result-dock .dc-result .cr-profit { font-size: 1.375rem; }
+  .fh-result-dock .dc-summary { padding-block: .5rem; gap: .25rem; }
+  .fh-result-dock .dc-summary .dc-quiet { display: none; }
+}
+/* The verdict's two links stay small, so the sentence still reads as one line of text. */
+#root .dc-summary .fr-verdict a { min-height: 1.5rem; padding: 0 .55rem; font-size: .8125rem; }
+.lokavest-home .dc-summary .fr-verdict { line-height: 1.7; }
+/* Short laptop screens: the review column keeps the balance and the verdict, with a smaller donut. */
+@media (max-height: 730px) {
+  .fh-result-dock .dc-result.is-tall .cr-donut { width: 4rem; }
+  .fh-result-dock .dc-result.is-tall .dc-summary dl > div:not(:first-child) { display: none; }
+  .fh-result-dock .dc-result.is-tall .cr-month dl > div { padding: 0; }
+}
+/* What the big monthly amount is, in small words under it. */
+.cr-profit small { display: block; color: #3A4F66; font-size: .8125rem; font-weight: 550; letter-spacing: 0; line-height: 1.3; }

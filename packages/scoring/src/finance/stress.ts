@@ -32,7 +32,7 @@ export function sensitivity(input: FinanceInput): SensitivityBar[] {
   const variables = [
     { id: 'sales', label: 'Pembeli per hari', worse: 1 - step, better: 1 + step },
     { id: 'price', label: 'Harga jual', worse: 1 - step, better: 1 + step },
-    { id: 'cogs', label: 'Modal bahan atau barang', worse: 1 + step, better: 1 - step },
+    { id: 'cogs', label: 'Biaya bahan per pembeli', worse: 1 + step, better: 1 - step },
     { id: 'fixed', label: 'Biaya rutin', worse: 1 + step, better: 1 - step },
   ] as const;
   const miss = input.horizonMonths + 1;

@@ -1,30 +1,27 @@
+import type { BusinessType } from '@framing/scoring';
+import { CATEGORY_OPTIONS } from './finance-plan';
 import foxMascot from './fox-mascot.png';
+import { ShopBody, ShopDefs } from './ShopBody';
+import './entry-visual.css';
 
 /**
- * Decorative storefront for the plan detail page, drawn in the landing's line style: the plan's
- * own name on the sign, two growing coin stacks beside it, the mascot peeking in.
+ * Decorative storefront for the plan detail page: the same building the identity step shows for this business type,
+ * with the plan's name on the board, two coin stacks beside it and the mascot peeking in.
  */
-export function PlanScene({ name }: { name: string }) {
-  const sign = name.length > 16 ? `${name.slice(0, 15)}…` : name;
-  const stripes = Array.from({ length: 8 }, (_, k) => k);
+export function PlanScene({ name, type }: { name: string; type?: BusinessType }) {
+  const sign = name.length > 18 ? `${name.slice(0, 17)}…` : name;
+  const category = CATEGORY_OPTIONS.find((option) => option.value === type)?.label;
   return <div className="fh-scene" aria-hidden="true">
-    <svg viewBox="0 0 320 220" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path className="fh-scene-dim" d="M12 196H308" />
-      <rect className="fh-scene-ln fh-scene-wall" x="56" y="92" width="176" height="104" />
-      {stripes.map((k) => <rect key={k} className={k % 2 ? 'fh-scene-soft' : 'fh-scene-brand'} x={56 + k * 22} y="92" width="22" height="22" />)}
-      <path className="fh-scene-ln" d="M46 92H242L232 114H56Z" />
-      <path className="fh-scene-dim" d="M104 80v12M184 80v12" />
-      <rect className="fh-scene-ln fh-scene-sign" x="84" y="54" width="120" height="26" rx="3" />
-      <text className="fh-scene-tx" x="144" y="71" textAnchor="middle">{sign}</text>
-      <rect className="fh-scene-ln" x="70" y="128" width="88" height="50" rx="2" />
-      <path className="fh-scene-dim" d="M114 128v50M70 153h88" />
-      <rect className="fh-scene-ln" x="176" y="128" width="40" height="68" />
-      <circle className="fh-scene-ln" cx="207" cy="164" r="1.8" />
-      <rect className="fh-scene-accf" x="181" y="136" width="30" height="13" rx="2" />
-      <text className="fh-scene-tx is-ink" x="196" y="145.5" textAnchor="middle">Buka</text>
-      {[0, 1, 2].map((k) => <Coin key={`a${k}`} cx={264} cy={188 - k * 9} />)}
-      {[0, 1, 2, 3, 4].map((k) => <Coin key={`b${k}`} cx={298} cy={188 - k * 9} />)}
-      <g className="fh-scene-drop"><Coin cx={298} cy={136} /></g>
+    <svg viewBox="0 0 280 190">
+      <ShopDefs />
+      <ellipse cx="118" cy="178" rx="108" ry="9" fill="#1B3769" opacity=".2" filter="url(#fev-blur)" />
+      <ShopBody type={type} />
+      <rect x="24" y="14" width="172" height="48" rx="7" fill="#1B3769" stroke="#F6F8FB" strokeWidth="3" />
+      <text className="fh-scene-sign-name" x="110" y={category ? 38 : 44} textAnchor="middle" fontSize={sign.length > 12 ? 14 : 18}>{sign}</text>
+      {category && <text className="fh-scene-sign-type" x="110" y="52" textAnchor="middle">{category}</text>}
+      {[0, 1, 2].map((k) => <Coin key={`a${k}`} cx={232} cy={170 - k * 9} />)}
+      {[0, 1, 2, 3, 4].map((k) => <Coin key={`b${k}`} cx={262} cy={170 - k * 9} />)}
+      <g className="fh-scene-drop"><Coin cx={262} cy={118} /></g>
     </svg>
     <img className="fh-scene-fox" src={foxMascot} width="640" height="570" alt="" />
   </div>;

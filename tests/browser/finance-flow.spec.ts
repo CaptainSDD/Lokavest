@@ -27,12 +27,14 @@ test('runs the local wizard, opens a PDF, and shows the same saved metrics in th
   await page.getByRole('button', { name: 'Konfirmasi lokasi' }).click();
   await page.getByRole('link', { name: 'Lanjut ke penjualan' }).click();
 
-  await page.getByRole('button', { name: 'Isi dengan contoh' }).click();
+  await page.getByRole('button', { name: 'Isi angka sementara' }).click();
   await page.locator('#sales-low').fill('45');
   await page.locator('#sales-high').fill('70');
   await page.getByRole('button', { name: 'Simpan & lanjut ke biaya' }).click();
 
-  await page.getByRole('button', { name: 'Isi dengan contoh' }).click();
+  // Both steps have this button, and the old page stays until the cost step has loaded.
+  await expect(page.locator('#cost-equipment')).toBeVisible();
+  await page.getByRole('button', { name: 'Isi angka sementara' }).click();
   const equipment = page.locator('#cost-equipment');
   await expect(equipment).toHaveValue('18000000');
   await equipment.fill('19000000');

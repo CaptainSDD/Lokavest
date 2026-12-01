@@ -20,5 +20,7 @@ export function settleMorph() {
   if (!settle) return;
   const done = settle;
   settle = null;
-  requestAnimationFrame(() => done());
+  // A timer, not requestAnimationFrame: rendering is paused while the transition waits, so a frame callback
+  // never fires and every transition would sit frozen until the 1.2 s fallback.
+  window.setTimeout(done, 60);
 }

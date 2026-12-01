@@ -8,6 +8,7 @@ import { Onboarding } from './features/onboarding/Onboarding';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import './styles.css?landing';
+import './link-buttons.css';
 
 // Keep the first-launch experience independent of the map and auth bundles.
 const SiteLanding = lazy(() => import('./features/site/SiteLanding').then((module) => ({ default: module.SiteLanding })));

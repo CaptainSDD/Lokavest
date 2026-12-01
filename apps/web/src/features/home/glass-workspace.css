@@ -1,0 +1,98 @@
+/* Desktop sales step: the full map stays behind, locked. A narrow left column holds the menu, the pin, and the location
+   and result cards; the glass form panel takes all the remaining width. Narrow screens keep the plain stacked layout. */
+@media (min-width: 64rem) {
+  .lokavest-home.is-glass-workspace .fh-shell { grid-template-columns: 19rem minmax(0, 1fr); column-gap: 1.15rem; }
+  .lokavest-home.is-glass-workspace .fh-header.is-nav { margin: 0; width: 100%; }
+  .fh-map-stack { grid-area: context; z-index: 1; align-self: end; display: grid; gap: .75rem; width: 100%; max-height: 100%; margin-bottom: 1.25rem; overflow: auto; border-radius: 14px; }
+  .fh-result-dock:empty { display: none; }
+  .fh-result-dock .fs-sales-step { margin: 0; }
+  .fh-result-dock .fs-revenue { padding: .875rem 1rem; border-radius: 14px; }
+  .fh-result-dock .fs-revenue-values { margin-top: .625rem; }
+  .fh-result-dock .fs-revenue-values dl { gap: .625rem; }
+  .fh-result-dock .fs-revenue-values dd { margin: 0 0 .3rem; font-size: 1.25rem; }
+  .fh-result-dock .fs-revenue-values i { height: .4rem; }
+  /* The multiplication breakdown repeats the form beside it, and the card has to fit a laptop screen. */
+  .fh-result-dock .fs-equation { display: none; }
+  .is-glass-workspace .fh-map-canvas .fl-attribution { left: 1.15rem; bottom: .35rem; }
+  .is-glass-workspace .fs-sales-step .fs-columns { grid-template-columns: minmax(0, 1fr); }
+  /* The cost step has two result cards side by side, so its left column is wider. */
+  .lokavest-home.is-glass-biaya .fh-shell { grid-template-columns: clamp(28rem, 39vw, 40rem) minmax(0, 1fr); }
+  .lokavest-home.is-glass-biaya .fh-header.is-nav { width: 19rem; }
+
+  /* Compact form: several boxes to a row instead of one very wide box each. */
+  .is-glass-workspace .fs-sales-step .fs-field { min-height: 3rem; }
+  .is-glass-workspace .fs-sales-step .fs-field input { min-height: 2.875rem; font-size: 1.125rem; }
+  .is-glass-workspace .fs-sales-step .fs-card-body { gap: .625rem; padding: .875rem; }
+  .is-glass-biaya .fc-costs-step .fs-card:not(.is-help) .fs-card-body { grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); align-items: start; column-gap: .875rem; }
+  .is-glass-biaya .fc-costs-step .fs-card-body > .fs-text { grid-column: 1 / -1; }
+  .lokavest-home.is-glass-biaya .fc-costs-step .fc-cost-field { margin: 0; padding: 0; border: 0; }
+  @container work-panel (min-width: 36rem) {
+    .is-glass-penjualan .fs-sales-step .fs-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+    .is-glass-penjualan .fs-sales-step .fs-inputs > :is(.is-help, :last-child) { grid-column: 1 / -1; }
+  }
+  .is-glass-workspace .fh-work-panel { scroll-padding: 1rem 0 7rem; }
+  /* One card becomes many: the location panel stretches into the new panel (view transition lv-panel), the cards
+     inside spill out of it one after another, and the result cards on the left split off from it. */
+  .lokavest-home.is-glass-workspace .fh-work-panel { max-width: none; margin-inline: 0; }
+  .is-glass-workspace .fh-map-stack { animation: fh-split-left .75s cubic-bezier(.22, 1, .36, 1) .35s both; }
+  .is-glass-workspace :is(.fs-inputs > *, .fr-review-grid > *, .fs-know, .fr-ack-field) { animation: fh-split-card .65s cubic-bezier(.2, 1.15, .35, 1) .3s both; }
+  .is-glass-workspace :is(.fs-inputs, .fr-review-grid) > :nth-child(2) { animation-delay: .42s; }
+  .is-glass-workspace :is(.fs-inputs, .fr-review-grid) > :nth-child(3) { animation-delay: .54s; }
+  .is-glass-workspace :is(.fs-inputs, .fr-review-grid) > :nth-child(4) { animation-delay: .66s; }
+  .is-glass-workspace :is(.fs-know, .fr-ack-field) { animation-delay: .76s; }
+  .is-glass-workspace .fh-shell:has(.fh-step-loading) :is(.fh-map-stack, .fh-work-panel) { opacity: 0; animation: none; }
+
+  @supports (backdrop-filter: blur(1px)) {
+    .is-glass-workspace .fh-work-panel { background: rgb(255 255 255 / .52); border: 1px solid rgb(255 255 255 / .8); -webkit-backdrop-filter: blur(9px) saturate(1.5); backdrop-filter: blur(9px) saturate(1.5); box-shadow: 0 10px 36px rgb(33 59 69 / .22), inset 0 1px 0 rgb(255 255 255 / .7); }
+    /* Cards are glass too: see-through enough to catch the map, with a light rim and a thin shadow to lift them. Inputs stay solid. */
+    .is-glass-workspace .fs-sales-step :is(.fs-card, .fs-know) { background: rgb(238 243 250 / .42); border: 1px solid rgb(255 255 255 / .85); box-shadow: 0 8px 22px -12px rgb(20 32 51 / .32), inset 0 1px 0 rgb(255 255 255 / .8); }
+    .is-glass-workspace .fs-sales-step :is(.fs-card-body, .fs-know ul) { background: rgb(255 255 255 / .56); box-shadow: 0 4px 12px -8px rgb(20 32 51 / .28); }
+    .is-glass-workspace .fs-sales-step :is(.fs-option, .fs-notice) { background: rgb(255 255 255 / .55); }
+    .is-glass-workspace .fs-sales-step .fs-card.is-help { background: #FFEBD1; border: 1px solid #FFD2A2; }
+    /* Text sitting straight on the panel gets a soft halo so map lines never cut through the letters. */
+    .is-glass-workspace :is(.fh-stepper, .fs-sales-step .fh-heading) { text-shadow: 0 0 6px #FFFFFF, 0 0 12px #FFFFFF; }
+    /* Flush with the bottom of the panel, so nothing peeks out under the buttons. */
+    .lokavest-home.is-glass-workspace .fs-sales-step .fh-step-actions { bottom: -1.3rem; margin-inline: -1.3rem; padding: .875rem 1.3rem 1.3rem; border-top: 1px solid rgb(255 255 255 / .9); border-radius: 0 0 14px 14px; background: rgb(255 255 255 / .88); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 -10px 22px -16px rgb(20 32 51 / .35); }
+  }
+}
+
+@keyframes fh-split-left { from { opacity: 0; transform: translateX(16rem) scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes fh-split-card { from { opacity: 0; transform: translateY(-3.5rem) scale(.92); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .is-glass-workspace :is(.fh-map-stack, .fs-inputs > *, .fr-review-grid > *, .fs-know, .fr-ack-field) { animation: none; } }
+
+/* Outside the glass layout the wrapper adds no box of its own. */
+.fh-side-info { display: contents; }
+
+/* The pin doubles as the way back to the location step; its label shows on hover and keyboard focus. */
+.fl-pin-edit { position: absolute; z-index: 450; width: 3.25rem; height: 3.5rem; padding: 0; border: 0; border-radius: 50% 50% 45% 45%; background: transparent; transform: translate(-50%, -88%); cursor: pointer; }
+.fl-pin-edit:focus-visible { outline: 3px solid #142033; outline-offset: 2px; }
+.fl-pin-edit span { position: absolute; bottom: calc(100% + .35rem); left: 50%; display: inline-flex; align-items: center; gap: .4rem; padding: .55rem .875rem; border-radius: 999px; background: #142033; color: #FFFFFF; font: 650 .875rem/1.2 'Geist Variable', ui-sans-serif, system-ui, sans-serif; white-space: nowrap; box-shadow: 0 8px 20px -8px rgb(20 32 51 / .6); opacity: 0; transform: translate(-50%, .35rem); pointer-events: none; transition: opacity .18s ease-out, transform .18s ease-out; }
+.fl-pin-edit:is(:hover, :focus-visible) span { opacity: 1; transform: translate(-50%, 0); }
+.fl-map-frame:has(.fl-pin-edit) { position: relative; }
+.fl-map-frame .fl-pin-body { transform-origin: 50% 95%; transition: transform .2s cubic-bezier(.2, 1.4, .4, 1); }
+.fl-map-frame:has(.fl-pin-edit:is(:hover, :focus-visible)) .fl-pin-body { transform: scale(1.18); }
+/* Touch screens have no hover, so the label stays visible. */
+@media (hover: none) { .fl-pin-edit span { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .fl-pin-edit span, .fl-map-frame .fl-pin-body { transition: none; } }
+
+/* Capital and review steps: same wide left column as the cost step, for two result cards side by side. */
+@media (min-width: 64rem) {
+  .lokavest-home:is(.is-glass-modal, .is-glass-tinjau) .fh-shell { grid-template-columns: clamp(28rem, 39vw, 40rem) minmax(0, 1fr); }
+  .lokavest-home:is(.is-glass-modal, .is-glass-tinjau) .fh-header.is-nav { width: 19rem; }
+  /* Capital: the three loan boxes share a row, and a single amount does not stretch across the panel. */
+  .is-glass-modal .ff-funding-step .ff-loan-fields { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); align-items: start; }
+  .is-glass-modal .ff-funding-step .ff-pair { display: contents; }
+  .is-glass-modal .ff-funding-step .fs-inputs .ff-field-group:only-child, .is-glass-modal .ff-funding-step .ff-loan-choice { max-width: 28rem; }
+  /* Review: four topic cards in two columns. */
+  .lokavest-home.is-glass-tinjau .fr-review-step { max-width: none; }
+  @container work-panel (min-width: 40rem) {
+    .is-glass-tinjau .fr-review-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  }
+  @supports (backdrop-filter: blur(1px)) {
+    .is-glass-tinjau .fr-review-step :is(.fr-group, .fs-know, .fr-missing) { background: rgb(255 255 255 / .6); border: 1px solid rgb(255 255 255 / .85); border-radius: 14px; box-shadow: 0 8px 22px -12px rgb(20 32 51 / .32), inset 0 1px 0 rgb(255 255 255 / .8); }
+    .is-glass-tinjau .fr-review-step .fs-know ul { background: rgb(255 255 255 / .5); }
+    .is-glass-tinjau .fr-review-step > .fr-ack-field .fr-ack { padding-inline: 1rem; border-radius: 12px; background: rgb(255 255 255 / .75); }
+    .is-glass-tinjau :is(.fh-stepper, .fr-review-step .fh-heading) { text-shadow: 0 0 6px #FFFFFF, 0 0 12px #FFFFFF; }
+    .lokavest-home.is-glass-tinjau .fr-review-step > .fh-step-actions { bottom: -1.3rem; margin-inline: -1.3rem; padding: .875rem 1.3rem 1.3rem; border-top: 1px solid rgb(255 255 255 / .9); border-radius: 0 0 14px 14px; background: rgb(255 255 255 / .88); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 -10px 22px -16px rgb(20 32 51 / .35); }
+  }
+}

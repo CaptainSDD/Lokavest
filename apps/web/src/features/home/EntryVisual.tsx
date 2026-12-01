@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { CATEGORY_OPTIONS } from './finance-plan';
-import { ShopBody } from './ShopBody';
+import { ShopBody, ShopDefs } from './ShopBody';
 import './entry-visual.css';
 
 /** Matches the exit animation in entry-visual.css. */
@@ -34,17 +34,7 @@ export function EntryVisual({ name = '', category, editing = false, onEdit }: { 
   return <div className="fh-entry-visual" aria-hidden="true">
     <div className="fev-shop">
       <svg viewBox="0 0 220 190" width="100%">
-        <defs>
-          <linearGradient id="fev-wall" x1="0" x2="1"><stop offset="0" stopColor="#FFFFFF" /><stop offset=".7" stopColor="#F2F6FB" /><stop offset="1" stopColor="#DCE6F2" /></linearGradient>
-          <linearGradient id="fev-cast" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1B3769" stopOpacity=".34" /><stop offset="1" stopColor="#1B3769" stopOpacity="0" /></linearGradient>
-          <linearGradient id="fev-awn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".22" /><stop offset=".55" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#7a4a00" stopOpacity=".26" /></linearGradient>
-          <linearGradient id="fev-door" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#2a4a82" /><stop offset="1" stopColor="#16305f" /></linearGradient>
-          <linearGradient id="fev-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#E8F0FA" /><stop offset="1" stopColor="#C4D5EA" /></linearGradient>
-          <linearGradient id="fev-ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#D7E3F0" /><stop offset="1" stopColor="#BFD0E4" /></linearGradient>
-          <filter id="fev-blur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="4" /></filter>
-          <filter id="fev-blur-s" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="1.6" /></filter>
-          <clipPath id="fev-wallclip"><rect x="16" y="70" width="188" height="102" rx="4" /></clipPath>
-        </defs>
+        <ShopDefs />
         {/* Ground: a wide soft shadow, then a tight dark contact shadow, both pushed right (light from the top left). */}
         <ellipse cx="118" cy="178" rx="108" ry="9" fill="#1B3769" opacity=".2" filter="url(#fev-blur)" />
         <ellipse cx="112" cy="174" rx="98" ry="3.6" fill="#0f2147" opacity=".38" filter="url(#fev-blur-s)" />

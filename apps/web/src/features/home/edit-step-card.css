@@ -1,0 +1,25 @@
+/* Plan detail: four "edit" buttons, one colour and drawing per step. */
+/* One column on phones, two on tablets, all four side by side on desktop. */
+.fh-edit-links { display: grid; grid-template-columns: minmax(0, 1fr); gap: .875rem; }
+@media (min-width: 40rem) { .fh-edit-links { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 64rem) { .fh-edit-links { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; } }
+.lokavest-home a.fh-step-card { --card-ink: #7A4A00; --card-tint: #FFF1D4; --card-line: #EBC272; position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; min-height: 4.5rem; padding: .75rem 1rem; border: 1.5px solid var(--card-line); border-radius: 14px; background: var(--card-tint); color: #142033; text-decoration: none; box-shadow: 0 3px 0 var(--card-line); transition: transform .18s cubic-bezier(.2, 1.4, .4, 1), box-shadow .18s ease-out; }
+.lokavest-home a.fh-step-card.is-penjualan { --card-ink: #1B3769; --card-tint: #E4EEFC; --card-line: #A9C3EA; }
+.lokavest-home a.fh-step-card.is-biaya { --card-ink: #8F2F17; --card-tint: #FFECE7; --card-line: #F2B6A8; }
+.lokavest-home a.fh-step-card.is-modal { --card-ink: #11603C; --card-tint: #E2F6EC; --card-line: #9DD6B8; }
+.lokavest-home a.fh-step-card:hover { transform: translateY(-2px); box-shadow: 0 5px 0 var(--card-line); }
+.lokavest-home a.fh-step-card:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--card-line); }
+.lokavest-home a.fh-step-card:focus-visible { outline: 3px solid #142033; outline-offset: 3px; }
+.fh-step-card strong { max-width: 85%; font-size: 1.0625rem; font-weight: 700; line-height: 1.3; letter-spacing: -.015em; text-wrap: balance; }
+.fh-step-card-art { position: absolute; z-index: -1; right: -1.25rem; top: calc(50% - 4rem); width: 8rem; height: 8rem; color: var(--card-ink); opacity: .17; transform: rotate(-14deg); transition: transform .25s cubic-bezier(.2, 1.4, .4, 1), opacity .2s ease-out; }
+.lokavest-home a.fh-step-card:hover .fh-step-card-art { opacity: .28; transform: rotate(-5deg) scale(1.08); }
+
+/* The heading above them, larger than the app's default small text. */
+.lokavest-home .fh-detail .fh-back { gap: .625rem; font-size: 1.25rem !important; font-weight: 600; }
+.lokavest-home .fh-detail .fh-back svg { width: 1.75rem; height: 1.75rem; }
+.lokavest-home .fh-detail-heading .fh-badges { font-size: 1.0625rem; }
+.lokavest-home .fh-detail-heading .fh-badge { padding: .45rem .9rem; border-radius: 8px; }
+.lokavest-home .fh-detail-heading h1 { font-size: clamp(2.25rem, 4vw, 3.25rem); }
+.lokavest-home .fh-detail .fh-location { gap: .625rem; font-size: 1.375rem; font-weight: 550; }
+.lokavest-home .fh-detail .fh-location svg { width: 2rem; height: 2rem; }
+@media (prefers-reduced-motion: reduce) { .lokavest-home a.fh-step-card, .fh-step-card-art { transition: none; } }

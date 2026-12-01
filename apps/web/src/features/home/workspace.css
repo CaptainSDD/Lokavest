@@ -497,7 +497,6 @@ html:has(.is-form-workspace) { scroll-padding: 1rem 0 7rem; }
 .fh-delete-link:is(:hover, :focus-visible) .fh-trash-lid { transform: translate(1px, -2px) rotate(22deg); }
 @media (prefers-reduced-motion: reduce) { .fh-trash-lid { transition: none; } }
 /* Plan detail: the clipboard sits higher, level with the back link and badge, clear of the storefront below. */
-@media (min-width: 74rem) { .fh-detail:has(.stat-card-grid) .fh-sky { top: 0; } }
 
 
 /* ---- Side column (map + location card) on the form steps: one sticky block that runs to the bottom of the screen. ---- */

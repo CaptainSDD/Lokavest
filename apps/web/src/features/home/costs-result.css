@@ -1,0 +1,60 @@
+/* Cost step results: one white card per scenario with a donut of where the money goes, and a summary underneath. */
+.cr-result { container-type: inline-size; display: grid; gap: .625rem; color: #142033; }
+.cr-result header, .cr-summary, .cr-month { background: #FFFFFF; border: 1px solid rgb(20 32 51 / .1); border-radius: 14px; box-shadow: 0 8px 20px -14px rgb(20 32 51 / .4); }
+.cr-result header { padding: .625rem .875rem; }
+.lokavest-home .cr-result h2 { margin: 0; color: #142033; font-size: 1.0625rem; font-weight: 700; line-height: 1.35; }
+.cr-result header p { margin: 0; color: #3A4F66; font-size: .8125rem; }
+.cr-months { display: grid; grid-template-columns: minmax(0, 1fr); gap: .625rem; }
+@container (min-width: 24rem) { .cr-months { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cr-month { display: grid; align-content: start; gap: .375rem; padding: .75rem; }
+.lokavest-home .cr-month h3 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem; margin: 0; font-size: .875rem; font-weight: 700; }
+.cr-month h3 span { padding: .1rem .6rem; border-radius: 999px; background: #EEF3FA; color: #3A4F66; font-size: .75rem; font-weight: 650; }
+.cr-month.is-gain h3 span { background: #DDF5E8; color: #11603C; }
+.cr-month.is-loss h3 span { background: #FFEFEB; color: #8F2F17; }
+.cr-profit { margin: 0; font-size: 1.25rem; font-weight: 750; line-height: 1.25; letter-spacing: -.02em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.cr-month.is-gain .cr-profit { color: #11603C; }
+.cr-month.is-loss .cr-profit { color: #8F2F17; }
+.cr-donut { justify-self: center; width: min(7.5rem, 100%); aspect-ratio: 1; }
+.cr-donut circle { fill: none; stroke-width: 14; transition: stroke-dasharray .45s ease-out, stroke-dashoffset .45s ease-out; }
+.cr-donut .cr-track { stroke: #E4ECF6; }
+.cr-donut-label { fill: #3A4F66; font: 600 9px 'Geist Variable', ui-sans-serif, system-ui, sans-serif; }
+.cr-donut-amount { fill: #142033; font: 750 12.5px 'Geist Variable', ui-sans-serif, system-ui, sans-serif; }
+.cr-month dl { display: grid; gap: .25rem; margin: 0; }
+.cr-month dl > div { display: grid; padding-top: .25rem; border-top: 1px solid rgb(20 32 51 / .08); font-size: .75rem; line-height: 1.35; }
+.cr-month dt { display: flex; align-items: center; gap: .35rem; color: #3A4F66; }
+.cr-month dt i { flex: none; width: .625rem; height: .625rem; border-radius: 3px; }
+.cr-month dd { margin: 0; font-size: .8125rem; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cr-summary { display: grid; gap: .375rem; padding: .75rem .875rem; }
+.cr-summary p { display: grid; margin: 0; font-size: .8125rem; color: #3A4F66; }
+.cr-summary strong { color: #142033; font-size: 1.25rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.lokavest-home a.cr-edit { justify-self: start; display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border: 1.5px solid rgb(20 32 51 / .24); border-radius: 999px; color: #142033; font-size: .875rem; font-weight: 650; }
+.lokavest-home a.cr-edit:hover { background: #D7E3F0; }
+@media (prefers-reduced-motion: reduce) { .cr-donut circle { transition: none; } }
+/* Beside the map the cards use the whole column: large headline number and donut, readable detail rows.
+   Short screens shrink the donut so the pin keeps its room above. */
+.fh-result-dock .cr-result { gap: .625rem; }
+.fh-result-dock .cr-result header { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.fh-result-dock .cr-month { gap: .5rem; padding: .875rem 1rem; }
+.lokavest-home .fh-result-dock .cr-month h3 { font-size: 1.0625rem; }
+.fh-result-dock .cr-month h3 span { padding: .2rem .75rem; font-size: .875rem; }
+.fh-result-dock .cr-profit { font-size: clamp(1.5rem, 2.1vw, 2rem); letter-spacing: -.03em; line-height: 1.15; }
+.fh-result-dock .cr-donut { width: min(11rem, 100%, max(7rem, calc(100vh - 38.75rem))); }
+.fh-result-dock .cr-month dl { gap: 0; }
+.fh-result-dock .cr-month dl > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 .5rem; padding: .3rem 0; font-size: .875rem; }
+.fh-result-dock .cr-month dt { color: #142033; font-weight: 550; }
+.fh-result-dock .cr-month dt i { width: .75rem; height: .75rem; }
+.fh-result-dock .cr-month dd { margin-left: auto; font-size: .9375rem; font-weight: 750; }
+.fh-result-dock .cr-summary { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: .75rem; row-gap: .125rem; padding: .625rem 1rem; }
+.fh-result-dock .cr-summary p:first-child { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 .75rem; font-size: .9375rem; font-weight: 550; color: #142033; }
+.fh-result-dock .cr-summary strong { font-size: 1.5rem; }
+.fh-result-dock .cr-formula { font-size: .875rem; }
+/* Short laptop screens: tighter rows and summary, so the pin still shows above the cards. */
+@media (max-height: 730px) {
+  .fh-result-dock .cr-month { gap: .25rem; padding: .625rem .75rem; }
+  .fh-result-dock .cr-profit { font-size: 1.375rem; }
+  .fh-result-dock .cr-month dl > div { padding: .125rem 0; }
+  .fh-result-dock .cr-summary { padding-block: .375rem; }
+  .fh-result-dock .cr-formula { display: none; }
+  .fh-result-dock .cr-summary p:first-child { grid-column: 1; }
+  .fh-result-dock .cr-summary strong { font-size: 1.1875rem; }
+}

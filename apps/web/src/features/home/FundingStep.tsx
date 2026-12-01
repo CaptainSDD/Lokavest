@@ -1,4 +1,6 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { DockResult, RingCard } from './DockCards';
 import { Link, useNavigate } from 'react-router-dom';
 import type { Plan } from './plans';
 import { isCostAssumptions, investmentKeys } from './costs';
@@ -7,6 +9,8 @@ import { fundingSummary, isFundingAssumptions, type FundingAssumptions } from '.
 import { DraftButton, PlanStepper, StepActions } from './StepChrome';
 // Layout, cards and buttons are shared with the sales step, so the steps cannot drift apart.
 import { shortAmount } from './ShortfallCard';
+import { refuse } from './refuse';
+import { Toast } from './Toast';
 import './sales-step.css';
 import './funding-step.css';
 import './step-buttons.css';
@@ -33,7 +37,7 @@ function readBack(value: string) {
   return value.trim() !== '' && Number.isFinite(amount) && amount >= 1000 ? <p className="fs-text">Terbaca <strong>{money(amount)}</strong></p> : null;
 }
 
-export default function FundingStep({ plan, onSave }: { plan: Plan; onSave: (plan: Plan) => boolean }) {
+export default function FundingStep({ plan, onSave, resultDock }: { plan: Plan; onSave: (plan: Plan) => boolean; resultDock?: HTMLElement | null }) {
   const previous = plan.funding;
   const [own, setOwn] = useState(String(previous?.ownCapital ?? ''));
   const [usesLoan, setUsesLoan] = useState(previous?.usesLoan ?? false);
@@ -42,6 +46,7 @@ export default function FundingStep({ plan, onSave }: { plan: Plan; onSave: (pla
   const [months, setMonths] = useState(previous?.usesLoan ? String(previous.months) : '');
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
+  const [warnings, setWarnings] = useState<string[]>([]);
   const errorRef = useRef<HTMLParagraphElement>(null);
   const navigate = useNavigate();
   const funding: FundingAssumptions = usesLoan ? { ownCapital: Number(own), usesLoan: true, principal: Number(principal), annualRate: Number(annualRate), months: Number(months) } : { ownCapital: Number(own), usesLoan: false };
@@ -55,25 +60,56 @@ export default function FundingStep({ plan, onSave }: { plan: Plan; onSave: (pla
   ];
   const empty = fields.filter((field) => field.value.trim() === '');
   const blocked = !complete || short;
-  const reason = empty.length > 0 ? `Isi dulu: ${empty.map((field) => field.name.toLowerCase()).join(', ')}.`
-    : !complete ? 'Periksa lagi angkanya. Ada isian yang di luar batas.'
-      : short ? `Uang masih kurang ${shortAmount(-summary!.remainder)}. Tambah uang, pakai pinjaman, atau kurangi biaya.${saved ? '' : ' Draft tetap bisa disimpan.'}` : '';
+  const shortText = short ? `Uang masih kurang ${shortAmount(-summary!.remainder)}. Tambah uang, pakai pinjaman, atau kurangi biaya.` : '';
+  const unsaved = own !== String(previous?.ownCapital ?? '') || usesLoan !== (previous?.usesLoan ?? false)
+    || principal !== (previous?.usesLoan ? String(previous.principal) : '') || annualRate !== (previous?.usesLoan ? String(previous.annualRate) : '') || months !== (previous?.usesLoan ? String(previous.months) : '');
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
     const next = submitter instanceof HTMLButtonElement && submitter.value === 'next';
-    // Incomplete or short: stay here and go to the field that needs attention. A short plan can still be saved as a draft.
-    if (next && blocked) { document.getElementById(empty[0]?.id ?? 'funding-own')?.focus(); return; }
-    if (!complete) { setError('Isi modal. Kalau pakai pinjaman, isi juga jumlah, bunga, dan lama cicilannya dengan angka yang benar.'); requestAnimationFrame(() => errorRef.current?.focus()); return; }
+    // Incomplete (or short, when moving on): stay here, shake the main button and go to the field that needs attention.
+    // A short plan can still be saved as a draft.
+    if (!complete || (next && short)) {
+      setWarnings(empty.length ? empty.map((field) => `Belum mengisi ${field.name.toLowerCase()}`) : !complete ? ['Ada isian yang di luar batas'] : [shortText]);
+      refuse(event.currentTarget, document.getElementById(empty[0]?.id ?? 'funding-own'), submitter);
+      return;
+    }
     if (!onSave({ ...plan, funding, step: Math.max(plan.step, next ? 6 : 5) })) { setError('Modal belum tersimpan. Izinkan penyimpanan browser lalu coba lagi. Isianmu tetap ada di halaman ini.'); requestAnimationFrame(() => errorRef.current?.focus()); return; }
-    setSaved(true); setError('');
-    if (next) navigate(`/beranda/rencana/${plan.id}/tinjau`, { state: { notice: 'Modal tersimpan. Periksa lagi semua isian rencanamu.' } });
+    setSaved(true); setError(''); setWarnings([]);
+    if (next) navigate(`/beranda/rencana/${plan.id}/tinjau`);
   }
   if (!plan.locationConfirmed || plan.salesNeedsReview || !isSalesAssumptions(plan.sales) || investment === null) return <section className="ff-funding-step"><h1>Isi biaya usaha dulu</h1><p>Simpan lokasi, penjualan, dan biaya supaya uangmu bisa dibandingkan dengan biaya sebelum buka.</p><Link className="fh-primary" to={`/beranda/rencana/${plan.id}/biaya`}>Ke biaya usaha<Arrow /></Link></section>;
+  const loan = funding.usesLoan ? Number(principal) || 0 : 0;
+  const short_ = summary !== null && summary.remainder < 0;
+  const result = <DockResult id="funding-summary-title" title="Ringkasan modal" note="Dari mana uangnya, dan dipakai untuk apa"
+    cards={<>
+      <RingCard title="Sumber uang" badge={funding.usesLoan ? 'Pakai pinjaman' : 'Tanpa pinjaman'} headline={summary ? money(summary.total) : 'Belum dihitung'}
+        ring={{ label: 'Disiapkan', amount: summary?.total ?? 0, parts: summary ? [{ color: '#1B3769', value: funding.ownCapital }, { color: '#E3A13B', value: loan }] : [] }}
+        rows={[{ label: 'Modal', color: '#1B3769', value: own.trim() === '' ? null : funding.ownCapital }, ...(usesLoan ? [{ label: 'Pinjaman', color: '#E3A13B', value: principal.trim() === '' ? null : loan }] : [])]} />
+      <RingCard title={short_ ? 'Uang masih kurang' : 'Sisa uang'} badge={summary ? short_ ? 'Kurang' : summary.remainder === 0 ? 'Pas' : 'Cukup' : 'Menunggu'}
+        tone={summary ? short_ ? 'loss' : summary.remainder > 0 ? 'gain' : undefined : undefined}
+        headline={summary ? money(Math.abs(summary.remainder)) : 'Belum dihitung'}
+        ring={{ label: short_ ? 'Kurang' : 'Biaya buka', amount: summary ? short_ ? -summary.remainder : investment : investment,
+          parts: summary ? short_ ? [{ color: '#1B3769', value: summary.total }, { color: '#D65C41', value: -summary.remainder }] : [{ color: '#1B3769', value: investment }, { color: '#1F8A70', value: summary.remainder }] : [] }}
+        rows={[{ label: 'Biaya sebelum buka', color: '#1B3769', value: investment }, ...(summary && !short_ ? [{ label: 'Sisa uang', color: '#1F8A70', value: summary.remainder }] : [])]} />
+    </>}>
+    {!usesLoan ? <p className="dc-loan-none"><strong>Tanpa cicilan</strong>Kamu tidak memakai pinjaman.</p>
+      : !summary || !funding.usesLoan ? <p className="dc-loan-none"><strong>Cicilan belum dihitung</strong>Lengkapi data pinjaman.</p>
+        : <div className="dc-loan">
+          <p className="dc-loan-head"><span>Cicilan per bulan</span><strong>{money(summary.installment)}</strong></p>
+          <dl>
+            <div><dt>Pinjaman</dt><dd>{money(funding.principal)}</dd></div>
+            <div><dt>Bunga</dt><dd>{money(summary.interest)}</dd></div>
+            <div><dt>Total dikembalikan</dt><dd>{money(summary.totalRepayment)}</dd></div>
+          </dl>
+          <p className="dc-quiet">Bunga dihitung dari sisa pinjaman.</p>
+        </div>}
+    {plan.costs?.source === 'example' && <p className="dc-quiet">Biayamu berawal dari angka sementara.</p>}
+  </DockResult>;
   return <section className="fs-sales-step ff-funding-step">
     <PlanStepper plan={plan} current={5} />
-    <div className="fh-heading"><h1>Uang untuk usahamu dari mana?</h1><p>Isi uang yang kamu siapkan, lalu lihat cukup atau tidak untuk membuka usaha.</p></div>
-    <form className="fs-workspace" noValidate onSubmit={submit} onChange={() => { setSaved(false); setError(''); }}>
+    <div className="fh-heading"><h1>Uang untuk usahamu dari mana?</h1></div>
+    <form className="fs-workspace" data-unsaved={unsaved} noValidate onSubmit={submit} onChange={() => { setSaved(false); setError(''); }}>
       <div className="fs-columns">
         <div className="fh-form fs-inputs">
           {card('wallet', 'funding-own-title', 'Modal', <>
@@ -96,64 +132,29 @@ export default function FundingStep({ plan, onSave }: { plan: Plan; onSave: (pla
               <div className="ff-pair">
                 <div className="ff-field-group">
                   <label htmlFor="funding-rate">Bunga per tahun</label>
-                  <div className="fs-field"><input id="funding-rate" type="number" inputMode="decimal" min="0" max="100" step="0.01" required value={annualRate} onChange={(event) => setAnnualRate(event.target.value)} placeholder="12" aria-describedby="funding-rate-hint" /><span aria-hidden="true">%</span></div>
-                  <p className="fs-text" id="funding-rate-hint">0–100, paling banyak 2 angka di belakang koma. Tanpa bunga, isi 0.</p>
+                  <div className="fs-field"><input id="funding-rate" type="number" inputMode="decimal" min="0" max="100" step="0.01" required value={annualRate} onChange={(event) => setAnnualRate(event.target.value)} placeholder="12" /><span aria-hidden="true">%</span></div>
                 </div>
                 <div className="ff-field-group">
                   <label htmlFor="funding-months">Lama cicilan</label>
-                  <div className="fs-field"><input id="funding-months" type="number" inputMode="numeric" min="1" max="360" step="1" required value={months} onChange={(event) => setMonths(event.target.value)} placeholder="24" aria-describedby="funding-months-hint" /><span aria-hidden="true">bulan</span></div>
-                  <p className="fs-text" id="funding-months-hint">1–360 bulan.</p>
+                  <div className="fs-field"><input id="funding-months" type="number" inputMode="numeric" min="1" max="360" step="1" required value={months} onChange={(event) => setMonths(event.target.value)} placeholder="24" /><span aria-hidden="true">bulan</span></div>
                 </div>
               </div>
             </div>}
           </>)}
         </div>
-        <div className="fs-result-column">
-          <section className="fs-revenue" aria-labelledby="funding-summary-title">
-            <h2 id="funding-summary-title">Ringkasan modal</h2>
-            <div aria-live="polite" aria-atomic="true">{summary ? <>
-              <div className={`ff-result${summary.remainder <= 0 ? ' is-bad' : ''}`}>
-                <p><span>{summary.remainder < 0 ? 'Uang masih kurang' : 'Sisa uang'}</span><strong>{money(Math.abs(summary.remainder))}</strong></p>
-                <p className="ff-result-note">{summary.remainder < 0 ? 'Belum cukup untuk biaya sebelum buka. Coba tambah uang atau kurangi biaya.' : summary.remainder === 0 ? 'Semua uang habis untuk membuka usaha. Belum ada sisa untuk menjalankannya.' : 'Bisa dipakai untuk menjalankan usaha, tetapi belum tentu cukup atau aman.'}</p>
-              </div>
-              <div className="fs-equation"><ul>
-                <li>Uang disiapkan<strong>{money(summary.total)}</strong></li>
-                <li>Biaya sebelum buka<strong>− {money(investment)}</strong></li>
-                <li>Cicilan per bulan<strong>{money(summary.installment)}</strong></li>
-                {funding.usesLoan && <>
-                  <li>Total dibayar, {funding.months} bulan<strong>{money(summary.totalRepayment)}</strong></li>
-                  <li>Di antaranya bunga<strong>{money(summary.interest)}</strong></li>
-                </>}
-              </ul></div>
-            </> : <>
-              {/* Same shape as the filled card, so the column does not look empty and nothing jumps when the numbers arrive. */}
-              <div className="ff-result is-pending">
-                <p><span>Sisa uang</span><strong>Belum dihitung</strong></p>
-                <p className="ff-result-note">Isi modal, dan data pinjaman kalau dipakai. Kotak kosong belum dihitung 0.</p>
-              </div>
-              <div className="fs-equation"><ul>
-                <li>Uang disiapkan<strong>Belum diisi</strong></li>
-                <li>Biaya sebelum buka<strong>− {money(investment)}</strong></li>
-                <li>Cicilan per bulan<strong>Belum diisi</strong></li>
-              </ul></div>
-            </>}</div>
-            <div className="ff-from-costs">
-              {plan.costs?.source === 'example' && <p>Biayamu berawal dari angka contoh.</p>}
-              <Link to={`/beranda/rencana/${plan.id}/biaya`}>Ubah biaya usaha</Link>
-            </div>
-          </section>
-        </div>
+        {resultDock ? createPortal(result, resultDock) : <div className="fs-result-column">{result}</div>}
       </div>
       <section className="fs-know" aria-labelledby="funding-know-title">
         <h2 id="funding-know-title">Hal yang perlu kamu tahu</h2>
         <ul>
-          {funding.usesLoan && <li>Cicilan dihitung sama besar tiap bulan. Bunga dihitung dari sisa pinjaman, bunga per bulan = bunga per tahun ÷ 12 dan dianggap tetap. Cicilan pertama dibayar satu bulan setelah pinjaman cair.</li>}
-          {funding.usesLoan && <li>Angka cicilan dibulatkan. Angkanya bisa berbeda kalau pinjamanmu menghitung bunga dari jumlah pinjaman awal, bunganya berubah-ubah, atau ada biaya tambahan.</li>}
-          <li>Belum termasuk stok awal, biaya administrasi pinjaman, asuransi, dan uang cadangan.</li>
+          {funding.usesLoan && <li>Cicilanmu sama besar setiap bulan. Bayaran pertama jatuh sebulan setelah uang pinjaman cair.</li>}
+          {funding.usesLoan && <li>Bunga dihitung dari sisa utang. Makin banyak yang sudah kamu bayar, bunganya makin kecil.</li>}
+          <li>{funding.usesLoan ? 'Belum dihitung: stok bahan pertama, biaya admin pinjaman, asuransi, dan uang cadangan.' : 'Belum dihitung: stok bahan pertama, asuransi, dan uang cadangan.'} Siapkan uang tambahan.</li>
         </ul>
       </section>
-      <StepActions status={<>{reason && <p className={short ? 'sf-reason-bar' : 'sf-reason-bar is-info'} id="funding-short" role="status">{reason}</p>}{error && <p className="fs-error ff-error" role="alert" ref={errorRef} tabIndex={-1}>{error}</p>}{saved && <div className="fs-saved-alert" role="status"><p><strong>Berhasil! Draft disimpan.</strong></p><Link to="/beranda/rencana">Lihat draft<Arrow /></Link></div>}</>}>
-        <button className="fh-primary" type="submit" value="next" aria-disabled={blocked || undefined} aria-describedby={blocked ? 'funding-short' : undefined}>{blocked ? 'Lengkapi modal dulu' : <>Simpan & periksa rencana<Arrow /></>}</button>
+      <Toast messages={warnings} onClose={() => setWarnings([])} />
+      <StepActions status={<>{short && <p className="sf-reason-bar" id="funding-short" role="status">{shortText}{saved ? '' : ' Draft tetap bisa disimpan.'}</p>}{error && <p className="fs-error ff-error" role="alert" ref={errorRef} tabIndex={-1}>{error}</p>}{saved && <div className="fs-saved-alert" role="status"><p><strong>Berhasil! Draft disimpan.</strong></p><Link to="/beranda/rencana">Lihat draft<Arrow /></Link></div>}</>}>
+        <button className="fh-primary" type="submit" value="next" aria-disabled={blocked || undefined} aria-describedby={short ? 'funding-short' : undefined}>{blocked ? 'Lengkapi modal dulu' : <>Simpan & periksa rencana<Arrow /></>}</button>
         <DraftButton saved={saved} />
       </StepActions>
     </form>

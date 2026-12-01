@@ -9,8 +9,8 @@ export type CostAssumptions = Record<CostKey, number> & { source: 'manual' | 'ex
 
 export function costSource(costs: CostAssumptions, key: CostKey): string {
   const baseline = costs.defaults?.[key];
-  if (baseline !== undefined) return baseline === costs[key] ? 'Contoh (bukan harga pasar)' : 'Manual (diubah dari contoh)';
-  return !costs.defaults && costs.source === 'example' ? 'Berawal dari contoh' : 'Manual';
+  if (baseline !== undefined) return baseline === costs[key] ? 'Angka sementara (bukan harga pasar)' : 'Manual (diubah dari angka sementara)';
+  return !costs.defaults && costs.source === 'example' ? 'Berawal dari angka sementara' : 'Manual';
 }
 
 export function categoryCostDefaults(type: BusinessType | undefined, legacyCategory: string): CostAssumptions {

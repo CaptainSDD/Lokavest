@@ -1,9 +1,12 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import type { Plan } from './plans';
 import { CATEGORY_TEMPLATES, DEMAND_MODEL, estimateCustomers } from '@framing/scoring';
 import { exampleSales, isSalesAssumptions, monthlyRevenue, salesSource, type SalesAssumptions, type SalesKey } from './sales';
 import { DraftButton, PlanStepper, StepActions } from './StepChrome';
+import { refuse } from './refuse';
+import { Toast } from './Toast';
 import './step-buttons.css';
 import './know-card.css';
 import './sales-step.css';
@@ -22,12 +25,12 @@ const ICONS = {
 function originTag(source: string) {
   if (source === 'Manual') return null;
   if (source.startsWith('Manual')) return 'Sudah kamu ubah';
-  return source === 'Dari analisis lokasi' ? 'Dari lokasi' : 'Angka contoh';
+  return source === 'Dari analisis lokasi' ? 'Dari lokasi' : 'Angka sementara';
 }
 
 /** One question per card: an icon header on a soft tray, the answer on a white sheet. */
 function card(icon: keyof typeof ICONS, title: ReactNode, children: ReactNode, labelledBy?: string) {
-  return <section className="fs-card" role={labelledBy ? 'group' : undefined} aria-labelledby={labelledBy}>
+  return <section className={icon === 'help' ? 'fs-card is-help' : 'fs-card'} role={labelledBy ? 'group' : undefined} aria-labelledby={labelledBy}>
     <header><span className="fs-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[icon]} /></svg></span><h2 id={labelledBy}>{title}</h2></header>
     <div className="fs-card-body">{children}</div>
   </section>;
@@ -38,13 +41,14 @@ function unit(input: ReactNode, before?: string, after?: string) {
   return <div className="fs-field">{before && <span aria-hidden="true">{before}</span>}{input}{after && <span aria-hidden="true">{after}</span>}</div>;
 }
 
-export default function SalesStep({ plan, onSave }: { plan: Plan; onSave: (plan: Plan) => boolean }) {
+export default function SalesStep({ plan, onSave, resultDock }: { plan: Plan; onSave: (plan: Plan) => boolean; resultDock?: HTMLElement | null }) {
   const [price, setPrice] = useState(String(plan.sales?.price ?? ''));
   const [low, setLow] = useState(String(plan.salesNeedsReview ? '' : plan.sales?.customersLow ?? ''));
   const [high, setHigh] = useState(String(plan.salesNeedsReview ? '' : plan.sales?.customersHigh ?? ''));
   const [days, setDays] = useState(String(plan.sales?.days ?? ''));
   const [source, setSource] = useState<SalesAssumptions['source']>(plan.salesNeedsReview ? 'manual' : plan.sales?.source ?? 'manual');
   const [error, setError] = useState('');
+  const [warnings, setWarnings] = useState<string[]>([]);
   const [saved, setSaved] = useState(false);
   const [helped, setHelped] = useState(false);
   const [defaults, setDefaults] = useState(plan.sales?.defaults ?? {});
@@ -55,7 +59,26 @@ export default function SalesStep({ plan, onSave }: { plan: Plan; onSave: (plan:
   const errorRef = useRef<HTMLParagraphElement>(null);
   const assumptions: SalesAssumptions = { price: Number(price), customersLow: Number(low), customersHigh: Number(high), days: Number(days), source, ...(Object.keys(defaults).length > 0 ? { defaults } : {}), ...(ramp === undefined ? {} : { rampMonths: ramp }) };
   const complete = [price, low, high, days].every((value) => value.trim() !== '') && isSalesAssumptions(assumptions);
-  const revenue = complete ? monthlyRevenue(assumptions) : null;
+  // Each side of the card fills in as soon as its own three numbers are there.
+  const filled = (value: string, min: number, max: number) => value.trim() !== '' && Number.isInteger(Number(value)) && Number(value) >= min && Number(value) <= max;
+  const monthly = (customers: string) => filled(price, 1, 1_000_000_000) && filled(days, 1, 31) && filled(customers, 0, 100_000) ? Number(price) * Number(customers) * Number(days) : null;
+  const revenue = complete ? monthlyRevenue(assumptions) : { low: monthly(low), high: monthly(high) };
+  /** One line per thing to fix, naming the question it belongs to. */
+  function problems() {
+    const list: string[] = [];
+    if (!price.trim()) list.push('Belum mengisi rata-rata nilai pembelian');
+    else if (!filled(price, 1, 1_000_000_000)) list.push('Rata-rata nilai pembelian harus angka bulat lebih dari 0');
+    if (!low.trim() && !high.trim()) list.push('Belum mengisi pembeli dalam sehari');
+    else if (!low.trim()) list.push('Belum mengisi pembeli dalam sehari saat sepi');
+    else if (!high.trim()) list.push('Belum mengisi pembeli dalam sehari saat ramai');
+    else if (!filled(low, 0, 100_000) || !filled(high, 0, 100_000)) list.push('Pembeli dalam sehari harus angka bulat, 0 sampai 100.000');
+    else if (Number(low) > Number(high)) list.push('Pembeli saat ramai harus sama atau lebih banyak dari saat sepi');
+    if (!days.trim()) list.push('Belum mengisi hari buka dalam sebulan');
+    else if (!filled(days, 1, 31)) list.push('Hari buka harus 1 sampai 31');
+    return list.length ? list : ['Ada isian yang belum benar'];
+  }
+  const stored = [plan.sales?.price, plan.salesNeedsReview ? undefined : plan.sales?.customersLow, plan.salesNeedsReview ? undefined : plan.sales?.customersHigh, plan.sales?.days];
+  const unsaved = [price, low, high, days].some((value, index) => value !== String(stored[index] ?? ''));
   function help() {
     const example = exampleSales(plan.category);
     if (template) { example.price = template.price; example.days = template.daysPerMonth; }
@@ -113,31 +136,51 @@ export default function SalesStep({ plan, onSave }: { plan: Plan; onSave: (plan:
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!complete) {
-      setError(Number(low) > Number(high) ? 'Jumlah pembeli saat ramai harus sama atau lebih banyak dari saat sepi. Cek lagi kedua angkanya.' : 'Isi semua kotak dengan angka bulat. Belanja per pembeli harus lebih dari 0, dan hari buka antara 1–31.');
-      requestAnimationFrame(() => errorRef.current?.focus()); return;
-    }
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
     const next = submitter instanceof HTMLButtonElement && submitter.value === 'next';
+    if (!complete) {
+      setWarnings(problems());
+      const reversed = low.trim() !== '' && high.trim() !== '' && Number(low) > Number(high);
+      const form = event.currentTarget;
+      const empty = Array.from(form.querySelectorAll<HTMLInputElement>('input[required]')).find((input) => input.value === '');
+      refuse(form, empty ?? form.querySelector<HTMLInputElement>(reversed ? '#sales-high' : 'input:invalid'), submitter);
+      return;
+    }
     if (!onSave({ ...plan, sales: assumptions, salesNeedsReview: false, step: Math.max(plan.step, next ? 4 : 3) })) {
       setError('Perkiraan belum tersimpan. Izinkan penyimpanan browser lalu coba lagi. Isianmu tetap ada di halaman ini.');
       requestAnimationFrame(() => errorRef.current?.focus()); return;
     }
-    setSaved(true); setError('');
-    if (next) navigate(`/beranda/rencana/${plan.id}`, { state: { notice: 'Perkiraan penjualan tersimpan. Sekarang lengkapi biaya usahamu.' } });
+    setSaved(true); setError(''); setWarnings([]);
+    if (next) navigate(`/beranda/rencana/${plan.id}/biaya`, { state: { notice: 'Perkiraan penjualan tersimpan. Sekarang lengkapi biaya usahamu.' } });
   }
   // Both revenue bars share one scale, so their lengths can be compared.
-  const share = (value: number) => ({ width: revenue && revenue.high > 0 ? `${value / revenue.high * 100}%` : '0%' });
+  const top = Math.max(revenue.low ?? 0, revenue.high ?? 0);
+  const share = (value: number | null) => ({ width: value !== null && top > 0 ? `${value / top * 100}%` : '0%' });
   function customersChanged(set: (value: string) => void, value: string) {
     set(value);
     if (source === 'lokasi') { setSource('manual'); setRamp(undefined); }
   }
+  const resultCard = (
+    <section className="fs-revenue" aria-labelledby="sales-revenue-title">
+      <h2 id="sales-revenue-title">Cashflow per bulan</h2>
+      <p className="fs-revenue-sub">Perkiraan, sebelum dipotong biaya</p>
+      {/* Same shape before and after the numbers arrive, so the card never sits there as a stub. */}
+      <div className="fs-revenue-values" aria-live="polite" aria-atomic="true"><dl>
+        {([['Saat sepi', revenue.low], ['Saat ramai', revenue.high]] as const).map(([name, value]) => <div key={name}><dt>{name}</dt><dd className={value === null ? 'is-pending' : undefined}>{value === null ? 'Belum dihitung' : `Rp ${number(value)}`}</dd><i aria-hidden="true"><b style={share(value)} /></i></div>)}
+      </dl></div>
+      <div className="fs-equation"><p>Dihitung dari perkalian</p><ul>
+        <li>Rata-rata pembelian<strong>{filled(price, 1, 1_000_000_000) ? money(Number(price)) : 'Belum diisi'}</strong></li>
+        <li>Pembeli per hari<strong>{low.trim() || high.trim() ? `${low.trim() ? number(Number(low)) : '…'}–${high.trim() ? number(Number(high)) : '…'} orang` : 'Belum diisi'}</strong></li>
+        <li>Hari buka<strong>{days.trim() ? `${days} hari` : 'Belum diisi'}</strong></li>
+      </ul></div>
+    </section>
+  );
   if (!plan.locationConfirmed) return <section><h1>Tentukan lokasi terlebih dahulu</h1><p>Konfirmasi titik dan alamat usaha sebelum menyusun perkiraan penjualan.</p><Link className="fh-primary" to={`/beranda/rencana/${plan.id}/lokasi`}>Pilih lokasi usaha<Arrow /></Link></section>;
   return <section className="fs-sales-step">
     <PlanStepper plan={plan} current={3} />
-    <div className="fh-heading"><h1>Kira-kira, berapa penjualanmu?</h1><p>Jawab 3 pertanyaan. Angkanya bisa diubah nanti.</p></div>
+    <div className="fh-heading"><h1>Kira-kira, berapa penjualanmu?</h1></div>
     {plan.salesNeedsReview && <p className="fs-alert" role="status">Lokasi usaha berubah, jadi jumlah pembeli dikosongkan. Isi lagi untuk titik yang baru.</p>}
-    <form className="fs-workspace" onSubmit={submit} onChange={() => { setSaved(false); setError(''); }}>
+    <form className="fs-workspace" data-unsaved={unsaved} noValidate onSubmit={submit} onChange={() => { setSaved(false); setError(''); }}>
       <div className="fs-columns">
       <div className="fh-form fs-inputs">
         {card('help', 'Belum tahu angkanya?', <>
@@ -147,47 +190,30 @@ export default function SalesStep({ plan, onSave }: { plan: Plan; onSave: (plan:
             <details className="fs-how"><summary>Cara menghitungnya</summary><p>Skor peminat di lokasimu {Math.round(plan.signal.demandFit)}. Sebagian pembeli pergi ke pesaing, jadi bagianmu tinggal {Math.round(estimate.share * 100)}%. Penjualan butuh {estimate.rampMonths} bulan untuk mencapai angka normal. Angkanya diberi jarak ±{Math.round(estimate.halfWidth * 100)}% karena nilai kelengkapan data lokasinya {Math.round(plan.signal.confidence)} dari 100. Cara hitungnya: paling banyak {template?.capacityPerDay} pembeli per hari × skor peminat × bagianmu (angka pengaruh pesaing {DEMAND_MODEL.competitionK}).</p></details>
           </div>}
           <div className="fs-option">
-            <p><strong>Pakai angka contoh</strong>Hanya kotak yang masih kosong yang diisi.</p>
-            <button type="button" className="fs-pill" onClick={help}>Isi dengan contoh</button>
+            <p><strong>Pakai angka sementara</strong></p>
+            <button type="button" className="fs-pill" onClick={help}>Isi angka sementara</button>
           </div>
-          {helped && <p className="fs-text" role="status">{source === 'example' ? 'Angka contoh sudah diisi. Sesuaikan dengan rencanamu.' : 'Semua kotak sudah terisi. Kamu bisa langsung mengubahnya.'}</p>}
+          {helped && <p className="fs-text" role="status">{source === 'example' ? 'Angka sementara sudah diisi. Sesuaikan dengan rencanamu.' : 'Semua kotak sudah terisi. Kamu bisa langsung mengubahnya.'}</p>}
           {source === 'lokasi' && <p className="fs-notice">Jumlah pembeli diisi dari analisis lokasi. Kalau kamu ubah, angkanya dianggap isianmu sendiri.</p>}
-          {source === 'example' && <p className="fs-notice">Kamu memakai angka contoh, termasuk yang sudah diubah. Ini bukan dari data lokasimu atau usaha sejenis.</p>}
-          {!estimate && source !== 'lokasi' && <p className="fs-notice">Belum ada data lokasi. Hasil akhir akan diberi label "tanpa data lokasi".</p>}
+          {source === 'example' && <p className="fs-notice">Kamu memakai angka sementara, termasuk yang sudah diubah. Ini bukan dari data lokasimu atau usaha sejenis.</p>}
         </>)}
-        {card('wallet', <label htmlFor="sales-price">Sekali beli, rata-rata bayar berapa?</label>, <>
-          {unit(<input id="sales-price" type="number" inputMode="numeric" min="1" max="1000000000" step="1" required value={price} onChange={(e) => setPrice(e.target.value)} placeholder="20000" aria-describedby="sales-price-hint" />, 'Rp')}
-          <p className="fs-text" id="sales-price-hint">Total belanja satu pembeli, bukan harga satu barang.{Number(price) > 0 && <> Terbaca <strong>{money(Number(price))}</strong>.</>}</p>
+        {card('wallet', <label htmlFor="sales-price">Berapa rata-rata nilai pembelian?</label>, <>
+          {unit(<input id="sales-price" type="number" inputMode="numeric" min="1" max="1000000000" step="1" required value={price} onChange={(e) => setPrice(e.target.value)} placeholder="20000" aria-describedby={Number(price) > 0 ? 'sales-price-hint' : undefined} />, 'Rp')}
+          {Number(price) > 0 && <p className="fs-text" id="sales-price-hint">Terbaca <strong>{money(Number(price))}</strong></p>}
           {origin('price', 'harga jual')}
+        </>)}
+        {card('calendar', <label htmlFor="sales-days">Buka berapa hari dalam sebulan?</label>, <>
+          {unit(<input id="sales-days" type="number" inputMode="numeric" min="1" max="31" step="1" required value={days} onChange={(e) => setDays(e.target.value)} placeholder="26" />, undefined, 'hari')}
+          {origin('days', 'hari buka')}
         </>)}
         {card('people', 'Berapa pembeli dalam sehari?', <>
           <div className="fs-customer-fields">
-            <div><label htmlFor="sales-low">Saat sepi</label>{unit(<input id="sales-low" type="number" inputMode="numeric" min="0" max="100000" step="1" required value={low} onChange={(e) => customersChanged(setLow, e.target.value)} placeholder="10" aria-describedby="sales-customers-hint" />, undefined, 'orang')}{origin('customersLow', 'pelanggan saat sepi')}</div>
-            <div><label htmlFor="sales-high">Saat ramai</label>{unit(<input id="sales-high" type="number" inputMode="numeric" min="0" max="100000" step="1" required value={high} onChange={(e) => customersChanged(setHigh, e.target.value)} placeholder="30" aria-describedby="sales-customers-hint" />, undefined, 'orang')}{origin('customersHigh', 'pelanggan saat ramai')}</div>
+            <div><label htmlFor="sales-low">Saat sepi</label>{unit(<input id="sales-low" type="number" inputMode="numeric" min="0" max="100000" step="1" required value={low} onChange={(e) => customersChanged(setLow, e.target.value)} placeholder="10" />, undefined, 'orang')}{origin('customersLow', 'pelanggan saat sepi')}</div>
+            <div><label htmlFor="sales-high">Saat ramai</label>{unit(<input id="sales-high" type="number" inputMode="numeric" min="0" max="100000" step="1" required value={high} onChange={(e) => customersChanged(setHigh, e.target.value)} placeholder="30" />, undefined, 'orang')}{origin('customersHigh', 'pelanggan saat ramai')}</div>
           </div>
-          <p className="fs-text" id="sales-customers-hint">Angka ramai tidak boleh lebih kecil dari angka sepi. Satu orang dihitung belanja sekali sehari.</p>
         </>, 'sales-customers-title')}
-        {card('calendar', <label htmlFor="sales-days">Buka berapa hari dalam sebulan?</label>, <>
-          {unit(<input id="sales-days" type="number" inputMode="numeric" min="1" max="31" step="1" required value={days} onChange={(e) => setDays(e.target.value)} placeholder="26" aria-describedby="sales-days-hint" />, undefined, 'hari')}
-          <p className="fs-text" id="sales-days-hint">Isi 1–31. Hari libur tidak dihitung.</p>
-          {origin('days', 'hari buka')}
-        </>)}
       </div>
-      <div className="fs-result-column">
-        <section className="fs-revenue" aria-labelledby="sales-revenue-title">
-          <h2 id="sales-revenue-title">Uang masuk per bulan</h2>
-          <p className="fs-revenue-sub">Perkiraan, sebelum dipotong biaya</p>
-          <div className="fs-revenue-values" aria-live="polite" aria-atomic="true">{revenue ? <dl>
-            <div><dt>Saat sepi</dt><dd>Rp {number(revenue.low)}</dd><i aria-hidden="true"><b style={share(revenue.low)} /></i></div>
-            <div><dt>Saat ramai</dt><dd>Rp {number(revenue.high)}</dd><i aria-hidden="true"><b style={share(revenue.high)} /></i></div>
-          </dl> : <p className="fs-empty">Isi semua kotak untuk melihat hasilnya.</p>}</div>
-          {revenue && <div className="fs-equation"><p>Dihitung dari perkalian</p><ul>
-            <li>Sekali beli<strong>{money(assumptions.price)}</strong></li>
-            <li>Pembeli per hari<strong>{number(assumptions.customersLow)}–{number(assumptions.customersHigh)} orang</strong></li>
-            <li>Hari buka<strong>{assumptions.days} hari</strong></li>
-          </ul></div>}
-        </section>
-      </div>
+      {resultDock ? createPortal(<div className="fs-sales-step">{resultCard}</div>, resultDock) : <div className="fs-result-column">{resultCard}</div>}
       </div>
       {/* Always open and in the normal page flow: inside the sticky result column it slid under the action bar. */}
       <section className="fs-know" aria-labelledby="sales-know-title">
@@ -198,6 +224,7 @@ export default function SalesStep({ plan, onSave }: { plan: Plan; onSave: (plan:
           <li>Perubahan baru tersimpan setelah kamu menekan tombol lanjut atau simpan draft.</li>
         </ul>
       </section>
+      <Toast messages={warnings} onClose={() => setWarnings([])} />
       <StepActions status={<>{error && <p className="fs-error" role="alert" tabIndex={-1} ref={errorRef}>{error}</p>}{saved && <p className="fs-saved" role="status">Perkiraan tersimpan sebagai draf di perangkat ini.</p>}</>}>
         <button className="fh-primary" type="submit" value="next">Simpan & lanjut ke biaya<Arrow /></button>
         <DraftButton />

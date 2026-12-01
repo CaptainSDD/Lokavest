@@ -6,28 +6,3 @@
 .fc-costs-step .fc-cost-field > label { font-size: .9375rem; font-weight: 650; }
 /* A hint inside an empty box must not look like an amount that is already filled in. */
 .lokavest-home .fc-costs-step .fs-field input::placeholder { font-size: .9375rem; font-weight: 400; }
-.fc-opening strong.is-pending { font-size: .9375rem; font-weight: 500; }
-
-/* Inside the dark result card: money needed to open, then one block per sales scenario. */
-/* Kept compact on purpose: the whole card has to fit on a laptop screen while it follows the scroll. */
-.fc-costs-step .fs-revenue { padding: 1rem 1.125rem .375rem; }
-.fc-opening { margin-top: .625rem; padding: .5rem .75rem; border-radius: 10px; background: rgb(255 255 255 / .09); }
-.fc-opening span { display: block; color: rgb(255 255 255 / .86); font-size: .875rem; line-height: 1.4; }
-.fc-opening strong { display: block; font-size: 1.125rem; line-height: 1.35; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.fc-live { margin-top: .75rem; }
-.fc-live .fs-empty { font-size: .875rem; }
-.fc-month + .fc-month { margin-top: .5rem; padding-top: .5rem; border-top: 1px solid rgb(255 255 255 / .16); }
-.fc-costs-step .fc-month h3 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .75rem; margin: 0; color: #FFFFFF; font-size: .9375rem; line-height: 1.4; font-weight: 650; }
-.fc-month h3 > span { display: inline-flex; align-items: center; gap: .375rem; padding: .0625rem .625rem; border-radius: 999px; background: rgb(255 255 255 / .12); font-size: .875rem; font-weight: 600; }
-/* The dot only supports the "Rugi" / "Untung" wording; colour never carries the meaning alone. */
-.fc-month h3 > span::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: #1F8A70; flex-shrink: 0; }
-.fc-month.is-bad h3 > span::before { background: #D65C41; }
-.fc-month > p { margin: .125rem 0 .25rem; font-size: 1.5rem; font-weight: 750; line-height: 1.25; letter-spacing: -.025em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.fc-month dl { margin: 0; }
-.fc-month dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .75rem; font-size: .875rem; line-height: 1.4; }
-.fc-month dt { color: rgb(255 255 255 / .86); }
-.fc-month dd { margin: 0 0 0 auto; font-weight: 650; font-variant-numeric: tabular-nums; }
-.fc-from-sales { margin-top: .5rem; padding-top: .375rem; border-top: 1px solid rgb(255 255 255 / .16); }
-.fc-from-sales p { margin: 0; color: rgb(255 255 255 / .86); font-size: .875rem; line-height: 1.5; }
-.lokavest-home .fc-from-sales a { display: inline-flex; align-items: center; min-height: 2.75rem; color: #FFFFFF; font-size: .875rem; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
-.lokavest-home .fc-from-sales a:focus-visible { outline-color: #FFFFFF; }

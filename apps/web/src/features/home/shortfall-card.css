@@ -1,5 +1,5 @@
 /* Capital shortfall: the one blocking warning, in the palette's danger colour with an icon and words. */
-.sf-card { display: flex; gap: 1rem; margin: 1rem 0; padding: 1.25rem; border: 2px solid #D65C41; border-radius: 16px; background: #FDF1EE; color: #142033; text-align: left; }
+.sf-card { display: flex; gap: 1rem; margin: 1rem 0; padding: 1.25rem; border: 1.5px solid #F2B3A4; border-radius: 16px; background: #FDF1EE; color: #142033; text-align: left; }
 .sf-icon { flex: none; color: #8F2F17; }
 .sf-body { flex: 1; min-width: 0; }
 .lokavest-home .sf-card h2 { margin: 0; color: #8F2F17; font-size: 1.25rem; line-height: 1.35; font-weight: 700; }

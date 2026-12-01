@@ -11,6 +11,8 @@ import { invalidateLocationSignal } from './plan-state';
 import { MAX_PIN_ACCURACY_METERS, getCurrentPosition, positionError, searchPlaces, type CurrentPosition, type PlaceResult } from './location-services';
 import { LocationScore, LocationTracing } from './LocationScore';
 import { PlanStepper, StepActions } from './StepChrome';
+import { refuse } from './refuse';
+import { Toast } from './Toast';
 import './location-step.css';
 
 const LocationMap = lazy(() => import('./LocationMap'));
@@ -35,6 +37,7 @@ export default function LocationStep({ plan, onConfirm, onSignal, mapDock, onReq
   const [positionMessage, setPositionMessage] = useState<PositionNote | null>(null);
   const [saved, setSaved] = useState(plan.locationConfirmed === true);
   const [saveError, setSaveError] = useState('');
+  const [warnings, setWarnings] = useState<string[]>([]);
   const [analysis, setAnalysis] = useState<{ state: 'idle' | 'loading' | 'done' | 'failed'; message: string }>(plan.signal ? { state: 'done', message: '' } : { state: 'idle', message: '' });
   const auth = useAuthState();
   const account = auth.status === 'signed-in' && !auth.user.isAnonymous ? auth.user : null;
@@ -140,11 +143,13 @@ export default function LocationStep({ plan, onConfirm, onSignal, mapDock, onReq
       setAnalysis({ state: 'failed', message: status === 422 ? 'Data di sekitar titik ini terlalu sedikit untuk dianalisis. Kamu tetap bisa lanjut dengan input manual.' : status === 504 ? 'Sumber data peta terlalu lama merespons. Coba konfirmasi lagi, atau lanjut dengan input manual.' : 'Analisis lokasi belum bisa dijalankan. Periksa koneksi atau lanjut dengan input manual; hasilnya diberi label "tanpa data lokasi".' });
     }
   }
-  function confirm(event: FormEvent) {
+  function confirm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!point || !isCoordinate(point)) { setSaveError('Pilih titik lokasi usaha terlebih dahulu.'); return; }
-    if (!isInsideSemarangBoundary(point)) { setSaveError('Titik ini di luar batas Kota Semarang. Lokavest saat ini hanya menganalisis lokasi di dalam Kota Semarang. Geser pin ke dalam kota.'); return; }
-    if (!address.trim()) { setSaveError('Isi alamat atau patokan usaha terlebih dahulu.'); return; }
+    const problem = !point || !isCoordinate(point) ? 'Belum memilih titik lokasi usaha'
+      : !isInsideSemarangBoundary(point) ? 'Titik ini di luar Kota Semarang. Geser pin ke dalam kota'
+        : !address.trim() ? 'Belum mengisi alamat atau patokan usaha' : '';
+    if (problem || !point) { setWarnings([problem]); refuse(event.currentTarget, addressInput.current); return; }
+    setWarnings([]);
     const samePoint = point.lat === plan.coordinates?.lat && point.lng === plan.coordinates?.lng;
     const base = samePoint ? plan : invalidateLocationSignal(plan);
     if (onRequireSignIn) {
@@ -172,6 +177,7 @@ export default function LocationStep({ plan, onConfirm, onSignal, mapDock, onReq
   </>;
   const map = <MapBoundary><Suspense fallback={<div className="fl-map-loading" role="status">Menyiapkan peta…</div>}><LocationMap point={point} currentPosition={position} onPick={(next) => select(next)} analysis={saved ? analysis.state : 'idle'} /></Suspense></MapBoundary>;
   return <section className="fl-location-step">
+    <Toast messages={warnings} onClose={() => setWarnings([])} />
     {mapDock && createPortal(map, mapDock)}
     <PlanStepper plan={plan} current={2} guestIdentityPath={guestIdentityPath} />
     <div className="fh-heading"><h1>Di mana usahamu akan berjalan?</h1>{!point && <p>Cari alamat atau ketuk peta, lalu geser pin ke tempat usahamu.</p>}</div>
@@ -189,7 +195,7 @@ export default function LocationStep({ plan, onConfirm, onSignal, mapDock, onReq
           <p className="fl-address">{address}</p>
           <button type="button" className="fl-edit" onClick={() => { focusAddress.current = true; setEditing(true); }}>Ubah<span className="visually-hidden"> alamat</span></button>
         </div>}
-        {point && (!saved || editing) && <form id="location-confirm" onSubmit={confirm} className="fl-confirm">
+        {point && (!saved || editing) && <form id="location-confirm" noValidate onSubmit={confirm} className="fl-confirm">
           <label htmlFor="selected-location-address">Alamat atau patokan usaha</label>
           <textarea ref={addressInput} id="selected-location-address" required maxLength={300} rows={2} value={address} onChange={(event) => { setAddress(event.target.value); setSaved(false); setSaveError(''); selectionVersion.current++; resetAnalysis(); }} placeholder="Lengkapi nama jalan atau patokan agar mudah dikenali" />
           <details className="fl-coord-details"><summary>Koordinat titik</summary><p className="fl-coordinate">{point.lat.toFixed(6)}, {point.lng.toFixed(6)}</p></details>
