@@ -184,9 +184,6 @@
 .lokavest-home .fsim-page .fsim-inspector dd { font-size: 1.125rem; font-weight: 600; }
 
 /* ---- "Kalau keadaan memburuk": the ranked rows follow the same quiet card. ---- */
-.lokavest-home .fsim-page .fx-list > li { border: 1px solid var(--rx-card-line); border-radius: 12px; background: var(--rx-soft); }
-.lokavest-home .fsim-page .fx-list dl > div { border: 1px solid var(--rx-card-line); border-radius: 8px; }
-.lokavest-home .fsim-page :is(.fx-card, .fx-rank) { border: 1px solid var(--rx-card-line); border-radius: 12px; box-shadow: none; }
 
 /* Notes about the numbers: small labels under the title, so the results start straight after the header. */
 .lokavest-home .fsim-page .fsim-tabs { margin-top: .25rem; }
@@ -251,7 +248,7 @@
 .lokavest-home .fh-tabs-slot > #result-tools-slot { flex: none; }
 .lokavest-home .fh-tabs-slot .rx-tabbar, .lokavest-home .fh-tabs-slot .fsim-page.is-toolbar .fsim-header-actions { display: flex; align-items: center; gap: .25rem; height: 100%; box-sizing: border-box; margin: 0; padding: .25rem; border: 1px solid #D7E3F0; border-radius: 12px; background: #FFFFFF; box-shadow: 0 8px 24px -18px rgb(20 32 51 / .35); }
 .lokavest-home .fh-tabs-slot .fsim-tabs { display: flex; flex: 1; gap: .125rem; min-width: 0; height: 100%; margin: 0; padding: 0; overflow-x: auto; overflow-y: hidden; border: 0; border-radius: 8px; background: none; box-shadow: none; scrollbar-width: none; }
-.lokavest-home .fh-tabs-slot .fsim-tab { flex: 1 0 auto; min-height: 0; padding: 0 .625rem; border: 0; border-radius: 8px; background: transparent; color: #142033; font: 500 .875rem/1.2 'Geist Variable', ui-sans-serif, system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+.lokavest-home .fh-tabs-slot .fsim-tab { flex: 1 0 auto; min-height: 0; padding: 0 .5rem; border: 0; border-radius: 8px; background: transparent; color: #142033; font: 500 .875rem/1.2 'Geist Variable', ui-sans-serif, system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
 .lokavest-home .fh-tabs-slot .fsim-tab:hover { background: #F6F8FB; }
 .lokavest-home .fh-tabs-slot .fsim-tab:focus-visible { outline: 2px solid #142033; outline-offset: -2px; }
 .lokavest-home .fh-tabs-slot .fsim-tab[aria-selected="true"] { background: #142033; color: #FFFFFF; }

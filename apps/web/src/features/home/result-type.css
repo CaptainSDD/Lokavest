@@ -12,21 +12,24 @@
 
 /* Labels, buttons, chips, legends and chart text. */
 .lokavest-home .fsim-page :is(button, a.fh-secondary, a.fsim-home, a.fsim-inline-action, .ui-field > span, .ui-select-button, .rx-chip, .stat-card-chip,
-  .fsim-legend li, .fsim-chart text, .slider-row-scale, .slider-row-reset, .fnarr-disclaimer, .rx-next, .rx-next button, .rx-more, .fx-gauge-head small) { font-size: .8125rem !important; }
+  .fsim-legend li, .fsim-chart text, .slider-row-scale, .slider-row-reset, .fnarr-disclaimer, .rx-next, .rx-next button, .rx-more, .fx-key, .fx-pair dt, .fx-table thead th) { font-size: .8125rem !important; }
 
 /* Sub-figures. */
-.lokavest-home .fsim-page :is(.rx-keyed dd, .rx-timeline dd, .rx-compare dd, .fsim-inspector dd, .slider-row-value, .fstress dd, .fx-level strong) { font-size: .9375rem !important; }
+.lokavest-home .fsim-page :is(.rx-keyed dd, .rx-timeline dd, .rx-compare dd, .fsim-inspector dd, .slider-row-value) { font-size: .9375rem !important; }
 
 /* Card headings. */
-.lokavest-home .fsim-page :is(.rc header :is(h2, h3), .stat-card-head h3, .fsim-source-card h2, .fs-know h2, .fstress h4, .fx-rank h3, .fx-gauge-head > span, .fx-number,
+.lokavest-home .fsim-page :is(.rc header :is(h2, h3), .stat-card-head h3, .fsim-source-card h2, .fs-know h2, .fx-rank h3, .fx-card h3,
   #result-panel-arus-kas :is(.fsim-whatif, .fsim-chart-section) h2) { font-size: 1rem !important; }
 
 /* Tab headings. */
-.lokavest-home .fsim-page :is(#metric-cards-heading, #narrative-heading, .fstress > h2) { font-size: 1.125rem !important; }
+.lokavest-home .fsim-page :is(#metric-cards-heading, #narrative-heading, .fx-top h2) { font-size: 1.125rem !important; }
 
 /* Figures that answer the question. */
-.lokavest-home .fsim-page :is(.rx-big, .stat-card-value, .fx-card h3) { font-size: 1.375rem !important; }
-.lokavest-home .fsim-page .fx-gauge-head strong { font-size: 2.5rem !important; }
+.lokavest-home .fsim-page :is(.rx-big, .stat-card-value) { font-size: 1.375rem !important; }
+/* Before-and-after tiles: small cards, so their headings and figures sit one step down. */
+.lokavest-home .fsim-page .fx-tile h4 { font-size: .875rem !important; }
+.lokavest-home .fsim-page .fx-pair dd { font-size: 1.0625rem !important; }
+.lokavest-home .fsim-page .fx-number { font-size: .8125rem !important; }
 .lokavest-home .fsim-page .fsim-result-header h1 { font-size: 1.625rem !important; }
 
 /* Controls shrink with their text; every target stays at least 40px tall. */
