@@ -174,17 +174,16 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(to right, rgb(246 248 251 / .92) 0%, rgb(246 248 251 / .86) 36%, transparent 78%),
-    url('../../assets/ruko-pagi.webp') right center / cover no-repeat;
+  --lv-wash: linear-gradient(to right, rgb(246 248 251 / .92) 0%, rgb(246 248 251 / .86) 36%, transparent 78%);
+  background: var(--lv-wash) right center / cover no-repeat;
   opacity: .65;
   filter: saturate(.55);
   pointer-events: none;
 }
+/* The photo layer attaches after load (see usePhotosLater); the wash is there from the first paint. */
+.has-photos .lv-problem::before { background-image: var(--lv-wash), url('../../assets/ruko-pagi-1536.webp'); }
 @media (max-width: 63.99rem) {
-  .lv-problem::before {
-    background-image: linear-gradient(to bottom, rgb(246 248 251 / .92) 0%, rgb(246 248 251 / .86) 44%, transparent 86%),
-      url('../../assets/ruko-pagi.webp');
-  }
+  .lv-problem::before { --lv-wash: linear-gradient(to bottom, rgb(246 248 251 / .92) 0%, rgb(246 248 251 / .86) 44%, transparent 86%); }
 }
 .lv-problem-grid { display: grid; gap: clamp(3rem, 6vw, 5rem); align-items: start; }
 .lv-problem-copy { display: grid; gap: 1.5rem; }
@@ -484,7 +483,8 @@
 /* Final CTA */
 .lv-final { background: var(--lv-brand); color: var(--lv-on-dark); isolation: isolate; overflow: hidden; }
 /* Photo of a small coffee shop (Unsplash, Keghan Crossland), faint on the brand blue so the text stays the subject. */
-.lv-final::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url('../../assets/kedai-kopi.jpg') center 55% / cover no-repeat; opacity: .16; mask-image: linear-gradient(90deg, rgb(0 0 0 / .45), #000 70%); }
+.lv-final::before { content: ""; position: absolute; inset: 0; z-index: -1; background: center 55% / cover no-repeat; opacity: .16; mask-image: linear-gradient(90deg, rgb(0 0 0 / .45), #000 70%); }
+.has-photos .lv-final::before { background-image: url('../../assets/kedai-kopi-900.webp'); }
 /* Long, eased fade into the footer colour (many stops, so no visible band); the wave lines only
    start once this has reached solid --lv-text, so blue → navy → lines reads as one surface. */
 .lv-final::after { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: clamp(14rem, 32vw, 24rem); pointer-events: none;

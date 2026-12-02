@@ -82,13 +82,40 @@ function useScrollProgress(ref: React.RefObject<HTMLElement | null>, onChange: (
   }, [ref]);
 }
 
+/**
+ * The two background photos (shopfronts behind "masalah", the coffee shop behind the final CTA) are faint
+ * decoration far below the first screen. CSS backgrounds download as soon as their rule applies, so on a
+ * phone they used to compete with the scripts and fonts the first paint waits for. They attach once the
+ * page has loaded and the browser is idle, or at the first scroll, whichever comes first.
+ */
+function usePhotosLater(): boolean {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (ready) return;
+    // Safari has no requestIdleCallback; a short timeout after load stands in for it.
+    const hasIdle = typeof window.requestIdleCallback === 'function';
+    let idle = 0;
+    const go = () => setReady(true);
+    const whenIdle = () => { idle = hasIdle ? window.requestIdleCallback(go, { timeout: 1500 }) : window.setTimeout(go, 300); };
+    if (document.readyState === 'complete') whenIdle(); else window.addEventListener('load', whenIdle, { once: true });
+    window.addEventListener('scroll', go, { once: true, passive: true });
+    return () => {
+      window.removeEventListener('load', whenIdle);
+      window.removeEventListener('scroll', go);
+      if (hasIdle) window.cancelIdleCallback(idle); else window.clearTimeout(idle);
+    };
+  }, [ready]);
+  return ready;
+}
+
 export function SiteLanding() {
   const active = useActiveSection();
   // Start drawing just before the wave overlaps the end of the CTA.
   const end = useRef<HTMLDivElement>(null);
   const footerActive = useReached(end);
   useEffect(() => { document.title = 'Lokavest — Hitung dulu, buka usaha kemudian'; }, []);
-  return <div className="lv-site">
+  const photos = usePhotosLater();
+  return <div className={`lv-site${photos ? ' has-photos' : ''}`}>
     <a className="lv-skip" href="#cara-kerja">Lewati ke isi</a>
     <SiteHeader items={NAV} active={active} />
     <main className="lv-main">

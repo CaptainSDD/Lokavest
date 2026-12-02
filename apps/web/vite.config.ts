@@ -67,32 +67,41 @@ function routeStyles(): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => ({
-  plugins: [routeStyles(), react()],
-  // `.env` lives at the repository root and is shared with the API.
-  envDir: mode === 'browser-test' ? false : '../../',
-  server: { port: 5173, strictPort: true },
-  build: {
-    rollupOptions: {
-      output: {
-        // Vendors split apart so a change to app code does not invalidate the
-        // cached copy of React, Firebase or the map engines. Firebase and the
-        // two map libraries are the heaviest, and none of them is needed to
-        // render the landing page.
-        manualChunks: {
-          // 'react-dom/client' is the specifier actually imported; listing
-          // only 'react-dom' left the renderer in the entry chunk.
-          react: ['react', 'react-dom', 'react-dom/client', 'react-router-dom'],
-          firebase: ['firebase/app', 'firebase/auth'],
-          maps: ['leaflet', 'react-leaflet', '@vis.gl/react-google-maps'],
-          query: ['@tanstack/react-query'],
-          // Imported by 30 modules across every lazy route, so without this it
-          // is hoisted into the entry chunk and the landing page pays for the
-          // whole scoring engine.
-          scoring: ['@framing/scoring'],
+export default defineConfig(({ command, mode }) => {
+  // The root `.env` is shared with the API, which may set NODE_ENV=development. Vite copies a NODE_ENV it finds
+  // in an env file into VITE_USER_NODE_ENV and then builds React, React DOM and the router in
+  // their development versions (~1.8x the bytes, much slower on phones). This config runs before
+  // the env files load, and Vite never overwrites an already-defined VITE_USER_NODE_ENV; an empty
+  // value counts as "not set", so builds stay production. `--mode development` still opts in, and
+  // a NODE_ENV set in the shell still wins.
+  if (command === 'build' && mode !== 'development') process.env.VITE_USER_NODE_ENV ??= '';
+  return {
+    plugins: [routeStyles(), react()],
+    // `.env` lives at the repository root and is shared with the API.
+    envDir: mode === 'browser-test' ? false : '../../',
+    server: { port: 5173, strictPort: true },
+    build: {
+      rollupOptions: {
+        output: {
+          // Vendors split apart so a change to app code does not invalidate the
+          // cached copy of React, Firebase or the map engines. Firebase and the
+          // two map libraries are the heaviest, and none of them is needed to
+          // render the landing page.
+          manualChunks: {
+            // 'react-dom/client' is the specifier actually imported; listing
+            // only 'react-dom' left the renderer in the entry chunk.
+            react: ['react', 'react-dom', 'react-dom/client', 'react-router-dom'],
+            firebase: ['firebase/app', 'firebase/auth'],
+            maps: ['leaflet', 'react-leaflet', '@vis.gl/react-google-maps'],
+            query: ['@tanstack/react-query'],
+            // Imported by 30 modules across every lazy route, so without this it
+            // is hoisted into the entry chunk and the landing page pays for the
+            // whole scoring engine.
+            scoring: ['@framing/scoring'],
+          },
         },
       },
     },
-  },
-  test: { environment: 'node', include: ['src/**/*.test.ts'] },
-}));
+    test: { environment: 'node', include: ['src/**/*.test.ts'] },
+  };
+});
