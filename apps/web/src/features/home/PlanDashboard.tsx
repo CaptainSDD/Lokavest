@@ -45,15 +45,15 @@ export function PlanDashboard({ plans, recentId }: { plans: Plan[]; recentId: st
   const balance = selected?.result.months[month];
   const reached = simulations.flatMap(({ result }) => result.investment > 0 && result.medianPayback !== null ? [result.medianPayback] : []);
   const average = reached.length ? reached.reduce((sum, value) => sum + value, 0) / reached.length : null;
-  const riskiest = simulations.reduce<(typeof simulations)[number] | null>((highest, candidate) =>
-    !highest || candidate.result.depletedProbability > highest.result.depletedProbability ? candidate : highest, null);
-  const withCosts = rows.filter(({ plan }) => plan.costs);
-  const total = withCosts.reduce((sum, { plan }) => sum + investmentKeys.reduce((cost, key) => cost + (plan.costs?.[key] ?? 0), 0), 0);
+  // The first two figures describe every plan; risk and cost follow the plan chosen in "Pilih rencana", so they
+  // never name a different plan than the one shown below them.
+  const selectedCosts = selected?.plan.costs;
+  const total = investmentKeys.reduce((cost, key) => cost + (selectedCosts?.[key] ?? 0), 0);
   // Payback dots sit on a 0..longest-horizon scale; risk uses the same thresholds and words as the result page.
   const span = simulations.reduce((longest, { horizon }) => Math.max(longest, horizon), 12);
-  const riskValue = riskiest?.result.depletedProbability;
+  const riskValue = selected?.result.depletedProbability;
   const riskTone = riskValue === undefined ? null : riskValue < 0.1 ? { tone: 'good', label: 'Rendah' } : riskValue < 0.3 ? { tone: 'warn', label: 'Sedang' } : { tone: 'bad', label: 'Tinggi' };
-  const costTotals = investmentKeys.map((key, index) => ({ key, label: costNames[key], color: colors[index]!, value: withCosts.reduce((sum, { plan }) => sum + (plan.costs?.[key] ?? 0), 0) }));
+  const costTotals = investmentKeys.map((key, index) => ({ key, label: costNames[key], color: colors[index]!, value: selectedCosts?.[key] ?? 0 }));
   const metrics = selected ? buildMetricCards(selected.result, selected.horizon) : [];
   const metric = metrics.find((card) => card.id === 'payback');
   const recent = rows.find(({ plan }) => plan.id === recentId) ?? rows[0];
@@ -86,14 +86,14 @@ export function PlanDashboard({ plans, recentId }: { plans: Plan[]; recentId: st
             <small>{simulations.length ? `${reached.length} dari ${simulations.length} rencana dalam ${span} bulan` : 'Belum ada simulasi'}</small></dd>
         </div>
         <div>
-          <dt>Risiko uang habis tertinggi</dt>
-          <dd><span className="fhd-figure">{riskiest ? percent.format(riskiest.result.depletedProbability) : 'Tidak tersedia'}{riskTone && <em className={'fhd-tone is-' + riskTone.tone}>{riskTone.label}</em>}</span>
-            {riskiest && <span className={'fhd-meter is-' + riskTone!.tone} aria-hidden="true"><i style={{ inlineSize: Math.max(riskiest.result.depletedProbability * 100, 1.5) + '%' }} /></span>}
-            {riskiest && <small>{riskiest.plan.name}</small>}</dd>
+          <dt>Risiko uang habis</dt>
+          <dd><span className="fhd-figure">{selected ? percent.format(selected.result.depletedProbability) : 'Tidak tersedia'}{riskTone && <em className={'fhd-tone is-' + riskTone.tone}>{riskTone.label}</em>}</span>
+            {selected && <span className={'fhd-meter is-' + riskTone!.tone} aria-hidden="true"><i style={{ inlineSize: Math.max(selected.result.depletedProbability * 100, 1.5) + '%' }} /></span>}
+            {selected && <small>{selected.plan.name}</small>}</dd>
         </div>
         <div>
           <dt>Total biaya sebelum buka</dt>
-          <dd><span className="fhd-figure">{withCosts.length ? money.format(total) : 'Tidak tersedia'}</span>
+          <dd><span className="fhd-figure">{selectedCosts ? money.format(total) : 'Tidak tersedia'}</span>
             {total > 0 && <span className="fhd-stack" aria-hidden="true">{costTotals.map(({ key, value, color }) => value > 0 && <i key={key} style={{ flexGrow: value, backgroundColor: color }} />)}</span>}
             {total > 0 && <small className="fhd-stack-key">{costTotals.map(({ key, label, color }) => <span key={key}><b className="fhd-key" style={{ backgroundColor: color }} />{label}</span>)}</small>}</dd>
         </div>
