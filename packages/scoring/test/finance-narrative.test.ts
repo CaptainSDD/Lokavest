@@ -23,6 +23,14 @@ describe('finance narrative', () => {
     expect(out.nextSteps.every((step) => /\*\*.+?\*\*/.test(step))).toBe(true);
   });
 
+  it('shows buyers as whole people, and calls them enough only when the whole figures agree', () => {
+    const out = buildFinanceNarrative({ ...summary, medianCustomersPerDay: 14.4, breakEvenCustomersPerDay: 14.2 });
+    expect(out.explanation).toContain('Pembelimu belum cukup');
+    expect(out.explanation).toContain('**14 orang per hari**');
+    expect(out.explanation).toContain('**15 orang per hari**');
+    expect(out.summary).not.toMatch(/\d,\d+ pembeli/);
+  });
+
   it('accepts the exact calculation, but not advice in a different order', () => {
     const out = buildFinanceNarrative(summary);
     expect(narrativeIsSafe(out, summary)).toBe(true);
@@ -41,20 +49,21 @@ describe('finance narrative', () => {
 
 describe('explanation', () => {
   const facts = explanationFacts(summary);
-  const raw = 'Perkiraan {pembeli_perkiraan} sudah lewat titik impas {pembeli_impas}, jadi **usaha mulai untung**. Biasanya usaha {balik_modal_biasa}, dan risiko uang habis {risiko_uang_habis}. Ini perkiraan, belum pasti terjadi.';
+  const raw = 'Perkiraan {pembeli_perkiraan} sudah lewat batas paling sedikit {pembeli_minimal}, jadi **usaha mulai untung**. Biasanya usaha {balik_modal_biasa}, dan risiko uang habis {risiko_uang_habis}. Ini perkiraan, belum pasti terjadi.';
 
   it('builds a template explanation from the same facts, numbers included', () => {
     const { explanation } = buildFinanceNarrative(summary);
-    expect(explanation).toContain('**22 pembeli per hari**');
-    expect(explanation).toContain('**14,2 pembeli per hari**');
+    expect(explanation).toContain('**22 orang per hari**');
+    expect(explanation).toContain('**15 orang per hari**');
     expect(explanation).toContain('bulan ke-11');
-    expect(explanation).toContain('"Penjualan turun 30%"');
+    expect(explanation).toContain('Penjualan turun 30%');
+    expect(explanation).not.toMatch(/batas minimal|asumsi|simulasi|uji tekanan/i);
     expect(explanationIsSafe(explanation, summary)).toBe(true);
   });
 
   it('fills the markers a model writes from the calculated facts', () => {
     const out = fillExplanation(raw, facts);
-    expect(out).toContain('22 pembeli per hari sudah lewat titik impas 14,2 pembeli per hari');
+    expect(out).toContain('22 orang per hari sudah lewat batas paling sedikit 15 orang per hari');
     expect(out).toContain('balik modal pada bulan ke-11');
     expect(out).toContain('risiko uang habis 12%');
     expect(explanationIsSafe(out!, summary)).toBe(true);
@@ -70,17 +79,18 @@ describe('explanation', () => {
 
   it.each([
     ['a digit the model wrote itself', 'Usaha balik modal di bulan ke-9 dan risiko uang habis {risiko_uang_habis}, jadi tetap hati-hati ya.'],
-    ['a marker that is not in the facts', 'Biaya sewa {sewa_bulanan} cukup besar, jadi usaha perlu {pembeli_impas} supaya tidak rugi.'],
-    ['a promise of certainty', 'Usaha ini pasti untung karena perkiraan {pembeli_perkiraan} melewati titik impas {pembeli_impas}.'],
-    ['markdown other than bold', '# Hasil: usaha {balik_modal_biasa} dan perkiraan {pembeli_perkiraan} sudah di atas titik impas.'],
+    ['a marker that is not in the facts', 'Biaya sewa {sewa_bulanan} cukup besar, jadi usaha perlu {pembeli_minimal} supaya tidak rugi.'],
+    ['a promise of certainty', 'Usaha ini pasti untung karena perkiraan {pembeli_perkiraan} melewati batas minimal {pembeli_minimal}.'],
+    ['markdown other than bold', '# Hasil: usaha {balik_modal_biasa} dan perkiraan {pembeli_perkiraan} sudah di atas batas minimal.'],
     ['text that is too short', 'Aman {roi}.'],
     ['too many sentences', 'Satu dua tiga empat. Lima enam tujuh delapan. Sembilan sepuluh sebelas. Dua belas tiga belas. Empat belas lima belas. Enam belas tujuh belas. Delapan belas sembilan belas {roi}.'],
+    ['finance jargon', 'Perkiraan {pembeli_perkiraan} sudah melewati titik impas {pembeli_minimal}, jadi usaha mulai untung.'],
   ])('rejects %s', (_label, text) => {
     expect(fillExplanation(text, facts)).toBeNull();
   });
 
   it('allows an honest hedge such as "belum pasti"', () => {
-    expect(fillExplanation('Hasilnya belum pasti, tetapi perkiraan {pembeli_perkiraan} melewati titik impas {pembeli_impas}.', facts)).not.toBeNull();
+    expect(fillExplanation('Hasilnya belum pasti, tetapi perkiraan {pembeli_perkiraan} melewati batas minimal {pembeli_minimal}.', facts)).not.toBeNull();
   });
 
   it('rejects an AI explanation that mentions a number the calculation did not produce', () => {

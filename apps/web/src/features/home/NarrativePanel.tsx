@@ -3,6 +3,7 @@ import { buildFinanceNarrative, narrativeIsSafe, type BusinessType, type Finance
 import { fetchFinanceNarrative } from '../../lib/api';
 import { useIdToken } from '../auth/useIdToken';
 import ReportCard from './ReportCard';
+import ExplainTopics from './ExplainTopics';
 import './narrative-panel.css';
 
 type RemoteNarrative = { key: string; narrative: FinanceNarrative | null };
@@ -48,31 +49,40 @@ export function Marked({ text }: { text: string }) {
 }
 
 /**
- * First what the result means, in plain words (the only part an AI model writes, with every number filled
- * in from the calculation), then the fixed advice: what to do, and what to watch. The headline and the
- * factual summary are not repeated here because the cards above already show those numbers; the PDF prints them.
+ * Risks the topic cards already tell (cash running out, too few buyers, the worst problem) are not listed a second
+ * time. Anything else, including a risk type added later, is still shown. The PDF keeps the full list.
  */
-export default function NarrativePanel({ state }: { state: NarrativeState }) {
+function untoldRisks(risks: string[], summary: FinanceSummary) {
+  const worst = [...summary.stress].sort((a, b) => b.cashOutPct - a.cashOutPct)[0];
+  return risks.filter((risk) => !risk.startsWith('**Risiko uang habis') && !risk.startsWith('**Pembelimu belum cukup')
+    && !(worst && risk.startsWith(`${worst.label}:`)));
+}
+
+/**
+ * First what the result means, topic by topic (built from the calculation), then the fixed advice: what to do,
+ * and what to watch. When an AI model wrote the explanation, its short summary leads the topics. The headline
+ * and the factual summary are not repeated here because the cards above already show those numbers; the PDF prints them.
+ */
+export default function NarrativePanel({ state, summary }: { state: NarrativeState; summary: FinanceSummary | null }) {
   const { narrative, retry } = state;
-  if (!narrative) return null;
+  if (!narrative || !summary) return null;
+  const notes = untoldRisks(narrative.risks, summary);
   return <section className="fnarr" aria-labelledby="narrative-heading" aria-busy={state.loading}>
     <h2 id="narrative-heading">Apa artinya hasil ini</h2>
     {state.loading && <p className="fnarr-status" role="status">Menyusun penjelasan…</p>}
     {state.error && <p className="fnarr-error" role="alert">Penjelasan AI belum tersedia, jadi yang tampil versi otomatis. <button type="button" className="fnarr-retry" onClick={retry}>Coba lagi</button></p>}
-    <ReportCard heading="h3" icon="chart" title="Penjelasan untukmu" line="Arti hasil hitungan tadi, dengan bahasa sehari-hari." wide>
-      <p className="fnarr-explain"><Marked text={narrative.explanation} /></p>
-    </ReportCard>
-    <div className="fnarr-pair">
-      <ReportCard heading="h3" icon="check" title="Yang perlu kamu lakukan" line="Kerjakan satu per satu sebelum mulai.">
+    <p className="fnarr-lead">Hal yang paling ingin kamu tahu.</p>
+    {narrative.generatedBy === 'ai' && <p className="fnarr-ai"><strong>Rangkuman dari asisten AI.</strong> <Marked text={narrative.explanation} /></p>}
+    <ExplainTopics summary={summary} />
+    <div className="fnarr-actions">
+      <ReportCard heading="h3" icon="check" title="Yang perlu kamu lakukan" line="Kerjakan satu per satu sebelum mulai." wide>
         <ol>{narrative.nextSteps.map((step) => <li key={step}><Marked text={step} /></li>)}</ol>
-      </ReportCard>
-      <ReportCard heading="h3" icon="alert" title="Hati-hati dengan ini" line="Hal yang bisa membuat uangmu habis.">
-        <ul>{narrative.risks.map((risk) => <li key={risk}><Marked text={risk} /></li>)}</ul>
+        {notes.length > 0 && <div className="fnarr-notes"><strong>Perlu diingat</strong><ul>{notes.map((note) => <li key={note}><Marked text={note} /></li>)}</ul></div>}
       </ReportCard>
     </div>
     <p className="fnarr-disclaimer">
       {narrative.generatedBy === 'ai'
-        ? 'Penjelasan ditulis asisten AI dari hasil hitunganmu; semua angkanya dari mesin hitung Lokavest. Saran di bawahnya disusun otomatis. '
+        ? 'Penjelasan ditulis asisten AI hanya pada bagian rangkuman, dengan angka dari mesin hitung Lokavest. Bagian lain dan saran disusun otomatis. '
         : 'Penjelasan dan saran ini disusun otomatis dari hasil hitunganmu. '}
       Ini perkiraan, bukan jaminan.
     </p>

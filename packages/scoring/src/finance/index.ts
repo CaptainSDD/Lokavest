@@ -10,6 +10,7 @@ export { breakEvenCustomers, deterministicPayback, rampFactor, runSimulation, va
 export { sensitivity, stressTests } from './stress.js';
 export {
   buildFinanceNarrative,
+  customerCounts,
   explanationFacts,
   explanationIsSafe,
   fillExplanation,

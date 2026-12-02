@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { buildFinanceNarrative, explanationFacts, fillExplanation, type FinanceNarrative, type FinanceSummary } from '@framing/scoring';
+import { buildFinanceNarrative, customerCounts, explanationFacts, fillExplanation, type FinanceNarrative, type FinanceSummary } from '@framing/scoring';
 import { z } from 'zod';
 import type { Env } from '../config/env';
 
@@ -10,11 +10,12 @@ const explanationSchema = z.object({ explanation: z.string().min(1).max(2_000) }
 
 const SYSTEM_PROMPT = [
   'Kamu menjelaskan hasil simulasi arus kas usaha kecil kepada calon pemilik usaha yang belum paham keuangan.',
-  'Tulis 3 sampai 5 kalimat bahasa Indonesia sederhana, sapa dengan "kamu", tanpa istilah teknis.',
-  'Jelaskan APA ARTINYA hasil itu: apakah perkiraan pembeli cukup dibanding titik impas, seberapa cepat modal kembali, seberapa besar bahaya uang habis, dan apa yang paling mengancam (pakai uji tekanan bila ada).',
+  'Tulis 3 sampai 5 kalimat bahasa Indonesia sehari-hari, satu pokok bahasan per kalimat, sapa dengan "kamu".',
+  'Dilarang memakai istilah keuangan atau teknis, termasuk: titik impas, break even, ROI, margin, arus kas, asumsi, simulasi, uji tekanan, likuiditas, profitabilitas. Katakan misalnya "paling sedikit pembeli supaya tidak rugi".',
+  'Jelaskan APA ARTINYA hasil itu: apakah perkiraan pembeli sudah mencapai jumlah paling sedikit supaya tidak rugi, seberapa cepat modal kembali, seberapa besar bahaya uang habis, dan apa yang paling mengancam (pakai fakta uji_terberat bila ada).',
   'ATURAN KERAS: jangan menulis angka atau digit apa pun. Untuk menyebut angka, tulis penanda persis seperti di daftar "fakta", misalnya {risiko_uang_habis}. Hanya pakai kunci yang ada di daftar itu.',
   'Boleh menandai satu sampai tiga frasa penting dengan **tebal**. Jangan pakai format lain (judul, daftar, tanda kutip miring).',
-  'Jangan menjanjikan hasil. Jangan bilang pasti untung atau pasti rugi. Ingatkan sekali bahwa ini perkiraan dari asumsi.',
+  'Jangan menjanjikan hasil. Jangan bilang pasti untung atau pasti rugi. Ingatkan sekali bahwa ini hanya perkiraan dari isian.',
   'Ikuti bendera: bila "pembeliKurang" benar, jangan bilang pembeli sudah cukup; bila "berisiko" benar, jangan bilang aman; bila "balikModal" salah, jangan bilang modal kembali.',
   'Jawab hanya JSON: {"explanation": "..."}.',
 ].join(' ');
@@ -53,7 +54,7 @@ export class FinanceNarrativeService {
                 bendera: {
                   balikModal: summary.paybackModerate !== null,
                   berisiko: summary.cashOutPct >= 30,
-                  pembeliKurang: summary.medianCustomersPerDay < summary.breakEvenCustomersPerDay,
+                  pembeliKurang: !customerCounts(summary).enough,
                 },
                 fakta: facts,
               }),

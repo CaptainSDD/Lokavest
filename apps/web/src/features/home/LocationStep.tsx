@@ -180,7 +180,7 @@ export default function LocationStep({ plan, onConfirm, onSignal, mapDock, onReq
     <Toast messages={warnings} onClose={() => setWarnings([])} />
     {mapDock && createPortal(map, mapDock)}
     <PlanStepper plan={plan} current={2} guestIdentityPath={guestIdentityPath} />
-    <div className="fh-heading"><h1>Di mana usahamu akan berjalan?</h1>{!point && <p>Cari alamat atau ketuk peta, lalu geser pin ke tempat usahamu.</p>}</div>
+    <div className="fh-heading"><h1>Di mana usahamu akan berjalan?</h1>{!point && <p>Cari alamat atau klik langsung lokasi pada peta. Sesuaikan titiknya dengan lokasi usaha yang kamu rencanakan.</p>}</div>
     {!point && searchBlock}
     {!point && positionMessage && <PositionCallout note={positionMessage} />}
     <div className="fl-workspace">

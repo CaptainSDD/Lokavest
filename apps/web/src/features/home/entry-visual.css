@@ -50,3 +50,29 @@
 @keyframes fev-slide-left { 0%, 55%, 100% { transform: none; } 70%, 85% { transform: translateX(-13px); } }
 @keyframes fev-slide-right { 0%, 55%, 100% { transform: none; } 70%, 85% { transform: translateX(13px); } }
 @media (prefers-reduced-motion: reduce) { .fev-body, .fev-prop, .fev-spin, .fev-steam, .fev-pole, .fev-board, .fev-sign > *, .fev-roof, .fev-door, .fev-slide, .fev-sign strong.is-empty::before { animation: none; } }
+
+/* Short laptop screens: the same card, a little smaller, so the whole form and its last link fit without scrolling.
+   Only spacing and sizes shrink; nothing is removed or restyled. Wide layout only (the stacked layout below 72rem scrolls by design).
+   Step 1 trims the page margins and the card padding; step 2, for even shorter windows, also trims the fields and the picture. */
+@media (min-width: 72rem) and (max-height: 43.5rem) {
+  .lokavest-home.is-entry-workspace .fh-shell { padding-top: .75rem; padding-bottom: .75rem; }
+  .lokavest-home.is-entry-workspace .fh-header.is-nav { margin-bottom: .75rem; }
+  .lokavest-home .fh-entry-card { padding: 1rem; gap: 1.5rem; }
+  .lokavest-home .fh-entry-card .fh-first-plan { padding-block: .25rem; }
+  .lokavest-home .fh-entry-card .fh-stepper { margin-bottom: 1rem; }
+}
+@media (min-width: 72rem) and (max-height: 37.5rem) {
+  .lokavest-home .fh-entry-card .fh-stepper li > :is(a, span) { min-height: 2.5rem; padding-top: .375rem; }
+  .lokavest-home .fh-entry-card .fh-form { gap: .875rem; }
+  .lokavest-home .fh-entry-card .fh-form label { gap: .375rem; }
+  .lokavest-home .fh-entry-card .fh-form :is(input, select), .lokavest-home .fh-entry-card .ui-select-button { min-height: 3rem; padding-block: .625rem; }
+  .lokavest-home .fh-entry-card .fh-primary { min-height: 3rem; padding-block: .625rem; }
+  .lokavest-home .fh-entry-card .fh-skip { min-height: 2.5rem; }
+  .lokavest-home .fh-entry-visual { gap: 1rem; padding: 1rem; }
+  .lokavest-home .fh-entry-visual .fev-shop { max-width: 21rem; }
+}
+@media (min-width: 72rem) and (max-height: 34rem) {
+  .lokavest-home .fh-entry-card .fh-first-plan-heading h1 { font-size: 1.5rem; }
+  .lokavest-home .fh-entry-card .fh-form { gap: .625rem; }
+  .lokavest-home .fh-entry-visual .fev-shop { max-width: 17rem; }
+}

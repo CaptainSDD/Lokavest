@@ -15,6 +15,7 @@ import { useStressView } from './useStressView';
 import { buildFinanceReportData, writeFinanceReport } from './finance-report';
 import ResultCards, { type ResultTab } from './ResultCards';
 import ResultTabBar from './ResultTabBar';
+import MonthReading from './MonthReading';
 import { costSource, fixedKeys, investmentKeys } from './costs';
 import { salesSource } from './sales';
 import { fundingSummary } from './funding';
@@ -147,7 +148,7 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
     <div role="tabpanel" id="result-panel-ringkasan" aria-labelledby="result-tab-ringkasan" className="fsim-tabpanel" tabIndex={-1} hidden={tab !== 'ringkasan'}>
       <ResultCards result={result} horizon={horizon} onOpenMonthly={() => openTab('arus-kas', 'panel')} customers={((input.sales.customersLow + input.sales.customersHigh) / 2) * (1 + salesChange / 100)} />
       <div className="fsim-summary-detail">
-        <div className="fsim-summary-advice"><NarrativePanel state={narrative} /></div>
+        <div className="fsim-summary-advice"><NarrativePanel state={narrative} summary={summary} /></div>
       </div>
       {/* Ways onward are text links: they only repeat the tabs, so they must not compete with "Simpan hasil". */}
       <p className="rx-next">Baca juga:
@@ -170,8 +171,7 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
       {/* Reading one month sits in its own full-width row, so the chart and the three sliders fit on the first screen. */}
       <section className="fsim-chart-section fsim-month-section" aria-label="Angka per bulan">
       <label className="fsim-month-label" htmlFor="cash-month">Lihat bulan: {month === 0 ? '0 · uang awal' : month}<input id="cash-month" type="range" min="0" max={horizon} step="1" value={month} onChange={(event) => setMonth(Number(event.target.value))} /></label>
-      <dl className="fsim-inspector" aria-live="polite" aria-atomic="true"><div><dt>Kalau kurang laku</dt><dd>{money(selected.p10)}</dd></div><div><dt>Biasanya</dt><dd>{money(selected.p50)}</dd></div><div><dt>Kalau laris</dt><dd>{money(selected.p90)}</dd></div></dl>
-      <p className="fsim-percentiles">“Kalau kurang laku” dan “Kalau laris” bukan batas paling buruk atau paling baik.</p>
+      <MonthReading month={month} values={selected} openingCash={result.startingCash} hasInstallment={result.installment > 0} money={money} />
     </section>
       {result.startingCash === 0 && <p className="fsim-concern">Uang awal Rp0. Semua uang habis untuk biaya sebelum buka, jadi satu bulan rugi saja sudah membuat uang minus.</p>}
       <details className="fsim-table"><summary>Lihat angka setiap bulan</summary><div className="fsim-table-scroll" tabIndex={0} role="region" aria-label="Tabel uang tunai per bulan"><table><caption>Uangmu di akhir tiap bulan</caption><thead><tr><th scope="col">Bulan</th><th scope="col">Kalau kurang laku</th><th scope="col">Biasanya</th><th scope="col">Kalau laris</th></tr></thead><tbody>{result.months.map((item) => <tr key={item.month}><th scope="row">{item.month}</th><td>{money(item.p10)}</td><td>{money(item.p50)}</td><td>{money(item.p90)}</td></tr>)}</tbody></table></div></details>

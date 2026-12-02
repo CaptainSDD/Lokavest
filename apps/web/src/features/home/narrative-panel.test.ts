@@ -14,16 +14,38 @@ const summary: FinanceSummary = {
 };
 const state = (narrative: ReturnType<typeof buildFinanceNarrative>, extra = {}) => ({ narrative, loading: false, error: false, retry: () => undefined, ...extra });
 
-const h = (value: ReturnType<typeof state>) => createElement(NarrativePanel, { state: value });
+const h = (value: ReturnType<typeof state>) => createElement(NarrativePanel, { state: value, summary });
 
-it('puts the explanation first, with key phrases bold and no raw markers', () => {
+it('puts the explanation first, as questions with whole buyers and every term explained', () => {
   const html = renderToStaticMarkup(h(state(buildFinanceNarrative(summary))));
-  expect(html.indexOf('Penjelasan untukmu')).toBeLessThan(html.indexOf('Yang perlu kamu lakukan'));
-  expect(html).toContain('class="fnarr-explain"');
-  expect(html).toContain('<strong class="fnarr-key">');
+  expect(html.indexOf('Apa artinya hasil ini')).toBeLessThan(html.indexOf('Yang perlu kamu lakukan'));
+  // Without stress results there are three topics, and each one explains its term.
+  expect(html.match(/class="fnarr-topic /g)).toHaveLength(3);
+  expect(html.match(/class="fnarr-term"/g)).toHaveLength(3);
+  // A fact is said once: this month is in the answer and is not repeated in the story below it.
+  expect(html.match(/bulan ke-11/g)).toHaveLength(1);
+  // The verdict is written out on every topic, not carried by colour alone.
+  expect(html.match(/class="fnarr-verdict">(Aman|Hati-hati|Perlu dibenahi)</g)).toHaveLength(3);
+  expect(html).toContain('<strong>22 orang</strong>');
+  expect(html).toContain('<strong>15 orang</strong>');
+  expect(html).not.toMatch(/titik impas|asumsi|simulasi|uji tekanan|14,2/i);
   expect(html).not.toContain('**');
   expect(html).not.toContain('{');
+  expect(html).not.toContain('Rangkuman dari asisten AI');
   expect(html).toContain('disusun otomatis');
+});
+
+it('adds the worst problem as its own topic when a stress result exists', () => {
+  const stressed = { ...summary, stress: [{ label: 'Penjualan turun 30%', paybackModerate: null, cashOutPct: 61 }] };
+  const html = renderToStaticMarkup(createElement(NarrativePanel, { state: state(buildFinanceNarrative(stressed)), summary: stressed }));
+  expect(html.match(/class="fnarr-topic /g)).toHaveLength(4);
+  expect(html).toContain('<strong>61 dari 100</strong>');
+  // The worst problem and the cash risk are told by the cards, so the advice does not list them again.
+  expect(html).not.toContain('risiko uang habis jadi');
+  expect(html).not.toContain('Siapkan uang cadangan.');
+  expect(html).not.toContain('Hati-hati dengan ini');
+  // A risk no card mentions is still shown.
+  expect(html).toContain('Jumlah pembeli belum dicek');
 });
 
 it('says the explanation was written by AI only when it was, and offers a retry on failure', () => {

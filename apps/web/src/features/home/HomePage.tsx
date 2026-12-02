@@ -24,7 +24,7 @@ import { useWide } from './useWide';
 import './glass-workspace.css';
 import './home.css';
 import './workspace.css';
-import foxMascot from './fox-mascot.png';
+import EmptyIllustration from './EmptyIllustration';
 
 const base = '/beranda';
 const BusinessComparison = lazy(() => import('./BusinessComparison').then(({ BusinessComparison }) => ({ default: BusinessComparison })));
@@ -180,14 +180,14 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
     window.scrollTo(0, 0);
   }, [location.pathname, location.state]);
 
-  function deleteDraft(value: Plan) {
+  function deleteDraft(value: Plan, to = base) {
     if (value.example || !localPlans.some((item) => item.id === value.id)) return false;
     if (!repository.remove(value.id)) { setNotice('Rencana belum terhapus. Periksa penyimpanan browser.'); return false; }
     if (recentId === value.id) {
       setRecentId(null);
       try { localStorage.removeItem(`${storageKey}:recent`); } catch { /* Home falls back to the remaining plans. */ }
     }
-    navigate(base, { replace: true, state: { notice: `Rencana “${value.name}” sudah dihapus dari perangkat ini.` } });
+    navigate(to, { replace: true, state: { notice: `Rencana “${value.name}” sudah dihapus dari perangkat ini.` } });
     return true;
   }
 
@@ -305,7 +305,7 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
           </div>
           {!isExamples && localPlans.length === 0 ? <EmptyHome /> : !isList && !isExamples ? <Suspense fallback={<p role="status">Menyiapkan ringkasan\u2026</p>}><PlanDashboard plans={localPlans} recentId={recentId} /></Suspense> : <>
             <div className="fh-filters" role="group" aria-label="Filter rencana">{[['all', 'Semua'], ['draft', 'Draft'], ['simulated', 'Sudah disimulasikan']].map(([value, label]) => <button key={value} data-status={value} aria-pressed={filter === value} onClick={() => setFilter(value!)}>{label}</button>)}</div>
-            <div className="fh-plan-list">{all.filter((p) => filter === 'all' || p.status === filter).map((p) => <PlanRow key={p.id} plan={p} />)}</div>{all.filter((p) => filter === 'all' || p.status === filter).length === 0 && <p className="fh-notice">Belum ada rencana dengan status ini. Pilih filter Semua untuk melihat draftmu.</p>}
+            <div className="fh-plan-list">{all.filter((p) => filter === 'all' || p.status === filter).map((p) => <PlanRow key={p.id} plan={p} fromAccount={account !== null} onDelete={() => deleteDraft(p, `${base}/rencana`)} />)}</div>{all.filter((p) => filter === 'all' || p.status === filter).length === 0 && <p className="fh-notice">Belum ada rencana dengan status ini. Pilih filter Semua untuk melihat draftmu.</p>}
           </>}
         </>}
       </main>
@@ -328,32 +328,62 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
   </div>;
 }
 
-function EmptyHome() { return <section className="fh-empty"><img className="fh-mascot" src={foxMascot} width="640" height="570" alt="" /><h2>Belum ada rencana usaha</h2><p>Tentukan lokasi dan susun asumsi keuangan untuk simulasi pertamamu.</p><Link className="fh-primary" to={`${base}/baru`}>Buat rencana usaha<Icon name="plus" /></Link><Link className="fh-example-link" to={`${base}/contoh`}>Lihat contoh<Icon name="arrow" /></Link></section>; }
+/** Nothing planned yet: one picture, one sentence of what happens next, and the two ways forward side by side. */
+function EmptyHome() {
+  return <section className="fh-empty">
+    <EmptyIllustration />
+    <h2>Belum ada rencana usaha</h2>
+    <p>Buat rencana usaha pertamamu untuk mengetahui kebutuhan modal, potensi keuntungan, dan perkiraan waktu balik modal.</p>
+    <div className="fh-empty-actions">
+      <Link className="fh-primary" to={`${base}/baru`}>Buat rencana usaha<Icon name="plus" /></Link>
+      <Link className="fh-secondary fh-example-link" to={`${base}/contoh`}>Lihat contoh<Icon name="arrow" /></Link>
+    </div>
+  </section>;
+}
 function Back() { return <Link className="fh-back" to={`${base}/rencana`}><Icon name="back" />Rencana usaha</Link>; }
 function PageHeading({ title, description }: { title: React.ReactNode; description: string }) { return <div className="fh-heading"><h1>{title}</h1><p>{description}</p></div>; }
 function Badge({ plan }: { plan: Plan }) { return <div className="fh-badges"><span className={`fh-badge ${plan.status === 'draft' ? 'is-draft' : ''}`}>{plan.status === 'draft' ? 'Draft' : 'Sudah disimulasikan'}</span>{plan.example && <span className="fh-example">Contoh</span>}</div>; }
-function PlanRow({ plan }: { plan: Plan }) { return <Link className="fh-plan-row" to={`${base}/rencana/${plan.id}`}><div><Badge plan={plan} /><h3>{plan.name}</h3><p>{plan.location || 'Lokasi belum diisi'}</p><span className="fh-row-action">{plan.status === 'draft' ? `Lanjutkan · ${steps[plan.step - 1]}` : 'Lihat ringkasan hasil'}</span></div><Icon name="arrow" /></Link>; }
+/** The row opens the plan; the bin beside the arrow deletes it, after a confirmation. They are siblings, because a button must not sit inside a link. */
+function PlanRow({ plan, fromAccount, onDelete }: { plan: Plan; fromAccount: boolean; onDelete: () => boolean }) {
+  return <div className="fh-plan-row">
+    <Link className="fh-plan-link" to={`${base}/rencana/${plan.id}`}>
+      <div><Badge plan={plan} /><h3>{plan.name}</h3><p>{plan.location || 'Lokasi belum diisi'}</p><span className="fh-row-action">{plan.status === 'draft' ? `Lanjutkan · ${steps[plan.step - 1]}` : 'Lihat ringkasan hasil'}</span></div>
+      <Icon name="arrow" />
+    </Link>
+    {!plan.example && <DeletePlan compact plan={plan} fromAccount={fromAccount} onDelete={onDelete} />}
+  </div>;
+}
 
-/** Bin with a separate lid: it tilts open while the button is hovered or focused (see .fh-trash-lid in workspace.css). */
+/** A bin for deleting, as opposed to the cross used for cancelling a plan in progress. */
 function TrashIcon() {
-  return <svg className="fh-trash" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M10 11v6m4-6v6M6 9l1 10a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-10" />
-    <g className="fh-trash-lid"><path d="M4 7h16M9 7V4.5h6V7" /></g>
+  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M4 7h16M9 7V4.5h6V7M6 9l1 10a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-10M10 11v6m4-6v6" />
   </svg>;
 }
 
-function DeletePlan({ plan, fromAccount, onDelete }: { plan: Plan; fromAccount: boolean; onDelete: () => boolean }) {
+/** A circle with a cross: the action cancels the plan, so it is drawn as "cancel" and not as a bin. */
+function CancelIcon() {
+  return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="9" /><path d="m9 9 6 6M15 9l-6 6" />
+  </svg>;
+}
+
+/** `compact`: just a bin icon for a plan list row, worded as deleting. Otherwise the wide "Batalkan rencana" button inside a step. */
+function DeletePlan({ plan, fromAccount, onDelete, compact = false }: { plan: Plan; fromAccount: boolean; onDelete: () => boolean; compact?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [failed, setFailed] = useState(false);
-  return <div className="fh-delete-action">
-    <button type="button" className="fh-delete-link" onClick={() => { setFailed(false); dialog.current?.showModal(); }}><TrashIcon />Hapus rencana</button>
+  const open = () => { setFailed(false); dialog.current?.showModal(); };
+  return <div className={compact ? 'fh-row-tools' : 'fh-delete-action'}>
+    {compact
+      ? <button type="button" className="fh-row-delete" onClick={open} aria-label={`Hapus rencana ${plan.name}`} title="Hapus rencana"><TrashIcon /></button>
+      : <button type="button" className="fh-delete-link" onClick={open}><CancelIcon />Batalkan rencana</button>}
     <dialog ref={dialog} className="fh-delete-dialog" aria-labelledby="delete-draft-title" aria-describedby="delete-draft-description" onClick={(event) => { if (event.target === dialog.current) dialog.current?.close(); }}>
-      <h2 id="delete-draft-title">Hapus rencana ini?</h2>
-      <p id="delete-draft-description">Rencana <strong>“{plan.name}”</strong> akan dihapus {fromAccount ? 'dari akun dan perangkat yang tersinkron' : 'dari perangkat ini'}. Tindakan ini tidak bisa dibatalkan.</p>
-      {failed && <p className="fh-notice" role="alert">Draft belum terhapus. Penyimpanan perangkat tidak tersedia. Izinkan penyimpanan browser, lalu coba lagi.</p>}
+      <h2 id="delete-draft-title">{compact ? 'Hapus rencana ini?' : 'Batalkan rencana ini?'}</h2>
+      <p id="delete-draft-description">Rencana <strong>“{plan.name}”</strong> beserta seluruh data yang telah kamu isi akan dihapus secara permanen.{fromAccount && ' Penghapusan ikut tersinkron ke perangkat lain.'}</p>
+      {failed && <p className="fh-notice" role="alert">Rencana belum bisa {compact ? 'dihapus' : 'dibatalkan'}. Penyimpanan perangkat tidak tersedia. Izinkan penyimpanan browser, lalu coba lagi.</p>}
       <div className="fh-delete-buttons">
-        <button type="button" className="fh-secondary" autoFocus onClick={() => dialog.current?.close()}>Batal</button>
-        <button type="button" className="fh-primary" onClick={() => { if (!onDelete()) setFailed(true); }}>Hapus rencana</button>
+        <button type="button" className="fh-secondary" autoFocus onClick={() => dialog.current?.close()}>{compact ? 'Batal' : 'Kembali ke rencana'}</button>
+        <button type="button" className="fh-primary" onClick={() => { if (!onDelete()) setFailed(true); }}>{compact ? 'Hapus rencana' : 'Ya, batalkan rencana'}</button>
       </div>
     </dialog>
   </div>;

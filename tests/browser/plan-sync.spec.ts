@@ -70,8 +70,8 @@ test('syncs a draft between devices and retries a disconnected deletion', async 
 
     blockDeletes = true;
     await otherPage.getByRole('row', { name: /Kopi Sinkron/ }).getByRole('link', { name: 'Kopi Sinkron' }).click();
-    await otherPage.getByRole('button', { name: 'Hapus rencana', exact: true }).click();
-    await otherPage.getByRole('dialog').getByRole('button', { name: 'Hapus rencana', exact: true }).click();
+    await otherPage.getByRole('button', { name: 'Batalkan rencana', exact: true }).click();
+    await otherPage.getByRole('dialog').getByRole('button', { name: 'Ya, batalkan rencana', exact: true }).click();
     await expect(otherPage.getByText('Belum tersinkron, dicoba lagi nanti')).toBeVisible();
     await expect.poll(() => rejectedDeletes).toBeGreaterThan(0);
     expect(remote.size).toBe(1);

@@ -40,3 +40,12 @@
 .lokavest-home .fsim-page.has-top-tabs .fsim-result-header h1 { margin: 0; font-size: 1.125rem !important; line-height: 1.3; }
 .lokavest-home .fsim-page.has-top-tabs .fsim-result-header .fh-heading p { margin: 0; font-size: .8125rem !important; }
 .lokavest-home .fh-tabs-slot .fsim-tab { font-size: .875rem !important; }
+
+/* Explanation topics: the answer stands out, the story reads comfortably, the definition stays secondary but legible. */
+.lokavest-home .fsim-page .fnarr-topic h3 { font-size: .875rem !important; }
+.lokavest-home .fsim-page .fnarr-answer { font-size: 1.25rem !important; }
+.lokavest-home .fsim-page :is(.fnarr-story, .fnarr-ai) { font-size: .9375rem !important; }
+.lokavest-home .fsim-page :is(.fnarr-term, .fnarr-verdict, .fnarr-notes > strong) { font-size: .8125rem !important; }
+
+/* The sentences inside the monthly boxes are reading text, not figures. */
+.lokavest-home .fsim-page .fsim-inspector :is(dd.fsim-change, dd.fsim-meaning) { font-size: .875rem !important; }

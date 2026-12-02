@@ -31,11 +31,11 @@ describe('FinanceNarrativeService', () => {
   });
 
   it('lets the model write the explanation while every number comes from the calculation', async () => {
-    groq({ explanation: 'Perkiraan {pembeli_perkiraan} sudah di atas titik impas {pembeli_impas}, jadi **usaha mulai untung**. Biasanya usaha {balik_modal_biasa}, dengan risiko uang habis {risiko_uang_habis}. Ini perkiraan, belum pasti terjadi.' });
+    groq({ explanation: 'Perkiraan {pembeli_perkiraan} sudah di atas batas paling sedikit {pembeli_minimal}, jadi **usaha mulai untung**. Biasanya usaha {balik_modal_biasa}, dengan risiko uang habis {risiko_uang_habis}. Ini perkiraan, belum pasti terjadi.' });
     const base = await service().explain(summary);
     const out = await service('k').explain(summary);
     expect(out.generatedBy).toBe('ai');
-    expect(out.explanation).toContain('22 pembeli per hari sudah di atas titik impas 14,2 pembeli per hari');
+    expect(out.explanation).toContain('22 orang per hari sudah di atas batas paling sedikit 15 orang per hari');
     expect(out.explanation).toContain('balik modal pada bulan ke-11');
     expect(out.explanation).toContain('risiko uang habis 12%');
     // Headline, summary and advice are untouched and keep their order.
@@ -53,8 +53,8 @@ describe('FinanceNarrativeService', () => {
 
   it.each([
     ['digits written by the model', { explanation: 'Usaha balik modal di bulan ke-9 dan risiko uang habis {risiko_uang_habis}, jadi tetap hati-hati.' }],
-    ['unknown markers', { explanation: 'Sewa {sewa_bulanan} besar, jadi usaha perlu {pembeli_impas} supaya tidak rugi di bulan awal.' }],
-    ['a promise of certainty', { explanation: 'Usaha ini pasti untung karena perkiraan {pembeli_perkiraan} lewat titik impas {pembeli_impas}.' }],
+    ['unknown markers', { explanation: 'Sewa {sewa_bulanan} besar, jadi usaha perlu {pembeli_minimal} supaya tidak rugi di bulan awal.' }],
+    ['a promise of certainty', { explanation: 'Usaha ini pasti untung karena perkiraan {pembeli_perkiraan} lewat batas paling sedikit {pembeli_minimal}.' }],
     ['the old ranking shape', { risks: [1, 0], nextSteps: [2, 0, 1] }],
     ['an empty explanation', { explanation: '' }],
   ])('uses the template if Groq returns %s', async (_label, content) => {

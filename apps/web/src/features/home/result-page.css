@@ -156,7 +156,8 @@
 .lokavest-home .fsim-page .fsim-summary-detail { margin-top: 1.5rem; }
 .lokavest-home .fsim-page .fsim-summary-advice { padding: 0; border: 0; background: none; box-shadow: none; }
 .lokavest-home .fsim-page .fsim-summary-advice .fnarr { gap: .75rem; margin: 0; }
-.lokavest-home .fsim-page .fsim-summary-advice .fnarr > * { max-width: none; padding-inline: 0; }
+.lokavest-home .fsim-page .fsim-summary-advice .fnarr > * { max-width: none; }
+.lokavest-home .fsim-page .fsim-summary-advice .fnarr > :not(.rc) { padding-inline: 0; }
 .lokavest-home .fsim-page .fnarr-pair { gap: 1rem; }
 .lokavest-home .fsim-page .fnarr .rc-panel { justify-content: flex-start; padding-block: .375rem; }
 .lokavest-home .fsim-page .fnarr .rc-panel :is(ul, ol) { margin: 0; padding-left: 1.25rem; }
@@ -279,3 +280,52 @@
 .lokavest-home .fsim-page .stat-card-result { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .75rem; margin-top: .25rem; }
 .lokavest-home .fsim-page .stat-card-result .stat-card-chip { align-self: center; padding: 0; border: 0; background: none; color: var(--rx-quiet); font-weight: 500; }
 .lokavest-home .fsim-page .stat-card-reading { color: var(--rx-quiet); line-height: 1.55; }
+
+/* The explanation sits straight on the report surface: one thin outline per card, like the other tabs, and no tinted ground behind them.
+   Each card keeps its own pastel icon disc from the user's reference. The hue only tells cards apart; the verdict is a pill that says it in words. */
+.lokavest-home .fsim-page .fsim-summary-advice .fnarr { gap: 1rem; padding: 0; border-radius: 0; background: none; }
+.lokavest-home .fsim-page .fnarr > h2 { color: #0B1F3A; }
+.lokavest-home .fsim-page .fnarr :is(.fnarr-lead, .fnarr-disclaimer) { margin: 0; color: #55565A; }
+.lokavest-home .fsim-page .fnarr .fnarr-lead { margin-top: -.5rem; }
+.lokavest-home .fsim-page .fnarr-ai { margin: 0; padding: 1rem 1.25rem; border: 1px solid var(--rx-card-line); border-radius: 14px; line-height: 1.7; color: #0B1F3A; }
+.lokavest-home .fsim-page .fnarr-topics { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+@media (min-width: 52rem) {
+  .lokavest-home .fsim-page .fnarr-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lokavest-home .fsim-page .fnarr-topic:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+.lokavest-home .fsim-page .fnarr-topic, .lokavest-home .fsim-page .fnarr .fnarr-actions > .rc { --disc: #E1EDFF; --ink: #1565D8; min-width: 0; border: 1px solid var(--rx-card-line); border-radius: 14px; background: #FFFFFF; box-shadow: none; }
+.lokavest-home .fsim-page .fnarr-topic { display: flex; flex-direction: column; gap: .75rem; padding: 1.25rem 1.375rem; }
+.lokavest-home .fsim-page .fnarr-topic.on-modal { --disc: #FFE4D1; --ink: #D94E00; }
+.lokavest-home .fsim-page .fnarr-topic.on-risiko { --disc: #DCFAEC; --ink: #04804C; }
+.lokavest-home .fsim-page .fnarr-topic.on-waspada { --disc: #F0E2FF; --ink: #7E22CE; }
+.lokavest-home .fsim-page .fnarr .fnarr-actions > .rc { --disc: #DAF6FB; --ink: #0A7490; gap: .75rem; padding: 1.25rem 1.375rem; }
+.lokavest-home .fsim-page .fnarr .rc-icon { width: 3.25rem; height: 3.25rem; border: 0; border-radius: 50%; background: var(--disc); color: var(--ink); }
+.lokavest-home .fsim-page .fnarr .rc-icon svg { width: 1.5rem; height: 1.5rem; stroke-width: 2.2; }
+.lokavest-home .fsim-page .fnarr-topic header { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
+.lokavest-home .fsim-page .fnarr-verdict { --pill: #DCFAEC; --pill-ink: #04663D; padding: .3125rem .75rem; border-radius: 999px; background: var(--pill); color: var(--pill-ink); font-weight: 600; white-space: nowrap; }
+.lokavest-home .fsim-page .fnarr-topic.is-warn .fnarr-verdict { --pill: #FFF1C7; --pill-ink: #7A4F00; }
+.lokavest-home .fsim-page .fnarr-topic.is-bad .fnarr-verdict { --pill: #FFE4D6; --pill-ink: #A3300A; }
+.lokavest-home .fsim-page .fnarr-topic h3 { margin: 0; font-weight: 500; line-height: 1.4; color: #55565A; }
+.lokavest-home .fsim-page .fnarr-answer { margin: .25rem 0 0; font-weight: 700; line-height: 1.3; color: #0B1F3A; }
+.lokavest-home .fsim-page .fnarr-story { margin: 0; line-height: 1.75; color: #3F4654; }
+.lokavest-home .fsim-page .fnarr-story strong { font-weight: 600; color: #0B1F3A; }
+/* Pushed down so definitions line up across a row. */
+.lokavest-home .fsim-page .fnarr-term { margin: auto 0 0; padding-top: .75rem; border-top: 1px solid var(--rx-card-line); line-height: 1.65; color: #55565A; }
+.lokavest-home .fsim-page .fnarr-term strong { font-weight: 600; color: #0B1F3A; }
+
+/* One advice card across the width: disc beside its title, the steps side by side, then anything no card above has said. */
+.lokavest-home .fsim-page .fnarr .fnarr-actions > .rc > header { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .875rem; }
+.lokavest-home .fsim-page .fnarr .fnarr-actions > .rc > header h3 { color: #0B1F3A; }
+.lokavest-home .fsim-page .fnarr .fnarr-actions > .rc > header p { color: #55565A; }
+.lokavest-home .fsim-page .fnarr .fnarr-actions .rc-panel { gap: .75rem; padding: .75rem 0 0; border: 0; border-top: 1px solid var(--rx-card-line); border-radius: 0; background: none; }
+.lokavest-home .fsim-page .fnarr .fnarr-actions .rc-panel ol { display: grid; grid-template-columns: minmax(0, 1fr); gap: .25rem 2rem; margin: 0; padding-left: 1.25rem; }
+.lokavest-home .fsim-page .fnarr .fnarr-actions .rc-panel li { padding-block: .25rem; border: 0; }
+.lokavest-home .fsim-page .fnarr .fnarr-actions li::marker { font-weight: 700; color: var(--ink); }
+@media (min-width: 52rem) { .lokavest-home .fsim-page .fnarr .fnarr-actions .rc-panel ol { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.lokavest-home .fsim-page .fnarr-notes { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; padding-top: .75rem; border-top: 1px solid var(--rx-card-line); }
+.lokavest-home .fsim-page .fnarr-notes > strong { font-weight: 600; color: #A3300A; }
+.lokavest-home .fsim-page .fnarr .fnarr-actions .rc-panel .fnarr-notes ul { display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; }
+
+/* Words under each monthly figure: the change since opening day, then how to read that outcome. Same boxes as before. */
+.lokavest-home .fsim-page .fsim-inspector dd.fsim-change { margin-top: .375rem; font-weight: 500; line-height: 1.5; color: #142033; }
+.lokavest-home .fsim-page .fsim-inspector dd.fsim-meaning { margin-top: .5rem; padding-top: .5rem; border-top: 1px solid var(--rx-card-line); font-weight: 400; line-height: 1.6; color: var(--rx-quiet); }

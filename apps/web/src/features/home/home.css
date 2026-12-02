@@ -51,12 +51,18 @@
 .fh-section-row a { display: inline-flex; align-items: center; gap: .25rem; font-size: .75rem; min-height: 3rem; font-weight: 600; color: var(--home-action); }
 .fh-section-row svg { width: 1rem; height: 1rem; }
 .fh-plan-list { display: grid; gap: .75rem; }
-.fh-plan-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: 1.25rem; border: 1px solid var(--home-outline); border-radius: 8px; background: #FFFFFF; }
-.fh-plan-row:hover, .fh-secondary:hover { background: #F6F8FB; }
-.fh-plan-row > div { min-width: 0; }
-.fh-plan-row > svg { width: 1.25rem; flex-shrink: 0; }
-.fh-plan-row h3 { font-size: 1.125rem; font-weight: 650; margin: .875rem 0 .25rem; overflow-wrap: anywhere; }
-.fh-plan-row p { font-size: .8125rem; color: var(--home-muted); margin: 0 0 .875rem; overflow-wrap: anywhere; }
+.fh-plan-row { display: flex; align-items: center; gap: 0; padding: 0; border: 1px solid var(--home-outline); border-radius: 8px; background: #FFFFFF; }
+.fh-plan-link:hover, .fh-secondary:hover { background: #F6F8FB; }
+.fh-plan-link { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: .75rem; min-width: 0; padding: 1.25rem; border-radius: 8px 0 0 8px; }
+.fh-plan-link > div { min-width: 0; }
+.fh-plan-link > svg { width: 1.25rem; flex-shrink: 0; }
+/* The bin sits at the right end of the row, in its own space, so a miss-click on the row never deletes. */
+.fh-row-tools { flex: none; align-self: stretch; display: flex; align-items: center; padding-inline: 1rem; border-left: 1px solid var(--home-outline); }
+.fh-row-delete { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 1px solid rgb(141 48 31 / .28); border-radius: 10px; background: #FFFFFF; color: #8d301f; cursor: pointer; }
+.fh-row-delete:hover { background: #fff1ed; border-color: rgb(141 48 31 / .55); }
+.fh-row-delete:focus-visible { outline: 2px solid #8d301f; outline-offset: 2px; }
+.fh-plan-link h3 { font-size: 1.125rem; font-weight: 650; margin: .875rem 0 .25rem; overflow-wrap: anywhere; }
+.fh-plan-link p { font-size: .8125rem; color: var(--home-muted); margin: 0 0 .875rem; overflow-wrap: anywhere; }
 .fh-row-action { font-size: .75rem; font-weight: 600; color: var(--home-action); }
 .fh-help { font-size: .8125rem; color: var(--home-muted); line-height: 1.7; margin-top: 1.25rem; max-width: 45ch; }
 .fh-nav { position: fixed; bottom: 0; inset-inline: 0; background: #F6F8FB; border-top: 1px solid #D7E3F0; padding: .375rem 1rem calc(.375rem + env(safe-area-inset-bottom, 0px)); z-index: 10; }

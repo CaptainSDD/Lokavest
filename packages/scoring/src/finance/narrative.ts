@@ -69,6 +69,16 @@ function worstStress(s: FinanceSummary) {
 }
 
 /**
+ * Buyers are people, so they are only ever shown whole. The minimum rounds up and the estimate rounds to the
+ * nearest person, matching the result cards; "enough" compares those same two figures so words and numbers agree.
+ */
+export function customerCounts(s: FinanceSummary): { expected: number; needed: number; enough: boolean } {
+  const expected = Math.round(s.medianCustomersPerDay);
+  const needed = Math.ceil(s.breakEvenCustomersPerDay);
+  return { expected, needed, enough: expected >= needed };
+}
+
+/**
  * Every number the explanation may mention, already formatted. An AI model never
  * writes a digit: it writes `{key}` and the server fills it from this map, so a wrong
  * number cannot be produced, only a wrong choice of which true number to mention.
@@ -81,8 +91,8 @@ export function explanationFacts(s: FinanceSummary): Record<string, string> {
     balik_modal_kurang_laku: paybackText(s.paybackConservative, s.horizonMonths),
     balik_modal_laris: paybackText(s.paybackOptimistic, s.horizonMonths),
     risiko_uang_habis: `${s.cashOutPct}%`,
-    pembeli_impas: `${id.format(s.breakEvenCustomersPerDay)} pembeli per hari`,
-    pembeli_perkiraan: `${id.format(s.medianCustomersPerDay)} pembeli per hari`,
+    pembeli_minimal: `${id.format(customerCounts(s).needed)} orang per hari`,
+    pembeli_perkiraan: `${id.format(customerCounts(s).expected)} orang per hari`,
     roi: pctText(s.roiPct),
     bagian_untung: pctText(s.profitMarginPct),
     batas_aman: pctText(s.marginOfSafetyPct),
@@ -106,10 +116,13 @@ const NUMBER_TOKEN = /\d+(?:[.,]\d+)?/g;
 const PROMISE = /\b(?:pasti|dijamin|menjamin|bebas risiko|tanpa risiko|tak berisiko)\b/i;
 const HEDGED = /\b(?:tidak|belum|bukan|tak)\s+(?:pasti|dijamin|menjamin)\b/gi;
 const BOLD = /\*\*[^*\n]+?\*\*/g;
+/** Finance and modelling words a first-time owner may not know. The explanation must use everyday words instead. */
+const JARGON = /\b(?:titik impas|break[- ]?even|roi|margin|arus kas|asumsi|simulasi|uji tekanan|likuiditas|profitabilitas)\b/i;
 
 /** Rules on the wording itself, independent of which numbers appear. */
 function wordingProblem(text: string): boolean {
   return PROMISE.test(text.replace(HEDGED, ''))
+    || JARGON.test(text)
     || /[<>#`[\]{}]/.test(text)
     || text.replace(BOLD, '').includes('*')
     || (text.match(/[.!?](?:\s|$)/g) ?? []).length > EXPLANATION_MAX_SENTENCES;
@@ -139,23 +152,25 @@ export function explanationIsSafe(text: string, s: FinanceSummary): boolean {
   return (text.match(NUMBER_TOKEN) ?? []).every((token) => allowed.has(token));
 }
 
-/** The built-in explanation: facts first, then what they mean. Filled through the same markers. */
+/** The built-in explanation: one everyday sentence per question. Filled through the same markers. */
 function templateExplanation(s: FinanceSummary): string {
   const facts = explanationFacts(s);
-  const enough = s.medianCustomersPerDay >= s.breakEvenCustomersPerDay;
   const parts: string[] = [
-    enough
-      ? 'Perkiraan **{pembeli_perkiraan}** sudah mencapai titik impas **{pembeli_impas}**, jadi di hari biasa usaha mulai menghasilkan untung.'
-      : 'Usaha butuh **{pembeli_impas}** supaya tidak rugi, sedangkan perkiraanmu **{pembeli_perkiraan}**, jadi di hari biasa usaha masih rugi.',
-    'Biasanya usaha **{balik_modal_biasa}**.',
+    customerCounts(s).enough
+      ? 'Pembelimu sudah cukup: perkiraannya **{pembeli_perkiraan}**, sedangkan supaya tidak rugi paling sedikit perlu **{pembeli_minimal}**.'
+      : 'Pembelimu belum cukup: perkiraannya **{pembeli_perkiraan}**, padahal supaya tidak rugi paling sedikit perlu **{pembeli_minimal}**.',
+    s.paybackModerate === null
+      ? 'Biasanya usahamu **{balik_modal_biasa}**, artinya uang untuk buka usaha belum kembali semua.'
+      : 'Biasanya usahamu **{balik_modal_biasa}**, artinya uang untuk buka usaha sudah kembali.',
     s.cashOutPct >= 30
-      ? '**Risiko uang habis {risiko_uang_habis}** termasuk tinggi, jadi siapkan uang cadangan atau kurangi biaya buka.'
-      : s.cashOutPct > 0
-        ? 'Risiko uang habis **{risiko_uang_habis}** cukup kecil, tetapi tetap ada.'
-        : 'Dalam simulasi ini uang tidak sampai habis selama {horizon}, tetapi hasilnya tetap bergantung pada isianmu.',
+      ? '**Risiko uang habis {risiko_uang_habis}** dan itu tinggi, jadi siapkan uang cadangan atau kurangi biaya buka.'
+      : s.cashOutPct >= 10
+        ? 'Risiko uang habis **{risiko_uang_habis}**, masuk tingkat sedang, jadi sebaiknya siapkan uang cadangan.'
+        : s.cashOutPct > 0
+          ? 'Risiko uang habis **{risiko_uang_habis}**, kecil tetapi tetap ada.'
+          : 'Dalam hitungan ini uangmu tidak sampai habis selama {horizon}.',
   ];
-  if ('uji_terberat' in facts) parts.push('Pada uji tekanan "{uji_terberat}", risiko uang habis naik jadi **{uji_terberat_risiko}**.');
-  parts.push('Semua ini perkiraan dari asumsi yang kamu isi, bukan jaminan.');
+  if ('uji_terberat' in facts) parts.push('Yang paling perlu diwaspadai: {uji_terberat}, karena risiko uang habis bisa naik jadi **{uji_terberat_risiko}**.');
   return parts.join(' ').replace(/\{([a-z_]+)\}/g, (_, key: string) => facts[key] ?? '');
 }
 
@@ -179,7 +194,7 @@ export function buildFinanceNarrative(s: FinanceSummary): FinanceNarrative {
         ? ' Kalau kurang laku atau laris pun sama.'
         : ` Kalau kurang laku, usaha ${paybackText(s.paybackConservative, s.horizonMonths)}, dan kalau laris ${paybackText(s.paybackOptimistic, s.horizonMonths)}.`),
     `**Risiko uang habis ${s.cashOutPct}%** dalam ${s.horizonMonths} bulan.`,
-    `Supaya tidak rugi, usaha perlu sekitar **${id.format(s.breakEvenCustomersPerDay)} pembeli per hari**, sedangkan perkiraanmu ${id.format(s.medianCustomersPerDay)} pembeli per hari.`,
+    `Supaya tidak rugi, usaha perlu paling sedikit **${id.format(customerCounts(s).needed)} pembeli per hari**, sedangkan perkiraanmu ${id.format(customerCounts(s).expected)} pembeli per hari.`,
     `Biasanya, untung dibanding biaya sebelum buka ${pctText(s.roiPct)}, bagian untung dari penjualan ${pctText(s.profitMarginPct)}, dan batas aman penjualan turun sebelum rugi ${pctText(s.marginOfSafetyPct)}.`,
     s.hasLocationData && s.locationScore !== undefined
       ? `Skor lokasi ${Math.round(s.locationScore)} dari 100, dengan nilai kelengkapan data ${Math.round(s.confidence ?? 0)}.`
@@ -188,7 +203,7 @@ export function buildFinanceNarrative(s: FinanceSummary): FinanceNarrative {
 
   const risks: string[] = [];
   if (s.cashOutPct > 0) risks.push(`**Risiko uang habis ${s.cashOutPct}%.** Siapkan uang cadangan.`);
-  if (s.breakEvenCustomersPerDay > s.medianCustomersPerDay) risks.push('**Pembelimu belum cukup.** Di hari biasa usaha masih rugi.');
+  if (!customerCounts(s).enough) risks.push('**Pembelimu belum cukup.** Di hari biasa usaha masih rugi.');
   const worst = [...s.stress].sort((a, b) => b.cashOutPct - a.cashOutPct)[0];
   if (worst && worst.cashOutPct > s.cashOutPct) risks.push(`${worst.label}: **risiko uang habis jadi ${worst.cashOutPct}%**.`);
   if (s.monthlyInstallment > 0) risks.push(`Cicilan **${formatMoney(s.monthlyInstallment)} per bulan** mengurangi uangmu selama pinjaman.`);
