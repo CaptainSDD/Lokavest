@@ -15,7 +15,7 @@
 .cr-month.is-gain .cr-profit { color: #11603C; }
 .cr-month.is-loss .cr-profit { color: #8F2F17; }
 .cr-donut { justify-self: center; width: min(7.5rem, 100%); aspect-ratio: 1; }
-.cr-donut circle { fill: none; stroke-width: 14; transition: stroke-dasharray .45s ease-out, stroke-dashoffset .45s ease-out; }
+.cr-donut circle { fill: none; stroke-width: 14; transition: stroke-dasharray .6s cubic-bezier(.22, 1, .36, 1), stroke-dashoffset .6s cubic-bezier(.22, 1, .36, 1), stroke .6s ease; }
 .cr-donut .cr-track { stroke: #E4ECF6; }
 .cr-donut-label { fill: #3A4F66; font: 600 9px 'Geist Variable', ui-sans-serif, system-ui, sans-serif; }
 .cr-donut-amount { fill: #142033; font: 750 12.5px 'Geist Variable', ui-sans-serif, system-ui, sans-serif; }
@@ -27,7 +27,7 @@
 .cr-summary { display: grid; gap: .375rem; padding: .75rem .875rem; }
 .cr-summary p { display: grid; margin: 0; font-size: .8125rem; color: #3A4F66; }
 .cr-summary strong { color: #142033; font-size: 1.25rem; font-weight: 750; font-variant-numeric: tabular-nums; }
-.lokavest-home a.cr-edit { justify-self: start; display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border: 1.5px solid rgb(20 32 51 / .24); border-radius: 999px; color: #142033; font-size: .875rem; font-weight: 650; }
+.lokavest-home a.cr-edit { justify-self: start; display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: 999px; background: rgb(215 227 240 / .7); color: #142033; font-size: .875rem; font-weight: 650; }
 .lokavest-home a.cr-edit:hover { background: #D7E3F0; }
 @media (prefers-reduced-motion: reduce) { .cr-donut circle { transition: none; } }
 /* Beside the map the cards use the whole column: large headline number and donut, readable detail rows.
@@ -37,10 +37,10 @@
 .fh-result-dock .cr-month { gap: .5rem; padding: .875rem 1rem; }
 .lokavest-home .fh-result-dock .cr-month h3 { font-size: 1.0625rem; }
 .fh-result-dock .cr-month h3 span { padding: .2rem .75rem; font-size: .875rem; }
-.fh-result-dock .cr-profit { font-size: clamp(1.5rem, 2.1vw, 2rem); letter-spacing: -.03em; line-height: 1.15; }
-.fh-result-dock .cr-donut { width: min(11rem, 100%, max(7rem, calc(100vh - 38.75rem))); }
+.fh-result-dock .cr-profit { font-size: clamp(1.625rem, 2.3vw, 2.25rem); letter-spacing: -.03em; line-height: 1.15; }
+.fh-result-dock .cr-donut { width: min(15rem, 100%, max(7rem, calc(100vh - 33.5rem))); }
 .fh-result-dock .cr-month dl { gap: 0; }
-.fh-result-dock .cr-month dl > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 .5rem; padding: .3rem 0; font-size: .875rem; }
+.fh-result-dock .cr-month dl > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 .5rem; padding: .4rem 0; font-size: .9375rem; }
 .fh-result-dock .cr-month dt { color: #142033; font-weight: 550; }
 .fh-result-dock .cr-month dt i { width: .75rem; height: .75rem; }
 .fh-result-dock .cr-month dd { margin-left: auto; font-size: .9375rem; font-weight: 750; }
@@ -50,6 +50,7 @@
 .fh-result-dock .cr-formula { font-size: .875rem; }
 /* Short laptop screens: tighter rows and summary, so the pin still shows above the cards. */
 @media (max-height: 730px) {
+  .fh-result-dock .cr-donut { width: min(15rem, 100%, max(6rem, calc(100vh - 26rem))); }
   .fh-result-dock .cr-month { gap: .25rem; padding: .625rem .75rem; }
   .fh-result-dock .cr-profit { font-size: 1.375rem; }
   .fh-result-dock .cr-month dl > div { padding: .125rem 0; }

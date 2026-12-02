@@ -1,7 +1,7 @@
 /* "Hal yang perlu kamu tahu", shared by penjualan, biaya, modal and tinjau: always open, full width. */
-.fs-know { min-width: 0; padding: .5rem; border-radius: 20px; background: rgb(215 227 240 / .42); color: #142033; }
+.fs-know { min-width: 0; padding: .5rem 1rem; border-radius: 20px; background: rgb(215 227 240 / .42); color: #142033; }
 .lokavest-home .fs-know h2 { margin: 0; padding: .375rem .625rem .75rem; color: #142033; font-size: 1.0625rem; line-height: 1.4; font-weight: 650; letter-spacing: -.01em; }
-.fs-know ul { margin: 0; padding: .25rem 1rem; border-radius: 14px; background: #FFFFFF; list-style: none; }
+.fs-know ul { margin: 0; padding: 0; list-style: none; }
 .fs-know li { position: relative; padding: .75rem 0 .75rem 1.25rem; font-size: .9375rem; line-height: 1.7; }
 .fs-know li + li { border-top: 1px solid rgb(20 32 51 / .1); }
 .fs-know li::before { content: ""; position: absolute; left: .125rem; top: 1.35rem; width: .4375rem; height: .4375rem; border-radius: 50%; background: #142033; }

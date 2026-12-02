@@ -11,12 +11,13 @@
 .fh-form.fs-inputs { gap: 1rem; }
 
 /* One question per card, clearly separated from its neighbours. */
-.fs-card { min-width: 0; padding: .5rem; border-radius: 20px; background: var(--fs-tray); }
+/* One layer per topic: the answers sit straight on the card, not on a second white sheet inside it. */
+.fs-card { min-width: 0; padding: .5rem .875rem .875rem; border-radius: 20px; background: var(--fs-tray); }
 .fs-card header { display: flex; align-items: center; gap: .75rem; padding: .375rem .5rem .75rem; }
 .fs-icon { display: grid; place-items: center; flex: 0 0 2.25rem; height: 2.25rem; border-radius: 10px; background: #FFFFFF; color: var(--fs-ink); }
 .fs-sales-step .fs-card h2 { margin: 0; color: var(--fs-ink); font-size: 1.0625rem; line-height: 1.4; font-weight: 650; letter-spacing: -.01em; }
 .fh-form .fs-card h2 label { display: block; font-size: inherit; font-weight: inherit; }
-.fs-card-body { display: grid; gap: .75rem; padding: 1rem; border-radius: 14px; background: #FFFFFF; box-shadow: 0 1px 2px rgb(20 32 51 / .08), 0 8px 18px -14px rgb(20 32 51 / .35); }
+.fs-card-body { display: grid; gap: .625rem; padding: 0; }
 .fs-text { margin: 0; color: var(--fs-quiet); font-size: .875rem; line-height: 1.6; }
 .fs-text strong { color: var(--fs-ink); white-space: nowrap; }
 
@@ -35,7 +36,8 @@
 .fs-tag::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: #E3A13B; }
 
 /* Shortcuts for filling in: each choice is its own row, with buttons of one width lined up on the right. */
-.fs-option { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; padding: .875rem; border: 1px solid var(--fs-line); border-radius: 12px; }
+/* No box of its own: the card already frames it, and a third frame made the page look like cards inside cards. */
+.fs-option { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; padding: 0; }
 .fs-option > p { flex: 1 1 12rem; margin: 0; color: var(--fs-quiet); font-size: .875rem; line-height: 1.55; }
 .fs-option > p strong { display: block; color: var(--fs-ink); font-size: .9375rem; font-weight: 650; }
 .lokavest-home .fs-pill { flex: 1 0 11rem; max-width: 100%; min-height: 3rem; padding: 0 1.125rem; border: 0; border-radius: 12px; background: var(--fs-ink); color: #FFFFFF; font: 650 .9375rem/1.3 var(--fs-font); cursor: pointer; }
@@ -43,7 +45,8 @@
 .fs-how { flex-basis: 100%; font-size: .875rem; }
 .fs-how summary { display: flex; align-items: center; min-height: 3rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .fs-how p { margin: 0; line-height: 1.6; }
-.fs-notice, .fs-alert { margin: 0; padding: .75rem .875rem; border-radius: 12px; background: #F6F8FB; color: var(--fs-ink); font-size: .875rem; line-height: 1.7; }
+.fs-alert { margin: 0; padding: .75rem .875rem; border-radius: 12px; background: #F6F8FB; color: var(--fs-ink); font-size: .875rem; line-height: 1.7; }
+.fs-notice { margin: 0; padding: 0; color: var(--fs-quiet); font-size: .875rem; line-height: 1.6; }
 .fs-alert { margin-bottom: 1rem; }
 
 /* The result is the one dark card on the page, so the eye finds it first. */

@@ -32,7 +32,8 @@ export function PlanWizard({ step, plan, onSave, onSignal, actions, mapDock, res
   guestIdentityPath?: string;
 }) {
   // Fetch the next step while the location is chosen, so the panel has something to grow into.
-  useEffect(() => { if (step === 'lokasi') void import('./SalesStep'); }, [step]);
+  // Fetch the following step in the background, so the result cards can carry over instead of waiting for it.
+  useEffect(() => { void ({ lokasi: () => import('./SalesStep'), penjualan: () => import('./CostsStep'), biaya: () => import('./FundingStep'), modal: () => import('./ReviewStep') } as Record<string, (() => Promise<unknown>) | undefined>)[step]?.(); }, [step]);
   if (step === 'lokasi') return <Suspense fallback={<p role="status">Menyiapkan pilihan lokasi…</p>}>
     <LocationStep key={plan.id} plan={plan} onConfirm={onSave} onSignal={onSignal} mapDock={mapDock} onRequireSignIn={onRequireSignIn} guestIdentityPath={guestIdentityPath} />
     {actions}

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
-import { DockResult, RingCard } from './DockCards';
+import { useDockData, type RingCardData } from './DockCards';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { planIssues } from './plan-issues';
 import { shake } from './refuse';
@@ -145,26 +144,20 @@ export default function ReviewStep({ plan, onSave, resultDock }: { plan: Plan; o
   const busyNet = result ? result.high.profit - installment : 0;
   // One shared scale, so the quiet and busy bars can be compared by length.
   const monthScale = result ? Math.max(result.high.revenue, result.high.hpp + result.fixed + installment) : 0;
-  /** Beside the map: one month per card, with the loan payment taken out, and the capital summary underneath. */
-  function sideMonth(title: string, month: { revenue: number; hpp: number; profit: number }, fixed: number) {
+  /** Beside the map the shared dock draws one month per card, with the loan payment taken out. This only says what is in them. */
+  function sideMonth(title: string, month: { revenue: number; hpp: number; profit: number }, fixed: number): RingCardData {
     const net = month.profit - installment;
     const loss = net < 0;
-    return <RingCard title={title} badge={loss ? 'Rugi' : 'Untung'} caption={loss ? 'rugi per bulan' : 'untung per bulan'} tone={loss ? 'loss' : 'gain'} headline={`${loss ? '−' : ''}${money(Math.abs(net))}`}
-      ring={{ label: loss ? 'Kurang' : 'Uang masuk', amount: loss ? -net : month.revenue,
-        parts: [{ color: '#1B3769', value: month.hpp }, { color: '#E3A13B', value: fixed }, { color: '#7C93B8', value: installment }, ...(loss ? [] : [{ color: '#1F8A70', value: net }])] }}
-      rows={[{ label: 'Uang masuk', value: month.revenue }, { label: 'Biaya bahan', color: '#1B3769', value: month.hpp }, { label: 'Biaya rutin', color: '#E3A13B', value: fixed },
-        ...(installment > 0 ? [{ label: 'Cicilan', color: '#7C93B8', value: installment }] : []), ...(loss ? [] : [{ label: 'Sisa per bulan', color: '#1F8A70', value: net }])]} />;
+    return { title, badge: loss ? 'Rugi' : 'Untung', caption: loss ? 'rugi per bulan' : 'untung per bulan', tone: loss ? 'loss' : 'gain', headline: net,
+      ring: { label: loss ? 'Kurang' : 'Uang masuk', amount: loss ? -net : month.revenue,
+        parts: [{ color: '#1B3769', value: month.hpp }, { color: '#E3A13B', value: fixed }, { color: '#7C93B8', value: installment }, ...(loss ? [] : [{ color: '#1F8A70', value: net }])] },
+      rows: [{ label: 'Uang masuk', value: month.revenue }, { label: 'Biaya bahan', color: '#1B3769', value: month.hpp }, { label: 'Biaya rutin', color: '#E3A13B', value: fixed },
+        ...(installment > 0 ? [{ label: 'Cicilan', color: '#7C93B8', value: installment }] : []), ...(loss ? [] : [{ label: 'Sisa per bulan', color: '#1F8A70', value: net }])] };
   }
-  const side = sales && result && funds ? <DockResult id="review-side-title" title="Gambaran singkat" note="Belum hasil simulasi" tall
-    cards={<>{sideMonth('Saat sepi', result.low, result.fixed)}{sideMonth('Saat ramai', result.high, result.fixed)}</>}>
-    <dl>
-      <div><dt>{funds.remainder < 0 ? 'Uang masih kurang' : 'Sisa modal'}</dt><dd>{money(Math.abs(funds.remainder))}</dd></div>
-      <div><dt>Modal disiapkan</dt><dd>{money(funds.total)}</dd></div>
-      <div><dt>Biaya sebelum buka</dt><dd>{money(funds.investment)}</dd></div>
-    </dl>
-    {verdict(funds, quietNet, busyNet)}
-    <p className="dc-quiet">{installment > 0 ? 'Sudah termasuk cicilan. Belum dikurangi pajak.' : 'Belum dikurangi pajak.'}</p>
-  </DockResult> : null;
+  useDockData(resultDock && sales && result && funds ? { id: 'review-side-title', title: 'Gambaran singkat', note: 'Belum hasil simulasi',
+    cards: [sideMonth('Saat sepi', result.low, result.fixed), sideMonth('Saat ramai', result.high, result.fixed)],
+    summary: { kind: 'review', remainder: funds.remainder, total: funds.total, investment: funds.investment, installment: installment > 0, quietAmount: Math.max(0, -quietNet),
+      verdict: funds.remainder < 0 ? 'none' : busyNet < 0 ? 'busyNeg' : quietNet < 0 ? 'quietNeg' : funds.remainder === 0 ? 'zero' : 'none' } } : null);
   return <section className="fr-review-step">
     <PlanStepper plan={plan} current={6} />
     <div className="fh-heading"><h1>Periksa rencanamu, satu kali lagi.</h1></div>
@@ -214,7 +207,6 @@ export default function ReviewStep({ plan, onSave, resultDock }: { plan: Plan; o
           onChange={(event) => { setAcknowledged(event.target.checked); setAckError(false); setError(''); }} /><span id="review-ack-text">Saya sudah memeriksa isian di atas, termasuk angka sementara yang dipakai.</span></label>
         {ackError && <p className="fr-ack-error" id="review-ack-error" role="alert">Centang pernyataan ini dulu, lalu lihat perkiraan.</p>}
       </div>}
-    {resultDock && createPortal(side, resultDock)}
     <Toast messages={warnings} onClose={() => setWarnings([])} />
     <StepActions status={<>{shortfall > 0 && <p className="sf-reason-bar" id="review-short">Simulasi belum bisa dijalankan karena uang masih kurang {shortAmount(shortfall)}.</p>}{error && <p className="fr-error" role="alert" ref={errorRef} tabIndex={-1}>{error}</p>}</>}>
       {/* Stays focusable while blocked: pressing it says why and leads to the cause. */}

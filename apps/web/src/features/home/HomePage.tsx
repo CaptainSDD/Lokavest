@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent, useCallback } from 'react';
 import { Link, NavLink, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { signOutUser } from '../../lib/auth';
 import { useAuthState } from '../auth/useAuthState';
@@ -19,6 +19,8 @@ import { NewPlanStepper, PlanStepper, STEP_ROUTES, stepNumber } from './StepChro
 import { EntryVisual } from './EntryVisual';
 import { refuse } from './refuse';
 import { Toast } from './Toast';
+import { createPortal } from 'react-dom';
+import { DockProvider, RingDock, type DockData } from './DockCards';
 import { EditStepCard } from './EditStepCard';
 import { useWide } from './useWide';
 import './glass-workspace.css';
@@ -115,6 +117,9 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
   const [handoffAttempts, setHandoffAttempts] = useState(0);
   const [panelHidden, setPanelHidden] = useState(false);
   const [resultDock, setResultDock] = useState<HTMLDivElement | null>(null);
+  const [dock, setDock] = useState<DockData | null>(null);
+  /** Steps publish what their result cards show; the same cards stay on screen and only the numbers change. */
+  const publishDock = useCallback((value: DockData | null) => setDock((previous) => JSON.stringify(previous) === JSON.stringify(value) ? previous : value), []);
   const leaveDialog = useRef<HTMLDialogElement>(null);
   const wide = useWide();
   const mainRef = useRef<HTMLElement>(null);
@@ -141,6 +146,7 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
   const resultWorkspace = step === 'simulasi';
   // Desktop sales to review steps: full locked map behind a glass panel.
   const glass = mapWorkspace && step !== 'lokasi' && wide;
+  const ringStep = glass && (step === 'biaya' || step === 'modal' || step === 'tinjau');
   const deskPage = !entryLayout && !showEditor;
   const isDashboard = location.pathname === base;
   const activePlan = localPlans.find((item) => item.id === recentId) ?? localPlans[0];
@@ -237,7 +243,7 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
     </section>
     <EntryVisual name={entryPreview.name} category={entryPreview.category} editing={nameEditing} onEdit={() => document.getElementById('business-name')?.focus()} />
   </>;
-  return <div className={`lokavest-home ${workspaceStyle}`}>
+  return <DockProvider value={publishDock}><div className={`lokavest-home ${workspaceStyle}`}>
     <a className="fh-skip-link" href="#home-main">Lompat ke isian</a>
     {entryLayout && <div className="fh-bgmap"><Suspense fallback={null}><LocationMap point={null} thumbnail /></Suspense></div>}
     <div className="fh-shell">
@@ -249,7 +255,7 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
       {resultWorkspace && <div className="fh-tabs-slot"><div id="result-tabs-slot" /><div id="result-tools-slot" /></div>}
       {mapWorkspace && plan && <div className="fh-side">
         <div ref={setMapDock} className="fh-map-canvas">
-          {step !== 'lokasi' && <Suspense fallback={<p className="fl-map-loading" role="status">Menyiapkan peta…</p>}><LocationMap key={glass ? 'glass' : 'thumb'} point={plan.coordinates ?? null} thumbnail onEdit={glass ? editLocation : undefined} /></Suspense>}
+          {step !== 'lokasi' && <Suspense fallback={<p className="fl-map-loading" role="status">Menyiapkan peta…</p>}><LocationMap key={glass ? 'glass' : 'thumb'} point={plan.coordinates ?? null} thumbnail /></Suspense>}
         </div>
         {!locationStep && <div className={glass ? 'fh-map-stack' : 'fh-side-info'}>{!glass && <aside className="fh-map-context" aria-label="Lokasi rencana">
           <span>Lokasi usaha</span>
@@ -325,7 +331,8 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
       </div>
     </dialog>}
     {!isNew && !showEditor && <nav className="fh-nav" aria-label="Navigasi utama"><div><NavLink to={base} end><Icon name="chart" />Laporan</NavLink><NavLink to={`${base}/rencana`}><Icon name="plans" />Rencana</NavLink><NavLink to={`${base}/akun`}><Icon name="user" />Akun</NavLink></div></nav>}
-  </div>;
+    {ringStep && resultDock && dock && createPortal(<RingDock data={dock} base={base + '/rencana/' + (plan?.id ?? '')} />, resultDock)}
+  </div></DockProvider>;
 }
 
 /** Nothing planned yet: one picture, one sentence of what happens next, and the two ways forward side by side. */

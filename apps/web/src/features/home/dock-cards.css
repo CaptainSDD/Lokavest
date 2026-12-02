@@ -22,7 +22,6 @@
 .dc-summary .dc-loan dl > div:last-child { margin-top: .125rem; padding-top: .375rem; border-top: 1px solid rgb(20 32 51 / .12); font-weight: 700; }
 .dc-summary .dc-loan dl > div:last-child dd { font-size: 1.125rem; }
 /* The review cards carry one row more than the cost cards, so the donut gives up a little height. */
-.fh-result-dock .dc-result.is-tall .cr-donut { width: min(10rem, 100%, max(5.5rem, calc(100vh - 43rem))); }
 @media (max-height: 800px) {
   .fh-result-dock .dc-result .cr-month { gap: .25rem; padding: .625rem .75rem; }
   .fh-result-dock .dc-result .cr-month dl > div { padding: .125rem 0; }
@@ -35,7 +34,6 @@
 .lokavest-home .dc-summary .fr-verdict { line-height: 1.7; }
 /* Short laptop screens: the review column keeps the balance and the verdict, with a smaller donut. */
 @media (max-height: 730px) {
-  .fh-result-dock .dc-result.is-tall .cr-donut { width: 4rem; }
   .fh-result-dock .dc-result.is-tall .dc-summary dl > div:not(:first-child) { display: none; }
   .fh-result-dock .dc-result.is-tall .cr-month dl > div { padding: 0; }
 }

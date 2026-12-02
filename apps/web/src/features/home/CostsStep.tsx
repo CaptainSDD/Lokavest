@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
 import { CostsResult } from './CostsResult';
+import { DockPublisher, type RingCardData } from './DockCards';
 import { Link, useNavigate } from 'react-router-dom';
 import type { Plan } from './plans';
 import { isSalesAssumptions } from './sales';
@@ -9,7 +9,7 @@ import { DraftButton, PlanStepper, StepActions } from './StepChrome';
 // The layout, cards and buttons are the sales step's own, so the two steps cannot drift apart.
 import './sales-step.css';
 import './costs-step.css';
-import { refuse } from './refuse';
+import { refuse } from './refuse';
 import { Toast } from './Toast';
 import './step-buttons.css';
 import './know-card.css';
@@ -54,7 +54,6 @@ export default function CostsStep({ plan, onSave, resultDock }: { plan: Plan; on
   const example = categoryCostDefaults(plan.businessType, plan.category);
   const legacyExample = plan.costs?.source === 'example' && !plan.costs.defaults;
   const source = Object.keys(defaults).length > 0 || legacyExample ? 'example' : 'manual';
-  const [helped, setHelped] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
   const [warnings, setWarnings] = useState<string[]>([]);
@@ -73,7 +72,7 @@ export default function CostsStep({ plan, onSave, resultDock }: { plan: Plan; on
   function help() {
     const blank = costKeys.filter((key) => !values[key].trim());
     if (blank.length) { setValues((previous) => ({ ...previous, ...Object.fromEntries(blank.map((key) => [key, String(example[key])])) })); setDefaults((previous) => ({ ...previous, ...Object.fromEntries(blank.map((key) => [key, example[key]])) })); setSaved(false); }
-    setHelped(true); setError('');
+    setError('');
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -121,9 +120,23 @@ export default function CostsStep({ plan, onSave, resultDock }: { plan: Plan; on
   const months = partial ? ([['Saat sepi', partial.low], ['Saat ramai', partial.high]] as const).map(([name, scenario]) => ({
     name, scenario, done: summary !== null, hpp: known(['hpp']) ? scenario.hpp : null, fixed: known(fixedKeys) ? scenario.fixed : null,
   })) : [];
+  // Beside the map the same cards are drawn by the shared dock: this only says what is in them.
+  const dockCards: RingCardData[] = months.map((m) => {
+    const loss = m.done && m.scenario.profit < 0;
+    return {
+      title: m.name, badge: m.done ? loss ? 'Rugi' : 'Untung' : 'Menunggu', tone: m.done ? loss ? 'loss' : 'gain' : undefined,
+      headline: m.done ? m.scenario.profit : 'Belum dihitung',
+      ring: { label: loss ? 'Kurang' : 'Uang masuk', amount: loss ? -m.scenario.profit : m.scenario.revenue,
+        parts: m.done ? [{ color: '#1B3769', value: m.scenario.hpp }, { color: '#E3A13B', value: m.scenario.fixed }, ...(loss ? [] : [{ color: '#1F8A70', value: m.scenario.profit }])] : [] },
+      rows: [{ label: 'Uang masuk', value: m.scenario.revenue }, { label: 'Biaya bahan', color: '#1B3769', value: m.hpp }, { label: 'Biaya rutin', color: '#E3A13B', value: m.fixed }, ...(m.done && !loss ? [{ label: 'Untung', color: '#1F8A70', value: m.scenario.profit }] : [])],
+    };
+  });
+  const publishCards = <DockPublisher data={resultDock ? { id: 'cost-summary-title', title: 'Hasil per bulan', note: 'Sebelum dipotong cicilan dan pajak', cards: dockCards,
+    summary: { kind: 'cost', investment, formula: `${money(plan.sales.price)} × ${plan.sales.customersLow}–${plan.sales.customersHigh} pembeli × ${plan.sales.days} hari`, salesPath: `/beranda/rencana/${plan.id}/penjualan` } } : null} />;
   const result = <CostsResult months={months} investment={investment} salesPath={`/beranda/rencana/${plan.id}/penjualan`}
     formula={`${money(plan.sales.price)} × ${plan.sales.customersLow}–${plan.sales.customersHigh} pembeli × ${plan.sales.days} hari`} />;
   return <section className="fs-sales-step fc-costs-step">
+    {publishCards}
     <PlanStepper plan={plan} current={4} />
     <div className="fh-heading"><h1>Kira-kira, berapa biaya usahamu?</h1></div>
     <form className="fs-workspace" data-unsaved={unsaved} noValidate onSubmit={submit}>
@@ -134,8 +147,6 @@ export default function CostsStep({ plan, onSave, resultDock }: { plan: Plan; on
             <p><strong>Pakai angka sementara</strong></p>
             <button type="button" className="fs-pill" onClick={help}>Isi angka sementara</button>
           </div>
-          {helped && <p className="fs-text" role="status">{source === 'example' ? 'Angka sementara sudah diisi. Sesuaikan dengan usahamu.' : 'Semua kotak sudah terisi. Kamu bisa langsung mengubahnya.'}</p>}
-          {source === 'example' && <p className="fs-notice">Kamu memakai angka sementara, termasuk yang sudah diubah. Ini hanya gambaran, bukan harga pasar atau saran biaya.</p>}
           {!plan.costs && (plan.rent !== undefined || plan.operating !== undefined) && <p className="fs-notice">Biaya dari draft lama tetap dipakai: sewa masuk ke Sewa tempat, dan jumlah biaya lain masuk ke Biaya rutin lainnya. Saat merincinya, jangan isi biaya yang sama dua kali.</p>}
         </>)}
         {card('store', 'costs-opening-title', 'Biaya set-up bisnis', investmentKeys.map(field))}
@@ -144,7 +155,7 @@ export default function CostsStep({ plan, onSave, resultDock }: { plan: Plan; on
           {fixedKeys.map(field)}
         </>)}
       </div>
-      {resultDock ? createPortal(result, resultDock) : <div className="fs-result-column">{result}</div>}
+      {!resultDock && <div className="fs-result-column">{result}</div>}
       </div>
       <section className="fs-know" aria-labelledby="costs-know-title">
         <h2 id="costs-know-title">Hal yang perlu kamu tahu</h2>

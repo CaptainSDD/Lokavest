@@ -5,7 +5,7 @@ import type { Plan } from './plans';
 import { CATEGORY_TEMPLATES, DEMAND_MODEL, estimateCustomers } from '@framing/scoring';
 import { exampleSales, isSalesAssumptions, monthlyRevenue, salesSource, type SalesAssumptions, type SalesKey } from './sales';
 import { DraftButton, PlanStepper, StepActions } from './StepChrome';
-import { refuse } from './refuse';
+import { refuse } from './refuse';
 import { Toast } from './Toast';
 import './step-buttons.css';
 import './know-card.css';
@@ -50,7 +50,6 @@ export default function SalesStep({ plan, onSave, resultDock }: { plan: Plan; on
   const [error, setError] = useState('');
   const [warnings, setWarnings] = useState<string[]>([]);
   const [saved, setSaved] = useState(false);
-  const [helped, setHelped] = useState(false);
   const [defaults, setDefaults] = useState(plan.sales?.defaults ?? {});
   const [ramp, setRamp] = useState<number | undefined>(plan.sales?.rampMonths);
   const template = plan.businessType ? CATEGORY_TEMPLATES[plan.businessType] : undefined;
@@ -91,7 +90,7 @@ export default function SalesStep({ plan, onSave, resultDock }: { plan: Plan; on
     if (!high) { setHigh(String(example.customersHigh)); filled = true; }
     if (!days) { setDays(String(example.days)); filled = true; }
     if (filled) { setSource('example'); setSaved(false); }
-    setHelped(true); setError('');
+    setError('');
   }
   function fromLocation() {
     if (!estimate || !template) return;
@@ -105,7 +104,7 @@ export default function SalesStep({ plan, onSave, resultDock }: { plan: Plan; on
     }));
     if (!price) setPrice(String(template.price));
     if (!days) setDays(String(template.daysPerMonth));
-    setSaved(false); setError(''); setHelped(false);
+    setSaved(false); setError('');
   }
   function resetField(key: SalesKey) {
     const example = { ...exampleSales(plan.category), ...(template ? { price: template.price, days: template.daysPerMonth } : {}) };
@@ -193,9 +192,7 @@ export default function SalesStep({ plan, onSave, resultDock }: { plan: Plan; on
             <p><strong>Pakai angka sementara</strong></p>
             <button type="button" className="fs-pill" onClick={help}>Isi angka sementara</button>
           </div>
-          {helped && <p className="fs-text" role="status">{source === 'example' ? 'Angka sementara sudah diisi. Sesuaikan dengan rencanamu.' : 'Semua kotak sudah terisi. Kamu bisa langsung mengubahnya.'}</p>}
           {source === 'lokasi' && <p className="fs-notice">Jumlah pembeli diisi dari analisis lokasi. Kalau kamu ubah, angkanya dianggap isianmu sendiri.</p>}
-          {source === 'example' && <p className="fs-notice">Kamu memakai angka sementara, termasuk yang sudah diubah. Ini bukan dari data lokasimu atau usaha sejenis.</p>}
         </>)}
         {card('wallet', <label htmlFor="sales-price">Berapa rata-rata nilai pembelian?</label>, <>
           {unit(<input id="sales-price" type="number" inputMode="numeric" min="1" max="1000000000" step="1" required value={price} onChange={(e) => setPrice(e.target.value)} placeholder="20000" aria-describedby={Number(price) > 0 ? 'sales-price-hint' : undefined} />, 'Rp')}

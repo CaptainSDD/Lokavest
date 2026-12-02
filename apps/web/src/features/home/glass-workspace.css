@@ -3,7 +3,7 @@
 @media (min-width: 64rem) {
   .lokavest-home.is-glass-workspace .fh-shell { grid-template-columns: 19rem minmax(0, 1fr); column-gap: 1.15rem; }
   .lokavest-home.is-glass-workspace .fh-header.is-nav { margin: 0; width: 100%; }
-  .fh-map-stack { grid-area: context; z-index: 1; align-self: end; display: grid; gap: .75rem; width: 100%; max-height: 100%; margin-bottom: 1.25rem; overflow: auto; border-radius: 14px; }
+  .fh-map-stack { grid-area: context; z-index: 1; align-self: start; display: grid; gap: .75rem; width: 100%; max-height: 100%; margin-bottom: 1.25rem; overflow: auto; border-radius: 14px; }
   .fh-result-dock:empty { display: none; }
   .fh-result-dock .fs-sales-step { margin: 0; }
   .fh-result-dock .fs-revenue { padding: .875rem 1rem; border-radius: 14px; }
@@ -22,7 +22,7 @@
   /* Compact form: several boxes to a row instead of one very wide box each. */
   .is-glass-workspace .fs-sales-step .fs-field { min-height: 3rem; }
   .is-glass-workspace .fs-sales-step .fs-field input { min-height: 2.875rem; font-size: 1.125rem; }
-  .is-glass-workspace .fs-sales-step .fs-card-body { gap: .625rem; padding: .875rem; }
+  .is-glass-workspace .fs-sales-step .fs-card-body { gap: .625rem; }
   .is-glass-biaya .fc-costs-step .fs-card:not(.is-help) .fs-card-body { grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); align-items: start; column-gap: .875rem; }
   .is-glass-biaya .fc-costs-step .fs-card-body > .fs-text { grid-column: 1 / -1; }
   .lokavest-home.is-glass-biaya .fc-costs-step .fc-cost-field { margin: 0; padding: 0; border: 0; }
@@ -33,8 +33,13 @@
   .is-glass-workspace .fh-work-panel { scroll-padding: 1rem 0 7rem; }
   /* One card becomes many: the location panel stretches into the new panel (view transition lv-panel), the cards
      inside spill out of it one after another, and the result cards on the left split off from it. */
-  .lokavest-home.is-glass-workspace .fh-work-panel { max-width: none; margin-inline: 0; }
-  .is-glass-workspace .fh-map-stack { animation: fh-split-left .75s cubic-bezier(.22, 1, .36, 1) .35s both; }
+  /* Very wide screens: the panel stops growing at 80rem, so the inputs stay a readable length and the map shows beside it. */
+  .lokavest-home.is-glass-workspace .fh-work-panel { max-width: 80rem; margin-inline: 0; }
+  /* The form fills the panel on any screen width; centred at a fixed width it left the bottom bar hanging off to one side. */
+  .lokavest-home.is-glass-workspace .fh-work-panel :is(.fs-sales-step, .fr-review-step) { max-width: none; margin-inline: 0; }
+  /* The cashflow card slides in. The donut cards are not animated on arrival: they carry over from step to step (view transition
+     names below), so only their numbers and slices change. */
+  .is-glass-workspace .fh-result-dock .fs-revenue { animation: fh-split-left .7s cubic-bezier(.22, 1, .36, 1) .35s both; }
   .is-glass-workspace :is(.fs-inputs > *, .fr-review-grid > *, .fs-know, .fr-ack-field) { animation: fh-split-card .65s cubic-bezier(.2, 1.15, .35, 1) .3s both; }
   .is-glass-workspace :is(.fs-inputs, .fr-review-grid) > :nth-child(2) { animation-delay: .42s; }
   .is-glass-workspace :is(.fs-inputs, .fr-review-grid) > :nth-child(3) { animation-delay: .54s; }
@@ -46,19 +51,17 @@
     .is-glass-workspace .fh-work-panel { background: rgb(255 255 255 / .52); border: 1px solid rgb(255 255 255 / .8); -webkit-backdrop-filter: blur(9px) saturate(1.5); backdrop-filter: blur(9px) saturate(1.5); box-shadow: 0 10px 36px rgb(33 59 69 / .22), inset 0 1px 0 rgb(255 255 255 / .7); }
     /* Cards are glass too: see-through enough to catch the map, with a light rim and a thin shadow to lift them. Inputs stay solid. */
     .is-glass-workspace .fs-sales-step :is(.fs-card, .fs-know) { background: rgb(238 243 250 / .42); border: 1px solid rgb(255 255 255 / .85); box-shadow: 0 8px 22px -12px rgb(20 32 51 / .32), inset 0 1px 0 rgb(255 255 255 / .8); }
-    .is-glass-workspace .fs-sales-step :is(.fs-card-body, .fs-know ul) { background: rgb(255 255 255 / .56); box-shadow: 0 4px 12px -8px rgb(20 32 51 / .28); }
-    .is-glass-workspace .fs-sales-step :is(.fs-option, .fs-notice) { background: rgb(255 255 255 / .55); }
-    .is-glass-workspace .fs-sales-step .fs-card.is-help { background: #FFEBD1; border: 1px solid #FFD2A2; }
+    .is-glass-workspace .fs-sales-step .fs-card.is-help { background: rgb(255 235 209 / .5); border: 1px solid rgb(255 210 162 / .75); }
     /* Text sitting straight on the panel gets a soft halo so map lines never cut through the letters. */
     .is-glass-workspace :is(.fh-stepper, .fs-sales-step .fh-heading) { text-shadow: 0 0 6px #FFFFFF, 0 0 12px #FFFFFF; }
     /* Flush with the bottom of the panel, so nothing peeks out under the buttons. */
-    .lokavest-home.is-glass-workspace .fs-sales-step .fh-step-actions { bottom: -1.3rem; margin-inline: -1.3rem; padding: .875rem 1.3rem 1.3rem; border-top: 1px solid rgb(255 255 255 / .9); border-radius: 0 0 14px 14px; background: rgb(255 255 255 / .88); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 -10px 22px -16px rgb(20 32 51 / .35); }
+    .lokavest-home.is-glass-workspace .fs-sales-step .fh-step-actions { bottom: -1.3rem; margin-inline: -1.3rem; padding: .875rem 1.3rem 1.3rem; border: 0; border-radius: 0 0 14px 14px; background: rgb(255 255 255 / .62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: none; }
   }
 }
 
-@keyframes fh-split-left { from { opacity: 0; transform: translateX(16rem) scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes fh-split-left { from { opacity: 0; transform: translateX(14rem) scale(.85); } to { opacity: 1; transform: none; } }
 @keyframes fh-split-card { from { opacity: 0; transform: translateY(-3.5rem) scale(.92); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .is-glass-workspace :is(.fh-map-stack, .fs-inputs > *, .fr-review-grid > *, .fs-know, .fr-ack-field) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .is-glass-workspace :is(.fh-result-dock .fs-revenue, .fs-inputs > *, .fr-review-grid > *, .fs-know, .fr-ack-field) { animation: none; } }
 
 /* Outside the glass layout the wrapper adds no box of its own. */
 .fh-side-info { display: contents; }
@@ -90,9 +93,24 @@
   }
   @supports (backdrop-filter: blur(1px)) {
     .is-glass-tinjau .fr-review-step :is(.fr-group, .fs-know, .fr-missing) { background: rgb(255 255 255 / .6); border: 1px solid rgb(255 255 255 / .85); border-radius: 14px; box-shadow: 0 8px 22px -12px rgb(20 32 51 / .32), inset 0 1px 0 rgb(255 255 255 / .8); }
-    .is-glass-tinjau .fr-review-step .fs-know ul { background: rgb(255 255 255 / .5); }
     .is-glass-tinjau .fr-review-step > .fr-ack-field .fr-ack { padding-inline: 1rem; border-radius: 12px; background: rgb(255 255 255 / .75); }
     .is-glass-tinjau :is(.fh-stepper, .fr-review-step .fh-heading) { text-shadow: 0 0 6px #FFFFFF, 0 0 12px #FFFFFF; }
-    .lokavest-home.is-glass-tinjau .fr-review-step > .fh-step-actions { bottom: -1.3rem; margin-inline: -1.3rem; padding: .875rem 1.3rem 1.3rem; border-top: 1px solid rgb(255 255 255 / .9); border-radius: 0 0 14px 14px; background: rgb(255 255 255 / .88); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 -10px 22px -16px rgb(20 32 51 / .35); }
+    .lokavest-home.is-glass-tinjau .fr-review-step > .fh-step-actions { bottom: -1.3rem; margin-inline: -1.3rem; padding: .875rem 1.3rem 1.3rem; border: 0; border-radius: 0 0 14px 14px; background: rgb(255 255 255 / .62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: none; }
   }
+}
+
+/* Too much on the map: no pin and no zone rings on the glass steps, only the streets, with the cards right under the menu. */
+@media (min-width: 64rem) {
+  .is-glass-workspace .fh-map-canvas :is(.leaflet-marker-pane, .leaflet-overlay-pane, .leaflet-shadow-pane) { display: none; }
+  /* The result cards are glass as well, like the panel beside them. */
+  .lokavest-home.is-glass-workspace .fh-result-dock :is(.cr-month, .cr-summary, .dc-summary, .cr-result header, .fs-revenue) {
+    background: rgb(255 255 255 / .58); border: 1px solid rgb(255 255 255 / .85); color: #142033;
+    -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);
+    box-shadow: 0 8px 22px -12px rgb(20 32 51 / .32), inset 0 1px 0 rgb(255 255 255 / .8);
+  }
+  /* The cashflow card was navy with white text; on glass it reads dark on light. */
+  .lokavest-home.is-glass-workspace .fh-result-dock .fs-revenue :is(h2, dt, dd, p) { color: #142033; text-shadow: none; }
+  .lokavest-home.is-glass-workspace .fh-result-dock .fs-revenue .fs-revenue-sub { color: #3A4F66; }
+  .lokavest-home.is-glass-workspace .fh-result-dock .fs-revenue-values i { background: rgb(20 32 51 / .12); }
+  .lokavest-home.is-glass-workspace .fh-result-dock .fs-revenue-values b { background: #1B3769; }
 }

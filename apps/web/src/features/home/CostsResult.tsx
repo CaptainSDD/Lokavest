@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useTween } from './tween';
 import './costs-result.css';
 
 const money = (value: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value);
@@ -17,18 +18,22 @@ const LENGTH = 2 * Math.PI * RADIUS;
  * Decorative: the legend under it carries every number.
  */
 export function Donut({ parts, label, amount }: { parts: { color: string; value: number }[]; label: string; amount: number }) {
-  const total = parts.reduce((sum, part) => sum + part.value, 0);
+  // Always three arcs in the same order, so the same elements stay in the DOM from step to step and slide to their new
+  // size and colour instead of being drawn again.
+  const shownAmount = useTween(amount);
+  const slots = [0, 1, 2].map((i) => parts[i] ?? { color: '#E4ECF6', value: 0 });
+  const total = slots.reduce((sum, part) => sum + part.value, 0);
   let start = 0;
   return <svg className="cr-donut" viewBox="0 0 100 100" aria-hidden="true">
     <circle cx="50" cy="50" r={RADIUS} className="cr-track" />
-    {total > 0 && parts.map((part) => {
-      const size = part.value / total * LENGTH;
-      const arc = <circle key={part.color} cx="50" cy="50" r={RADIUS} stroke={part.color} strokeDasharray={`${size} ${LENGTH - size}`} strokeDashoffset={-start} transform="rotate(-90 50 50)" />;
+    {slots.map((part, i) => {
+      const size = total > 0 ? part.value / total * LENGTH : 0;
+      const arc = <circle key={i} className="cr-arc" cx="50" cy="50" r={RADIUS} stroke={part.color} strokeDasharray={`${size} ${LENGTH - size}`} strokeDashoffset={-start} transform="rotate(-90 50 50)" />;
       start += size;
       return arc;
     })}
     <text x="50" y="45" textAnchor="middle" className="cr-donut-label">{label}</text>
-    <text x="50" y="61" textAnchor="middle" className="cr-donut-amount">{short(amount)}</text>
+    <text x="50" y="61" textAnchor="middle" className="cr-donut-amount">{short(Math.round(shownAmount))}</text>
   </svg>;
 }
 

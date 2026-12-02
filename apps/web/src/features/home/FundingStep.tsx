@@ -1,6 +1,5 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
-import { DockResult, RingCard } from './DockCards';
+import { DockResult, RingCard, DockPublisher } from './DockCards';
 import { Link, useNavigate } from 'react-router-dom';
 import type { Plan } from './plans';
 import { isCostAssumptions, investmentKeys } from './costs';
@@ -9,7 +8,7 @@ import { fundingSummary, isFundingAssumptions, type FundingAssumptions } from '.
 import { DraftButton, PlanStepper, StepActions } from './StepChrome';
 // Layout, cards and buttons are shared with the sales step, so the steps cannot drift apart.
 import { shortAmount } from './ShortfallCard';
-import { refuse } from './refuse';
+import { refuse } from './refuse';
 import { Toast } from './Toast';
 import './sales-step.css';
 import './funding-step.css';
@@ -81,6 +80,20 @@ export default function FundingStep({ plan, onSave, resultDock }: { plan: Plan; 
   if (!plan.locationConfirmed || plan.salesNeedsReview || !isSalesAssumptions(plan.sales) || investment === null) return <section className="ff-funding-step"><h1>Isi biaya usaha dulu</h1><p>Simpan lokasi, penjualan, dan biaya supaya uangmu bisa dibandingkan dengan biaya sebelum buka.</p><Link className="fh-primary" to={`/beranda/rencana/${plan.id}/biaya`}>Ke biaya usaha<Arrow /></Link></section>;
   const loan = funding.usesLoan ? Number(principal) || 0 : 0;
   const short_ = summary !== null && summary.remainder < 0;
+  const sumCards = [
+    { title: 'Sumber uang', badge: funding.usesLoan ? 'Pakai pinjaman' : 'Tanpa pinjaman', headline: summary ? summary.total : 'Belum dihitung',
+      ring: { label: 'Disiapkan', amount: summary?.total ?? 0, parts: summary ? [{ color: '#1B3769', value: funding.ownCapital }, { color: '#E3A13B', value: loan }] : [] },
+      rows: [{ label: 'Modal', color: '#1B3769', value: own.trim() === '' ? null : funding.ownCapital }, ...(usesLoan ? [{ label: 'Pinjaman', color: '#E3A13B', value: principal.trim() === '' ? null : loan }] : [])] },
+    { title: short_ ? 'Uang masih kurang' : 'Sisa uang', badge: summary ? short_ ? 'Kurang' : summary.remainder === 0 ? 'Pas' : 'Cukup' : 'Menunggu',
+      tone: summary ? short_ ? 'loss' as const : summary.remainder > 0 ? 'gain' as const : undefined : undefined,
+      headline: summary ? Math.abs(summary.remainder) : 'Belum dihitung',
+      ring: { label: short_ ? 'Kurang' : 'Biaya buka', amount: summary ? short_ ? -summary.remainder : investment : investment,
+        parts: summary ? short_ ? [{ color: '#1B3769', value: summary.total }, { color: '#D65C41', value: -summary.remainder }] : [{ color: '#1B3769', value: investment }, { color: '#1F8A70', value: summary.remainder }] : [] },
+      rows: [{ label: 'Biaya sebelum buka', color: '#1B3769', value: investment }, ...(summary && !short_ ? [{ label: 'Sisa uang', color: '#1F8A70', value: summary.remainder }] : [])] },
+  ];
+  const publishCards = <DockPublisher data={resultDock ? { id: 'funding-summary-title', title: 'Ringkasan modal', note: 'Dari mana uangnya, dan dipakai untuk apa', cards: sumCards,
+    summary: { kind: 'loan', usesLoan, ready: summary !== null && funding.usesLoan, months: funding.usesLoan ? funding.months : 0, installment: summary?.installment ?? 0,
+      principal: funding.usesLoan ? funding.principal : 0, interest: summary?.interest ?? 0, total: summary?.totalRepayment ?? 0, costsExample: plan.costs?.source === 'example' } } : null} />;
   const result = <DockResult id="funding-summary-title" title="Ringkasan modal" note="Dari mana uangnya, dan dipakai untuk apa"
     cards={<>
       <RingCard title="Sumber uang" badge={funding.usesLoan ? 'Pakai pinjaman' : 'Tanpa pinjaman'} headline={summary ? money(summary.total) : 'Belum dihitung'}
@@ -107,6 +120,7 @@ export default function FundingStep({ plan, onSave, resultDock }: { plan: Plan; 
     {plan.costs?.source === 'example' && <p className="dc-quiet">Biayamu berawal dari angka sementara.</p>}
   </DockResult>;
   return <section className="fs-sales-step ff-funding-step">
+    {publishCards}
     <PlanStepper plan={plan} current={5} />
     <div className="fh-heading"><h1>Uang untuk usahamu dari mana?</h1></div>
     <form className="fs-workspace" data-unsaved={unsaved} noValidate onSubmit={submit} onChange={() => { setSaved(false); setError(''); }}>
@@ -142,7 +156,7 @@ export default function FundingStep({ plan, onSave, resultDock }: { plan: Plan; 
             </div>}
           </>)}
         </div>
-        {resultDock ? createPortal(result, resultDock) : <div className="fs-result-column">{result}</div>}
+        {!resultDock && <div className="fs-result-column">{result}</div>}
       </div>
       <section className="fs-know" aria-labelledby="funding-know-title">
         <h2 id="funding-know-title">Hal yang perlu kamu tahu</h2>
