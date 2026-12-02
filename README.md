@@ -194,7 +194,7 @@ antarmuka hasil build lokal.
 
 ## Data dan Asumsi
 
-Simulasi arus kas lokal tersedia setelah asumsi ditinjau. Model menjalankan 1.500
+Simulasi arus kas lokal tersedia setelah asumsi ditinjau. Model menjalankan 1.000
 jalur selama 12 atau 24 bulan, dengan grafik P10/P50/P90, slider perubahan
 pelanggan, peluang kas menyentuh nol/negatif, titik impas operasional, dan
 perkiraan balik modal investasi. Batas distribusi pelanggan berasal dari input,

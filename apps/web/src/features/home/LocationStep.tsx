@@ -221,8 +221,11 @@ export default function LocationStep({ plan, onConfirm, onSignal, mapDock, onReq
       </section>}
     </div>
     {point && <StepActions>
-      {saved && !editing
-        ? <Link className="fh-primary" to={`/beranda/rencana/${plan.id}/penjualan`} onClick={(event) => { if (analysis.state === 'loading') resetAnalysis(); if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return; event.preventDefault(); morph(() => navigate(`/beranda/rencana/${plan.id}/penjualan`)); }}>{analysis.state === 'loading' ? 'Lanjut dengan input manual' : 'Lanjut ke penjualan'}<Arrow /></Link>
+      {saved && !editing && analysis.state === 'loading'
+        // Analysis still running (max 20 s, then it fails into "lanjut dengan input manual"): no way forward until it settles.
+        ? <button className="fh-primary" type="button" disabled aria-busy="true">Menganalisis lokasi…<Arrow /></button>
+        : saved && !editing
+        ? <Link className="fh-primary" to={`/beranda/rencana/${plan.id}/penjualan`} onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return; event.preventDefault(); morph(() => navigate(`/beranda/rencana/${plan.id}/penjualan`)); }}>Lanjut ke penjualan<Arrow /></Link>
         : <button className="fh-primary" type="submit" form="location-confirm" disabled={locating || searchState === 'loading'}>{saved ? 'Simpan perubahan lokasi' : account || onRequireSignIn ? 'Analisis lokasi' : 'Konfirmasi lokasi'}<Arrow /></button>}
     </StepActions>}
   </section>;

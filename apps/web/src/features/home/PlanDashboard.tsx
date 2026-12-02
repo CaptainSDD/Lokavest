@@ -117,7 +117,7 @@ export function PlanDashboard({ plans, recentId }: { plans: Plan[]; recentId: st
       {selected.plan.signal
         ? <section className="fhd-score" aria-label={'Skor potensi lokasi ' + selected.plan.name}>
           <LocationScore key={selected.plan.id + ':' + selected.plan.signal.score} signal={selected.plan.signal}
-            action={<Link className="fhd-score-link" to={'/beranda/rencana/' + selected.plan.id + '/lokasi'}>Lihat analisis lokasi</Link>} />
+            action={<Link className="fhd-score-link" to={'/beranda/rencana/' + selected.plan.id + '/lokasi'}>Ubah analisis lokasi</Link>} />
         </section>
         : <section className="fhd-panel fhd-score-empty"><h3>Skor potensi lokasi</h3><p>Analisis lokasi untuk rencana ini belum ada.</p><Link to={'/beranda/rencana/' + selected.plan.id + '/lokasi'}>Jalankan analisis lokasi</Link></section>}
       <div className="fhd-projection" ref={projectionRef}>
@@ -148,7 +148,20 @@ export function PlanDashboard({ plans, recentId }: { plans: Plan[]; recentId: st
             The costs panel stretches so both columns end on the same line. */}
         <div className="fhd-side-stack">
           <section className="fhd-panel fhd-verdict" aria-label={'Ringkasan dan risiko ' + selected.plan.name}>
-            <article><h3>Ringkasan hasil</h3><p>{metric?.interpretation}</p><Link to={'/beranda/rencana/' + selected.plan.id + '/simulasi'}>Buka hasil simulasi</Link></article>
+            <article><h3>Ringkasan hasil</h3><p>{metric?.interpretation}</p>
+              {/* When the opening cost comes back in each scenario, on the same 0..horizon scale and in the chart's line colours. */}
+              {selected.result.investment > 0 && <>
+                <ul className="fhd-payback" aria-label="Kapan balik modal di tiap kemungkinan">
+                  {([['p10', 'Kalau kurang laku', selected.result.payback.conservative], ['p50', 'Biasanya', selected.result.payback.moderate], ['p90', 'Kalau laris', selected.result.payback.optimistic]] as const).map(([key, label, at]) =>
+                    <li key={key} className={'is-' + key + (at === null ? ' is-missed' : '')}>
+                      <span className="fhd-payback-label">{label}</span>
+                      <span className="fhd-payback-track" aria-hidden="true"><i style={{ inlineSize: (at === null ? 100 : Math.max(at / selected.horizon * 100, 4)) + '%' }} /></span>
+                      <span className="fhd-payback-value">{at === null ? `> ${selected.horizon} bln` : `Bulan ${at}`}</span>
+                    </li>)}
+                </ul>
+                <p className="fhd-payback-note">{percent.format(selected.result.paybackProbability)} kemungkinan sudah balik modal dalam {selected.horizon} bulan.</p>
+              </>}
+            </article>
             <article><h3>Risiko utama</h3><p>{percent.format(selected.result.depletedProbability)} kemungkinan membuat uang tunai minus. {selected.result.depletedProbability > 0 ? 'Coba turunkan penjualan dan cek uang cadanganmu.' : 'Coba naikkan biaya untuk melihat apakah uangmu tetap cukup.'}</p></article>
           </section>
           <section className="fhd-panel fhd-cost-panel">
@@ -161,7 +174,7 @@ export function PlanDashboard({ plans, recentId }: { plans: Plan[]; recentId: st
                 <dt><i aria-hidden="true" style={{ backgroundColor: color }} />{label}</dt><dd>{money.format(value)}</dd>
               </div>)}</dl>
             </div>
-            <Link className="fsim-inline-action" to={'/beranda/rencana/' + selected.plan.id + '/biaya'}>Lihat biaya usaha</Link>
+            <Link className="fsim-inline-action" to={'/beranda/rencana/' + selected.plan.id + '/biaya'}>Ubah biaya usaha</Link>
           </section>
         </div>
       </div>

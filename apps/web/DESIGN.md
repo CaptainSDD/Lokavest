@@ -178,7 +178,7 @@ dengan bendera balik modal bulan 9. Gambar adalah SVG buatan sendiri dengan satu
 Delapan pertanyaan sehari-hari ("Lokasinya bagus nggak?", "Kapan modalku balik?") masing-masing
 dengan **gambar jawabannya** (`FeatureViz.tsx`, SVG buatan sendiri): jam skor 72 dari 100 dengan
 lima penilaian, peta pesaing dengan cincin 800 m dan 1,5 km, histogram pembeli 12–28/hari, batang
-biaya awal, kipas 1.500 jalur kas, grafik titik impas (rugi/untung), deretan dompet (3 dari 10 kas
+biaya awal, kipas 1.000 jalur kas, grafik titik impas (rugi/untung), deretan dompet (3 dari 10 kas
 habis), dan alur isi-simpan-lanjut. Grid sengaja **tidak seragam** (12 kolom: 4/4/4, 5/7, 4/5/3);
 tile "Nanti untung atau rugi?" paling lebar dan satu-satunya yang gelap, jadi pusat perhatian.
 Kata teknis tidak jadi judul; judul pertanyaan, isi satu-dua kalimat. Gambar memakai angka contoh

@@ -95,7 +95,7 @@ const FAN = (() => {
   return { d: paths.map((ys) => ys.map((y, i) => `${i ? 'L' : 'M'}${x0 + i * dx} ${y.toFixed(1)}`).join('')), band, mid: line(0.5), top: line(0.1), low: line(0.9), x0, dx, steps };
 })();
 
-/** Untung atau rugi: 70 of the 1.500 tries drawn at once, with the middle path and the range. */
+/** Untung atau rugi: 70 of the 1.000 tries drawn at once, with the middle path and the range. */
 export function VizFan() {
   return <Frame box="0 0 420 170">
     <path className="fv-axis is-dash" d="M24 124H348" />
@@ -107,7 +107,7 @@ export function VizFan() {
     <text className="fv-cap" x="356" y="38">BAGUS</text>
     <text className="fv-cap is-ink" x="356" y="84">TENGAH</text>
     <text className="fv-cap" x="356" y="136">BERAT</text>
-    <text className="fv-num is-sm" x="26" y="28">1.500</text>
+    <text className="fv-num is-sm" x="26" y="28">1.000</text>
     <text className="fv-cap" x="26" y="42">KEMUNGKINAN DICOBA</text>
   </Frame>;
 }

@@ -343,7 +343,7 @@ function TrySection() {
   </section>;
 }
 
-/** Beginner questions, each with a drawing of the answer. The grid is deliberately uneven: the cloud of 1.500 tries leads. */
+/** Beginner questions, each with a drawing of the answer. The grid is deliberately uneven: the cloud of 1.000 tries leads. */
 const ASKS: { art: string; q: string; a: string; span: string }[] = [
   { art: 'score', q: 'Lokasinya bagus nggak?', a: 'Skor 0 sampai 100 dari kampus, kantor, permukiman, dan akses jalan di sekitar tokomu.', span: 's4' },
   { art: 'rivals', q: 'Berapa saingan di dekatku?', a: 'Dihitung toko sejenis dalam 800 m sampai 1,5 km.', span: 's4' },
@@ -394,7 +394,7 @@ const FAQ = [
   ['Seberapa akurat hasilnya?', 'Hasil Lokavest adalah perkiraan dari asumsi, bukan ramalan pasti. Karena itu kami selalu menampilkan rentang, bukan satu angka. Tetap survei lokasi di jam ramai dan sepi sebelum memutuskan.'],
   ['Wilayahnya di mana saja?', 'Saat ini khusus Kota Semarang. Titik di luar batas kota akan ditolak dengan penjelasan.'],
   ['Jenis usaha apa saja?', 'Tujuh jenis: laundry, minuman atau kedai kopi, warung makan, fotokopi dan ATK, minimarket, salon atau barbershop, dan apotek.'],
-  ['Kenapa ada 1.500 simulasi?', 'Karena pembeli tidak datang dengan jumlah yang sama setiap bulan. Dengan mencoba ribuan kemungkinan, kamu bisa melihat seberapa besar risikonya, bukan hanya kondisi rata-rata.'],
+  ['Kenapa ada 1.000 simulasi?', 'Karena pembeli tidak datang dengan jumlah yang sama setiap bulan. Dengan mencoba ribuan kemungkinan, kamu bisa melihat seberapa besar risikonya, bukan hanya kondisi rata-rata.'],
 ] as const;
 
 /** The "Buat rencana usaha" demo from the sign-in page, in a card. It loads (map included) only once it scrolls near. */
