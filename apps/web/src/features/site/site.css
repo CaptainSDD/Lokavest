@@ -461,10 +461,10 @@
 .lv-vc-big b { font-size: 3rem; font-weight: 600; letter-spacing: -.04em; color: var(--lv-danger); }
 
 /* FAQ */
-.lv-faq-grid { display: grid; gap: 3rem; }
-.lv-faq-side { display: grid; align-content: start; gap: 2rem; }
-/* The plan demo's card: same panel as the sign-in page's right side. */
-.lv-faq-demo { position: relative; aspect-ratio: 4 / 5; max-height: 36rem; border: 1px solid var(--lv-line); border-radius: 12px; overflow: hidden; background: var(--lv-bg); }
+/* Heading and questions read as one conversation; the demo is a separate, wider beat after it. */
+.lv-faq-grid { display: grid; gap: 2rem 3rem; }
+/* The plan demo's card: same panel as the sign-in page's right side. Portrait on phones, where a desktop-wide frame would shrink the app to illegible. */
+.lv-faq-demo { position: relative; aspect-ratio: 4 / 5; max-height: 36rem; margin-top: 1rem; border: 1px solid var(--lv-line); border-radius: 12px; overflow: hidden; background: var(--lv-bg); }
 .lv-faq-list { border-top: 1px dashed var(--lv-muted); }
 .lv-faq-item { border-bottom: 1px dashed var(--lv-muted); }
 .lv-faq-item summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 64px; cursor: pointer; font-size: 1.125rem; font-weight: 550; }
@@ -474,7 +474,11 @@
 .lv-faq-item summary:hover .lv-faq-plus { background: #D7E3F0; }
 .lv-faq-item[open] summary:hover .lv-faq-plus { background: var(--lv-brand-hover); }
 .lv-faq-item p { color: var(--lv-muted); padding: 0 0 1.5rem; max-width: 62ch; }
-@media (min-width: 56rem) { .lv-faq-grid { grid-template-columns: 1fr 1.5fr; } }
+@media (min-width: 56rem) {
+  .lv-faq-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); align-items: start; }
+  /* Full width, at the app's own 16:9 desktop shape, under both columns; never taller than the screen below the header. */
+  .lv-faq-demo { grid-column: 1 / -1; aspect-ratio: 16 / 9; width: min(100%, calc((100svh - 8rem) * 16 / 9)); max-height: none; margin: 2rem auto 0; }
+}
 
 /* Final CTA */
 .lv-final { background: var(--lv-brand); color: var(--lv-on-dark); isolation: isolate; overflow: hidden; }

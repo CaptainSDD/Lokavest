@@ -414,11 +414,10 @@ function DemoCard() {
 function Faq() {
   return <section id="tanya" className="lv-section lv-faq" aria-labelledby="tanya-title">
     <div className="lv-container lv-faq-grid">
-      <div className="lv-faq-side">
-        <Reveal><h2 id="tanya-title">Yang sering ditanyakan sebelum mulai.</h2></Reveal>
-        <DemoCard />
-      </div>
+      <Reveal className="lv-faq-head"><h2 id="tanya-title">Yang sering ditanyakan sebelum mulai.</h2></Reveal>
       <div className="lv-faq-list">{FAQ.map(([q, a]) => <details key={q} className="lv-faq-item"><summary><span>{q}</span><span className="lv-faq-plus" aria-hidden="true">+</span></summary><p>{a}</p></details>)}</div>
+      {/* Its own row under the questions: the stage is the app at desktop width, so a wide frame shows it at near its real size. */}
+      <DemoCard />
     </div>
   </section>;
 }
