@@ -13,7 +13,7 @@ const INK = '27 55 105'; // #1B3769, the brand navy
  * Decorative only: hidden from assistive tech, takes no pointer events, and stands still
  * for visitors who ask for reduced motion.
  */
-export function NetworkBackground({ className, strength = 1 }: { className?: string; /** >1 draws darker, for busy backdrops such as a map. */ strength?: number }) {
+export function NetworkBackground({ className }: { className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -76,15 +76,15 @@ export function NetworkBackground({ className, strength = 1 }: { className?: str
           const distance = Math.hypot(a.x - b.x, a.y - b.y);
           if (distance > LINK) continue;
           // Lines are faint far from the cursor and brighten as they come into its reach.
-          const alpha = Math.min(1, (1 - distance / LINK) * (0.12 + nearA * 0.45) * strength);
+          const alpha = (1 - distance / LINK) * (0.12 + nearA * 0.45);
           context.strokeStyle = `rgb(${INK} / ${alpha.toFixed(3)})`;
           context.beginPath(); context.moveTo(a.x, a.y); context.lineTo(b.x, b.y); context.stroke();
         }
         if (nearA > 0) {
-          context.strokeStyle = `rgb(${INK} / ${Math.min(1, nearA * 0.55 * strength).toFixed(3)})`;
+          context.strokeStyle = `rgb(${INK} / ${(nearA * 0.55).toFixed(3)})`;
           context.beginPath(); context.moveTo(a.x, a.y); context.lineTo(pointer.x, pointer.y); context.stroke();
         }
-        context.fillStyle = `rgb(${INK} / ${Math.min(1, (0.35 + nearA * 0.5) * strength).toFixed(3)})`;
+        context.fillStyle = `rgb(${INK} / ${(0.35 + nearA * 0.5).toFixed(3)})`;
         context.beginPath(); context.arc(a.x, a.y, a.r + nearA * 1.2, 0, Math.PI * 2); context.fill();
       }
       if (!still) frame = requestAnimationFrame(draw);
@@ -114,7 +114,7 @@ export function NetworkBackground({ className, strength = 1 }: { className?: str
       document.documentElement.removeEventListener('pointerleave', leave);
       window.removeEventListener('blur', leave);
     };
-  }, [strength]);
+  }, []);
 
   // Fixed to the viewport and painted first inside the page's own (isolated) stacking context,
   // so it sits above the page background and below everything else.

@@ -253,8 +253,8 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
     <Toast messages={failure} onClose={() => setFailure([])} />
     <a className="fh-skip-link" href="#home-main">Lompat ke isian</a>
     {(entryLayout || glassDesk) && <div className={glassDesk ? 'fh-bgmap is-desk-map' : 'fh-bgmap'}><Suspense fallback={null}><LocationMap point={null} thumbnail /></Suspense></div>}
-    {/* The cursor-following dot network on every page except where a live map fills the screen; over a background map it is drawn on top of the map. */}
-    {!mapWorkspace && <NetworkBackground strength={entryLayout || glassDesk ? 2.4 : 1} />}
+    {/* The cursor-following dot network, only on pages that have no map behind them. */}
+    {!mapWorkspace && !entryLayout && !glassDesk && <NetworkBackground />}
     <div className="fh-shell">
       {/* Same floating menu, same items in the same order, on every page; guests get the short list. */}
       <header className="fh-header is-nav"><MapNav items={guest
