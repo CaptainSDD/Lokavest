@@ -33,7 +33,7 @@ The numbers are Lokavest's own judgement. The structure they sit in is not: each
 part follows an established idea from retail location analysis, GIS decision
 analysis, or research on open map data quality. The table separates the
 borrowed idea from the chosen numbers, so each can be challenged on its own
-terms. Full citations are in [References](#references).
+terms. Full citations are in [references.md](references.md).
 
 | Part of the model | Established idea it follows | Source | Lokavest's own choice |
 |-------------------|-----------------------------|--------|-----------------------|
@@ -1004,70 +1004,8 @@ change is visible rather than silent:
 
 ## References
 
-- Barrington-Leigh, C., & Millard-Ball, A. (2017). The world's user-generated
-  road map is more than 80% complete. *PLOS ONE, 12*(8), e0180698.
-  https://doi.org/10.1371/journal.pone.0180698
-- Brückner, J., et al. (2021). Assessing shop completeness in OpenStreetMap for
-  two federal states in Germany. *AGILE: GIScience Series, 2*, 20.
-  https://agile-giss.copernicus.org/articles/2/20/2021/
-- Burrough, P. A. (1989). Fuzzy mathematical methods for soil survey and land
-  evaluation. *Journal of Soil Science, 40*(3), 477–492.
-- Chen, Y., Yu, J., & Khan, S. (2010). Spatial sensitivity analysis of
-  multi-criteria weights in GIS-based land suitability evaluation.
-  *Environmental Modelling & Software, 25*(12), 1582–1591.
-  https://doi.org/10.1016/j.envsoft.2010.06.001
-- Guerra, E., Cervero, R., & Tischler, D. (2012). Half-mile circle: Does it best
-  represent transit station catchments? *Transportation Research Record:
-  Journal of the Transportation Research Board, 2276*(1), 101–109.
-  https://doi.org/10.3141/2276-12
-- Haklay, M. (2010). How good is volunteered geographical information? A
-  comparative study of OpenStreetMap and Ordnance Survey datasets.
-  *Environment and Planning B: Planning and Design, 37*(4), 682–703.
-  https://doi.org/10.1068/b35097
-- Hansen, W. G. (1959). How accessibility shapes land use. *Journal of the
-  American Institute of Planners, 25*(2), 73–76.
-  https://doi.org/10.1080/01944365908978307
-- Heroy, S., Loaiza, I., Pentland, A., & O'Clery, N. (2022). Are neighbourhood
-  amenities associated with more walking and less driving? Yes, but
-  predominantly for the wealthy. *Environment and Planning B: Urban Analytics and
-  City Science*. https://doi.org/10.1177/23998083221141439
-- Hotelling, H. (1929). Stability in competition. *The Economic Journal,
-  39*(153), 41–57. https://doi.org/10.2307/2224214
-- Huff, D. L. (1964). Defining and estimating a trading area. *Journal of
-  Marketing, 28*(3), 34–38. https://doi.org/10.1177/002224296402800307
-- LaLonde, B. J. (1961). Doctoral dissertation, Michigan State University, in
-  which the Index of Retail Saturation is introduced.
-  https://d.lib.msu.edu/etd/21392
-- Liang, Y., Gao, S., Cai, Y., Foutz, N. Z., & Wu, L. (2020). Calibrating the
-  dynamic Huff model for business analysis using location big data.
-  *Transactions in GIS, 24*, 681–703. https://doi.org/10.1111/tgis.12624
-- Malczewski, J. (1999). *GIS and multicriteria decision analysis*. John Wiley &
-  Sons.
-- Malczewski, J. (2006). GIS-based multicriteria decision analysis: A survey of
-  the literature. *International Journal of Geographical Information Science,
-  20*(7), 703–726. https://doi.org/10.1080/13658810600661508
-- Nelson, R. L. (1958). *The selection of retail locations*. F. W. Dodge.
-- Republik Indonesia. (2007). *Undang-Undang Nomor 26 Tahun 2007 tentang
-  Penataan Ruang*. https://peraturan.go.id/id/uu-no-26-tahun-2007
-- Senaratne, H., Mobasheri, A., Ali, A. L., Capineri, C., & Haklay, M. (2017). A
-  review of volunteered geographic information quality assessment methods.
-  *International Journal of Geographical Information Science, 31*(1), 139–167.
-  https://doi.org/10.1080/13658816.2016.1189556
-- Supriyanto, & Purnomo, A. S. (2026). Pemilihan lokasi strategis toko Indomaret
-  menggunakan metode AHP di Kabupaten Sleman. *JEKIN, 6*(1).
-  https://doi.org/10.58794/jekin.v6i1.1913
-- Syaifuddin, S., Puad, N. A. M., & Rusdian, S. (2025). The role of geographic
-  information systems in marketing strategy: Improving the efficiency of store
-  locations and consumer targeting based on Alfamart locations in Bandung City.
-  *Applied Information System and Management, 8*(2), 213–220.
-  https://doi.org/10.15408/aism.v8i2.45522
-- van der Bles, A. M., van der Linden, S., Freeman, A. L. J., Mitchell, J.,
-  Galvao, A. B., Zaval, L., & Spiegelhalter, D. J. (2019). Communicating
-  uncertainty about facts, numbers and science. *Royal Society Open Science,
-  6*(5), 181870. https://doi.org/10.1098/rsos.181870
-- Yang, Y., & Diez-Roux, A. V. (2012). Walking distance by trip purpose and
-  population subgroups. *American Journal of Preventive Medicine, 43*(1),
-  11–19. https://doi.org/10.1016/j.amepre.2012.03.015
+Full citations for every source named in this document, together with the
+sources of the finance simulation, are in [references.md](references.md).
 
 Data: © OpenStreetMap contributors, licensed under ODbL 1.0 — see
 [data-sources.md](data-sources.md).

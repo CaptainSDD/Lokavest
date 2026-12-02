@@ -8,6 +8,8 @@ access-barrier penalties, and print-ready report export.
 | Document | What it covers |
 |----------|----------------|
 | [methodology.md](methodology.md) | Every formula, weight, threshold, and worked example. The specification the scoring engine implements |
+| [finance.md](finance.md) | The finance simulation: from location to customers, Monte Carlo, metrics, stress tests |
+| [references.md](references.md) | Every cited source for the scoring model and the finance simulation, in one list |
 | [architecture.md](architecture.md) | System design, the three decisions that shaped it, request flow, module layout, failure modes |
 | [installation.md](installation.md) | Setup from clone to deployment, including Firebase and Firestore rules |
 | [api.md](api.md) | HTTP endpoint reference with full request and response shapes |

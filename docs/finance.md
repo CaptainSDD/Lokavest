@@ -146,31 +146,7 @@ Keduanya menunjukkan metodenya lazim, bukan memvalidasi angka Lokavest.
 
 ### Rujukan
 
-- Box, G. E. P., & Muller, M. E. (1958). A note on the generation of random
-  normal deviates. *The Annals of Mathematical Statistics, 29*(2), 610–611.
-- Crum, M., & Rayhorn, C. (2019). Using Monte Carlo simulation for pro forma
-  financial statements. *Journal of Accounting and Finance, 19*(5).
-- Eschenbach, T. G. (1992). Spiderplots versus tornado diagrams for sensitivity
-  analysis. *Interfaces, 22*(6), 40–46. https://doi.org/10.1287/inte.22.6.40
-- Fabianová, J., Janeková, J., Fedorko, G., & Molnár, V. (2023). A comprehensive
-  methodology for investment project assessment based on Monte Carlo
-  simulation. *Applied Sciences, 13*(10), 6103. https://doi.org/10.3390/app13106103
-- Hertz, D. B. (1964). Risk analysis in capital investment. *Harvard Business
-  Review*, January–February 1964, 95–106.
-- Huff, D. L. (1964). Defining and estimating a trading area. *Journal of
-  Marketing, 28*(3), 34–38. https://doi.org/10.1177/002224296402800307
-- JPMorgan Chase Institute. (2016). *Cash is king: Flows, balances, and buffer
-  days*. https://www.jpmorganchase.com/institute/all-topics/business-growth-and-entrepreneurship/report-cash-flows-balances-and-buffer-days
-- Johnson, D. (1997). The triangular distribution as a proxy for the beta
-  distribution in risk analysis. *The Statistician, 46*.
-  https://doi.org/10.1111/1467-9884.00091
-- Law, A. M. (2015). *Simulation modeling and analysis* (5th ed.). McGraw-Hill.
-- Nakanishi, M., & Cooper, L. G. (1974). Parameter estimation for a
-  multiplicative competitive interaction model: Least squares approach.
-  *Journal of Marketing Research, 11*(3), 303–311. https://doi.org/10.2307/3151146
-- Republik Indonesia. (2022). *Peraturan Pemerintah Nomor 55 Tahun 2022*.
-- Saltelli, A., & Annoni, P. (2010). How to avoid a perfunctory sensitivity
-  analysis. *Environmental Modelling & Software, 25*(12), 1508–1517.
+Kutipan lengkap semua sumber di atas ada di [references.md](references.md).
 
 ## Data biaya
 
