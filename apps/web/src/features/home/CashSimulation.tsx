@@ -136,7 +136,7 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
       </div>;
   return <section className={`fsim-page${slots ? ' has-top-tabs' : ''}`}>
     <div className="fsim-result-header">
-      <div className="fh-heading"><h1>{plan.name}</h1><p>{salesChange !== 0 || priceChange !== 0 || fixedChange !== 0 ? 'Memakai angka uji coba dari tab Uang tiap bulan' : 'Perkiraan hasil usahamu'}</p></div>
+      <div className="fh-heading"><h1>{plan.name}</h1>{(salesChange !== 0 || priceChange !== 0 || fixedChange !== 0) && <p>Memakai angka uji coba dari tab Uang tiap bulan</p>}</div>
       {!slots && actions}
     </div>
     {/* The wrapper keeps the result styles when the actions sit outside the report card. */}
@@ -156,20 +156,20 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
       </p>
     </div>
     <div role="tabpanel" id="result-panel-arus-kas" aria-labelledby="result-tab-arus-kas" className="fsim-tabpanel" tabIndex={-1} hidden={tab !== 'arus-kas'}>
-      <section className="fsim-whatif" aria-labelledby="whatif-heading"><h2 id="whatif-heading">Bagaimana jika…?</h2><p className="fsim-metrics-intro">Geser untuk mencoba. Isianmu tidak berubah.</p>
+      <section className="fsim-whatif" aria-labelledby="whatif-heading"><h2 id="whatif-heading">Simulasikan perubahan kondisi usaha</h2><p className="fsim-metrics-intro">Sesuaikan parameter berikut untuk melihat dampaknya terhadap kondisi keuangan usahamu. Perubahan ini tidak mengubah data awal rencana usaha.</p>
         <div className="fsim-sliders" role="group" aria-label="Coba ubah angka">
-        <SliderRow label="Jumlah pembeli" value={salesChange} min={-50} max={50} step={5} onChange={(value) => { setSalesChange(value); changed(); }} />
+        <SliderRow label="Jumlah pelanggan" value={salesChange} min={-50} max={50} step={5} onChange={(value) => { setSalesChange(value); changed(); }} />
         <SliderRow label="Harga jual" value={priceChange} min={PRICE_CHANGE_RANGE.min} max={PRICE_CHANGE_RANGE.max} step={PRICE_CHANGE_RANGE.step} onChange={setPriceChange} />
-        <SliderRow label="Biaya rutin" value={fixedChange} min={FIXED_CHANGE_RANGE.min} max={FIXED_CHANGE_RANGE.max} step={FIXED_CHANGE_RANGE.step} onChange={setFixedChange} />
+        <SliderRow label="Biaya tetap bulanan" value={fixedChange} min={FIXED_CHANGE_RANGE.min} max={FIXED_CHANGE_RANGE.max} step={FIXED_CHANGE_RANGE.step} onChange={setFixedChange} />
       </div>
       </section>
-      <section className="fsim-chart-section" aria-labelledby="cash-chart-heading"><h2 id="cash-chart-heading">Uang tunaimu dari bulan ke bulan</h2><p>Bulan 0 adalah saat usaha baru buka.</p>
-      <ul className="fsim-legend" aria-label="Keterangan grafik"><li><i className="is-p10" />Kalau kurang laku</li><li><i className="is-p50" />Biasanya</li><li><i className="is-p90" />Kalau laris</li></ul>
+      <section className="fsim-chart-section" aria-labelledby="cash-chart-heading"><h2 id="cash-chart-heading">Proyeksi saldo kas bulanan</h2><p>Lihat perkiraan saldo kas usahamu dari bulan ke bulan. Bulan ke-0 menunjukkan sisa modal setelah biaya investasi awal dibayarkan.</p>
+      <ul className="fsim-legend" aria-label="Keterangan grafik"><li><i className="is-p10" />Konservatif</li><li><i className="is-p50" />Moderat</li><li><i className="is-p90" />Optimistis</li></ul>
       <CashChart months={result.months} selected={month} onInspect={setMonth} height={230} />
     </section>
       {/* Reading one month sits in its own full-width row, so the chart and the three sliders fit on the first screen. */}
       <section className="fsim-chart-section fsim-month-section" aria-label="Angka per bulan">
-      <label className="fsim-month-label" htmlFor="cash-month">Lihat bulan: {month === 0 ? '0 · uang awal' : month}<input id="cash-month" type="range" min="0" max={horizon} step="1" value={month} onChange={(event) => setMonth(Number(event.target.value))} /></label>
+      <label className="fsim-month-label" htmlFor="cash-month">Pilih bulan simulasi: {month === 0 ? '0 · saldo awal' : month}<input id="cash-month" type="range" min="0" max={horizon} step="1" value={month} onChange={(event) => setMonth(Number(event.target.value))} /></label>
       <MonthReading month={month} values={selected} openingCash={result.startingCash} hasInstallment={result.installment > 0} money={money} />
     </section>
       {result.startingCash === 0 && <p className="fsim-concern">Uang awal Rp0. Semua uang habis untuk biaya sebelum buka, jadi satu bulan rugi saja sudah membuat uang minus.</p>}

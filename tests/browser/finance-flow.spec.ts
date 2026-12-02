@@ -49,22 +49,22 @@ test('runs the local wizard, opens a PDF, and shows the same saved metrics in th
   // Saving the review opens the simulation in the same action.
   await page.getByRole('button', { name: 'Simpan & jalankan simulasi' }).click();
   await expect(page.getByRole('tab', { name: 'Ringkasan' })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('heading', { name: 'Kapan modalmu kembali?' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Risiko uang habis' })).toBeInViewport();
+  await expect(page.getByRole('heading', { name: 'Perkiraan waktu balik modal' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Risiko kehabisan kas' })).toBeInViewport();
   const summaryA11y = await new AxeBuilder({ page }).include('#home-main').analyze();
   expect(summaryA11y.violations.map(({ id, nodes }) => ({ id, nodes: nodes.map((node) => node.failureSummary) }))).toEqual([]);
   await page.screenshot({ path: info.outputPath('simulation-desktop.png') });
   await page.getByRole('button', { name: 'Coba kalau keadaan memburuk' }).click();
   await expect(page.getByRole('tab', { name: 'Kalau keadaan memburuk' })).toHaveAttribute('aria-selected', 'true');
   // One problem is shown at a time; each of the three can be picked.
-  const stressRegion = page.getByRole('region', { name: 'Kalau keadaan memburuk' });
-  for (const chip of ['Pembeli berkurang', 'Biaya naik', 'Lambat ramai']) {
+  const stressRegion = page.getByRole('region', { name: 'Analisis Risiko Finansial' });
+  for (const chip of ['Penurunan penjualan', 'Kenaikan biaya tetap', 'Pertumbuhan pelanggan lebih lambat']) {
     await stressRegion.getByRole('button', { name: chip }).click();
     await expect(stressRegion.getByRole('button', { name: chip })).toHaveAttribute('aria-pressed', 'true');
-    await expect(stressRegion.getByText('Pembeli minimal supaya tidak rugi', { exact: true })).toHaveCount(1);
+    await expect(stressRegion.getByText('Titik impas penjualan (BEP)', { exact: true })).toHaveCount(1);
   }
   await page.getByRole('tab', { name: 'Uang tiap bulan' }).click();
-  await expect(page.getByRole('heading', { name: 'Uang tunaimu dari bulan ke bulan' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Proyeksi saldo kas bulanan' })).toBeVisible();
   await expect(page).toHaveURL(/tab=arus-kas/);
   const wizardA11y = await new AxeBuilder({ page }).include('#home-main').analyze();
   expect(wizardA11y.violations.map(({ id, nodes }) => ({ id, nodes: nodes.map((node) => node.failureSummary) }))).toEqual([]);

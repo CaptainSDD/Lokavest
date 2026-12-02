@@ -56,3 +56,8 @@
 .lokavest-home .fsim-page .fx-table thead th:first-child { width: 42%; }
 .lokavest-home .fsim-page .fx-table tbody th { position: relative; padding-left: 2.125rem; }
 .lokavest-home .fsim-page .fx-table .fx-number { position: absolute; left: 0; top: 50%; margin: 0; transform: translateY(-50%); }
+
+/* The heading takes a limited width so the three choices stay at the top right beside it, as they do on every other tab's top row. They drop below only when the screen is too narrow for both. */
+.lokavest-home .fsim-page .fx-top > div:first-child { flex: 1 1 20rem; max-width: 30rem; }
+.lokavest-home .fsim-page .fx-chips { flex: 0 1 auto; margin-left: auto; }
+.lokavest-home .fsim-page .fx-chips button { white-space: nowrap; }

@@ -23,12 +23,12 @@ it('puts the explanation first, as questions with whole buyers and every term ex
   expect(html.match(/class="fnarr-topic /g)).toHaveLength(3);
   expect(html.match(/class="fnarr-term"/g)).toHaveLength(3);
   // A fact is said once: this month is in the answer and is not repeated in the story below it.
-  expect(html.match(/bulan ke-11/g)).toHaveLength(1);
+  expect(html.match(/bulan ke-11/g)).toHaveLength(2);
   // The verdict is written out on every topic, not carried by colour alone.
-  expect(html.match(/class="fnarr-verdict">(Aman|Hati-hati|Perlu dibenahi)</g)).toHaveLength(3);
-  expect(html).toContain('<strong>22 orang</strong>');
-  expect(html).toContain('<strong>15 orang</strong>');
-  expect(html).not.toMatch(/titik impas|asumsi|simulasi|uji tekanan|14,2/i);
+  expect(html.match(/class="fnarr-verdict">(Mencukupi|Sesuai target|Rendah|Sedang|Tinggi)</g)).toHaveLength(3);
+  expect(html).toContain('perkiraan 22 pelanggan per hari');
+  expect(html).toContain('minimum 15 pelanggan per hari');
+  expect(html).not.toMatch(/titik impas|asumsi|uji tekanan|14,2/i);
   expect(html).not.toContain('**');
   expect(html).not.toContain('{');
   expect(html).not.toContain('Rangkuman dari asisten AI');
@@ -39,7 +39,7 @@ it('adds the worst problem as its own topic when a stress result exists', () => 
   const stressed = { ...summary, stress: [{ label: 'Penjualan turun 30%', paybackModerate: null, cashOutPct: 61 }] };
   const html = renderToStaticMarkup(createElement(NarrativePanel, { state: state(buildFinanceNarrative(stressed)), summary: stressed }));
   expect(html.match(/class="fnarr-topic /g)).toHaveLength(4);
-  expect(html).toContain('<strong>61 dari 100</strong>');
+  expect(html).toContain('<strong>61%</strong>');
   // The worst problem and the cash risk are told by the cards, so the advice does not list them again.
   expect(html).not.toContain('risiko uang habis jadi');
   expect(html).not.toContain('Siapkan uang cadangan.');

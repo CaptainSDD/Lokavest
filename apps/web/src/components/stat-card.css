@@ -27,3 +27,4 @@
 .stat-card-grid { display: grid; gap: .625rem; grid-template-columns: 1fr; margin-bottom: 1rem; padding: .5rem; border-radius: 20px; background: rgb(215 227 240 / .42); }
 @media (min-width: 40rem) { .stat-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 60rem) { .stat-card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.stat-card-sub { margin: 0; font-size: .8125rem; line-height: 1.4; color: #55565A; }

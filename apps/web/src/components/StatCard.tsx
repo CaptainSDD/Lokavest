@@ -5,6 +5,8 @@ export type StatTone = 'good' | 'warn' | 'bad' | 'neutral';
 
 export type StatCardProps = {
   label: string;
+  /** A second, quieter line under the title, such as the indicator's English name. */
+  subtitle?: string;
   /** Small picture beside the title, so the cards can be told apart at a glance. */
   icon?: ReactNode;
   value: string;
@@ -22,7 +24,7 @@ export type StatCardProps = {
 };
 
 /** A single headline number with its definition and reading. */
-export function StatCard({ label, icon, value, tooltip, interpretation, chip, tone = 'neutral', unavailable = false, rows, note }: StatCardProps) {
+export function StatCard({ label, subtitle, icon, value, tooltip, interpretation, chip, tone = 'neutral', unavailable = false, rows, note }: StatCardProps) {
   const [open, setOpen] = useState(false);
   const tipId = useId();
   return <article className={`stat-card is-${tone}${unavailable ? ' is-unavailable' : ''}`}>
@@ -42,6 +44,7 @@ export function StatCard({ label, icon, value, tooltip, interpretation, chip, to
         {open && <span role="tooltip" id={tipId} className="stat-card-tooltip">{tooltip}</span>}
       </span>
     </header>
+    {subtitle && <p className="stat-card-sub">{subtitle}</p>}
     {/* The answer and its verdict read as one line: the figure first, the status beside it. */}
     <div className="stat-card-result">
       <p className="stat-card-value">{value}</p>
