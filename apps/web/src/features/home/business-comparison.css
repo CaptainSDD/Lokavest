@@ -1,264 +1,212 @@
+/* Bandingkan dua usaha. Hanya token apps/web/DESIGN.md §2: A = brand (garis utuh), B = warning (garis putus + arsiran). */
 .bc {
-    --bc-navy: #1b2848;
-    --bc-gold: #b7791f;
-    --bc-teal: #4f7f91;
-    --bc-ink: #0c1726;
-    --bc-muted: #5b657a;
-    --bc-hair: rgba(12, 23, 38, 0.09);
-    --bc-soft: #f3f5fa;
-    --bc-card: #fff;
-    --bc-shadow: 0 1px 2px rgba(12, 23, 38, 0.04), 0 14px 32px -18px rgba(12, 23, 38, 0.18);
-    --bc-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+    --lv-brand: #1B3769;
+    --lv-brand-hover: #264879;
+    --lv-soft: #D7E3F0;
+    --lv-bg: #F6F8FB;
+    --lv-card: #FFFFFF;
+    --lv-text: #142033;
+    --lv-success: #1F8A70;
+    --lv-warning: #E3A13B;
+    --lv-danger: #D65C41;
+    --lv-line: #D7E3F0;
+    --lv-on-dark: #F6F8FB;
+    --lv-mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
+    --lv-ease: cubic-bezier(.4, 0, .2, 1);
     display: grid;
-    gap: 40px;
-    /* Fills the page like every other screen: the old 1120px cap left it hugging the left edge now the side rail is gone. */
-    max-width: none;
-    font-variant-numeric: tabular-nums;
+    gap: 32px;
+    max-width: 80rem;
+    color: var(--lv-text);
+}
+
+.bc > *,
+.bc-section > *,
+.bc-pickers > *,
+.bc-picker > * {
+    min-width: 0;
+}
+
+.bc ::selection {
+    background: var(--lv-soft);
+    color: var(--lv-text);
+}
+
+.bc .fh-heading {
+    margin-bottom: 0;
 }
 
 .bc h2 {
     margin: 0;
-    color: var(--bc-ink);
-    font-size: 1.375rem;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    line-height: 1.2;
+    color: var(--lv-text);
+    font-size: 1.25rem;
+    font-weight: 550;
+    letter-spacing: -.015em;
+    line-height: 1.25;
 }
 
-.bc h3 {
-    margin: 0 0 14px;
-    color: var(--bc-ink);
-    font-size: 0.95rem;
-    font-weight: 600;
-    letter-spacing: -0.005em;
+.bc-num {
+    font-family: var(--lv-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 450;
 }
 
 .bc-note {
-    margin: 6px 0 0;
-    max-width: 64ch;
-    color: var(--bc-muted);
-    font-size: 0.9rem;
-    line-height: 1.55;
+    margin: 8px 0 0;
+    max-width: 62ch;
+    color: var(--lv-text);
+    font-size: .9375rem;
+    line-height: 1.6;
 }
 
 .bc-section {
     display: grid;
-    gap: 20px;
+    gap: 16px;
 }
 
-/* Pemilih usaha */
+/* Pemilih rencana */
 .bc-pickers {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 16px;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
 }
 
-.bc-pickers > div {
+.bc-picker {
     display: grid;
     gap: 8px;
-    color: var(--bc-muted);
-    font-size: 0.85rem;
-    font-weight: 600;
 }
 
-.bc-pickers select {
-    appearance: none;
-    -webkit-appearance: none;
-    width: 100%;
-    height: 50px;
-    padding: 0 44px 0 16px;
-    border: 1px solid var(--bc-hair);
-    border-radius: 14px;
-    background-color: var(--bc-card);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231B2848' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 16px center;
-    color: var(--bc-ink);
-    font: inherit;
-    font-size: 1rem;
-    font-weight: 500;
-    box-shadow: 0 1px 2px rgba(12, 23, 38, 0.04);
-    transition: border-color 0.2s var(--bc-ease), box-shadow 0.2s var(--bc-ease);
-}
-
-.bc-pickers select:hover {
-    border-color: rgba(12, 23, 38, 0.22);
-}
-
-.bc-pickers select:focus-visible {
-    outline: none;
-    border-color: var(--bc-navy);
-    box-shadow: 0 0 0 4px rgba(27, 40, 72, 0.16);
-}
-
-/* Hasil utama */
-.bc-verdict {
-    display: grid;
-    gap: 6px;
-    padding: 24px 28px;
-    border: 1px solid var(--bc-hair);
-    border-left: 5px solid #9aa5bd;
-    border-radius: 20px;
-    background: var(--bc-card);
-    box-shadow: var(--bc-shadow);
-}
-
-.bc-verdict.is-a {
-    border-left-color: var(--bc-navy);
-}
-
-.bc-verdict.is-b {
-    border-left-color: var(--bc-gold);
-}
-
-.bc-verdict-title {
-    margin: 0;
-    color: var(--bc-ink);
-    font-size: 1.75rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-}
-
-.bc-verdict-text {
-    margin: 0;
-    color: var(--bc-muted);
-    font-size: 1rem;
-    line-height: 1.5;
-}
-
-/* Kartu usaha */
-.bc-cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 20px;
-}
-
-.bc-card {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 28px;
-    border: 1px solid var(--bc-hair);
-    border-radius: 24px;
-    background: var(--bc-card);
-    box-shadow: var(--bc-shadow);
-}
-
-.bc-card-top {
+.bc-picker > span {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 28px;
-    margin-bottom: 12px;
+    gap: 8px;
+    height: 21px;
+    font-size: .875rem;
+    font-weight: 550;
 }
 
-.bc-tag {
+.bc-swap {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
-    color: var(--bc-muted);
-    font-size: 0.85rem;
-    font-weight: 600;
+    min-width: 44px;
+    min-height: 60px;
+    margin-top: 29px;
+    padding: 0 16px;
+    border: 1px solid var(--lv-brand-hover);
+    border-radius: 8px;
+    background: var(--lv-card);
+    color: var(--lv-brand);
+    font: inherit;
+    font-size: .9375rem;
+    font-weight: 550;
+    cursor: pointer;
+    transition: background-color .3s var(--lv-ease);
 }
 
-.bc-pip {
-    width: 10px;
-    height: 10px;
+.bc-swap:hover {
+    background: var(--lv-bg);
+}
+
+.bc-swap:focus-visible,
+:is(.bc-details, .bc-months) > summary:focus-visible,
+.bc-table-wrap:focus-visible {
+    outline: 2px solid var(--lv-brand);
+    outline-offset: 2px;
+}
+
+.bc-swap svg {
+    transition: transform .3s var(--lv-ease);
+}
+
+.bc-swap:active svg {
+    transform: rotate(180deg);
+}
+
+/* Putusan */
+.bc-verdict {
+    display: grid;
+    gap: 4px;
+    margin-top: -12px;
+}
+
+.bc .bc-verdict-title {
+    color: var(--lv-brand);
+    font-size: 1.0625rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.bc-alarm {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.bc-alarm-dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
-    background: var(--bc-navy);
+    background: var(--lv-danger);
+    transform: translateY(-1px);
 }
 
-.bc-pip.is-b {
-    background: var(--bc-gold);
+.bc-tie {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 6px;
+    border-radius: 2px;
+    background: var(--lv-soft);
+    font-family: var(--lv-mono);
+    font-size: .6875rem;
+    font-weight: 450;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    vertical-align: 1px;
 }
 
-.bc-badge {
-    padding: 4px 12px;
-    border-radius: 999px;
-    background: #e4f3ea;
-    color: #1b5a38;
-    font-size: 0.8rem;
+/* Dasar perhitungan: selalu terlihat, tepat di bawah pemilih. */
+.bc-basis {
+    margin: -16px 0 0;
+    font-size: .9375rem;
     font-weight: 600;
-    white-space: nowrap;
+    line-height: 1.55;
 }
 
-.bc-card h2 {
-    font-size: 1.5rem;
-}
-
-.bc-meta {
-    margin: 0;
-    color: var(--bc-muted);
-    font-size: 0.9rem;
-    line-height: 1.45;
-}
-
-.bc-place {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    min-height: 2.9em;
-}
-
-.bc-big {
-    display: grid;
-    gap: 2px;
-    margin: 20px 0 8px;
-    padding: 20px 0 4px;
-    border-top: 1px solid var(--bc-hair);
-}
-
-.bc-big span {
-    color: var(--bc-muted);
-    font-size: 0.85rem;
-    font-weight: 600;
-}
-
-.bc-big strong {
-    color: var(--bc-ink);
-    font-size: 2.5rem;
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-}
-
-.bc-list {
-    display: grid;
-    margin: 0;
-}
-
-.bc-list div {
+/* Tidak ada yang balik modal: judul membawa titik danger, lalu satu langkah berikutnya. */
+.bc-verdict.is-stuck .bc-verdict-title {
     display: flex;
     align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 14px 0;
-    border-top: 1px solid var(--bc-hair);
+    gap: 14px;
 }
 
-.bc-list dt {
-    color: var(--bc-muted);
-    font-size: 0.9rem;
+.bc-verdict.is-stuck .bc-verdict-title .bc-alarm-dot {
+    width: 12px;
+    height: 12px;
+    transform: translateY(-4px);
 }
 
-.bc-list dd {
+.bc-verdict-next {
     margin: 0;
-    color: var(--bc-ink);
-    font-size: 1rem;
-    font-weight: 600;
-    text-align: right;
+    max-width: 60ch;
+    font-size: .9375rem;
+    line-height: 1.55;
 }
 
 /* Grafik */
 .bc-chart {
     padding: 24px;
-    border: 1px solid var(--bc-hair);
-    border-radius: 24px;
-    background: var(--bc-card);
-    box-shadow: var(--bc-shadow);
+    border: 1px solid var(--lv-line);
+    border-radius: 8px;
+    background: var(--lv-card);
+}
+
+.bc-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
 }
 
 .bc-legend {
@@ -268,405 +216,748 @@
     margin: 0 0 16px;
     padding: 0;
     list-style: none;
-    color: var(--bc-ink);
-    font-size: 0.875rem;
+    font-size: .875rem;
 }
 
 .bc-legend li,
-.bc-readout dt {
+.bc-readout dt,
+.bc-picker > span {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+}
+
+.bc-legend b {
+    font-weight: 550;
 }
 
 .bc-swatch {
-    display: inline-block;
     flex: none;
-    width: 24px;
-    height: 0;
-    border-top: 3px solid var(--bc-navy);
-    border-radius: 2px;
-}
-
-.bc-swatch.is-b {
-    border-top: 3px dashed var(--bc-gold);
-}
-
-.bc-swatch.is-band {
-    height: 12px;
-    border: 0;
-    background: #dfe4f0;
-    border-radius: 4px;
+    display: block;
 }
 
 .bc-plot {
     width: 100%;
+    min-width: 0;
 }
 
 .bc-plot svg {
     display: block;
+    max-width: 100%;
+    overflow: visible;
 }
 
 .bc-grid {
-    stroke: var(--bc-hair);
+    stroke: var(--lv-line);
     stroke-width: 1;
 }
 
 .bc-zero {
-    stroke: #8a94ab;
+    stroke: rgb(20 32 51 / .5);
     stroke-width: 1.25;
+    stroke-dasharray: 4 4;
 }
 
 .bc-axis {
-    fill: var(--bc-muted);
+    fill: var(--lv-text);
+    font-family: var(--lv-mono);
     font-size: 12px;
 }
 
 .bc-line {
     fill: none;
-    stroke-width: 2.5;
     stroke-linejoin: round;
     stroke-linecap: round;
 }
 
 .bc-line.is-a {
-    stroke: var(--bc-navy);
+    stroke: var(--lv-brand);
+    stroke-width: 2.5;
 }
 
 .bc-line.is-b {
-    stroke: var(--bc-gold);
+    stroke: var(--lv-warning);
+    stroke-width: 3;
     stroke-dasharray: 8 6;
 }
 
 .bc-band.is-a {
-    fill: var(--bc-navy);
-    opacity: 0.09;
+    fill: var(--lv-soft);
+    opacity: .75;
 }
 
-.bc-band.is-b {
-    fill: var(--bc-gold);
-    opacity: 0.13;
+.bc-hatch {
+    stroke: var(--lv-warning);
+    stroke-width: 1.5;
+    opacity: .6;
+}
+
+.bc-payback-mark {
+    fill: var(--lv-card);
+    stroke: var(--lv-brand);
+    stroke-width: 2.5;
+}
+
+.bc-payback-mark.is-b {
+    stroke: var(--lv-warning);
+    stroke-width: 3;
 }
 
 .bc-cursor {
-    stroke: var(--bc-ink);
+    stroke: rgb(20 32 51 / .4);
     stroke-width: 1;
     stroke-dasharray: 3 3;
-    opacity: 0.35;
 }
 
-.bc-dot-a {
-    fill: var(--bc-navy);
-    stroke: #fff;
+.bc-dot {
+    stroke: var(--lv-card);
     stroke-width: 2.5;
 }
 
-.bc-dot-b {
-    fill: var(--bc-gold);
-    stroke: #fff;
-    stroke-width: 2.5;
+.bc-dot.is-a {
+    fill: var(--lv-brand);
+}
+
+.bc-dot.is-b {
+    fill: var(--lv-warning);
 }
 
 .bc-scrub {
     display: grid;
-    gap: 6px;
-    margin-top: 20px;
-    padding-top: 18px;
-    border-top: 1px solid var(--bc-hair);
+    gap: 4px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--lv-line);
 }
 
 .bc-scrub label {
-    color: var(--bc-muted);
-    font-size: 0.9rem;
+    font-size: .9375rem;
 }
 
-.bc-scrub strong {
-    margin-left: 6px;
-    color: var(--bc-ink);
+.bc-scrub-month {
+    margin: 0;
+    font-weight: 550;
 }
 
 .bc-scrub input[type='range'] {
     width: 100%;
-    height: 28px;
+    height: 44px;
     margin: 0;
-    accent-color: var(--bc-navy);
+    accent-color: var(--lv-brand);
     cursor: pointer;
 }
 
 .bc-scrub input[type='range']:focus-visible {
-    outline: 3px solid rgba(27, 40, 72, 0.25);
-    outline-offset: 4px;
-    border-radius: 8px;
+    outline: 2px solid var(--lv-brand);
+    outline-offset: 0;
+    border-radius: 4px;
 }
 
 .bc-readout {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     gap: 12px;
-    margin: 12px 0 0;
+    margin: 8px 0 0;
 }
 
-.bc-readout>div {
-    padding: 16px 18px;
-    border-radius: 16px;
-    background: var(--bc-soft);
+.bc-readout > div {
+    min-width: 0;
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: var(--lv-bg);
 }
 
 .bc-readout dt {
-    color: var(--bc-muted);
-    font-size: 0.85rem;
-    font-weight: 600;
+    font-size: .875rem;
+    font-weight: 550;
+    overflow-wrap: anywhere;
 }
 
 .bc-readout dd {
-    margin: 6px 0 0;
-    color: var(--bc-ink);
-    font-size: 1.25rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    margin: 0;
 }
 
-.bc-readout dd.bc-range {
-    margin-top: 2px;
-    color: var(--bc-muted);
-    font-size: 0.8rem;
-    font-weight: 500;
-    letter-spacing: 0;
-}
-
-/* Batang perbandingan */
-.bc-pairs {
+.bc-readout .bc-mid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 20px;
+    gap: 2px;
+    margin-top: 10px;
 }
 
-.bc-pair {
-    padding: 24px;
-    border: 1px solid var(--bc-hair);
-    border-radius: 24px;
-    background: var(--bc-card);
-    box-shadow: var(--bc-shadow);
+.bc-mid .bc-num {
+    font-size: 1.375rem;
+    letter-spacing: -.01em;
 }
 
-.bc-bar-row {
+.bc-case-label {
+    font-size: .8125rem;
+}
+
+/* Kurang laku dan laris: ikon tren berwarna di samping teks navy (DESIGN.md §2: danger/success bukan untuk teks kecil). */
+.bc-readout .bc-cases {
     display: grid;
-    grid-template-columns: 56px minmax(0, 1fr) auto;
+    gap: 6px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--lv-line);
+}
+
+.bc-case {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
-    margin-top: 14px;
-    font-size: 0.9rem;
+    gap: 2px 8px;
 }
 
-.bc-bar-name {
-    overflow: hidden;
-    color: var(--bc-muted);
-    text-overflow: ellipsis;
+.bc-case .bc-num {
+    margin-left: auto;
+}
+
+.bc-case .bc-case-label {
     white-space: nowrap;
 }
 
-.bc-bar-row strong {
-    color: var(--bc-ink);
-    font-weight: 600;
+.bc-case .bc-num {
+    font-size: .875rem;
+    text-align: right;
+    white-space: nowrap;
 }
 
-.bc-bar-track {
-    height: 12px;
-    overflow: hidden;
-    border-radius: 999px;
-    background: var(--bc-soft);
+.bc-case-icon {
+    display: block;
 }
 
-.bc-bar {
-    height: 100%;
-    min-width: 3px;
-    border-radius: 999px;
-    background: var(--bc-navy);
-    transition: width 0.5s var(--bc-ease);
+.bc-case.is-low .bc-case-icon {
+    color: var(--lv-danger);
 }
 
-.bc-bar.is-b {
-    background: var(--bc-gold);
+.bc-case.is-high .bc-case-icon {
+    color: var(--lv-success);
 }
 
-/* Rincian investasi */
-.bc-invests {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 20px;
-}
-
-.bc-invest {
-    padding: 24px;
-    border: 1px solid var(--bc-hair);
-    border-radius: 24px;
-    background: var(--bc-card);
-    box-shadow: var(--bc-shadow);
-}
-
-.bc-stack {
-    display: flex;
-    gap: 3px;
-    height: 14px;
-    overflow: hidden;
-    border-radius: 999px;
-}
-
-.bc-seg {
-    min-width: 4px;
-    height: 100%;
-    transition: width 0.5s var(--bc-ease);
-}
-
-.bc-seg.is-1,
-.bc-dot.is-1 {
-    background: var(--bc-navy);
-}
-
-.bc-seg.is-2,
-.bc-dot.is-2 {
-    background: var(--bc-teal);
-}
-
-.bc-seg.is-3,
-.bc-dot.is-3 {
-    background: var(--bc-gold);
-}
-
-.bc-invest dl {
-    display: grid;
-    margin: 14px 0 0;
-}
-
-.bc-invest dl div {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 0;
-    border-top: 1px solid var(--bc-hair);
-    font-size: 0.9rem;
-}
-
-.bc-invest dt {
+/* Rincian yang bisa dibuka */
+:is(.bc-details, .bc-months) > summary {
     display: flex;
     align-items: center;
     gap: 10px;
-    color: var(--bc-muted);
+    min-height: 48px;
+    padding: 0 16px;
+    border: 1px solid var(--lv-line);
+    border-radius: 8px;
+    background: var(--lv-card);
+    color: var(--lv-brand);
+    font-weight: 550;
+    list-style: none;
+    cursor: pointer;
+    transition: background-color .3s var(--lv-ease);
 }
 
-.bc-invest dd {
-    margin: 0;
-    color: var(--bc-ink);
-    font-weight: 600;
+:is(.bc-details, .bc-months) > summary::-webkit-details-marker {
+    display: none;
 }
 
-.bc-dot {
-    display: inline-block;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
+:is(.bc-details, .bc-months) > summary::before {
+    content: '';
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-right: 1.75px solid currentColor;
+    border-bottom: 1.75px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform .3s var(--lv-ease);
+}
+
+:is(.bc-details, .bc-months)[open] > summary::before {
+    transform: rotate(45deg);
+}
+
+.bc-details > summary:hover {
+    background: var(--lv-bg);
+}
+
+:is(.bc-details, .bc-months)[open] > summary {
+    margin-bottom: 12px;
+}
+
+.bc-months {
+    margin-top: 16px;
+}
+
+/* Di dalam kartu grafik: tautan buka-tutup, bukan kotak di dalam kotak. */
+.bc-months > summary {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.bc-details > summary {
+    border-color: var(--lv-brand-hover);
+}
+
+.bc-months .bc-table-wrap {
+    max-height: 22rem;
+    overflow-y: auto;
 }
 
 /* Tabel */
 .bc-table-wrap {
     overflow-x: auto;
-    border: 1px solid var(--bc-hair);
-    border-radius: 24px;
-    background: var(--bc-card);
-    box-shadow: var(--bc-shadow);
+    border: 1px solid var(--lv-line);
+    border-radius: 8px;
+    background: var(--lv-card);
 }
 
 .bc-table {
     width: 100%;
     border-collapse: collapse;
+    table-layout: fixed;
+}
+
+/* Kolom label sama lebar di semua tabel, jadi kolom kedua rencana sejajar dari tabel ke tabel. */
+.bc-table col.bc-col-label {
+    width: 34%;
 }
 
 .bc-table th,
 .bc-table td {
-    padding: 16px 24px;
-    border-bottom: 1px solid var(--bc-hair);
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--lv-line);
+    color: var(--lv-text);
     text-align: left;
-    font-size: 0.925rem;
+    font-size: .9375rem;
     line-height: 1.45;
     vertical-align: top;
 }
 
 .bc-table thead th {
-    background: var(--bc-soft);
-    color: var(--bc-ink);
-    font-size: 0.85rem;
-    font-weight: 700;
+    position: sticky;
+    top: 0;
+    background: var(--lv-bg);
+    font-weight: 550;
+    overflow-wrap: anywhere;
 }
 
 .bc-table tbody th {
-    width: 28%;
-    color: var(--bc-muted);
-    font-weight: 500;
+    font-weight: 400;
+    overflow-wrap: anywhere;
 }
 
-.bc-table tbody td {
-    color: var(--bc-ink);
+.bc-table tr.bc-group th {
+    padding-top: 16px;
+    background: var(--lv-card);
+    font-family: var(--lv-mono);
+    font-size: .75rem;
+    font-weight: 450;
+    letter-spacing: .04em;
+    text-transform: uppercase;
 }
 
-.bc-table tbody tr:last-child th,
-.bc-table tbody tr:last-child td {
+.bc-table tbody:last-child tr:last-child :is(th, td) {
     border-bottom: 0;
 }
 
-.bc-table tbody tr:hover td,
-.bc-table tbody tr:hover th {
-    background: rgba(27, 40, 72, 0.025);
+.bc-table tbody tr:not(.bc-group):hover :is(th, td) {
+    background: rgb(215 227 240 / .4);
 }
 
 .bc-table td.is-best {
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .bc-check {
-    margin-left: 4px;
-    color: #1b6b43;
-    font-weight: 700;
+    display: inline-block;
+    margin-left: 6px;
+    color: var(--lv-success);
+    vertical-align: -1px;
+}
+
+.bc-tables {
+    display: grid;
+    gap: 16px;
+}
+
+.bc-table caption {
+    padding: 14px 16px 6px;
+    font-family: var(--lv-mono);
+    font-size: .75rem;
+    font-weight: 450;
+    letter-spacing: .04em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.bc-all .bc-note {
+    margin-top: 12px;
+}
+
+/* Keadaan kosong dan terblokir */
+.bc-empty,
+.bc-blocked {
+    display: grid;
+    gap: 4px;
+    max-width: 40rem;
+    padding: 24px;
+    border: 1px solid var(--lv-line);
+    border-radius: 8px;
+    background: var(--lv-card);
+}
+
+.bc-blocked {
+    max-width: none;
+    border-color: var(--lv-danger);
+}
+
+.bc-empty p,
+.bc-blocked p {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.bc-empty-title {
+    font-size: 1.125rem;
+    font-weight: 550;
+}
+
+.bc-empty .bc-actions {
+    margin-top: 12px;
+}
+
+/* Penutup */
+.bc-end {
+    display: grid;
+    gap: 16px;
+    padding-top: 24px;
+    border-top: 1px dashed var(--lv-line);
+}
+
+.bc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.bc .fh-secondary {
+    border-color: var(--lv-brand-hover);
+    color: var(--lv-brand);
+}
+
+.bc .bc-actions a.fh-primary {
+    color: var(--lv-on-dark);
+    text-decoration: none;
+}
+
+.bc .bc-actions a.fh-primary:hover {
+    background: var(--lv-brand-hover);
+}
+
+.bc .bc-actions :is(.fh-primary, .fh-secondary) {
+    width: auto;
+    font-size: .9375rem;
+    font-weight: 550;
+    min-width: min(100%, 16rem);
+    max-width: 100%;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.bc-summary {
+    margin-top: -16px;
+    border: 1px solid var(--lv-line);
+    border-radius: 8px;
+    background: var(--lv-card);
+}
+
+.bc-summary .bc-table {
+    table-layout: fixed;
+}
+
+.bc-summary .bc-table :is(th, td) {
+    padding: 12px 16px;
+    font-size: .9375rem;
+    overflow-wrap: anywhere;
+}
+
+.bc-summary .bc-table :is(th, td):first-child {
+    padding-left: 12px;
+}
+
+.bc-summary .bc-keep {
+    white-space: nowrap;
+}
+
+.bc-summary .bc-table thead th {
+    vertical-align: bottom;
+}
+
+.bc-summary-head {
+    display: grid;
+    gap: 6px;
+    font-weight: 550;
+    overflow-wrap: anywhere;
+}
+
+.bc-summary [data-compare-side] {
+    overflow: clip;
+}
+
+.bc-summary .bc-cell-content {
+    display: block;
+}
+
+.bc-summary {
+    transition: opacity 120ms ease-out;
+}
+
+.bc.is-stale > .bc-summary {
+    opacity: .88;
 }
 
 @media (max-width: 640px) {
     .bc {
-        gap: 32px;
+        gap: 24px;
     }
 
-    .bc-verdict {
-        padding: 20px;
+    /* Dua pemilih bertumpuk dengan tombol tukar di sampingnya. */
+    .bc-pickers {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: 'a swap' 'b swap';
+        gap: 12px 8px;
     }
 
-    .bc-verdict-title {
-        font-size: 1.4rem;
+    .bc-picker:first-child {
+        grid-area: a;
     }
 
-    .bc-card,
-    .bc-pair,
-    .bc-invest {
-        padding: 20px;
+    .bc-picker:last-child {
+        grid-area: b;
+    }
+
+    .bc-swap {
+        grid-area: swap;
+        align-self: center;
+        width: 44px;
+        min-height: 88px;
+        margin-top: 0;
+        padding: 0;
+    }
+
+    .bc-swap span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    .bc-swap svg {
+        --bc-swap-angle: 90deg;
+        transform: rotate(var(--bc-swap-angle));
+    }
+
+    .bc-swap:active svg {
+        transform: rotate(270deg);
+    }
+
+    .bc-picker {
+        gap: 4px;
     }
 
     .bc-chart {
         padding: 16px;
     }
 
-    .bc-big strong {
-        font-size: 2.1rem;
-    }
-
     .bc-table th,
     .bc-table td {
-        padding: 12px 16px;
+        padding: 10px 12px;
+        font-size: .875rem;
+    }
+
+    .bc-table col.bc-col-label {
+        width: 42%;
+    }
+
+    .bc-actions :is(.fh-primary, .fh-secondary) {
+        flex: 1 1 100%;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-    .bc-bar,
-    .bc-seg,
-    .bc-pickers select {
+    .bc-swap,
+    .bc-swap svg,
+    .bc-summary,
+    .bc-details > summary,
+    .bc-details > summary::before {
         transition: none;
     }
+
+    .bc.is-stale > .bc-summary {
+        opacity: 1;
+    }
+
+    .bc-swap:active {
+        background: var(--lv-soft);
+    }
+
+    .bc-swap:active svg {
+        transform: rotate(var(--bc-swap-angle, 0deg));
+    }
+}
+
+@media (max-width: 640px) {
+    .bc-basis {
+        margin-top: -8px;
+        font-size: .875rem;
+    }
+}
+
+.bc-method .bc-note {
+    margin: 0 16px 16px;
+}
+
+.bc-verdict-estimate {
+    margin: 0;
+    color: var(--lv-text);
+    font-size: .875rem;
+    line-height: 1.5;
+}
+
+@media (max-width: 48rem) {
+    .bc-summary .bc-table :is(th, td) {
+        padding: 8px;
+        font-size: .8125rem;
+        overflow-wrap: anywhere;
+    }
+
+    .bc-summary .bc-table col.bc-col-label {
+        width: 36%;
+    }
+
+    .bc-summary .bc-keep {
+        white-space: normal;
+    }
+}
+
+@media (max-width: 640px) {
+    .bc .fh-heading h1 {
+        font-size: clamp(1.75rem, 7vw, 2rem);
+    }
+
+    .bc-picker .ui-select-button {
+        padding-block: 8px;
+    }
+}
+
+.bc-location-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 16px;
+}
+
+.bc-location-heading p,
+.bc-location-list p {
+    margin: 0;
+}
+
+.bc-location-heading p {
+    font-size: .875rem;
+}
+
+.bc-map {
+    margin: 0;
+}
+
+.bc-map .bc-map-canvas,
+.bc-map-loading {
+    z-index: 0;
+    height: clamp(228px, 34vw, 360px);
+    border: 1px solid var(--lv-line);
+    border-radius: 8px;
+    background: var(--lv-soft);
+    background-image:
+        linear-gradient(90deg, rgb(255 255 255 / .38) 1px, transparent 1px),
+        linear-gradient(rgb(255 255 255 / .38) 1px, transparent 1px);
+    background-size: 32px 32px;
+}
+
+.bc-map-loading {
+    display: grid;
+    place-items: center;
+}
+
+.bc-map figcaption {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-top: 6px;
+    font-size: .75rem;
+}
+
+.bc-map .bc-map-pin,
+.bc-location-key {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--lv-brand);
+    color: var(--lv-on-dark);
+    font-family: inherit;
+    font-size: .875rem;
+    font-weight: 650;
+}
+
+.bc-map-pin {
+    box-sizing: border-box;
+    border: 2px solid white;
+}
+
+.bc-map-pin.is-b,
+.bc-location-key.is-b {
+    background: var(--lv-warning);
+    color: var(--lv-text);
+}
+
+.bc-location-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 12px 28px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.bc-location-list li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--lv-line);
+    overflow-wrap: anywhere;
+}
+
+.bc-location-key {
+    width: 28px;
+    height: 28px;
+}
+
+.bc-location-list :is(p, a, summary) {
+    font-size: .875rem;
+    line-height: 1.5;
+}
+
+.bc-location-list :is(a, summary) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+.bc-location-list summary {
+    display: list-item;
+    align-content: center;
+    cursor: pointer;
 }

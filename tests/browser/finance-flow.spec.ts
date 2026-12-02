@@ -85,7 +85,7 @@ test('runs the local wizard, opens a PDF, and shows the same saved metrics in th
   await page.goto('/mulai');
   await expect(page).toHaveURL(/\/beranda$/);
   await expect(page.getByRole('heading', { name: 'Ringkasan rencana' })).toBeVisible();
-  await expect(page.getByRole('row', { name: /Kopi Pandanaran/ })).toContainText('Tersimulasi');
+  await expect(page.getByRole('row', { name: 'Kopi Pandanaran Pandanaran', exact: true })).toContainText('Tersimulasi');
   await page.screenshot({ path: info.outputPath('dashboard-desktop.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -96,6 +96,7 @@ test('runs the local wizard, opens a PDF, and shows the same saved metrics in th
 
 
 test('compares two locations under the same funding and reports unavailable local assumptions', async ({ page }) => {
+  await page.route('https://tile.openstreetmap.org/**', (route) => route.abort());
   const first: Plan = {
     id: 'a', name: 'Kopi Pandanaran', category: 'Minuman / kedai kopi', businessType: 'beverages',
     location: 'Pandanaran', coordinates: { lat: -6.9797, lng: 110.4116 }, locationConfirmed: true, step: 6, status: 'simulated',
@@ -107,15 +108,85 @@ test('compares two locations under the same funding and reports unavailable loca
     ...first, id: 'b', name: 'Kopi Tembalang', location: 'Tembalang',
     coordinates: { lat: -7.055, lng: 110.438 }, sales: { ...first.sales!, customersLow: 20, customersHigh: 35 },
   };
-  const plans = [first, second].map((plan) => {
+  const longName = 'Kedai Kopi Cabang Pengembangan Wilayah Semarang Selatan';
+  const third: Plan = { ...second, id: 'c', name: longName, location: 'Kelurahan Tembalang, Kota Semarang' };
+  const fourth: Plan = {
+    ...first, id: 'd', name: 'Kopi Pandanaran dengan pinjaman',
+    sales: { ...first.sales!, rampMonths: 2 },
+    funding: { ownCapital: 30000000, usesLoan: true, principal: 5000000, annualRate: 0, months: 24 },
+  };
+  const plans = [first, second, third, fourth].map((plan) => {
     const snapshot = reviewSnapshot(plan);
     return { ...plan, review: { snapshot, reviewedAt: '2026-11-28T08:00:00Z' }, cashSettings: { version: 1, snapshot, months: 24, salesChange: 0, seed: 42 } };
   });
   await page.addInitScript((saved) => localStorage.setItem('framing.plans.v1:preview', JSON.stringify({ plans: saved, pendingDeletes: [] })), plans);
   await page.goto('/beranda/bandingkan?rencana=a');
-  await expect(page.getByRole('heading', { name: 'Bandingkan dua lokasi' })).toBeVisible();
-  await expect(page.getByRole('columnheader', { name: 'Kopi Pandanaran' })).toBeVisible();
-  await expect(page.getByRole('columnheader', { name: 'Kopi Tembalang' })).toBeVisible();
-  await expect(page.getByRole('row', { name: /Skor lokasi/ })).toContainText('Tanpa data lokasi');
-  await expect(page.getByRole('row', { name: /Balik modal \(biasanya\)/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Bandingkan dua usaha' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Kopi Pandanaran lebih cepat balik modal' })).toBeVisible();
+  const map = page.getByRole('img', { name: 'Peta lokasi A dan B' });
+  await expect(map).toBeVisible();
+  await expect(map.locator('.bc-map-pin')).toHaveText(['A', 'B']);
+  await expect(page.getByText('8,9 km garis lurus')).toBeVisible();
+  await expect(page.getByText('Peta dasar belum termuat.')).toBeVisible();
+  await page.getByText('Semua angka dan asumsi').click();
+  await expect(page.getByRole('columnheader', { name: 'Kopi Pandanaran' }).first()).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'Kopi Tembalang' }).first()).toBeVisible();
+  await expect(page.getByRole('row', { name: /Skor lokasi/ })).toHaveCount(0);
+  await expect(page.getByRole('row', { name: /Balik modal, biasanya/ }).first()).toBeVisible();
+  await expect(page.getByRole('row', { name: 'Peralatan' })).toBeVisible();
+  await expect(page.getByRole('row', { name: 'Renovasi' })).toBeVisible();
+  await expect(page.getByRole('row', { name: 'Deposit sewa' })).toBeVisible();
+  await page.getByText('Semua angka dan asumsi').click();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  const summary = page.getByRole('table', { name: 'Ringkasan dua rencana' });
+  await expect(summary).toBeVisible();
+  await page.evaluate(() => document.documentElement.scrollTop = 0);
+  await expect(summary).toBeInViewport({ ratio: 1 });
+  const tableBottom = (await summary.boundingBox())!.y + (await summary.boundingBox())!.height;
+  const bottomNav = page.getByRole('navigation', { name: 'Navigasi utama' });
+  expect(tableBottom).toBeLessThan((await bottomNav.boundingBox())!.y);
+  await expect(summary.getByRole('row')).toHaveCount(4);
+  await expect(summary.getByRole('row', { name: /Kemungkinan uang habis/ })).toContainText('12,6%');
+
+  const picker = page.getByRole('combobox', { name: /Rencana A/ });
+  await picker.press('Enter');
+  await expect(page.getByRole('option', { name: 'Kopi Pandanaran Pandanaran', exact: true })).toContainText('Pandanaran');
+  await picker.press('ArrowDown');
+  await picker.press('Enter');
+  await expect(page).toHaveURL(/rencana=c&banding=b/);
+  await expect(summary.getByRole('columnheader').nth(1)).toContainText(longName);
+  await expect(summary.getByRole('row', { name: /Sisa uang.*setara/ })).toBeVisible();
+  await expect(map.locator('.bc-map-pin')).toHaveText(['A/B']);
+  await expect(page.getByText('Titik yang sama')).toBeVisible();
+  await picker.press('ArrowDown');
+  await picker.press('Home');
+  await picker.press('Enter');
+  await expect(page).toHaveURL(/rencana=a&banding=b/);
+  await expect(summary.getByRole('columnheader').nth(1)).toContainText('Kopi Pandanaran');
+  await page.getByRole('button', { name: /Tukar/ }).click();
+  await expect(page).toHaveURL(/rencana=b&banding=a/);
+  await expect(summary.getByRole('columnheader').nth(1)).toContainText('Kopi Tembalang');
+  await expect(page.getByRole('heading', { name: 'Kopi Pandanaran lebih cepat balik modal' })).toBeVisible();
+  await page.reload();
+  await expect(summary.getByRole('columnheader').nth(1)).toContainText('Kopi Tembalang');
+  await expect(page.getByText('Belum dianalisis', { exact: true })).toHaveCount(2);
+  await expect(page.getByRole('link', { name: 'Analisis lokasi Kopi Tembalang' })).toHaveAttribute('href', '/beranda/rencana/b/lokasi');
+  const simulationLinks = page.getByRole('link', { name: /^Buka simulasi Kopi/ });
+  await expect(simulationLinks.nth(0)).toHaveAttribute('href', '/beranda/rencana/b/simulasi');
+  await expect(simulationLinks.nth(1)).toHaveAttribute('href', '/beranda/rencana/a/simulasi');
+
+  await page.setViewportSize({ width: 320, height: 844 });
+  await picker.press('ArrowDown');
+  await picker.press('ArrowDown');
+  await picker.press('Enter');
+  await expect(summary.getByRole('columnheader').nth(1)).toContainText(longName);
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/beranda/bandingkan?rencana=d&banding=b');
+  await expect(summary.getByRole('row', { name: /Sisa uang bersih, bulan 12/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Keunggulan tiap rencana' })).toBeVisible();
+  await expect(page.getByText(/Kopi Pandanaran dengan pinjaman lebih cepat balik modal.*Kopi Tembalang lebih kecil kemungkinannya kehabisan uang/)).toBeVisible();
 });

@@ -175,6 +175,11 @@ export default function LocationStep({ plan, onConfirm, onSignal, mapDock, onReq
     {searchState === 'done' && results.length === 0 && <p className="fl-message" role="status">Alamat tidak ditemukan di Kota Semarang. Coba nama jalan atau patokan lain, atau pilih titik di peta.</p>}
     <button className="fh-secondary fl-locate" type="button" onClick={() => void locate()} disabled={locating} aria-busy={locating}><LocateIcon />{locating ? 'Mencari posisimu…' : 'Gunakan lokasi saat ini'}</button>
   </>;
+  // With a pin chosen, the search is one real button that opens in place. The device-position note sits next to it, since "Gunakan lokasi saat ini" lives in the search.
+  const positionNote = positionMessage && <PositionCallout note={positionMessage} />;
+  const picker = searchOpen
+    ? <div className="fl-research">{searchBlock}{positionNote}<button type="button" className="fl-research-close" onClick={() => setSearchOpen(false)}><CloseIcon />Tutup pencarian</button></div>
+    : <>{positionNote}<button type="button" className="fh-secondary fl-locate fl-research-toggle" onClick={() => setSearchOpen(true)}><SearchIcon />Cari alamat lain</button></>;
   const map = <MapBoundary><Suspense fallback={<div className="fl-map-loading" role="status">Menyiapkan peta…</div>}><LocationMap point={point} currentPosition={position} onPick={(next) => select(next)} analysis={saved ? analysis.state : 'idle'} /></Suspense></MapBoundary>;
   return <section className="fl-location-step">
     <Toast messages={warnings} onClose={() => setWarnings([])} />
@@ -195,6 +200,11 @@ export default function LocationStep({ plan, onConfirm, onSignal, mapDock, onReq
           <p className="fl-address">{address}</p>
           <button type="button" className="fl-edit" onClick={() => { focusAddress.current = true; setEditing(true); }}>Ubah<span className="visually-hidden"> alamat</span></button>
         </div>}
+        {(!saved || editing) && <div className="fl-pick">
+          <p className="fl-group-title">Titik lokasi</p>
+          <p className="fl-group-hint">Geser pin di peta, atau cari alamat lain. Setelah titiknya pas, lengkapi alamat atau patokan di bawah.</p>
+          {picker}
+        </div>}
         {point && (!saved || editing) && <form id="location-confirm" noValidate onSubmit={confirm} className="fl-confirm">
           <label htmlFor="selected-location-address">Alamat atau patokan usaha</label>
           <textarea ref={addressInput} id="selected-location-address" required maxLength={300} rows={2} value={address} onChange={(event) => { setAddress(event.target.value); setSaved(false); setSaveError(''); selectionVersion.current++; resetAnalysis(); }} placeholder="Lengkapi nama jalan atau patokan agar mudah dikenali" />
@@ -207,11 +217,9 @@ export default function LocationStep({ plan, onConfirm, onSignal, mapDock, onReq
           {analysis.state === 'failed' && <p className="fl-error" role="alert">{analysis.message}</p>}
           {plan.signal && analysis.state !== 'loading' && <LocationScore key={`${plan.signal.score}:${plan.signal.confidence}`} signal={plan.signal} />}
         </div>}
+        {saved && !editing && <div className="fl-pick">{picker}</div>}
       </section>}
     </div>
-    {point && positionMessage && <PositionCallout note={positionMessage} />}
-    {point && (searchOpen ? <div className="fl-research">{searchBlock}<button type="button" className="fl-research-close" onClick={() => setSearchOpen(false)}>Tutup pencarian</button></div>
-      : <button type="button" className="fl-research-toggle" onClick={() => setSearchOpen(true)}><SearchIcon />Cari alamat lain</button>)}
     {point && <StepActions>
       {saved && !editing
         ? <Link className="fh-primary" to={`/beranda/rencana/${plan.id}/penjualan`} onClick={(event) => { if (analysis.state === 'loading') resetAnalysis(); if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return; event.preventDefault(); morph(() => navigate(`/beranda/rencana/${plan.id}/penjualan`)); }}>{analysis.state === 'loading' ? 'Lanjut dengan input manual' : 'Lanjut ke penjualan'}<Arrow /></Link>
@@ -230,6 +238,7 @@ function PositionCallout({ note }: { note: PositionNote }) {
   </div>;
 }
 function SearchIcon() { return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>; }
+function CloseIcon() { return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>; }
 function LocateIcon() { return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2" /><path d="M12 1v4m0 14v4M1 12h4m14 0h4" /></svg>; }
 function Arrow({ back = false }: { back?: boolean }) { return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d={back ? 'M20 12H4m6-6-6 6 6 6' : 'M4 12h16m-6-6 6 6-6 6'} /></svg>; }
 class MapBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {

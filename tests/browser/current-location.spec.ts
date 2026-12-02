@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { chooseBeverages } from './location-search';
 
 test('uses the current location in Semarang and preserves the business pin outside the city', async ({ page, context }) => {
   await page.route(/^https:\/\//, (route) => route.abort());
@@ -6,7 +7,7 @@ test('uses the current location in Semarang and preserves the business pin outsi
   await context.setGeolocation({ latitude: -6.9797, longitude: 110.4116, accuracy: 25 });
   await page.goto('/beranda/baru');
   await page.getByLabel('Nama usaha').fill('Lokasi Uji');
-  await page.getByLabel('Jenis usaha').selectOption('beverages');
+  await chooseBeverages(page);
   await page.getByRole('button', { name: 'Lanjut pilih lokasi' }).click();
 
   const locate = page.getByRole('button', { name: 'Gunakan lokasi saat ini' });
@@ -20,7 +21,7 @@ test('uses the current location in Semarang and preserves the business pin outsi
   await page.getByRole('button', { name: 'Konfirmasi lokasi' }).click();
   await expect(page.getByRole('heading', { name: 'Lokasi tersimpan' })).toBeVisible();
 
-  // With a pin chosen, search folds away behind one link.
+  // With a pin chosen, search folds away behind one button.
   const searchAgain = page.getByRole('button', { name: 'Cari alamat lain' });
   await context.setGeolocation({ latitude: -6.979085, longitude: 110.413696, accuracy: 500 });
   await searchAgain.click();

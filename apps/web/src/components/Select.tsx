@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type Ref } from 'react';
 import './select.css';
 
-export type SelectOption = { value: string; label: string };
+export type SelectOption = { value: string; label: string; secondaryLabel?: string };
 
 type Props = {
   id?: string;
@@ -64,19 +64,25 @@ export function Select({ id, value, options, onChange, placeholder = 'Pilih…',
     }
   }
 
-  const current = selected >= 0 ? options[selected]!.label : '';
+  const current = options[selected];
   return <div className={`ui-select ${open ? 'is-open' : ''}`} ref={root}>
     <button ref={buttonRef} id={id} type="button" role="combobox" className="ui-select-button" aria-haspopup="listbox" aria-expanded={open} aria-controls={listId}
       aria-activedescendant={open ? `${uid}-o${active}` : undefined} aria-invalid={invalid || undefined} aria-describedby={describedBy} aria-labelledby={labelledBy}
       onClick={() => (open ? setOpen(false) : show())} onKeyDown={onKeyDown}>
-      <span className={current ? '' : 'is-placeholder'}>{current || placeholder}</span>
+      <span className={current ? current.secondaryLabel ? 'ui-select-label' : undefined : 'is-placeholder'}>
+        {current?.label || placeholder}
+        {current?.secondaryLabel && <small>{current.secondaryLabel}</small>}
+      </span>
       <svg className="ui-select-chevron" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
     </button>
     {open && <ul ref={list} id={listId} role="listbox" className="ui-select-list" tabIndex={-1}>
       {options.map((option, index) => <li key={option.value} id={`${uid}-o${index}`} role="option" aria-selected={index === selected}
         className={`ui-select-option ${index === active ? 'is-active' : ''} ${index === selected ? 'is-selected' : ''}`}
         onPointerMove={() => setActive(index)} onPointerDown={(event) => event.preventDefault()} onClick={() => pick(index)}>
-        <span>{option.label}</span>
+        <span className={option.secondaryLabel ? 'ui-select-label' : undefined}>
+            {option.label}
+            {option.secondaryLabel && <small>{option.secondaryLabel}</small>}
+          </span>
         {index === selected && <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>}
       </li>)}
     </ul>}

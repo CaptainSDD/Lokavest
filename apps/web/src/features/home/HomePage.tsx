@@ -173,7 +173,7 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
   }, [guest, handoffId, id, plan?.id, plan?.example, storageKey]);
 
   useEffect(() => {
-    document.title = (plan?.name ?? (isAccount ? 'Akun' : isList ? 'Rencana usaha' : isNew ? 'Rencana baru' : isCompare ? 'Bandingkan lokasi' : 'Laporan')) + ' — Lokavest';
+    document.title = (plan?.name ?? (isAccount ? 'Akun' : isList ? 'Rencana usaha' : isNew ? 'Rencana baru' : isCompare ? 'Bandingkan usaha' : 'Laporan')) + ' — Lokavest';
   }, [plan?.name, isAccount, isList, isNew, isCompare]);
 
   useEffect(() => {
@@ -306,7 +306,7 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
           <div className="fh-title-row"><PageHeading title={isExamples ? 'Contoh rencana' : isList ? 'Rencana usaha' : name ? `Halo, ${name}` : 'Laporan'} description={isExamples ? 'Lihat contoh draft dan gambaran hasil sebelum membuat rencana sendiri.' : isList ? 'Lanjutkan draft atau buka hasil simulasi.' : 'Ringkasan rencana usahamu.'} />
             {localPlans.length > 0 && <div className="fh-page-actions">
               {isDashboard && activePlan?.status === 'simulated' && <Link className="fh-primary fh-analysis" to={`${base}/rencana/${activePlan.id}/simulasi`}><Icon name="compare" /><span>Buka analisis</span><Icon name="arrow" /></Link>}
-              {isList && localPlans.length > 1 && <Link className="fh-secondary" to={`${base}/bandingkan`}>Bandingkan lokasi</Link>}
+              {isList && localPlans.length > 1 && <Link className="fh-secondary" to={`${base}/bandingkan`}>Bandingkan usaha</Link>}
             </div>}
           </div>
           {!isExamples && localPlans.length === 0 ? <EmptyHome /> : !isList && !isExamples ? <Suspense fallback={<p role="status">Menyiapkan ringkasan\u2026</p>}><PlanDashboard plans={localPlans} recentId={recentId} /></Suspense> : <>
@@ -504,7 +504,7 @@ function Results({ plan, onEdit }: { plan: Plan; onEdit: () => void }) {
       <Link className="fh-primary" to={`${base}/simulasi`}>Buka simulasi lengkap<Icon name="arrow" /></Link>
     </> : <p className="fh-notice">{plan.example ? 'Ini rencana contoh untuk mengenalkan tampilan. Belum ada angka hasil; buat rencanamu sendiri untuk melihat hasil yang dihitung.' : 'Hasil belum bisa ditampilkan karena simulasi belum disimpan atau asumsi sudah berubah.'}</p>}
     {!plan.example && !saved && <Link className="fh-primary" to={`${base}/simulasi`}>Jalankan simulasi<Icon name="arrow" /></Link>}
-    {saved && <Link className="fh-secondary" to={'/beranda/bandingkan?rencana=' + encodeURIComponent(plan.id)}>Bandingkan lokasi<Icon name="arrow" /></Link>}
+    {saved && <Link className="fh-secondary" to={'/beranda/bandingkan?rencana=' + encodeURIComponent(plan.id)}>Bandingkan usaha<Icon name="arrow" /></Link>}
     <button className="fh-secondary" type="button" onClick={onEdit}>Salin untuk ubah lokasi atau asumsi<Icon name="plus" /></button>
   </div>;
 }

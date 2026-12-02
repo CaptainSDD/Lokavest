@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { choosePandanaranFromSearch } from './location-search';
+import { chooseBeverages, choosePandanaranFromSearch } from './location-search';
 
 test('the mobile menu exposes its links in keyboard order and returns focus on Escape', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -77,7 +77,7 @@ test('visitors try the example, then sign in only when ready to analyze their ow
   await page.locator('#coba').getByRole('link', { name: 'Mulai rencana usaha' }).click();
   await expect(page).toHaveURL(/\/mulai\/rencana$/);
   await page.getByLabel('Nama usaha').fill('Kopi Pandanaran');
-  await page.getByLabel('Jenis usaha').selectOption('beverages');
+  await chooseBeverages(page);
   await page.getByRole('button', { name: 'Lanjut pilih lokasi' }).click();
   await choosePandanaranFromSearch(page);
   await page.getByLabel('Alamat atau patokan usaha').fill('Jl. Pandanaran, Semarang');

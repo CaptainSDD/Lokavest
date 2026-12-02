@@ -2,6 +2,8 @@
 .ui-select-button { display: flex; align-items: center; justify-content: space-between; gap: .75rem; width: 100%; min-height: 3.5rem; padding: .875rem 1rem; border: 1px solid #264879; border-radius: 6px; background: #FFFFFF; color: #1B3769; font-size: 1rem; font-weight: 450; text-align: start; cursor: pointer; transition: border-color .2s ease-out, box-shadow .2s ease-out; }
 .ui-select-button:hover { border-color: #1B3769; }
 .ui-select-button .is-placeholder { color: rgb(20 32 51 / .45); }
+.ui-select-label { min-width: 0; overflow-wrap: anywhere; }
+.ui-select-label small { display: block; margin-top: .125rem; font-size: .8125rem; }
 .ui-select-chevron { flex: none; transition: transform .22s cubic-bezier(.2, .7, .2, 1); }
 .ui-select.is-open .ui-select-chevron { transform: rotate(180deg); }
 .ui-select.is-open .ui-select-button { border-color: #1B3769; box-shadow: 0 0 0 3px #D7E3F0; }

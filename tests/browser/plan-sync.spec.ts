@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { chooseBeverages } from './location-search';
 import type { Plan } from '../../apps/web/src/features/home/plans';
 
 test('redirects a signed-out visitor from the workspace to login', async ({ page }) => {
@@ -55,7 +56,7 @@ test('syncs a draft between devices and retries a disconnected deletion', async 
   await expect(page).toHaveURL(/\/beranda\/baru$/);
   await expect(page.getByText('Tersimpan di akunmu', { exact: true })).toHaveCount(0);
   await page.getByLabel('Nama usaha').fill('Kopi Sinkron');
-  await page.getByLabel('Jenis usaha').selectOption('beverages');
+  await chooseBeverages(page);
   await page.getByRole('button', { name: 'Lanjut pilih lokasi' }).click();
   await expect.poll(() => remote.size).toBe(1);
   await expect(page.getByText('Tersimpan di akunmu', { exact: true })).toBeVisible();

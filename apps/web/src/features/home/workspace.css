@@ -280,7 +280,7 @@ html:has(.is-form-workspace) { scroll-padding: 1rem 0 7rem; }
 /* Location step, desktop: the work panel floats over the map as glass, like the navbar. Mobile stacks it below the map, so it stays solid there. */
 @media (min-width: 64rem) {
   @supports (backdrop-filter: blur(1px)) {
-    .is-location-workspace .fh-work-panel { background: rgb(255 255 255 / .8); border: 1px solid rgb(255 255 255 / .7); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); box-shadow: 0 10px 36px rgb(33 59 69 / .22), inset 0 1px 0 rgb(255 255 255 / .7); }
+    .is-location-workspace .fh-work-panel { background: rgb(255 255 255 / .52); border: 1px solid rgb(255 255 255 / .75); -webkit-backdrop-filter: blur(7px) saturate(1.25); backdrop-filter: blur(7px) saturate(1.25); box-shadow: 0 10px 36px rgb(33 59 69 / .22), inset 0 1px 0 rgb(255 255 255 / .7); }
     .is-location-workspace .fh-step-actions { background: rgb(255 255 255 / .55); box-shadow: none; }
     .is-location-workspace .fh-work-panel .fl-selection { border-top-color: rgb(27 55 105 / .18); }
     .is-location-workspace .fl-search input, .is-location-workspace .fl-confirm textarea { background: rgb(255 255 255 / .85); }
@@ -300,7 +300,6 @@ html:has(.is-form-workspace) { scroll-padding: 1rem 0 7rem; }
 }
 @media (min-width: 64rem) {
   @supports (backdrop-filter: blur(1px)) {
-    .is-location-workspace .fh-work-panel { background: rgb(255 255 255 / .8); border-color: rgb(255 255 255 / .75); }
     .is-location-workspace .fh-step-actions { background: rgb(255 255 255 / .55); }
     .is-location-workspace .fh-work-panel .fh-heading h1 { color: #1B3769; }
     .is-location-workspace .fl-locate { background: rgb(255 255 255 / .6); border-color: rgb(27 55 105 / .22); }
@@ -335,10 +334,18 @@ html:has(.is-form-workspace) { scroll-padding: 1rem 0 7rem; }
 /* ---- Hierarchy: one job at a time. No point yet = search leads. A point exists = review the address first, search folds into a quiet link. ---- */
 .is-location-workspace .fh-work-panel .fl-selection { margin-top: .25rem; padding-top: 0; border-top: 0; }
 .is-location-workspace .fl-selection h2 { margin-bottom: .75rem; font-size: 1.125rem; font-weight: 700; color: #1B3769; }
-.fl-research-toggle { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; margin-top: 1rem; padding: 0; border: 0; background: none; color: #1B3769; font: 600 .9375rem/1.2 'Geist Variable', ui-sans-serif, system-ui, sans-serif; text-decoration: underline; text-decoration-color: rgb(27 55 105 / .35); text-underline-offset: .25em; cursor: pointer; }
-.fl-research-toggle:hover { text-decoration-color: currentColor; }
-.fl-research { margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed rgb(27 55 105 / .2); }
-.fl-research-close { min-height: 2.75rem; padding: 0; border: 0; background: none; color: #1B3769; font: 600 .875rem/1.2 'Geist Variable', ui-sans-serif, system-ui, sans-serif; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
+/* Order: pick the point (pin, search, device position), then name it. The search is a real button, not a link. */
+.fl-pick { margin-bottom: 1.25rem; }
+.fl-saved + .fl-pick { margin: 1rem 0 0; }
+.fl-group-title { margin: 0 0 .25rem; font-size: .9375rem; font-weight: 600; color: #142033; }
+.fl-group-hint { margin: 0 0 .5rem; font-size: .8125rem; line-height: 1.55; color: #3a4f66; }
+.fl-pick .fl-research-toggle { margin-top: 0; }
+.fl-research-close { display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; min-height: 3rem; margin-top: .75rem; padding: 0 1rem; border: 1px solid rgb(27 55 105 / .22); border-radius: 4px; background: rgb(255 255 255 / .6); color: #1B3769; font: 600 .875rem/1.2 'Geist Variable', ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: background-color .2s ease-out; }
+.fl-research-close:hover { background: #fff; }
+.fl-pick + .fl-confirm { padding-top: 1.25rem; border-top: 1px dashed rgb(27 55 105 / .2); }
+.fl-pick .fl-callout { margin: 0 0 .75rem; }
+.fl-pick .fl-research .fl-callout { margin: .75rem 0 0; }
+@media (min-width: 60rem) { .fl-research-close { max-width: 38rem; } }
 /* The sticky bar no longer lets text show through behind the button. */
 @media (min-width: 64rem) {
   @supports (backdrop-filter: blur(1px)) {
@@ -466,7 +473,7 @@ html:has(.is-form-workspace) { scroll-padding: 1rem 0 7rem; }
   .is-location-workspace .fh-panel-dock .fh-work-panel { flex: 0 1 auto; min-height: 0; max-height: none; pointer-events: auto; transition: transform .5s cubic-bezier(.16, 1, .3, 1), opacity .3s ease-out, visibility 0s; }
   .is-location-workspace .fh-panel-dock.is-minimized .fh-work-panel { transform: translateX(calc(100% + 2rem)); opacity: 0; visibility: hidden; pointer-events: none; transition: transform .5s cubic-bezier(.16, 1, .3, 1), opacity .3s ease-in, visibility 0s linear .5s; }
   .is-location-workspace .fh-panel-handle { position: absolute; z-index: 3; top: 50%; left: 0; display: grid; place-items: center; width: 2rem; height: 3.5rem; padding: 0; border: 1px solid rgb(255 255 255 / .75); border-radius: 12px; background: rgb(255 255 255 / .86); color: #1B3769; box-shadow: 0 6px 20px rgb(33 59 69 / .22), inset 0 1px 0 rgb(255 255 255 / .7); cursor: pointer; pointer-events: auto; transform: translate(-50%, -50%); transition: left .5s cubic-bezier(.16, 1, .3, 1), transform .5s cubic-bezier(.16, 1, .3, 1), border-radius .5s ease-out, background-color .2s ease-out; }
-  @supports (backdrop-filter: blur(1px)) { .is-location-workspace .fh-panel-handle { background: rgb(255 255 255 / .78); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); } }
+  @supports (backdrop-filter: blur(1px)) { .is-location-workspace .fh-panel-handle { background: rgb(255 255 255 / .55); -webkit-backdrop-filter: blur(7px) saturate(1.25); backdrop-filter: blur(7px) saturate(1.25); } }
   .is-location-workspace .fh-panel-handle:hover { background: #fff; }
   .is-location-workspace .fh-panel-handle:focus-visible { outline: 2px solid #E3A13B; outline-offset: 2px; }
   .is-location-workspace .fh-panel-handle svg { transition: transform .5s cubic-bezier(.16, 1, .3, 1); }
@@ -486,6 +493,11 @@ html:has(.is-form-workspace) { scroll-padding: 1rem 0 7rem; }
 @media (min-width: 64rem) { .is-form-workspace .fh-header.is-nav { top: 1.25rem; width: auto; margin: 0; } }
 /* Location map: its shell padding is 1.15rem, so nudge the menu to the Dashboard's spot (1.75rem top, page gutter left). */
 @media (min-width: 64rem) { .is-location-workspace .fh-header.is-nav { margin: .6rem 0 0 calc(clamp(1.25rem, 2.7vw, 3rem) - 1.15rem); } }
+@media (min-width: 64rem) {
+  @supports (backdrop-filter: blur(1px)) {
+    .is-location-workspace .fh-mapnav { background: rgb(255 255 255 / .47); -webkit-backdrop-filter: blur(7px) saturate(1.25); backdrop-filter: blur(7px) saturate(1.25); }
+  }
+}
 
 /* Plan detail page: "Batalkan rencana" keeps the same button as the wizard steps, but sits at the very end
    of the page with extra space above, away from the edit links and results. */

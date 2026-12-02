@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { chooseBeverages } from './location-search';
 
 const newPlan = '/beranda/baru';
 const localPlansKey = 'framing.plans.v1:preview';
@@ -12,7 +13,9 @@ test('Enter validates the current step and continues to location once the identi
   await page.goto(newPlan);
   const name = page.getByRole('textbox', { name: 'Nama usaha' });
   const category = page.getByRole('combobox', { name: 'Jenis usaha' });
-  await expect(category.getByRole('option')).toHaveCount(8);
+  await category.click();
+  await expect(page.getByRole('option')).toHaveCount(7);
+  await category.press('Escape');
   await expect(page.getByText('Tersimpan di perangkat ini', { exact: true })).toHaveCount(0);
 
   await name.press('Enter');
@@ -26,7 +29,7 @@ test('Enter validates the current step and continues to location once the identi
   await expect(category).toBeFocused();
   await expect(page.getByText('Pilih salah satu jenis usaha.')).toBeVisible();
 
-  await category.selectOption('beverages');
+  await chooseBeverages(page);
   await name.press('Enter');
   await expect(page).toHaveURL(/\/beranda\/rencana\/[^/]+\/lokasi$/);
   await expect(page.getByText('Tersimpan di perangkat ini', { exact: true })).toHaveCount(0);
@@ -65,11 +68,11 @@ test('a failed draft write keeps the user and their input on the form', async ({
   await expect(page.getByRole('alert')).toHaveText('Rencana belum tersimpan. Periksa izin penyimpanan browser.');
   await expect(page).toHaveURL(/\/beranda\/baru$/);
 
-  await category.selectOption('beverages');
+  await chooseBeverages(page);
   await page.getByRole('button', { name: 'Lanjut pilih lokasi' }).click();
   await expect(page).toHaveURL(/\/beranda\/baru$/);
   await expect(name).toHaveValue('Kopi Draf');
-  await expect(category).toHaveValue('beverages');
+  await expect(category).toContainText('kedai kopi');
 });
 
 for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 360, height: 640 }]) {

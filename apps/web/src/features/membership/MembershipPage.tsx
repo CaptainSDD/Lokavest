@@ -167,7 +167,7 @@ const TIERS: Tier[] = [
     ready: ['Semua yang ada di Per laporan', 'Peta peluang 3 × 3 di sekitar satu titik'],
     soon: [
       'Analisis tanpa batas',
-      'Bandingkan lokasi tanpa batas jumlah',
+      'Bandingkan usaha tanpa batas jumlah',
       'Peta peluang untuk satu wilayah',
       'Riwayat dan perbandingan banyak lokasi dalam satu dasbor',
       'Pemberitahuan saat kondisi kompetitor berubah',
