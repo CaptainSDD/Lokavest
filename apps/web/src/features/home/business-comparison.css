@@ -16,6 +16,10 @@
     display: grid;
     gap: 32px;
     max-width: 80rem;
+    padding: 32px;
+    border: 1px solid var(--lv-line);
+    border-radius: 12px;
+    background: var(--lv-card);
     color: var(--lv-text);
 }
 
@@ -716,6 +720,7 @@
 @media (max-width: 640px) {
     .bc {
         gap: 24px;
+        padding: 20px 16px;
     }
 
     /* Dua pemilih bertumpuk dengan tombol tukar di sampingnya. */
