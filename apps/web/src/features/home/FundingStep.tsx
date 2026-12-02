@@ -76,7 +76,7 @@ export default function FundingStep({ plan, onSave, resultDock }: { plan: Plan; 
     }
     if (!onSave({ ...plan, funding, step: Math.max(plan.step, next ? 6 : 5) })) { setError('Modal belum tersimpan. Izinkan penyimpanan browser lalu coba lagi. Isianmu tetap ada di halaman ini.'); requestAnimationFrame(() => errorRef.current?.focus()); return; }
     setSaved(true); setDone(['Draft disimpan.']); setError(''); setWarnings([]);
-    if (next) navigate(`/beranda/rencana/${plan.id}/tinjau`);
+    if (next) navigate(`/beranda/rencana/${plan.id}/tinjau`, { state: { notice: 'Modal tersimpan. Periksa rencanamu sekali lagi.' } });
   }
   if (!plan.locationConfirmed || plan.salesNeedsReview || !isSalesAssumptions(plan.sales) || investment === null) return <section className="ff-funding-step"><h1>Isi biaya usaha dulu</h1><p>Simpan lokasi, penjualan, dan biaya supaya uangmu bisa dibandingkan dengan biaya sebelum buka.</p><Link className="fh-primary" to={`/beranda/rencana/${plan.id}/biaya`}>Ke biaya usaha<Arrow /></Link></section>;
   const loan = funding.usesLoan ? Number(principal) || 0 : 0;

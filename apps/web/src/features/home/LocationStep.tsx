@@ -38,6 +38,7 @@ export default function LocationStep({ plan, onConfirm, onSignal, mapDock, onReq
   const [saved, setSaved] = useState(plan.locationConfirmed === true);
   const [saveError, setSaveError] = useState('');
   const [warnings, setWarnings] = useState<string[]>([]);
+  const [done, setDone] = useState<string[]>([]);
   const [analysis, setAnalysis] = useState<{ state: 'idle' | 'loading' | 'done' | 'failed'; message: string }>(plan.signal ? { state: 'done', message: '' } : { state: 'idle', message: '' });
   const auth = useAuthState();
   const account = auth.status === 'signed-in' && !auth.user.isAnonymous ? auth.user : null;
@@ -161,7 +162,7 @@ export default function LocationStep({ plan, onConfirm, onSignal, mapDock, onReq
     if (!onConfirm(next)) {
       setSaveError('Lokasi belum tersimpan. Izinkan penyimpanan browser lalu coba lagi. Pilihanmu tetap ada di halaman ini.'); return;
     }
-    setSaved(true); setEditing(false); setSaveError(''); summary.current?.focus();
+    setSaved(true); setEditing(false); setSaveError(''); setDone(['Lokasi tersimpan. Skor lokasinya sedang dihitung.']); summary.current?.focus();
     void runAnalysis(next, point);
   }
   const searchBlock = <>
@@ -183,6 +184,7 @@ export default function LocationStep({ plan, onConfirm, onSignal, mapDock, onReq
   const map = <MapBoundary><Suspense fallback={<div className="fl-map-loading" role="status">Menyiapkan peta…</div>}><LocationMap point={point} currentPosition={position} onPick={(next) => select(next)} analysis={saved ? analysis.state : 'idle'} /></Suspense></MapBoundary>;
   return <section className="fl-location-step">
     <Toast duration={FORM_TOAST_MS} messages={warnings} onClose={() => setWarnings([])} />
+    <Toast duration={FORM_TOAST_MS} tone="success" messages={done} onClose={() => setDone([])} />
     {mapDock && createPortal(map, mapDock)}
     <PlanStepper plan={plan} current={2} guestIdentityPath={guestIdentityPath} />
     <div className="fh-heading"><h1>Di mana usahamu akan berjalan?</h1>{!point && <p>Cari alamat atau klik langsung lokasi pada peta. Sesuaikan titiknya dengan lokasi usaha yang kamu rencanakan.</p>}</div>
@@ -225,7 +227,7 @@ export default function LocationStep({ plan, onConfirm, onSignal, mapDock, onReq
         // Analysis still running (max 20 s, then it fails into "lanjut dengan input manual"): no way forward until it settles.
         ? <button className="fh-primary" type="button" disabled aria-busy="true">Menganalisis lokasi…<Arrow /></button>
         : saved && !editing
-        ? <Link className="fh-primary" to={`/beranda/rencana/${plan.id}/penjualan`} onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return; event.preventDefault(); morph(() => navigate(`/beranda/rencana/${plan.id}/penjualan`)); }}>Lanjut ke penjualan<Arrow /></Link>
+        ? <Link className="fh-primary" to={`/beranda/rencana/${plan.id}/penjualan`} onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return; event.preventDefault(); morph(() => navigate(`/beranda/rencana/${plan.id}/penjualan`, { state: { notice: 'Lokasi tersimpan. Sekarang isi perkiraan penjualanmu.' } })); }}>Lanjut ke penjualan<Arrow /></Link>
         : <button className="fh-primary" type="submit" form="location-confirm" disabled={locating || searchState === 'loading'}>{saved ? 'Simpan perubahan lokasi' : account || onRequireSignIn ? 'Analisis lokasi' : 'Konfirmasi lokasi'}<Arrow /></button>}
     </StepActions>}
   </section>;

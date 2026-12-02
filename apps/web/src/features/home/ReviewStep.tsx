@@ -74,10 +74,10 @@ export default function ReviewStep({ plan, onSave, resultDock }: { plan: Plan; o
       return;
     }
     // Already reviewed and unchanged: nothing to save again.
-    if (current) { navigate(`${base}/simulasi`); return; }
+    if (current) { navigate(`${base}/simulasi`, { state: { notice: 'Rencana sudah diperiksa. Ini perkiraan hasilnya.' } }); return; }
     if (!onSave({ ...plan, step: 6, review: { snapshot: reviewSnapshot(plan), reviewedAt: new Date().toISOString() } })) { setError('Tinjauan belum tersimpan. Izinkan penyimpanan browser lalu coba lagi. Pilihanmu tetap ada di halaman ini.'); requestAnimationFrame(() => errorRef.current?.focus()); return; }
     setError('');
-    navigate(`${base}/simulasi`);
+    navigate(`${base}/simulasi`, { state: { notice: 'Rencana sudah diperiksa. Ini perkiraan hasilnya.' } });
   }
   /** One card per topic: a title row with its edit links, then label and value rows. Cards are never nested. */
   function group(title: string, links: GroupLink[], children: ReactNode, badge?: string) {

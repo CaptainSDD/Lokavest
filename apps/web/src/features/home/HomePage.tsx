@@ -236,8 +236,9 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
         onContinue={(value) => {
           if (!save(value)) return;
           // Always forward to the next step; the brand and the map morph into their location-step places.
-          if (guest) morph(() => navigate(planEntryLocation(value.id)));
-          else morph(() => navigate(`${base}/rencana/${value.id}/lokasi`));
+          const state = { notice: 'Identitas usaha tersimpan. Sekarang pilih lokasinya.' };
+          if (guest) morph(() => navigate(planEntryLocation(value.id), { state }));
+          else morph(() => navigate(`${base}/rencana/${value.id}/lokasi`, { state }));
         }}
         onSkip={existing || guest ? undefined : (value) => {
           if (value && !save(value)) return;
