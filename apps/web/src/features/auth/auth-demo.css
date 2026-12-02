@@ -22,7 +22,8 @@
 .ad-stage .ad-entry .fh-entry-card { display: grid; grid-template-columns: minmax(0, 28rem) minmax(0, 1fr); gap: 2rem; width: 100%; max-width: 62rem; margin: 0; padding: 1.25rem; }
 .ad-loc { display: flex; justify-content: flex-end; align-items: flex-start; padding: 20px; }
 .ad-loc.is-gone { transform: translateX(2rem); }
-.lokavest-home.ad-stage .ad-loc .fh-work-panel { width: 446px; max-width: none; margin: 0; max-height: none; overflow: visible; }
+/* Panels scroll inside themselves like the app's, but only the demo scrolls them, so no scrollbar. */
+.lokavest-home.ad-stage .ad-loc .fh-work-panel { width: 446px; max-width: none; margin: 0; max-height: calc(100% - 40px); overflow: hidden; }
 
 /* Stand-ins for states a mouse would cause: focus, hover, press. The look is the app's own. */
 .ad-field { position: relative; display: block; flex: 1; min-width: 0; }
@@ -55,6 +56,6 @@
 .ad-glass.is-glass-penjualan { --dock: 323px; }
 .lokavest-home.ad-stage .ad-glass .fh-map-stack { position: absolute; top: 88px; left: 20px; width: var(--dock); max-height: none; margin: 0; }
 .lokavest-home.ad-stage .ad-glass .fh-result-dock { position: static; width: 100%; max-height: none; overflow: visible; }
-.lokavest-home.ad-stage .ad-glass .fh-work-panel { position: absolute; top: 20px; right: 20px; bottom: auto; height: auto; left: calc(var(--dock) + 39px); width: auto; max-width: none; max-height: none; margin: 0; overflow: hidden; }
+.lokavest-home.ad-stage .ad-glass .fh-work-panel { position: absolute; top: 20px; right: 20px; bottom: 20px; height: auto; left: calc(var(--dock) + 39px); width: auto; max-width: none; max-height: none; margin: 0; overflow: hidden; }
 .ad-glass { animation: ad-in .5s cubic-bezier(.16, 1, .3, 1) both; }
 @keyframes ad-in { from { opacity: 0; transform: translateY(.75rem); } }

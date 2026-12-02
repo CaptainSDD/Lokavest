@@ -30,8 +30,18 @@ import './auth-demo.css';
  * Nothing is saved or sent: no submit is ever pressed, so no step navigates or writes. Reduced motion shows one still frame.
  */
 
-/** Design width of the stage: the app's desktop width. It is scaled to fit the panel; its height follows the panel's shape. */
-const W = 1440;
+/**
+ * The stage is a desktop screen, scaled to fit its frame. A tall frame (sign-in panel, phones) gets a 1440 px wide screen as tall
+ * as the frame's shape allows; a wide frame (the landing card) gets a 900 px tall screen as wide as its shape allows.
+ */
+const DESK_W = 1440;
+const DESK_H = 900;
+function stageFor(width: number, height: number) {
+  if (!width || !height) return { k: 0, w: DESK_W, h: 0 };
+  if (width / height > DESK_W / DESK_H) { const k = height / DESK_H; return { k, w: width / k, h: DESK_H }; }
+  const k = width / DESK_W;
+  return { k, w: DESK_W, h: height / k };
+}
 /** Matches the camera's transition in auth-demo.css. */
 const CAMERA_MS = 1100;
 const NAME = 'Kedai Kopi Bahagia';
@@ -80,7 +90,7 @@ const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'va
 export default function AuthDemo() {
   const frame = useRef<HTMLDivElement>(null);
   const camera = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ k: 0, h: 0 });
+  const [size, setSize] = useState({ k: 0, w: DESK_W, h: 0 });
   const [state, setState] = useState<State>(() => (still() ? LAST : FIRST));
   const [cam, setCam] = useState<Cam>({ x: 0, y: 0, s: 1 });
   const [cursor, setCursor] = useState<Cursor | null>(null);
@@ -95,11 +105,11 @@ export default function AuthDemo() {
     score: useRef<HTMLDivElement>(null), onward: useRef<HTMLAnchorElement>(null),
   };
 
-  // Fit the stage to the panel: width to W, height to whatever the panel's shape leaves.
+  // Fit the stage to its frame (see stageFor).
   useLayoutEffect(() => {
     const el = frame.current;
     if (!el) return;
-    const fit = () => { const k = el.clientWidth / W; setSize({ k, h: k ? el.clientHeight / k : 0 }); };
+    const fit = () => setSize(stageFor(el.clientWidth, el.clientHeight));
     fit();
     const watch = new ResizeObserver(fit);
     watch.observe(el);
@@ -109,7 +119,7 @@ export default function AuthDemo() {
   useEffect(() => {
     if (!size.k || still()) return;
     const stop = new AbortController();
-    const H = size.h;
+    const W = size.w, H = size.h;
     const sleep = (ms: number) => new Promise<void>((done, fail) => {
       const timer = window.setTimeout(done, ms);
       stop.signal.addEventListener('abort', () => { window.clearTimeout(timer); fail(stop.signal.reason); }, { once: true });
@@ -152,6 +162,18 @@ export default function AuthDemo() {
       at = to;
       await sleep(ms + 120);
     };
+    /** Scrolls the panel that holds a target (never the page) so the target sits in view, as a user would. */
+    const reveal = async (target: Target) => {
+      const item = el(target);
+      const panel = item.closest<HTMLElement>('.fh-work-panel');
+      if (!panel || panel.scrollHeight <= panel.clientHeight) return;
+      const p = panel.getBoundingClientRect(), r = item.getBoundingClientRect();
+      const k = p.height / panel.clientHeight;
+      const room = panel.querySelector<HTMLElement>('.fh-step-actions')?.offsetHeight ?? 0;
+      if (r.top >= p.top && r.bottom <= p.bottom - room * k) return;
+      panel.scrollTo({ top: panel.scrollTop + (r.top - p.top) / k - (panel.clientHeight - room) / 3, behavior: 'smooth' });
+      await sleep(650);
+    };
     const settle = async () => { if (settled > Date.now()) await sleep(settled - Date.now()); };
     /** Press on our own drawing (by name) or on a real element (by class), never clicking it. */
     const click = async (what: string | HTMLElement) => {
@@ -183,6 +205,7 @@ export default function AuthDemo() {
     /** The step's main button: hover, then press. It is a submit button, so it is never actually clicked. */
     const onward = async (scope: string) => {
       const button = el(`${scope} .fh-step-actions .fh-primary`);
+      await reveal(button);
       look(box(`${scope} .fh-step-actions`), 1.5);
       await move(button, 'hand', .7);
       button.classList.add('ad-hover'); await sleep(300);
@@ -193,6 +216,7 @@ export default function AuthDemo() {
 
     async function play() {
       for (let loop = 0; ; loop++) {
+        camera.current?.querySelector('.ad-loc .fh-work-panel')?.scrollTo(0, 0);
         setState({ ...FIRST, loop }); look(null); at = home(); setCursor({ ...at, kind: 'arrow', ms: 0 });
         await sleep(900);
         // 1. Identitas: type the name and watch the sign spell it, then pick the coffee shop type.
@@ -246,6 +270,7 @@ export default function AuthDemo() {
         await sleep(2000);
         set({ located: 'done' });
         await sleep(60);
+        await reveal(refs.score);
         look(box(refs.score), 1.8);
         await sleep(2400);
         look(box('.ad-loc .fh-work-panel'), 1.5);
@@ -255,10 +280,12 @@ export default function AuthDemo() {
         setCursor((c) => c && { ...c, kind: 'arrow' });
         await next('penjualan');
         // 3. Penjualan: price and open days; the cashflow card on the left fills in.
+        await reveal('#sales-price');
         look(box('#sales-price'), 2);
         await move('#sales-price', 'text', .2);
         await click('field');
         await typeInto('#sales-price', PRICE);
+        await reveal('#sales-days');
         look(box('#sales-days'), 2);
         await move('#sales-days', 'text', .2);
         await click('field');
@@ -268,18 +295,20 @@ export default function AuthDemo() {
         await onward('.ad-glass');
         await next('biaya');
         // 4. Biaya: one press fills in the stand-in costs; the two rings show the month.
+        await reveal('.ad-glass .fs-pill');
         look(box('.ad-glass .fs-pill'), 1.8);
         await move('.ad-glass .fs-pill', 'hand', .5);
         await click(el('.ad-glass .fs-pill'));
         el('.ad-glass .fs-pill').click();
         await sleep(500);
-        look(box('.ad-glass .fh-work-panel'), 1.1);
+        look(box('.ad-glass .fh-work-panel'), 1);
         await sleep(1300);
         look(box('.fh-result-dock'), 1.45);
         await sleep(2200);
         await onward('.ad-glass');
         await next('modal');
         // 5. Modal: the owner's own money, no loan; the left card shows what is left.
+        await reveal('#funding-own');
         look(box('#funding-own'), 2);
         await move('#funding-own', 'text', .2);
         await click('field');
@@ -289,8 +318,10 @@ export default function AuthDemo() {
         await onward('.ad-glass');
         await next('tinjau');
         // 6. Tinjau: the location score with its confidence, then tick the statement and reach for the forecast.
+        await reveal('.ad-glass .fr-score');
         look(box('.ad-glass .fr-score'), 1.7);
         await sleep(2400);
+        await reveal('#review-ack');
         look(box('#review-ack'), 1.9);
         await move('#review-ack', 'hand', .5);
         await click(el('#review-ack'));
@@ -311,7 +342,7 @@ export default function AuthDemo() {
   const pressed = (name: string) => (s.press === name ? ' ad-press' : '');
   const hovered = (name: string) => (s.hover === name ? ' ad-hover' : '');
   const typed = (value: string, input: RefObject<HTMLInputElement | null>, on: boolean) => on && <i className="ad-caret" style={{ left: caretLeft(input.current, value) }} />;
-  const stage: CSSProperties = { width: W, height: size.h, transform: `scale(${size.k})` };
+  const stage: CSSProperties = { width: size.w, height: size.h, transform: `scale(${size.k})` };
   const lens: CSSProperties = { transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})` };
   const analysis: MapAnalysis = s.located === 'tracing' ? 'loading' : s.located === 'done' ? 'done' : 'idle';
   const Step = isGlass(s.scene) ? STEPS[s.scene] : null;
@@ -321,7 +352,7 @@ export default function AuthDemo() {
     {size.k > 0 && <div className="lokavest-home ad-stage" style={stage}>
       <div ref={camera} className={`ad-camera${s.fading ? ' is-fading' : ''}`} style={lens}>
         <div className={`ad-map${s.scene === 'entry' ? ' is-faint' : ''}`}>
-          <DemoMap target={s.target} pinned={s.pinned} analysis={analysis} shift={(W - 486) / 2 - W / 2} />
+          <DemoMap target={s.target} pinned={s.pinned} analysis={analysis} shift={(size.w - 486) / 2 - size.w / 2} />
         </div>
         <header className="fh-header is-nav ad-nav"><nav className="fh-mapnav"><button type="button" className="fh-mapnav-toggle" aria-expanded="false" tabIndex={-1}><Logo /><span className="fh-mapnav-chevron" /></button></nav></header>
 

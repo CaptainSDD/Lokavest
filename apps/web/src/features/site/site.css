@@ -477,7 +477,8 @@
 @media (min-width: 56rem) {
   .lv-faq-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); align-items: start; }
   /* Full width, at the app's own 16:9 desktop shape, under both columns; never taller than the screen below the header. */
-  .lv-faq-demo { grid-column: 1 / -1; aspect-ratio: 16 / 9; width: min(100%, calc((100svh - 8rem) * 16 / 9)); max-height: none; margin: 2rem auto 0; }
+  /* A wide, short band under the questions; the demo stage widens to fill it (see stageFor in AuthDemo). */
+  .lv-faq-demo { grid-column: 1 / -1; aspect-ratio: 12 / 5; width: 100%; max-height: none; margin: 2rem 0 0; }
 }
 
 /* Final CTA */
