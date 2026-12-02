@@ -415,7 +415,7 @@ function ComparisonSummary({ first, second, a, b, aPayback, bPayback, horizon, n
             <colgroup><col className="bc-col-label" /><col /><col /></colgroup>
             <thead><tr>
                 <th scope="col"><span className="fhd-sr-only">Ukuran</span></th>
-                {([['a', first], ['b', second]] as const).map(([side, plan]) => <th key={side} scope="col" data-compare-side={side}><span className="bc-summary-head"><Swatch side={side} />{plan.name}</span></th>)}
+                {([['a', first], ['b', second]] as const).map(([side, plan]) => <th key={side} scope="col" data-compare-side={side}><span className="bc-summary-head">{plan.name}</span></th>)}
             </tr></thead>
             <tbody>
                 <Row label="Balik modal, biasanya" a={payback(aPayback, a)} b={payback(bPayback, b)} best={paybackOk ? compareRules.payback(aPayback, bPayback, horizon) : null} />
@@ -522,13 +522,13 @@ export function BusinessComparison({ plans, preferredId }: { plans: Plan[]; pref
         <div className="fh-heading"><h1 id="compare-business-title">Bandingkan dua usaha</h1></div>
 
         <div className="bc-pickers">
-            <div className="bc-picker"><span id="bc-pick-a"><Swatch side="a" />Rencana A</span>
+            <div className="bc-picker"><span id="bc-pick-a">Rencana A</span>
                 <Select id="bc-select-a" labelledBy="bc-pick-a bc-select-a" value={first.id} options={candidates.filter((plan) => plan.id !== second.id).map(option)} onChange={(id) => choose(id, second.id)} /></div>
             <button type="button" className="bc-swap" onClick={() => { setSwaps((n) => n + 1); choose(second.id, first.id); }} aria-label="Tukar Rencana A dan B">
                 <svg style={{ '--bc-swap-turn': `${swaps * 180}deg` } as CSSProperties} width="20" height="20"viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4 M3 8h14 M17 20l4-4-4-4 M21 16H7" /></svg>
                 <span>Tukar</span>
             </button>
-            <div className="bc-picker"><span id="bc-pick-b"><Swatch side="b" />Rencana B</span>
+            <div className="bc-picker"><span id="bc-pick-b">Rencana B</span>
                 <Select id="bc-select-b" labelledBy="bc-pick-b bc-select-b" value={second.id} options={candidates.filter((plan) => plan.id !== first.id).map(option)} onChange={(id) => choose(first.id, id)} /></div>
         </div>
         <p className="bc-basis" role="status">{stale ? 'Menghitung ulang perbandingan…' : `Perbandingan ${values.horizon} bulan`}</p>

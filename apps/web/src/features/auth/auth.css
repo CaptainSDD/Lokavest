@@ -128,11 +128,7 @@
 
   .lokavest-auth-visual { display: block; position: sticky; top: 0; height: 100svh; padding: 1.5rem 1.5rem 1.5rem .5rem; }
   .lokavest-auth-visual-photo { position: relative; height: 100%; margin: 0; border-radius: 12px; overflow: hidden; background: var(--auth-soft); }
-  .lokavest-auth-visual-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 78% 50%; display: block; }
 
-  .lokavest-auth-visual-photo figcaption { position: absolute; left: clamp(1.25rem, 3vw, 2.5rem); bottom: clamp(1.25rem, 3vw, 2.5rem); width: min(22rem, calc(100% - 2.5rem)); animation: lokavest-auth-rise .7s .15s cubic-bezier(.16, 1, .3, 1) both; }
-  .lokavest-auth-visual .lokavest-auth-receipt { box-shadow: 0 12px 32px -16px rgb(20 32 51 / .35); }
-  .lokavest-auth-receipt--compact { display: none; }
 }
 
 /* Struk rencana: kotak putus-putus, dua kolom rata tepi, angka mono tabular. */

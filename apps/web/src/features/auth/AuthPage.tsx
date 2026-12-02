@@ -212,7 +212,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
 
   const disabled = busy || !available;
   return (
-    <AuthSheet backTo={planId ? destination : undefined} receipt={mode === 'signup'}>
+    <AuthSheet backTo={planId ? destination : undefined}>
       <section className="lokavest-auth-content">
         <h1 ref={heading} tabIndex={-1}>{success ? mode === 'reset' ? 'Cek kotak masukmu.' : 'Akunmu sudah siap.' : mode === 'signup' ? <>Mulai langkah <br />usahamu.</> : mode === 'reset' ? <>Lupa kata sandi? <br />Kita bantu.</> : planId ? 'Masuk untuk analisis lokasi.' : <>Selamat datang <br />kembali.</>}</h1>
         <p className="lokavest-auth-deck">

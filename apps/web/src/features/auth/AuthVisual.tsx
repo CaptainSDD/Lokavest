@@ -1,17 +1,24 @@
-import rukoPagi from '../../assets/ruko-pagi.webp';
-import { PlanReceipt } from './PlanReceipt';
+import { lazy, Suspense, useEffect, useState } from 'react';
+
+const AuthDemo = lazy(() => import('./AuthDemo'));
+const WIDE = '(min-width: 64rem)';
 
 /**
- * Right-hand panel of the sign-in and sign-up pages (wide screens only). The photo is
- * mood and is meant to be swapped; the receipt on top (signup only) says what an account keeps.
+ * Right-hand panel of the sign-in and sign-up pages (wide screens only): a looping demo of the app's first steps.
+ * It only mounts on wide screens, so phones never load the map.
  */
-export function AuthVisual({ receipt }: { receipt: boolean }) {
+export function AuthVisual() {
+  const [wide, setWide] = useState(() => window.matchMedia?.(WIDE).matches ?? false);
+  useEffect(() => {
+    const query = window.matchMedia?.(WIDE);
+    if (!query) return;
+    const update = () => setWide(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
   return (
     <aside className="lokavest-auth-visual" aria-hidden="true">
-      <figure className="lokavest-auth-visual-photo">
-        <img src={rukoPagi} alt="" width={1536} height={1024} decoding="async" />
-        {receipt && <figcaption><PlanReceipt /></figcaption>}
-      </figure>
+      <div className="lokavest-auth-visual-photo">{wide && <Suspense fallback={null}><AuthDemo /></Suspense>}</div>
     </aside>
   );
 }

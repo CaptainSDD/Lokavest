@@ -6,7 +6,7 @@ import 'leaflet/dist/leaflet.css';
 import type { Coordinate } from './plans';
 import type { CurrentPosition } from './location-services';
 
-const pin = divIcon({ className: 'fl-business-pin', iconSize: [40, 48], iconAnchor: [20, 45],
+export const pin = divIcon({ className: 'fl-business-pin', iconSize: [40, 48], iconAnchor: [20, 45],
   html: '<span class="fl-pin-halo"></span><svg class="fl-pin-body" width="40" height="48" viewBox="0 0 40 48" xmlns="http://www.w3.org/2000/svg"><path d="M20 45S4 28 4 19a16 16 0 1 1 32 0c0 9-16 26-16 26Z" fill="#E3A13B" stroke="#F6F8FB" stroke-width="3"/><circle cx="20" cy="19" r="5" fill="#F6F8FB"/></svg>' });
 /** The scoring zones (300 / 800 / 1,500 m) drawn around the pin, labelled like the landing page's rival rings. */
 const ZONES: [number, string][] = [[300, '300 m'], [800, '800 m'], [1500, '1,5 km']];
@@ -38,7 +38,7 @@ function MapInteraction({ point, onPick }: { point: Coordinate | null; onPick?: 
   useEffect(() => { if (point) map.setView(point, Math.max(map.getZoom(), 16), { animate: false }); }, [point?.lat, point?.lng, map]);
   return null;
 }
-function Zones({ point, analysis }: { point: Coordinate; analysis: MapAnalysis }) {
+export function Zones({ point, analysis }: { point: Coordinate; analysis: MapAnalysis }) {
   const map = useMap();
   const scanning = analysis === 'loading';
   // Pull back far enough to show the 1.5 km zone while the analysis runs.

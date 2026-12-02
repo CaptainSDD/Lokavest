@@ -6,7 +6,7 @@ import { AuthVisual } from './AuthVisual';
 import { NetworkBackground } from '../../components/NetworkBackground';
 import './auth.css';
 
-export function AuthSheet({ children, backTo, receipt = false }: { children: ReactNode; backTo?: string; receipt?: boolean }) {
+export function AuthSheet({ children, backTo }: { children: ReactNode; backTo?: string }) {
   return (
     <main className="lokavest-auth">
       <NetworkBackground />
@@ -20,7 +20,7 @@ export function AuthSheet({ children, backTo, receipt = false }: { children: Rea
         </header>
         {children}
       </div>
-      <AuthVisual receipt={receipt} />
+      <AuthVisual />
       </div>
     </main>
   );
