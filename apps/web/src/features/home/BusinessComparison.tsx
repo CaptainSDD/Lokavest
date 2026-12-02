@@ -1,4 +1,4 @@
-import { lazy, Suspense, useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CASH_SEED, simulateCash } from './cash-engine';
 import type { Plan } from './plans';
@@ -430,6 +430,8 @@ function ComparisonSummary({ first, second, a, b, aPayback, bPayback, horizon, n
 export function BusinessComparison({ plans, preferredId }: { plans: Plan[]; preferredId: string | null }) {
     const candidates = useMemo(() => plans.filter(isReady), [plans]);
     const [params, setParams] = useSearchParams();
+    // Each swap mirrors the icon once more, so its arrows turn to point the other way.
+    const [swaps, setSwaps] = useState(0);
     const firstId = params.get('rencana') ?? preferredId ?? '';
     const secondId = params.get('banding') ?? '';
     const first = candidates.find((plan) => plan.id === firstId) ?? candidates[0];
@@ -522,8 +524,8 @@ export function BusinessComparison({ plans, preferredId }: { plans: Plan[]; pref
         <div className="bc-pickers">
             <div className="bc-picker"><span id="bc-pick-a"><Swatch side="a" />Rencana A</span>
                 <Select id="bc-select-a" labelledBy="bc-pick-a bc-select-a" value={first.id} options={candidates.filter((plan) => plan.id !== second.id).map(option)} onChange={(id) => choose(id, second.id)} /></div>
-            <button type="button" className="bc-swap" onClick={() => choose(second.id, first.id)} aria-label="Tukar Rencana A dan B">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4 M3 8h14 M17 20l4-4-4-4 M21 16H7" /></svg>
+            <button type="button" className="bc-swap" onClick={() => { setSwaps((n) => n + 1); choose(second.id, first.id); }} aria-label="Tukar Rencana A dan B">
+                <svg style={{ '--bc-swap-turn': `${swaps * 180}deg` } as CSSProperties} width="20" height="20"viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4 M3 8h14 M17 20l4-4-4-4 M21 16H7" /></svg>
                 <span>Tukar</span>
             </button>
             <div className="bc-picker"><span id="bc-pick-b"><Swatch side="b" />Rencana B</span>
