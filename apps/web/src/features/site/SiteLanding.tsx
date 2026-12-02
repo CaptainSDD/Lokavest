@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
@@ -14,6 +14,8 @@ import { CountUp, Reveal, smoothFollow, usePrefersReducedMotion } from './motion
 import { PixelSim } from './PixelSim';
 import { Arrow, SiteFooter, SiteHeader, type NavItem } from './SiteChrome';
 import './site.css';
+
+const PlanDemo = lazy(() => import('../auth/AuthDemo'));
 
 const NAV: NavItem[] = [
   { id: 'cara-kerja', label: 'Cara kerja' },
@@ -395,10 +397,27 @@ const FAQ = [
   ['Kenapa ada 1.500 simulasi?', 'Karena pembeli tidak datang dengan jumlah yang sama setiap bulan. Dengan mencoba ribuan kemungkinan, kamu bisa melihat seberapa besar risikonya, bukan hanya kondisi rata-rata.'],
 ] as const;
 
+/** The "Buat rencana usaha" demo from the sign-in page, in a card. It loads (map included) only once it scrolls near. */
+function DemoCard() {
+  const card = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = card.current;
+    if (!el || near) return;
+    const watch = new IntersectionObserver(([entry]) => { if (entry?.isIntersecting) setNear(true); }, { rootMargin: '300px' });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [near]);
+  return <div ref={card} className="lv-faq-demo" aria-hidden="true">{near && <Suspense fallback={null}><PlanDemo /></Suspense>}</div>;
+}
+
 function Faq() {
   return <section id="tanya" className="lv-section lv-faq" aria-labelledby="tanya-title">
     <div className="lv-container lv-faq-grid">
-      <Reveal><h2 id="tanya-title">Yang sering ditanyakan sebelum mulai.</h2></Reveal>
+      <div className="lv-faq-side">
+        <Reveal><h2 id="tanya-title">Yang sering ditanyakan sebelum mulai.</h2></Reveal>
+        <DemoCard />
+      </div>
       <div className="lv-faq-list">{FAQ.map(([q, a]) => <details key={q} className="lv-faq-item"><summary><span>{q}</span><span className="lv-faq-plus" aria-hidden="true">+</span></summary><p>{a}</p></details>)}</div>
     </div>
   </section>;

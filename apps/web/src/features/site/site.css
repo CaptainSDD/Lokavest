@@ -462,6 +462,9 @@
 
 /* FAQ */
 .lv-faq-grid { display: grid; gap: 3rem; }
+.lv-faq-side { display: grid; align-content: start; gap: 2rem; }
+/* The plan demo's card: same panel as the sign-in page's right side. */
+.lv-faq-demo { position: relative; aspect-ratio: 4 / 5; max-height: 36rem; border: 1px solid var(--lv-line); border-radius: 12px; overflow: hidden; background: var(--lv-bg); }
 .lv-faq-list { border-top: 1px dashed var(--lv-muted); }
 .lv-faq-item { border-bottom: 1px dashed var(--lv-muted); }
 .lv-faq-item summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 64px; cursor: pointer; font-size: 1.125rem; font-weight: 550; }
