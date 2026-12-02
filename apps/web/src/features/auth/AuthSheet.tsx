@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom';
 import '@fontsource-variable/geist';
 import { Logo } from '../site/Logo';
 import { AuthVisual } from './AuthVisual';
+import { NetworkBackground } from '../../components/NetworkBackground';
 import './auth.css';
 
 export function AuthSheet({ children, backTo, receipt = false }: { children: ReactNode; backTo?: string; receipt?: boolean }) {
   return (
     <main className="lokavest-auth">
+      <NetworkBackground />
       <div className="lokavest-auth-layout">
       <div className="lokavest-auth-screen">
         <header className="lokavest-auth-header">

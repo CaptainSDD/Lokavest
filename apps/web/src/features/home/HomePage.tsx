@@ -27,6 +27,7 @@ import './glass-workspace.css';
 import './home.css';
 import './workspace.css';
 import EmptyIllustration from './EmptyIllustration';
+import { NetworkBackground } from '../../components/NetworkBackground';
 
 const base = '/beranda';
 const BusinessComparison = lazy(() => import('./BusinessComparison').then(({ BusinessComparison }) => ({ default: BusinessComparison })));
@@ -151,7 +152,8 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
   const ringStep = glass && (step === 'biaya' || step === 'modal' || step === 'tinjau');
   const deskPage = !entryLayout && !showEditor;
   const isDashboard = location.pathname === base;
-  const activePlan = localPlans.find((item) => item.id === recentId) ?? localPlans[0];
+  // Plan list and report: a quiet city map behind the page, the page content on one glass card.
+  const glassDesk = isList || isDashboard;
   const name = account?.displayName?.trim() || account?.email?.split('@')[0];
   useEffect(() => {
     if (!handoffId) return;
@@ -215,8 +217,8 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
   const editLocation = () => { if (document.querySelector('#home-main [data-unsaved="true"]')) leaveDialog.current?.showModal(); else goToLocation(); };
   const workspaceStyle = mapWorkspace ? (step === 'lokasi' ? 'is-map-workspace is-location-workspace' : glass ? `is-map-workspace is-glass-workspace is-glass-${step}` : 'is-map-workspace is-form-workspace')
     : resultWorkspace ? 'is-result-workspace' : deskPage ? 'is-desk-workspace' : 'is-entry-workspace';
-  // The plain "saved on this device" line is noise; only real sync states (syncing, synced, pending) are shown.
-  const syncStatus = repository.status === 'device' ? null : <p className="fh-preview" role="status">{planStatus[repository.status]}{repository.status === 'pending' && <> <button type="button" onClick={repository.retry}>Coba lagi</button></>}</p>;
+  // "Saved on this device" and "saved to your account" are noise; only in-flight or failed sync states are shown.
+  const syncStatus = repository.status === 'device' || repository.status === 'synced' ? null : <p className="fh-preview" role="status">{planStatus[repository.status]}{repository.status === 'pending' && <> <button type="button" onClick={repository.retry}>Coba lagi</button></>}</p>;
   const saveIssue = repository.issue && <p role="alert" className="fh-notice">{repository.issue}</p>;
   /** Step 1 page: the stepper, the identity form and the storefront. Used for a new plan and for editing identity later. */
   const entryContent = (existing?: Plan) => <>
@@ -245,17 +247,24 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
     </section>
     <EntryVisual name={entryPreview.name} category={entryPreview.category} editing={nameEditing} onEdit={() => document.getElementById('business-name')?.focus()} />
   </>;
-  return <DockProvider value={publishDock}><div className={`lokavest-home ${workspaceStyle}`}>
+  return <DockProvider value={publishDock}><div className={`lokavest-home ${workspaceStyle}${glassDesk ? ' is-glass-desk' : ''}`}>
     <Toast tone="success" duration={showEditor && step !== 'simulasi' ? FORM_TOAST_MS : undefined} messages={done} onClose={() => setNotice('')} />
     {/* Failures use the red warning pop-up the form steps already use. */}
     <Toast messages={failure} onClose={() => setFailure([])} />
     <a className="fh-skip-link" href="#home-main">Lompat ke isian</a>
-    {entryLayout && <div className="fh-bgmap"><Suspense fallback={null}><LocationMap point={null} thumbnail /></Suspense></div>}
+    {(entryLayout || glassDesk) && <div className={glassDesk ? 'fh-bgmap is-desk-map' : 'fh-bgmap'}><Suspense fallback={null}><LocationMap point={null} thumbnail /></Suspense></div>}
+    {/* The cursor-following dot network on every page except where a live map fills the screen; over a background map it is drawn on top of the map. */}
+    {!mapWorkspace && <NetworkBackground strength={entryLayout || glassDesk ? 2.4 : 1} />}
     <div className="fh-shell">
       {/* Same floating menu, same items in the same order, on every page; guests get the short list. */}
       <header className="fh-header is-nav"><MapNav items={guest
         ? [{ to: '/', label: 'Beranda', icon: 'home', end: true }, { to: '/login', label: 'Masuk', icon: 'user' }]
         : [{ to: `${base}/baru`, label: 'Buat Rencana Usaha', icon: 'plus' }, { to: base, label: 'Laporan', icon: 'chart', end: true }, { to: `${base}/rencana`, label: 'Daftar Usaha', icon: 'plans', end: true }, { to: `${base}/bandingkan`, label: 'Bandingkan Usaha', icon: 'compare' }, { to: `${base}/akun`, label: 'Akun', icon: 'user' }]} /></header>
+      {/* Desk pages: the greeting and the page's main action sit at the right end of the menu row. It sits outside the
+          sticky header so it scrolls away with the page instead of floating over the content. */}
+      {deskPage && !guest && name && <div className="fh-header-end">
+        { <Link className="fh-greeting" to={`${base}/akun`} aria-label={`Halo, ${name}. Buka akun`}><span className="fh-greeting-text">Halo, <strong>{name}</strong></span><span className="fh-avatar" aria-hidden="true">{name.trim().charAt(0).toUpperCase()}</span></Link>}
+      </div>}
       {/* On wide screens the result page puts its tabs and actions here, on the menu's row (see CashSimulation). */}
       {resultWorkspace && <div className="fh-tabs-slot"><div id="result-tabs-slot" /><div id="result-tools-slot" /></div>}
       {mapWorkspace && plan && <div className="fh-side">
@@ -307,9 +316,8 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
           </>}
           {!plan.example && <DeletePlan plan={plan} fromAccount={account !== null} onDelete={() => deleteDraft(plan)} />}
         </> : <><Back /><PageHeading title="Rencana tidak ditemukan." description="Pilih rencana lain dari daftar usahamu." /><Link className="fh-primary" to={`${base}/rencana`}>Lihat rencana<Icon name="arrow" /></Link></> : <>
-          <div className="fh-title-row"><PageHeading title={isExamples ? 'Contoh rencana' : isList ? 'Rencana usaha' : name ? `Halo, ${name}` : 'Laporan'} description={isExamples ? 'Lihat contoh draft dan gambaran hasil sebelum membuat rencana sendiri.' : isList ? 'Lanjutkan draft atau buka hasil simulasi.' : 'Ringkasan rencana usahamu.'} />
+          <div className={isDashboard ? 'fh-title-row is-dashboard' : 'fh-title-row'}><PageHeading title={isExamples ? 'Contoh rencana' : isList ? 'Rencana usaha' : 'Laporan'} description={isExamples ? 'Lihat contoh draft dan gambaran hasil sebelum membuat rencana sendiri.' : isList ? 'Lanjutkan draft atau buka hasil simulasi.' : undefined} />
             {localPlans.length > 0 && <div className="fh-page-actions">
-              {isDashboard && activePlan?.status === 'simulated' && <Link className="fh-primary fh-analysis" to={`${base}/rencana/${activePlan.id}/simulasi`}><Icon name="compare" /><span>Buka analisis</span><Icon name="arrow" /></Link>}
               {isList && localPlans.length > 1 && <Link className="fh-secondary fh-compare-link" to={`${base}/bandingkan`}><Icon name="compare" />Bandingkan usaha</Link>}
             </div>}
           </div>
@@ -352,7 +360,7 @@ function EmptyHome() {
   </section>;
 }
 function Back() { return <Link className="fh-back" to={`${base}/rencana`}><Icon name="back" />Rencana usaha</Link>; }
-function PageHeading({ title, description }: { title: React.ReactNode; description: string }) { return <div className="fh-heading"><h1>{title}</h1><p>{description}</p></div>; }
+function PageHeading({ title, description }: { title: React.ReactNode; description?: string }) { return <div className="fh-heading"><h1>{title}</h1>{description && <p>{description}</p>}</div>; }
 function Badge({ plan }: { plan: Plan }) { return <div className="fh-badges"><span className={`fh-badge ${plan.status === 'draft' ? 'is-draft' : ''}`}>{plan.status === 'draft' ? 'Draft' : 'Sudah disimulasikan'}</span>{plan.example && <span className="fh-example">Contoh</span>}</div>; }
 /** The row opens the plan; the bin beside the arrow deletes it, after a confirmation. They are siblings, because a button must not sit inside a link. */
 /** One saved plan: what it is, where it is, how far it got, and one clear next action. */

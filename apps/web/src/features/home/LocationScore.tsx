@@ -1,5 +1,7 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import type { LocationSignalSnapshot } from './plans';
+// The gauge also appears on the review step and the dashboard, so it brings its own styles (all fl-* scoped).
+import './location-step.css';
 
 /**
  * Result and loading pictures for the location step, drawn in the landing page's language:
@@ -30,7 +32,7 @@ function useCountUp(target: number, duration = 1200) {
 }
 function reducedMotion() { return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true; }
 
-export function LocationScore({ signal }: { signal: LocationSignalSnapshot }) {
+export function LocationScore({ signal, action }: { signal: LocationSignalSnapshot; action?: ReactNode }) {
   const score = clamp(signal.score);
   const [low, high] = [clamp(Math.min(...signal.scoreRange)), clamp(Math.max(...signal.scoreRange))];
   const shown = useCountUp(Math.round(score));
@@ -43,7 +45,7 @@ export function LocationScore({ signal }: { signal: LocationSignalSnapshot }) {
   const rivalText = rivals.toLocaleString('id-ID', { maximumFractionDigits: 1 });
 
   return <div className="fl-score" aria-label="Hasil analisis lokasi" role="group">
-    <p className="fl-score-title">Skor potensi lokasi</p>
+    {action ? <div className="fl-score-head"><p className="fl-score-title">Skor potensi lokasi</p>{action}</div> : <p className="fl-score-title">Skor potensi lokasi</p>}
     <div className="fl-gauge">
       <svg viewBox="0 0 220 124" aria-hidden="true">
         <path className="fl-gauge-track" d="M22 112A88 88 0 0 1 198 112" pathLength={100} />

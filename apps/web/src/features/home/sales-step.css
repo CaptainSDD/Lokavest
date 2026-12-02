@@ -81,3 +81,10 @@
 /* "Belum tahu angkanya?" is the optional shortcut, apart from the three questions: the mascot's cream, peach and gold. */
 .lokavest-home .fs-sales-step .fs-card.is-help { background: #FFEBD1; border: 1px solid #FFD2A2; }
 .fs-sales-step .fs-card.is-help .fs-icon svg { color: #5A2A1E; fill: #FFAE00; }
+
+/* Customers per day are read from the location analysis, so they show as figures, not boxes to type in. */
+.fs-customer-fields { margin: 0; }
+.fs-customer-fields dt { font-size: .9375rem; font-weight: 650; }
+.fs-customer-fields dd.fs-readout { display: flex; align-items: baseline; gap: .5rem; margin: 0; color: var(--fs-ink); font-size: 1.5rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.fs-readout span { color: var(--fs-quiet); font-size: .9375rem; font-weight: 600; }
+.lokavest-home a.fs-pill { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; text-decoration: none; }

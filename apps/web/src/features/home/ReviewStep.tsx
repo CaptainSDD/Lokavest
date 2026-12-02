@@ -11,6 +11,7 @@ import { isReviewCurrent, missingAssumptions, reviewSnapshot } from './review';
 import { PlanStepper, StepActions } from './StepChrome';
 import { ShortfallCard, shortAmount } from './ShortfallCard';
 import { FORM_TOAST_MS, Toast } from './Toast';
+import { LocationScore } from './LocationScore';
 import './review-step.css';
 import './step-buttons.css';
 import './know-card.css';
@@ -181,6 +182,9 @@ export default function ReviewStep({ plan, onSave, resultDock }: { plan: Plan; o
       {group('Usaha dan lokasi', [{ route: 'identitas', text: 'Identitas', label: 'Ubah identitas usaha' }, { route: 'lokasi', text: 'Lokasi', label: 'Ubah lokasi usaha' }], <>
         {rows([{ label: 'Nama usaha', value: plan.name || 'Belum diisi' }, { label: 'Jenis usaha', value: plan.category || 'Belum diisi' }, { label: 'Alamat', value: plan.location || 'Alamat belum diisi' }])}
         {!plan.locationConfirmed && <p className="fr-footnote">Titik lokasi belum dikonfirmasi.</p>}</>)}
+      {group('Skor potensi lokasi', [{ route: 'lokasi', text: 'Lokasi', label: 'Ubah lokasi dan lihat analisisnya' }], plan.signal
+        ? <div className="fr-score"><LocationScore key={`${plan.signal.score}:${plan.signal.confidence}`} signal={plan.signal} /></div>
+        : empty('Analisis lokasi belum dijalankan. Buka langkah Lokasi untuk melihat skornya.'), plan.signal ? 'Dari analisis lokasi' : undefined)}
       {group('Perkiraan penjualan', [{ route: 'penjualan', text: 'Ubah', label: 'Ubah perkiraan penjualan' }], sales && salesRows ? rows([
         { label: 'Belanja per pembeli', value: money(sales.price), source: salesRows.price },
         { label: 'Pembeli per hari', value: `${sales.customersLow}–${sales.customersHigh} orang`, source: salesRows.customers },

@@ -128,3 +128,8 @@
 .fr-review-step > .fs-know { margin-top: 1.25rem; }
 /* Marks where the monthly costs start in the breakdown: gold lettering (dark enough to read), a touch larger. */
 .lokavest-home .fr-review-step .fr-detail h3.fr-monthly { color: #9C6C00; font-size: .9375rem; font-weight: 700; }
+
+/* Location score: the dark gauge tile from the location step, inset in its card. */
+.fr-score { max-width: 26rem; margin: .25rem auto 1rem; }
+.fr-score .fl-score-title { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+.fr-score .fl-gauge { margin-top: 0; }

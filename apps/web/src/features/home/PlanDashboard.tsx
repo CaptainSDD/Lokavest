@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import CashChart from './CashChart';
 import { investmentKeys } from './costs';
@@ -7,6 +7,7 @@ import { savedResult, buildMetricCards } from './result-metrics';
 import './cash-simulation.css';
 import './plan-dashboard.css';
 import { Select } from '../../components/Select';
+import { LocationScore } from './LocationScore';
 
 const money = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
 const compactMoney = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', notation: 'compact', maximumFractionDigits: 1 });
@@ -16,11 +17,29 @@ const colors = ['#1B3769', '#438996', '#AD6D21'];
 const costNames = { equipment: 'Peralatan', renovation: 'Renovasi', deposit: 'Deposit' };
 const steps = ['Identitas', 'Lokasi', 'Penjualan', 'Biaya', 'Modal', 'Tinjau'];
 
+/** When the projection grid puts the chart beside the verdict and costs column, the chart grows to that column's
+    height. The answer is read from the grid's own track count, so it always follows plan-dashboard.css's breakpoint. */
+function useSideBySide() {
+  const [node, setNode] = useState<HTMLElement | null>(null);
+  const [wide, setWide] = useState(false);
+  useLayoutEffect(() => {
+    if (!node) return;
+    const update = () => setWide(getComputedStyle(node).gridTemplateColumns.trim().split(/\s+/).length > 1);
+    update();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [node]);
+  return [setNode, wide] as const;
+}
+
 export function PlanDashboard({ plans, recentId }: { plans: Plan[]; recentId: string | null }) {
   const rows = useMemo(() => plans.filter((plan) => !plan.example).map((plan) => ({ plan, saved: savedResult(plan) })), [plans]);
   const simulations = rows.flatMap(({ plan, saved }) => saved ? [{ plan, ...saved }] : []);
   const [selectedId, setSelectedId] = useState(recentId);
   const [activeMonth, setActiveMonth] = useState<number | null>(null);
+  const [projectionRef, sideBySide] = useSideBySide();
   const selected = simulations.find(({ plan }) => plan.id === selectedId) ?? simulations[0];
   const month = selected ? Math.min(activeMonth ?? selected.horizon, selected.horizon) : 0;
   const balance = selected?.result.months[month];
@@ -30,6 +49,11 @@ export function PlanDashboard({ plans, recentId }: { plans: Plan[]; recentId: st
     !highest || candidate.result.depletedProbability > highest.result.depletedProbability ? candidate : highest, null);
   const withCosts = rows.filter(({ plan }) => plan.costs);
   const total = withCosts.reduce((sum, { plan }) => sum + investmentKeys.reduce((cost, key) => cost + (plan.costs?.[key] ?? 0), 0), 0);
+  // Payback dots sit on a 0..longest-horizon scale; risk uses the same thresholds and words as the result page.
+  const span = simulations.reduce((longest, { horizon }) => Math.max(longest, horizon), 12);
+  const riskValue = riskiest?.result.depletedProbability;
+  const riskTone = riskValue === undefined ? null : riskValue < 0.1 ? { tone: 'good', label: 'Rendah' } : riskValue < 0.3 ? { tone: 'warn', label: 'Sedang' } : { tone: 'bad', label: 'Tinggi' };
+  const costTotals = investmentKeys.map((key, index) => ({ key, label: costNames[key], color: colors[index]!, value: withCosts.reduce((sum, { plan }) => sum + (plan.costs?.[key] ?? 0), 0) }));
   const metrics = selected ? buildMetricCards(selected.result, selected.horizon) : [];
   const metric = metrics.find((card) => card.id === 'payback');
   const recent = rows.find(({ plan }) => plan.id === recentId) ?? rows[0];
@@ -41,24 +65,68 @@ export function PlanDashboard({ plans, recentId }: { plans: Plan[]; recentId: st
     return color + ' ' + start + '% ' + position + '%';
   }) : [];
   return <div className="fhd">
-    <section aria-labelledby="dashboard-heading">
-      <h2 id="dashboard-heading">Ringkasan rencana</h2>
+    {/* One band, four figures. Each figure carries a small drawing of its own data, so color means something:
+        navy = done, green/amber/red = the risk tone used on the result page, the cost hues match the donut below. */}
+    <section className="fhd-summary" aria-labelledby="dashboard-heading">
+      <h2 id="dashboard-heading" className="fhd-sr-only">Ringkasan rencana</h2>
       <dl className="fhd-overview">
-        <div><dt>Jumlah rencana</dt><dd>{rows.length}<small>{simulations.length} tersimulasi · {rows.length - simulations.length} draft</small></dd></div>
-        <div><dt>Rata-rata balik modal</dt><dd>{average === null ? 'Tidak tersedia' : number.format(average) + ' bulan'}<small>{reached.length} rencana balik modal (biasanya)</small></dd></div>
-        <div><dt>Risiko uang habis tertinggi</dt><dd>{riskiest ? percent.format(riskiest.result.depletedProbability) : 'Tidak tersedia'}{riskiest && <small>{riskiest.plan.name}</small>}</dd></div>
-        <div><dt>Total biaya sebelum buka</dt><dd>{withCosts.length ? money.format(total) : 'Tidak tersedia'}{withCosts.length > 0 && <small>Dari biaya yang sudah diisi</small>}</dd></div>
+        <div>
+          <dt>Rencana</dt>
+          <dd><span className="fhd-figure">{rows.length}</span>
+            <span className="fhd-split" aria-hidden="true">{rows.map(({ plan, saved }) => <i key={plan.id} className={saved ? 'is-done' : undefined} />)}</span>
+            <small><span><b className="fhd-key is-done" />{simulations.length} tersimulasi</span><span><b className="fhd-key" />{rows.length - simulations.length} draft</span></small></dd>
+        </div>
+        <div>
+          <dt>Rata-rata balik modal</dt>
+          <dd><span className="fhd-figure">{average === null ? 'Tidak tersedia' : number.format(average) + ' bulan'}</span>
+            {simulations.length > 0 && <span className="fhd-track" aria-hidden="true">
+              {reached.map((value, index) => <i key={index} style={{ insetInlineStart: value / span * 100 + '%' }} />)}
+              {average !== null && <b style={{ insetInlineStart: average / span * 100 + '%' }} />}
+            </span>}
+            <small>{simulations.length ? `${reached.length} dari ${simulations.length} rencana dalam ${span} bulan` : 'Belum ada simulasi'}</small></dd>
+        </div>
+        <div>
+          <dt>Risiko uang habis tertinggi</dt>
+          <dd><span className="fhd-figure">{riskiest ? percent.format(riskiest.result.depletedProbability) : 'Tidak tersedia'}{riskTone && <em className={'fhd-tone is-' + riskTone.tone}>{riskTone.label}</em>}</span>
+            {riskiest && <span className={'fhd-meter is-' + riskTone!.tone} aria-hidden="true"><i style={{ inlineSize: Math.max(riskiest.result.depletedProbability * 100, 1.5) + '%' }} /></span>}
+            {riskiest && <small>{riskiest.plan.name}</small>}</dd>
+        </div>
+        <div>
+          <dt>Total biaya sebelum buka</dt>
+          <dd><span className="fhd-figure">{withCosts.length ? money.format(total) : 'Tidak tersedia'}</span>
+            {total > 0 && <span className="fhd-stack" aria-hidden="true">{costTotals.map(({ key, value, color }) => value > 0 && <i key={key} style={{ flexGrow: value, backgroundColor: color }} />)}</span>}
+            {total > 0 && <small className="fhd-stack-key">{costTotals.map(({ key, label, color }) => <span key={key}><b className="fhd-key" style={{ backgroundColor: color }} />{label}</span>)}</small>}</dd>
+        </div>
       </dl>
     </section>
-    {selected && balance ? <section aria-labelledby="dashboard-cash-heading">
-      <div className="fhd-section-header">
-        <h2 id="dashboard-cash-heading">Uang tunai {selected.horizon} bulan</h2>
-        <div className="ui-field"><span id="dash-pick-plan">Pilih rencana</span><Select labelledBy="dash-pick-plan" value={selected.plan.id} options={simulations.map(({ plan }) => ({ value: plan.id, label: plan.name }))} onChange={(value) => { setSelectedId(value); setActiveMonth(null); }} /></div>
+    {/* The picker drives everything in this section, so the chosen plan's name is the heading and the picker sits
+        on its row; the cash heading lives on the chart it describes. */}
+    {selected && balance ? <section className="fhd-plan" aria-labelledby="dashboard-plan-heading">
+      <div className="fhd-section-header fhd-plan-header">
+        <h2 id="dashboard-plan-heading">{selected.plan.name}{selected.plan.category && <span className="fhd-plan-meta">{selected.plan.category}</span>}</h2>
+        {/* "Buka analisis" opens the full result of the plan picked here, so it sits right beside the picker. */}
+        <div className="fhd-plan-actions">
+          <div className="ui-field is-inline"><span id="dash-pick-plan">Pilih rencana</span><Select labelledBy="dash-pick-plan" value={selected.plan.id} options={simulations.map(({ plan }) => ({ value: plan.id, label: plan.name }))} onChange={(value) => { setSelectedId(value); setActiveMonth(null); }} /></div>
+          <Link className="fh-primary fh-analysis" to={'/beranda/rencana/' + selected.plan.id + '/simulasi'}>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 20V12m7 8V4m7 16v-5M3 20h18" /></svg>
+            <span>Buka analisis</span>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
+          </Link>
+        </div>
       </div>
-      <div className="fhd-projection">
-        <div className="fhd-panel">
-          <ul className="fsim-legend" aria-label="Keterangan grafik"><li><i className="is-p10" />Kalau kurang laku</li><li><i className="is-p50" />Biasanya</li><li><i className="is-p90" />Kalau laris</li></ul>
-          <CashChart months={selected.result.months} selected={month} onInspect={setActiveMonth} height={230} />
+      {selected.plan.signal
+        ? <section className="fhd-score" aria-label={'Skor potensi lokasi ' + selected.plan.name}>
+          <LocationScore key={selected.plan.id + ':' + selected.plan.signal.score} signal={selected.plan.signal}
+            action={<Link className="fhd-score-link" to={'/beranda/rencana/' + selected.plan.id + '/lokasi'}>Lihat analisis lokasi</Link>} />
+        </section>
+        : <section className="fhd-panel fhd-score-empty"><h3>Skor potensi lokasi</h3><p>Analisis lokasi untuk rencana ini belum ada.</p><Link to={'/beranda/rencana/' + selected.plan.id + '/lokasi'}>Jalankan analisis lokasi</Link></section>}
+      <div className="fhd-projection" ref={projectionRef}>
+        <section className="fhd-panel" aria-labelledby="dashboard-cash-heading">
+          <div className="fhd-panel-head">
+            <h3 id="dashboard-cash-heading">Uang tunai {selected.horizon} bulan</h3>
+            <ul className="fsim-legend" aria-label="Keterangan grafik"><li><i className="is-p10" />Kalau kurang laku</li><li><i className="is-p50" />Biasanya</li><li><i className="is-p90" />Kalau laris</li></ul>
+          </div>
+          <CashChart months={selected.result.months} selected={month} onInspect={setActiveMonth} height={sideBySide ? 380 : 240} />
           <dl className="fhd-chart-metrics">{metrics.filter(({ id }) => id === 'roi' || id === 'profit-margin' || id === 'margin-of-safety').map((item) => <div key={item.id}><dt>{item.label}</dt><dd>{item.value}</dd></div>)}</dl>
           <details className="fsim-table">
             <summary>Lihat angka tiap bulan</summary>
@@ -75,9 +143,15 @@ export function PlanDashboard({ plans, recentId }: { plans: Plan[]; recentId: st
               </tr>)}</tbody>
             </table>
           </details>
-        </div>
+        </section>
+        {/* Beside the chart: first what the chart means (payback, then risk) in one panel, then the costs it started from.
+            The costs panel stretches so both columns end on the same line. */}
         <div className="fhd-side-stack">
-          <section className="fhd-panel">
+          <section className="fhd-panel fhd-verdict" aria-label={'Ringkasan dan risiko ' + selected.plan.name}>
+            <article><h3>Ringkasan hasil</h3><p>{metric?.interpretation}</p><Link to={'/beranda/rencana/' + selected.plan.id + '/simulasi'}>Buka hasil simulasi</Link></article>
+            <article><h3>Risiko utama</h3><p>{percent.format(selected.result.depletedProbability)} kemungkinan membuat uang tunai minus. {selected.result.depletedProbability > 0 ? 'Coba turunkan penjualan dan cek uang cadanganmu.' : 'Coba naikkan biaya untuk melihat apakah uangmu tetap cukup.'}</p></article>
+          </section>
+          <section className="fhd-panel fhd-cost-panel">
             <h3>Rincian biaya sebelum buka</h3>
             <div className="fhd-investment">
               <div className={wedges.length ? 'fhd-donut' : undefined} style={wedges.length ? { '--wedges': wedges.join(', ') } as CSSProperties : undefined}>
@@ -89,10 +163,6 @@ export function PlanDashboard({ plans, recentId }: { plans: Plan[]; recentId: st
             </div>
             <Link className="fsim-inline-action" to={'/beranda/rencana/' + selected.plan.id + '/biaya'}>Lihat biaya usaha</Link>
           </section>
-          <div className="fhd-insights">
-            <article className="fhd-panel"><h3>Ringkasan hasil</h3><p>{metric?.interpretation}</p><Link to={'/beranda/rencana/' + selected.plan.id + '/simulasi'}>Buka hasil simulasi</Link></article>
-            <article className="fhd-panel"><h3>Risiko utama</h3><p>{percent.format(selected.result.depletedProbability)} kemungkinan membuat uang tunai minus. {selected.result.depletedProbability > 0 ? 'Coba turunkan penjualan dan cek uang cadanganmu.' : 'Coba naikkan biaya untuk melihat apakah uangmu tetap cukup.'}</p></article>
-          </div>
         </div>
       </div>
     </section> : <p className="fh-notice">Jalankan simulasi pertama untuk melihat perkiraan uang tunai dan risiko.</p>}
@@ -100,10 +170,11 @@ export function PlanDashboard({ plans, recentId }: { plans: Plan[]; recentId: st
       <div className="fhd-section-header"><h2 id="dashboard-plans-heading">Rencana terbaru</h2><Link to="/beranda/rencana">Lihat semua</Link></div>
       {recent?.plan.status === 'draft' && <p><Link className="fhd-text-link" to={'/beranda/rencana/' + recent.plan.id}>Lanjutkan {recent.plan.name}</Link></p>}
       <table className="fhd-table fhd-plans" role="table"><caption className="fhd-sr-only">Rencana terbaru beserta hasil dan statusnya</caption>
-        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Rencana</th><th scope="col" role="columnheader">Jenis</th><th scope="col" role="columnheader">Biaya sebelum buka</th><th scope="col" role="columnheader">Balik modal</th><th scope="col" role="columnheader">Risiko uang habis</th><th scope="col" role="columnheader">Status</th></tr></thead>
+        <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Rencana</th><th scope="col" role="columnheader">Jenis</th><th scope="col" role="columnheader">Skor lokasi</th><th scope="col" role="columnheader">Biaya sebelum buka</th><th scope="col" role="columnheader">Balik modal</th><th scope="col" role="columnheader">Risiko uang habis</th><th scope="col" role="columnheader">Status</th></tr></thead>
         <tbody role="rowgroup">{rows.slice(0, 10).map(({ plan, saved }) => <tr key={plan.id} role="row">
           <th scope="row" role="rowheader"><Link to={'/beranda/rencana/' + plan.id}>{plan.name}</Link></th>
           <td role="cell"><span className="fhd-mobile-label" aria-hidden="true">Jenis usaha</span>{plan.category || '\u2014'}</td>
+          <td role="cell"><span className="fhd-mobile-label" aria-hidden="true">Skor lokasi</span>{plan.signal ? Math.round(plan.signal.score) + ' dari 100' : '—'}</td>
           <td role="cell"><span className="fhd-mobile-label" aria-hidden="true">Biaya sebelum buka</span>{plan.costs ? money.format(investmentKeys.reduce((sum, key) => sum + plan.costs![key], 0)) : '\u2014'}</td>
           <td role="cell"><span className="fhd-mobile-label" aria-hidden="true">Balik modal</span>{saved && saved.result.investment > 0 ? saved.result.medianPayback === null ? 'Belum dalam ' + saved.horizon + ' bulan' : saved.result.medianPayback + ' bulan' : '\u2014'}</td>
           <td role="cell"><span className="fhd-mobile-label" aria-hidden="true">Risiko uang habis</span>{saved ? percent.format(saved.result.depletedProbability) : '\u2014'}</td>

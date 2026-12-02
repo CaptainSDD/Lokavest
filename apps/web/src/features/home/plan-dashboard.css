@@ -3,16 +3,12 @@
 .fhd h2 { font-size: 1.3rem; }
 .fhd h3 { font-size: 1rem; }
 .fhd p { margin: .4rem 0; }
-.fhd-overview { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; border: 1px solid var(--home-outline); border-radius: 12px; background: #fff; }
-.fhd-overview > div { min-width: 0; padding: 1rem; }
-.fhd-overview > div + div { border-inline-start: 1px solid var(--home-outline); }
-.fhd-overview dt { font-size: .8rem; }
-.fhd-overview dd, .fhd-total { margin: .25rem 0; color: var(--home-ink); font-size: 1.2rem; font-weight: 700; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.fhd-total { margin: .25rem 0; color: var(--home-ink); font-size: 1.2rem; font-weight: 700; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .fhd-section-header { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin-bottom: .55rem; }
 .fhd-section-header label { display: grid; gap: .25rem; min-width: min(100%, 14rem); max-width: 100%; font-size: .8rem; }
 .fhd-section-header select { min-height: 3rem; max-width: 100%; padding: .5rem .75rem; border: 1px solid var(--home-outline); border-radius: 8px; background: #fff; color: var(--home-ink); }
-.fhd-projection, .fhd-insights { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; }
-.fhd-insights { margin-top: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Chart and its reading side by side; 3:2 gives the side column room for one-line sentences and keeps both columns near the same height. */
+.fhd-projection { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem; }
 .fhd-panel { min-width: 0; padding: 1rem; border: 1px solid var(--home-outline); border-radius: 12px; background: #fff; }
 .fhd-donut { position: relative; width: 8.5rem; height: 8.5rem; border-radius: 50%; margin: 1rem auto; background: conic-gradient(var(--wedges)); }
 .fhd-donut::after { position: absolute; content: ''; inset: 24%; border-radius: 50%; background: #fff; }
@@ -20,15 +16,14 @@
 .fhd-costs > div { display: flex; justify-content: space-between; gap: .5rem; padding: .35rem 0; border-bottom: 1px solid var(--home-outline); }
 .fhd-costs i { display: inline-block; width: .65rem; height: .65rem; margin-inline-end: .4rem; border-radius: 50%; }
 .fhd-costs dd { margin: 0; font-variant-numeric: tabular-nums; }
-.fhd a:not(.fh-secondary) { color: var(--home-ink); text-decoration: underline; }
+.fhd a:not(.fh-secondary, .fh-primary) { color: var(--home-ink); text-decoration: underline; }
 .fhd-table { width: 100%; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .fhd-table :is(th, td) { padding: .5rem .3rem; text-align: start; border-bottom: 1px solid var(--home-outline); }
 .fhd-sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 .fhd-mobile-label { display: none; }
 .fhd .fsim-month-label input { min-height: 2.75rem; accent-color: var(--home-action); }
 @media (max-width: 740px) {
-  .fhd-overview, .fhd-projection, .fhd-insights { grid-template-columns: minmax(0, 1fr); }
-  .fhd-overview > div + div { border-inline-start: 0; border-top: 1px solid var(--home-outline); }
+  .fhd-projection { grid-template-columns: minmax(0, 1fr); }
   .fhd-plans, .fhd-plans tbody { display: block; }
   .fhd-plans thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
   .fhd-plans tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 1rem; padding: 1rem 0; border-block-end: 1px solid var(--home-outline); }
@@ -36,4 +31,111 @@
   .fhd-plans tbody th { grid-column: 1 / -1; font-size: 1rem; }
   .fhd-mobile-label { display: block; margin-bottom: .2rem; font-size: .75rem; }
 }
-.fhd-overview small { display: block; margin-top: .35rem; color: var(--home-muted); font-size: .8rem; font-weight: 400; }
+/* ---- Selected plan: picker row, then score band, then projection. Tight inside, generous outside. ---- */
+.lokavest-home .fhd { gap: 2.75rem; }
+.fhd-plan { display: grid; gap: 1rem; min-width: 0; }
+.fhd-plan-header { align-items: center; margin: 0 0 .25rem; }
+.fhd-plan-header h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .75rem; min-width: 0; margin: 0; font-size: clamp(1.35rem, 2.2vw, 1.6rem); line-height: 1.2; overflow-wrap: anywhere; }
+.fhd-plan-meta { color: var(--home-muted); font-size: .875rem; font-weight: 500; letter-spacing: 0; }
+.fhd-plan-header .ui-field.is-inline { font-weight: 550; }
+.fhd-plan-header .ui-field.is-inline .ui-select { min-width: 13rem; }
+.fhd-plan-header .ui-select-button { min-height: 2.75rem; border-color: var(--home-outline, #D7E3F0); border-radius: 10px; }
+.fhd-plan-header .ui-select-button:hover { border-color: #1B3769; }
+.fhd-plan-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; min-width: 0; }
+.lokavest-home .fhd-plan-actions .fh-analysis { width: auto; min-height: 2.75rem; margin: 0; }
+.fhd-projection .fhd-panel { padding: 1.25rem; }
+/* Picker and the analysis button share one height so the header row reads as one control group. */
+.fhd-plan-actions { align-items: center; }
+.fhd-plan-header .ui-select-button { min-height: 3rem; }
+.lokavest-home .fhd-plan-actions .fh-primary.fh-analysis { min-height: 3rem; padding-block: .5rem; }
+/* Side column: verdict first, costs below. The costs panel takes the remaining height so both columns end together. */
+.fhd-projection .fhd-side-stack { grid-template-rows: auto 1fr; gap: 1rem; }
+.fhd-verdict { display: grid; align-content: start; }
+.fhd-verdict article + article { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--home-outline); }
+.fhd .fhd-verdict h3 { margin: 0 0 .35rem; }
+.fhd .fhd-verdict p { margin: 0; color: var(--home-muted); font-size: .9375rem; line-height: 1.5; text-wrap: pretty; }
+.fhd .fhd-verdict a { margin-top: .75rem; }
+.fhd-cost-panel { display: flex; flex-direction: column; }
+.fhd-cost-panel .fhd-investment { flex: 1; align-content: center; }
+.fhd .fhd-cost-panel > a { margin-top: 1rem; }
+/* Plan names in the table: the row's title, plain text weight, underlined only as a link. */
+.fhd .fhd-plans tbody th a { font-weight: 600; text-decoration-thickness: 1px; }
+.fhd .fhd-plans tbody th a:hover { text-decoration-thickness: 2px; }
+.fhd-panel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1.25rem; margin-bottom: 1rem; }
+.fhd .fhd-panel-head h3 { margin: 0; font-size: 1.0625rem; }
+.fhd-panel-head .fsim-legend { margin: 0; }
+@media (max-width: 40rem) {
+  .fhd-plan-header .ui-field.is-inline { grid-auto-flow: row; width: 100%; gap: .375rem; }
+  .fhd-plan-header .ui-field.is-inline .ui-select { min-width: 0; }
+  .fhd-plan-actions { width: 100%; }
+  .lokavest-home .fhd-plan-actions .fh-analysis { width: 100%; }
+}
+
+/* Location score: a full-width band. Wide containers read title | headline | action across the top,
+   then gauge | facts, with the facts sitting on the gauge's baseline. Narrow ones keep the stacked tile. */
+.fhd-score { container-type: inline-size; }
+.fhd .fl-score-title, .fhd .fl-gauge-value { margin: 0; }
+.fhd .fl-score-headline { margin: .875rem 0 0; }
+.fl-score-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.fl-score-head a { flex: none; }
+/* The shared pill turns grey-on-navy here; on the dark tile it is a light outline instead. */
+#root .fhd .fhd-score a.fhd-score-link { min-height: 2.5rem; padding: .35rem 1.1rem; border: 1px solid rgb(246 248 251 / .3); background: rgb(246 248 251 / .06); color: #F6F8FB; font-size: .875rem; font-weight: 600; transition: background-color .2s ease-out, border-color .2s ease-out; }
+#root .fhd .fhd-score a.fhd-score-link:hover { border-color: rgb(246 248 251 / .55); background: rgb(246 248 251 / .14); color: #fff; }
+#root .fhd .fhd-score a.fhd-score-link:focus-visible { outline: 2px solid #E3A13B; outline-offset: 2px; }
+@container (min-width: 44rem) {
+  .fhd-score .fl-score { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; column-gap: 2.75rem; row-gap: 1.25rem; padding: 1.5rem 1.75rem 1.75rem; }
+  .fhd-score .fl-score-head { display: contents; }
+  .fhd-score .fl-score-title { grid-column: 1; grid-row: 1; }
+  .fhd-score .fl-score-head a { grid-column: 3; grid-row: 1; }
+  .fhd-score .fl-score-headline { grid-column: 2; grid-row: 1; margin: 0; font-size: 1.25rem; line-height: 1.35; text-align: start; text-wrap: balance; }
+  .fhd-score .fl-gauge { grid-column: 1; grid-row: 2; align-self: end; width: 100%; margin: 0; }
+  .fhd-score .fl-score-facts { grid-column: 2 / -1; grid-row: 2; align-self: end; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2rem; margin: 0; }
+  .fhd-score .fl-score-facts > div { align-content: start; }
+}
+@media (prefers-reduced-motion: reduce) { #root .fhd .fhd-score a.fhd-score-link { transition: none; } }
+
+/* ---- Summary band: one surface, four figures, each with a drawing of its own data. ----
+   Navy marks what is done, the risk meter reuses the result page's Rendah/Sedang/Tinggi tones,
+   and the cost hues are the donut's. Green and red never carry small text (DESIGN.md). */
+.fhd-overview { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; border: 1px solid var(--home-outline); border-radius: 14px; background: #fff; }
+.fhd-overview > div { display: grid; grid-template-rows: auto 1fr; min-width: 0; padding: 1.1rem 1.25rem 1.15rem; }
+.fhd-overview > div + div { border-inline-start: 1px solid var(--home-outline); }
+.fhd-overview dt { color: var(--home-ink); font-size: .8rem; font-weight: 550; }
+.fhd-overview dd { display: grid; grid-template-rows: auto auto 1fr; margin: .3rem 0 0; }
+.fhd-figure { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .55rem; color: #1B3769; font-size: clamp(1.25rem, 2vw, 1.65rem); font-weight: 700; line-height: 1.2; letter-spacing: -.02em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.fhd-overview small { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .7rem; align-self: end; color: var(--home-ink); font-size: .78rem; font-weight: 400; line-height: 1.4; }
+.fhd-overview small > span { display: inline-flex; align-items: center; }
+.fhd-key { display: inline-block; flex: none; width: .55rem; height: .55rem; margin-inline-end: .35rem; border-radius: 2px; background: #D7E3F0; }
+.fhd-key.is-done, .fhd-split i.is-done { background: #1B3769; }
+/* Shared size of the four drawings so the band reads as one row. */
+.fhd-split, .fhd-track, .fhd-meter, .fhd-stack { position: relative; display: flex; height: .5rem; margin: .7rem 0 .6rem; }
+.fhd-split { gap: 3px; }
+.fhd-split i { flex: 1; border-radius: 2px; background: #D7E3F0; }
+/* Payback: a 0..horizon rail, one green dot per plan that pays back, a navy tick at the average. */
+.fhd-track::before { position: absolute; content: ''; inset: calc(50% - 1px) 0 auto; height: 2px; border-radius: 1px; background: #D7E3F0; }
+.fhd-track i { position: absolute; top: 50%; width: .55rem; height: .55rem; border: 1.5px solid #fff; border-radius: 50%; background: #1F8A70; transform: translate(-50%, -50%); box-sizing: content-box; }
+.fhd-track b { position: absolute; top: 50%; width: 3px; height: 1.05rem; border-radius: 2px; background: #1B3769; transform: translate(-50%, -50%); }
+/* Risk: the bar fills to the percentage; white notches mark where Sedang (10%) and Tinggi (30%) begin. */
+.fhd-meter { border-radius: 999px; background: #EEF3F8; overflow: hidden; }
+.fhd-meter::before { position: absolute; content: ''; inset: 0; background: linear-gradient(90deg, transparent 10%, #fff 10% calc(10% + 2px), transparent calc(10% + 2px) 30%, #fff 30% calc(30% + 2px), transparent calc(30% + 2px)); }
+.fhd-meter i { position: relative; z-index: 1; display: block; border-radius: inherit; background: var(--fhd-tone); }
+.fhd-meter.is-good, .fhd-tone.is-good { --fhd-tone: #1F8A70; --fhd-tint: #DDF0EA; }
+.fhd-meter.is-warn, .fhd-tone.is-warn { --fhd-tone: #E3A13B; --fhd-tint: #FBEBCF; }
+.fhd-meter.is-bad, .fhd-tone.is-bad { --fhd-tone: #D65C41; --fhd-tint: #F8E0D9; }
+.fhd-tone { display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .5rem; border-radius: 999px; background: var(--fhd-tint); color: #142033; font-size: .72rem; font-style: normal; font-weight: 650; letter-spacing: 0; }
+.fhd-tone::before { content: ''; width: .4rem; height: .4rem; border-radius: 50%; background: var(--fhd-tone); }
+.fhd-stack { gap: 2px; border-radius: 999px; overflow: hidden; }
+.fhd-stack i { flex-basis: 0; min-width: 4px; }
+@media (max-width: 64rem) {
+  .fhd-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fhd-overview > div:nth-child(odd) { border-inline-start: 0; }
+  .fhd-overview > div:nth-child(n + 3) { border-top: 1px solid var(--home-outline); }
+}
+@media (max-width: 30rem) {
+  .fhd-overview { grid-template-columns: minmax(0, 1fr); }
+  .fhd-overview > div + div { border-inline-start: 0; border-top: 1px solid var(--home-outline); }
+}
+
+/* Dashboard heading stays for screen readers; the greeting moved to the menu row. */
+.fh-title-row.is-dashboard .fh-heading { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+.fh-title-row.is-dashboard:not(:has(.fh-page-actions > *)) { display: none; }

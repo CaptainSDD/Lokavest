@@ -4,6 +4,7 @@ import { OnboardingDiagram } from './OnboardingDiagrams';
 import { Logo } from '../site/Logo';
 import { completeOnboarding, ONBOARDING_STEPS, stepIndex } from './progress';
 import './onboarding.css';
+import { NetworkBackground } from '../../components/NetworkBackground';
 
 const SCREENS = [
   {
@@ -53,6 +54,7 @@ export function Onboarding() {
 
   return (
     <main className="lokavest-onboarding" aria-label="Perkenalan Lokavest">
+      <NetworkBackground />
       <div className="onboarding-screen">
         <header className="onboarding-header">
           <div className="onboarding-brand-group">
