@@ -213,3 +213,60 @@
 .lokavest-home .fh-field-reset:disabled { color: var(--home-muted); text-decoration: none; opacity: .65; }
 .fc-cost-field { display: grid; gap: .25rem; }
 .fc-cost-field .fh-field-reset { justify-self: start; }
+
+/* ---- Plan list row: the delete side is a calm rose block of its own, so the row's arrow cannot be read as pointing at it. ---- */
+.fh-row-tools { padding: 0; border-left: 0; }
+.lokavest-home .fh-row-delete { align-self: stretch; width: 4.5rem; height: auto; border: 0; border-radius: 0 7px 7px 0; background: #F8E4DF; color: #96392A; transition: color .2s ease-out, background-color .2s ease-out, width .25s cubic-bezier(.22, 1, .36, 1); }
+.lokavest-home .fh-row-delete svg { width: 1.5rem; height: 1.5rem; transition: transform .25s cubic-bezier(.34, 1.4, .5, 1); }
+.lokavest-home .fh-row-delete:hover, .lokavest-home .fh-row-delete:focus-visible { background: #A8503F; color: #FFFFFF; width: 5.25rem; }
+.lokavest-home .fh-row-delete:focus-visible { outline: 2px solid #FFFFFF; outline-offset: -5px;  }
+.lokavest-home .fh-row-delete:is(:hover, :focus-visible) svg { transform: scale(1.12); }
+.fh-trash-lid { transform-box: fill-box; transform-origin: 100% 100%; transition: transform .28s cubic-bezier(.34, 1.4, .5, 1); }
+.fh-row-delete:is(:hover, :focus-visible) .fh-trash-lid { transform: translate(1px, -2px) rotate(24deg); }
+
+/* "Lanjutkan · …" on a draft: no glow, only the colour shifts between amber and navy. Both stay readable on white. */
+.lokavest-home .fh-row-action.is-draft { color: #8A5A0B; font-weight: 700; animation: fh-draft-color 2.6s ease-in-out infinite; }
+@keyframes fh-draft-color { 0%, 100% { color: #8A5A0B; } 33% { color: #B5502C; } 66% { color: #1B3769; } }
+@media (prefers-reduced-motion: reduce) {
+  .lokavest-home .fh-row-action.is-draft { animation: none; }
+  .lokavest-home .fh-row-delete, .lokavest-home .fh-row-delete svg, .fh-trash-lid { transition: none; }
+}
+
+/* ---- Plan list, made scannable: solid cards (dashed read as placeholders), an icon tile, the plan's facts, then one next action. ---- */
+.lokavest-home .fh-plan-row { align-items: stretch; border: 1px solid #D7E3F0; border-radius: 14px; box-shadow: 0 1px 2px rgb(20 32 51 / .06), 0 10px 22px -18px rgb(20 32 51 / .4); transition: border-color .2s ease-out, box-shadow .2s ease-out; }
+.lokavest-home .fh-plan-row:hover { border-color: #9FB4D2; box-shadow: 0 2px 4px rgb(20 32 51 / .08), 0 16px 28px -18px rgb(20 32 51 / .45); }
+.lokavest-home .fh-row-delete { border-radius: 0 13px 13px 0; }
+.fh-plan-link { justify-content: flex-start; align-items: center; gap: 1rem; padding: 1.125rem 1.25rem; border-radius: 13px 0 0 13px; }
+.fh-plan-link:hover { background: #F8FAFD; }
+.fh-plan-tile { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; border-radius: 12px; background: #E8EEF6; color: #1B3769; }
+.fh-plan-tile.is-draft { background: #FDF3E1; color: #8A5A0B; }
+.fh-plan-main { flex: 1; min-width: 0; display: grid; gap: .25rem; }
+.fh-plan-title { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .75rem; }
+.fh-plan-link .fh-plan-title h3 { margin: 0; font-size: 1.125rem; }
+.fh-plan-link .fh-plan-main p { margin: 0; font-size: .875rem; line-height: 1.5; }
+.fh-plan-kind { color: #142033; }
+.fh-plan-place { display: flex; align-items: center; gap: .375rem; color: #4A5A73; }
+.fh-plan-place svg { flex: none; width: 1rem; height: 1rem; }
+.fh-plan-place span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fh-plan-next { flex: none; display: grid; justify-items: end; gap: .375rem; width: 17rem; text-align: end; }
+.fh-plan-step { font-size: .75rem; color: #4A5A73; }
+.fh-plan-next progress { width: 9rem; height: .375rem; margin: 0; border: 0; border-radius: 999px; overflow: hidden; background: #E8EEF6; accent-color: #E3A13B; -webkit-appearance: none; appearance: none; }
+.fh-plan-next progress::-webkit-progress-bar { background: #E8EEF6; }
+.fh-plan-next progress::-webkit-progress-value { background: #E3A13B; }
+.fh-plan-next progress::-moz-progress-bar { background: #E3A13B; }
+.fh-plan-next .fh-row-action { display: inline-flex; align-items: center; gap: .375rem; margin: 0; font-size: .875rem; }
+.fh-plan-next .fh-row-action svg { width: 1rem; height: 1rem; transition: transform .2s ease-out; }
+.fh-plan-link:hover .fh-row-action svg { transform: translateX(3px); }
+@media (max-width: 48rem) {
+  .fh-plan-link { flex-wrap: wrap; gap: .75rem; padding: 1rem; }
+  .fh-plan-tile { display: none; }
+  .fh-plan-next { width: 100%; justify-items: start; text-align: start; }
+}
+
+/* Filters as one segmented control with counts, so it reads as "pick one view". */
+.lokavest-home .fh-filters { display: inline-flex; flex-wrap: wrap; gap: .25rem; padding: .25rem; border-radius: 12px; background: #E8EEF6; }
+.lokavest-home .fh-filters button { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.5rem; border: 0; border-radius: 9px; }
+.fh-count { display: inline-grid; place-items: center; min-width: 1.375rem; height: 1.375rem; padding-inline: .3rem; border-radius: 999px; background: rgb(255 255 255 / .75); color: #142033; font-size: .75rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.lokavest-home .fh-compare-link { gap: .5rem; justify-content: center; background: #FFFFFF; border-radius: 10px; }
+.fh-compare-link svg { width: 1.125rem; height: 1.125rem; }
+

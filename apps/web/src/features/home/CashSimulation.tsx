@@ -24,6 +24,10 @@ import './know-card.css';
 import './result-page.css';
 import { Select } from '../../components/Select';
 import './result-type.css';
+import { Toast } from './Toast';
+
+const SAVED = ['Perubahan berhasil disimpan.'];
+const NONE: string[] = [];
 
 const TABS: { id: ResultTab; label: string }[] = [
   { id: 'ringkasan', label: 'Ringkasan' }, { id: 'arus-kas', label: 'Uang tiap bulan' }, { id: 'kelayakan', label: 'Layak atau tidak' },
@@ -88,11 +92,6 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
     input && result && result.issues.length === 0 ? [input, settings, result.finance] : null, [input, result, settings]);
   const stress = useStressView(stressWork);
   useEffect(() => { if (stress) setInitialRunComplete(true); }, [stress]);
-  useEffect(() => {
-    if (!saved) return;
-    const timer = window.setTimeout(() => setSaved(false), 5000);
-    return () => window.clearTimeout(timer);
-  }, [saved]);
   const summary = input && result && stress
     ? buildFinanceSummary({ category: plan.category, signal: plan.signal, sales: input.sales, salesChange, result, horizon, stress })
     : null;
@@ -215,12 +214,7 @@ export default function CashSimulation({ plan, onSave }: { plan: Plan; onSave: (
       </ul></details>
     </div>
     <div className="fsim-actions">{error && <p className="fsim-error" role="alert">{error}</p>}<Link className="fsim-home" to="/beranda"><Arrow back />Kembali ke Beranda</Link><button className="fh-primary" type="button" onClick={save}>Simpan hasil</button></div>
-    {/* The live region stays mounted so screen readers announce the pop-up when its text appears. */}
-    <div className="rx-toast-region" role="status">{saved && <div className="rx-toast">
-      <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor" /><path d="M6.8 12.4l3.4 3.4 7-7.2" fill="none" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-      <p>Perubahan berhasil disimpan</p>
-      <button type="button" aria-label="Tutup pemberitahuan" onClick={() => setSaved(false)}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg></button>
-    </div>}</div>
+    <Toast tone="success" messages={saved ? SAVED : NONE} onClose={() => setSaved(false)} />
   </section>;
 }
 function ToolIcon({ path }: { path: string }) { return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg>; }

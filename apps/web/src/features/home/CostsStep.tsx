@@ -10,8 +10,11 @@ import { DraftButton, PlanStepper, StepActions } from './StepChrome';
 import './sales-step.css';
 import './costs-step.css';
 import { refuse } from './refuse';
-import { Toast } from './Toast';
+import { FORM_TOAST_MS, Toast } from './Toast';
 import './step-buttons.css';
+
+const SAVED = ['Biaya tersimpan sebagai draf di perangkat ini.'];
+const NONE: string[] = [];
 import './know-card.css';
 
 const money = (value: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value);
@@ -167,8 +170,9 @@ export default function CostsStep({ plan, onSave, resultDock }: { plan: Plan; on
           <li>Perubahan baru tersimpan setelah kamu menekan tombol lanjut atau simpan draft.</li>
         </ul>
       </section>
-      <Toast messages={warnings} onClose={() => setWarnings([])} />
-      <StepActions status={<>{error && <p ref={errorRef} tabIndex={-1} className="fs-error fc-error" role="alert">{error}</p>}{saved && <p className="fs-saved" role="status">Biaya tersimpan sebagai draf di perangkat ini.</p>}</>}>
+      <Toast duration={FORM_TOAST_MS} messages={warnings} onClose={() => setWarnings([])} />
+      <Toast duration={FORM_TOAST_MS} tone="success" messages={saved ? SAVED : NONE} onClose={() => setSaved(false)} />
+      <StepActions status={<>{error && <p ref={errorRef} tabIndex={-1} className="fs-error fc-error" role="alert">{error}</p>}</>}>
         <button className="fh-primary" type="submit" value="next">Simpan & lanjut ke modal<Arrow /></button>
         <DraftButton />
       </StepActions>

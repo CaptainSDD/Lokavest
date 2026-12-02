@@ -12,7 +12,7 @@ import { MAX_PIN_ACCURACY_METERS, getCurrentPosition, positionError, searchPlace
 import { LocationScore, LocationTracing } from './LocationScore';
 import { PlanStepper, StepActions } from './StepChrome';
 import { refuse } from './refuse';
-import { Toast } from './Toast';
+import { FORM_TOAST_MS, Toast } from './Toast';
 import './location-step.css';
 
 const LocationMap = lazy(() => import('./LocationMap'));
@@ -182,7 +182,7 @@ export default function LocationStep({ plan, onConfirm, onSignal, mapDock, onReq
     : <>{positionNote}<button type="button" className="fh-secondary fl-locate fl-research-toggle" onClick={() => setSearchOpen(true)}><SearchIcon />Cari alamat lain</button></>;
   const map = <MapBoundary><Suspense fallback={<div className="fl-map-loading" role="status">Menyiapkan peta…</div>}><LocationMap point={point} currentPosition={position} onPick={(next) => select(next)} analysis={saved ? analysis.state : 'idle'} /></Suspense></MapBoundary>;
   return <section className="fl-location-step">
-    <Toast messages={warnings} onClose={() => setWarnings([])} />
+    <Toast duration={FORM_TOAST_MS} messages={warnings} onClose={() => setWarnings([])} />
     {mapDock && createPortal(map, mapDock)}
     <PlanStepper plan={plan} current={2} guestIdentityPath={guestIdentityPath} />
     <div className="fh-heading"><h1>Di mana usahamu akan berjalan?</h1>{!point && <p>Cari alamat atau klik langsung lokasi pada peta. Sesuaikan titiknya dengan lokasi usaha yang kamu rencanakan.</p>}</div>

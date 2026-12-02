@@ -10,7 +10,7 @@ import { fundingSummary, isFundingAssumptions } from './funding';
 import { isReviewCurrent, missingAssumptions, reviewSnapshot } from './review';
 import { PlanStepper, StepActions } from './StepChrome';
 import { ShortfallCard, shortAmount } from './ShortfallCard';
-import { Toast } from './Toast';
+import { FORM_TOAST_MS, Toast } from './Toast';
 import './review-step.css';
 import './step-buttons.css';
 import './know-card.css';
@@ -207,7 +207,7 @@ export default function ReviewStep({ plan, onSave, resultDock }: { plan: Plan; o
           onChange={(event) => { setAcknowledged(event.target.checked); setAckError(false); setError(''); }} /><span id="review-ack-text">Saya sudah memeriksa isian di atas, termasuk angka sementara yang dipakai.</span></label>
         {ackError && <p className="fr-ack-error" id="review-ack-error" role="alert">Centang pernyataan ini dulu, lalu lihat perkiraan.</p>}
       </div>}
-    <Toast messages={warnings} onClose={() => setWarnings([])} />
+    <Toast duration={FORM_TOAST_MS} messages={warnings} onClose={() => setWarnings([])} />
     <StepActions status={<>{shortfall > 0 && <p className="sf-reason-bar" id="review-short">Simulasi belum bisa dijalankan karena uang masih kurang {shortAmount(shortfall)}.</p>}{error && <p className="fr-error" role="alert" ref={errorRef} tabIndex={-1}>{error}</p>}</>}>
       {/* Stays focusable while blocked: pressing it says why and leads to the cause. */}
       <button type="button" className="fh-primary" aria-disabled={(!current && blocked) || issues.length > 0 || undefined} aria-describedby={shortfall > 0 ? 'review-short' : missing.length > 0 ? 'review-blocked' : !current && !acknowledged ? 'review-ack-text' : undefined} onClick={save}>{current ? 'Buka simulasi' : 'Simpan & jalankan simulasi'}<Arrow /></button>

@@ -18,7 +18,7 @@ import { Logo } from '../site/Logo';
 import { NewPlanStepper, PlanStepper, STEP_ROUTES, stepNumber } from './StepChrome';
 import { EntryVisual } from './EntryVisual';
 import { refuse } from './refuse';
-import { Toast } from './Toast';
+import { FORM_TOAST_MS, Toast } from './Toast';
 import { createPortal } from 'react-dom';
 import { DockProvider, RingDock, type DockData } from './DockCards';
 import { EditStepCard } from './EditStepCard';
@@ -109,6 +109,8 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
   const { save } = repository;
   const localPlans = repository.plans;
   const [notice, setNotice] = useState('');
+  const [failure, setFailure] = useState<string[]>([]);
+  const done = useMemo(() => (notice ? [notice] : []), [notice]);
   const [filter, setFilter] = useState('all');
   const [mapDock, setMapDock] = useState<HTMLDivElement | null>(null);
   const [entryPreview, setEntryPreview] = useState({ name: '', category: '' });
@@ -188,7 +190,7 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
 
   function deleteDraft(value: Plan, to = base) {
     if (value.example || !localPlans.some((item) => item.id === value.id)) return false;
-    if (!repository.remove(value.id)) { setNotice('Rencana belum terhapus. Periksa penyimpanan browser.'); return false; }
+    if (!repository.remove(value.id)) { setFailure(['Rencana belum terhapus. Periksa penyimpanan browser.']); return false; }
     if (recentId === value.id) {
       setRecentId(null);
       try { localStorage.removeItem(`${storageKey}:recent`); } catch { /* Home falls back to the remaining plans. */ }
@@ -244,6 +246,9 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
     <EntryVisual name={entryPreview.name} category={entryPreview.category} editing={nameEditing} onEdit={() => document.getElementById('business-name')?.focus()} />
   </>;
   return <DockProvider value={publishDock}><div className={`lokavest-home ${workspaceStyle}`}>
+    <Toast tone="success" duration={showEditor && step !== 'simulasi' ? FORM_TOAST_MS : undefined} messages={done} onClose={() => setNotice('')} />
+    {/* Failures use the red warning pop-up the form steps already use. */}
+    <Toast messages={failure} onClose={() => setFailure([])} />
     <a className="fh-skip-link" href="#home-main">Lompat ke isian</a>
     {entryLayout && <div className="fh-bgmap"><Suspense fallback={null}><LocationMap point={null} thumbnail /></Suspense></div>}
     <div className="fh-shell">
@@ -269,7 +274,6 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
       <div className={`fh-panel-dock${locationStep && panelHidden ? ' is-minimized' : ''}`}>
       <main ref={mainRef} id="home-main" tabIndex={-1} className={mapWorkspace ? 'fh-work-panel fl-page' : stepIsValid ? 'fl-page' : entryLayout ? 'fh-detail fh-entry-card' : isAccount || id ? 'fh-detail' : undefined}>
         {!entryLayout && <>{!guest && !(locationStep && repository.status === 'device') && syncStatus}{saveIssue}</>}
-        {notice && <p className="fh-notice" role="status">{notice}</p>}
         {id && !plan && repository.status === 'syncing' ? <p role="status">Memuat rencana akun…</p> : isCompare ? <Suspense fallback={<p role="status">Menyiapkan perbandingan...</p>}>
         <BusinessComparison plans={localPlans} preferredId={new URLSearchParams(location.search).get('rencana')} />
         </Suspense> : showEditor ? plan && !plan.example ? (
@@ -281,7 +285,7 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
         ) : <>{guest ? <Link className="fh-back" to={newPlanEntry}>Mulai rencana usaha</Link> : <Back />}<PageHeading title="Rencana tidak ditemukan." description={guest ? 'Mulai rencana baru di tab ini.' : 'Pilih rencana yang tersimpan.'} /></> : isAccount ? <>
           <PageHeading title="Akunmu" description="Tempatmu mengelola akses Lokavest." />
           <section className="fh-panel"><h2>{account ? 'Sudah masuk' : 'Pratinjau lokal'}</h2><p>{account?.email ?? 'Penyimpanan tersedia di perangkat ini.'}</p>
-            {account && <button className="fh-primary" onClick={() => void signOutUser().then(() => navigate('/login', { replace: true })).catch(() => setNotice('Belum berhasil keluar. Periksa koneksi lalu coba lagi.'))}>Keluar dari akun<Icon name="arrow" /></button>}
+            {account && <button className="fh-primary" onClick={() => void signOutUser().then(() => navigate('/login', { replace: true })).catch(() => setFailure(['Belum berhasil keluar. Periksa koneksi lalu coba lagi.']))}>Keluar dari akun<Icon name="arrow" /></button>}
           </section>
         </> : isNew ? entryContent() : id ? plan ? plan.step === 6 && !plan.example && plan.status !== 'simulated' ? <Navigate to={`${base}/rencana/${plan.id}/tinjau`} replace /> : plan.step === 5 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/modal`} replace /> : plan.step === 4 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/biaya`} replace /> : plan.step === 3 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/penjualan`} replace /> : plan.step === 2 && !plan.example ? <Navigate to={`${base}/rencana/${plan.id}/lokasi`} replace /> : <>
           {/* Title on the left, the drawings at its top right; the edit buttons get the full row underneath. */}
@@ -306,11 +310,11 @@ function HomeWorkspace({ storageKey, account, entry = false, guest = false, hand
           <div className="fh-title-row"><PageHeading title={isExamples ? 'Contoh rencana' : isList ? 'Rencana usaha' : name ? `Halo, ${name}` : 'Laporan'} description={isExamples ? 'Lihat contoh draft dan gambaran hasil sebelum membuat rencana sendiri.' : isList ? 'Lanjutkan draft atau buka hasil simulasi.' : 'Ringkasan rencana usahamu.'} />
             {localPlans.length > 0 && <div className="fh-page-actions">
               {isDashboard && activePlan?.status === 'simulated' && <Link className="fh-primary fh-analysis" to={`${base}/rencana/${activePlan.id}/simulasi`}><Icon name="compare" /><span>Buka analisis</span><Icon name="arrow" /></Link>}
-              {isList && localPlans.length > 1 && <Link className="fh-secondary" to={`${base}/bandingkan`}>Bandingkan usaha</Link>}
+              {isList && localPlans.length > 1 && <Link className="fh-secondary fh-compare-link" to={`${base}/bandingkan`}><Icon name="compare" />Bandingkan usaha</Link>}
             </div>}
           </div>
           {!isExamples && localPlans.length === 0 ? <EmptyHome /> : !isList && !isExamples ? <Suspense fallback={<p role="status">Menyiapkan ringkasan\u2026</p>}><PlanDashboard plans={localPlans} recentId={recentId} /></Suspense> : <>
-            <div className="fh-filters" role="group" aria-label="Filter rencana">{[['all', 'Semua'], ['draft', 'Draft'], ['simulated', 'Sudah disimulasikan']].map(([value, label]) => <button key={value} data-status={value} aria-pressed={filter === value} onClick={() => setFilter(value!)}>{label}</button>)}</div>
+            <div className="fh-filters" role="group" aria-label="Filter rencana">{[['all', 'Semua'], ['draft', 'Draft'], ['simulated', 'Sudah disimulasikan']].map(([value, label]) => <button key={value} data-status={value} aria-pressed={filter === value} onClick={() => setFilter(value!)}>{label}<span className="fh-count">{all.filter((p) => value === 'all' || p.status === value).length}</span></button>)}</div>
             <div className="fh-plan-list">{all.filter((p) => filter === 'all' || p.status === filter).map((p) => <PlanRow key={p.id} plan={p} fromAccount={account !== null} onDelete={() => deleteDraft(p, `${base}/rencana`)} />)}</div>{all.filter((p) => filter === 'all' || p.status === filter).length === 0 && <p className="fh-notice">Belum ada rencana dengan status ini. Pilih filter Semua untuk melihat draftmu.</p>}
           </>}
         </>}
@@ -351,11 +355,21 @@ function Back() { return <Link className="fh-back" to={`${base}/rencana`}><Icon 
 function PageHeading({ title, description }: { title: React.ReactNode; description: string }) { return <div className="fh-heading"><h1>{title}</h1><p>{description}</p></div>; }
 function Badge({ plan }: { plan: Plan }) { return <div className="fh-badges"><span className={`fh-badge ${plan.status === 'draft' ? 'is-draft' : ''}`}>{plan.status === 'draft' ? 'Draft' : 'Sudah disimulasikan'}</span>{plan.example && <span className="fh-example">Contoh</span>}</div>; }
 /** The row opens the plan; the bin beside the arrow deletes it, after a confirmation. They are siblings, because a button must not sit inside a link. */
+/** One saved plan: what it is, where it is, how far it got, and one clear next action. */
 function PlanRow({ plan, fromAccount, onDelete }: { plan: Plan; fromAccount: boolean; onDelete: () => boolean }) {
+  const draft = plan.status === 'draft';
   return <div className="fh-plan-row">
     <Link className="fh-plan-link" to={`${base}/rencana/${plan.id}`}>
-      <div><Badge plan={plan} /><h3>{plan.name}</h3><p>{plan.location || 'Lokasi belum diisi'}</p><span className="fh-row-action">{plan.status === 'draft' ? `Lanjutkan · ${steps[plan.step - 1]}` : 'Lihat ringkasan hasil'}</span></div>
-      <Icon name="arrow" />
+      <span className={`fh-plan-tile${draft ? ' is-draft' : ''}`} aria-hidden="true"><Icon name={draft ? 'plans' : 'chart'} /></span>
+      <div className="fh-plan-main">
+        <div className="fh-plan-title"><h3>{plan.name}</h3><Badge plan={plan} /></div>
+        <p className="fh-plan-kind">{plan.category || 'Jenis usaha belum dipilih'}</p>
+        <p className="fh-plan-place"><Icon name="pin" /><span>{plan.location || 'Lokasi belum diisi'}</span></p>
+      </div>
+      <div className="fh-plan-next">
+        {draft && <><span className="fh-plan-step">{plan.step - 1} dari 6 langkah selesai</span><progress value={plan.step - 1} max={6} aria-label="Kemajuan rencana" /></>}
+        <span className={`fh-row-action${draft ? ' is-draft' : ''}`}>{draft ? `Lanjutkan · ${steps[plan.step - 1]}` : 'Lihat ringkasan hasil'}<Icon name="arrow" /></span>
+      </div>
     </Link>
     {!plan.example && <DeletePlan compact plan={plan} fromAccount={fromAccount} onDelete={onDelete} />}
   </div>;
@@ -364,7 +378,8 @@ function PlanRow({ plan, fromAccount, onDelete }: { plan: Plan; fromAccount: boo
 /** A bin for deleting, as opposed to the cross used for cancelling a plan in progress. */
 function TrashIcon() {
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M4 7h16M9 7V4.5h6V7M6 9l1 10a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-10M10 11v6m4-6v6" />
+    <path d="M6 9l1 10a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-10M10 11v6m4-6v6" />
+    <g className="fh-trash-lid"><path d="M4 7h16M9 7V4.5h6V7" /></g>
   </svg>;
 }
 
@@ -455,7 +470,7 @@ function FirstPlanForm({ plan, feedback, onContinue, onSkip, onPreview, onEditin
       {missingType && <p className="fh-field-error" id="business-category-error" role="alert">Pilih salah satu jenis usaha.</p>}
     </div>
     {feedback}
-    <Toast messages={warnings} onClose={() => setWarnings([])} />
+    <Toast duration={FORM_TOAST_MS} messages={warnings} onClose={() => setWarnings([])} />
     <div className="fh-identity-actions">
       <button className="fh-primary" type="submit">Lanjut pilih lokasi<Icon name="arrow" /></button>
       {onSkip && <div className="fh-skip-row">

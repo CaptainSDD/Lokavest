@@ -189,16 +189,6 @@
 /* Notes about the numbers: small labels under the title, so the results start straight after the header. */
 .lokavest-home .fsim-page .fsim-tabs { margin-top: .25rem; }
 /* "Saved" pop-up, after the user's reference: pale green, green edge, solid tick, close button. Text is a darker green so it stays readable on the pale fill. */
-.lokavest-home .fsim-page .rx-toast-region { position: fixed; z-index: 60; top: 1rem; left: 50%; transform: translateX(-50%); width: min(28rem, calc(100vw - 2rem)); pointer-events: none; }
-.lokavest-home .fsim-page .rx-toast { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .875rem; padding: .875rem .625rem .875rem 1.25rem; border: 1.5px solid #22BF5B; border-radius: 6px; background: #E9F9F0; box-shadow: 0 10px 24px -14px rgb(20 32 51 / .45); pointer-events: auto; animation: rx-toast-in .22s ease-out; }
-.lokavest-home .fsim-page .rx-toast > svg { color: #22BF5B; }
-.lokavest-home .fsim-page .rx-toast p { margin: 0; color: #127038; font: 600 1rem/1.4 var(--rx-font); }
-.lokavest-home .fsim-page .rx-toast button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #127038; cursor: pointer; }
-.lokavest-home .fsim-page .rx-toast button:hover { background: rgb(34 191 91 / .16); }
-.lokavest-home .fsim-page .rx-toast button:focus-visible { outline: 2px solid #127038; outline-offset: -2px; }
-@keyframes rx-toast-in { from { opacity: 0; transform: translateY(-.75rem); } }
-@media (prefers-reduced-motion: reduce) { .lokavest-home .fsim-page .rx-toast { animation: none; } }
-@media (max-width: 25rem) { .lokavest-home .fsim-page .rx-toast { gap: .625rem; padding-left: .875rem; } }
 .lokavest-home .fsim-page .rx-more { justify-self: start; align-self: flex-start; min-height: 2.75rem; margin: 0; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #1B3769; font: 500 1rem/1.4 var(--rx-font); text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
 
 .lokavest-home .fsim-page.has-top-tabs .fsim-tabpanel { margin-top: 1.25rem; }

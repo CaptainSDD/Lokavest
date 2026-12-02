@@ -9,7 +9,7 @@ import { DraftButton, PlanStepper, StepActions } from './StepChrome';
 // Layout, cards and buttons are shared with the sales step, so the steps cannot drift apart.
 import { shortAmount } from './ShortfallCard';
 import { refuse } from './refuse';
-import { Toast } from './Toast';
+import { FORM_TOAST_MS, Toast } from './Toast';
 import './sales-step.css';
 import './funding-step.css';
 import './step-buttons.css';
@@ -44,6 +44,7 @@ export default function FundingStep({ plan, onSave, resultDock }: { plan: Plan; 
   const [annualRate, setAnnualRate] = useState(previous?.usesLoan ? String(previous.annualRate) : '');
   const [months, setMonths] = useState(previous?.usesLoan ? String(previous.months) : '');
   const [saved, setSaved] = useState(false);
+  const [done, setDone] = useState<string[]>([]);
   const [error, setError] = useState('');
   const [warnings, setWarnings] = useState<string[]>([]);
   const errorRef = useRef<HTMLParagraphElement>(null);
@@ -74,7 +75,7 @@ export default function FundingStep({ plan, onSave, resultDock }: { plan: Plan; 
       return;
     }
     if (!onSave({ ...plan, funding, step: Math.max(plan.step, next ? 6 : 5) })) { setError('Modal belum tersimpan. Izinkan penyimpanan browser lalu coba lagi. Isianmu tetap ada di halaman ini.'); requestAnimationFrame(() => errorRef.current?.focus()); return; }
-    setSaved(true); setError(''); setWarnings([]);
+    setSaved(true); setDone(['Draft disimpan.']); setError(''); setWarnings([]);
     if (next) navigate(`/beranda/rencana/${plan.id}/tinjau`);
   }
   if (!plan.locationConfirmed || plan.salesNeedsReview || !isSalesAssumptions(plan.sales) || investment === null) return <section className="ff-funding-step"><h1>Isi biaya usaha dulu</h1><p>Simpan lokasi, penjualan, dan biaya supaya uangmu bisa dibandingkan dengan biaya sebelum buka.</p><Link className="fh-primary" to={`/beranda/rencana/${plan.id}/biaya`}>Ke biaya usaha<Arrow /></Link></section>;
@@ -166,8 +167,9 @@ export default function FundingStep({ plan, onSave, resultDock }: { plan: Plan; 
           <li>{funding.usesLoan ? 'Belum dihitung: stok bahan pertama, biaya admin pinjaman, asuransi, dan uang cadangan.' : 'Belum dihitung: stok bahan pertama, asuransi, dan uang cadangan.'} Siapkan uang tambahan.</li>
         </ul>
       </section>
-      <Toast messages={warnings} onClose={() => setWarnings([])} />
-      <StepActions status={<>{short && <p className="sf-reason-bar" id="funding-short" role="status">{shortText}{saved ? '' : ' Draft tetap bisa disimpan.'}</p>}{error && <p className="fs-error ff-error" role="alert" ref={errorRef} tabIndex={-1}>{error}</p>}{saved && <div className="fs-saved-alert" role="status"><p><strong>Berhasil! Draft disimpan.</strong></p><Link to="/beranda/rencana">Lihat draft<Arrow /></Link></div>}</>}>
+      <Toast duration={FORM_TOAST_MS} messages={warnings} onClose={() => setWarnings([])} />
+      <Toast duration={FORM_TOAST_MS} tone="success" messages={done} onClose={() => setDone([])} action={<Link to="/beranda/rencana">Lihat draft<Arrow /></Link>} />
+      <StepActions status={<>{short && <p className="sf-reason-bar" id="funding-short" role="status">{shortText}{saved ? '' : ' Draft tetap bisa disimpan.'}</p>}{error && <p className="fs-error ff-error" role="alert" ref={errorRef} tabIndex={-1}>{error}</p>}</>}>
         <button className="fh-primary" type="submit" value="next" aria-disabled={blocked || undefined} aria-describedby={short ? 'funding-short' : undefined}>{blocked ? 'Lengkapi modal dulu' : <>Simpan & periksa rencana<Arrow /></>}</button>
         <DraftButton saved={saved} />
       </StepActions>

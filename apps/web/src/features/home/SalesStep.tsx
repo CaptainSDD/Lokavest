@@ -6,8 +6,11 @@ import { CATEGORY_TEMPLATES, DEMAND_MODEL, estimateCustomers } from '@framing/sc
 import { exampleSales, isSalesAssumptions, monthlyRevenue, salesSource, type SalesAssumptions, type SalesKey } from './sales';
 import { DraftButton, PlanStepper, StepActions } from './StepChrome';
 import { refuse } from './refuse';
-import { Toast } from './Toast';
+import { FORM_TOAST_MS, Toast } from './Toast';
 import './step-buttons.css';
+
+const SAVED = ['Perkiraan tersimpan sebagai draf di perangkat ini.'];
+const NONE: string[] = [];
 import './know-card.css';
 import './sales-step.css';
 
@@ -221,8 +224,9 @@ export default function SalesStep({ plan, onSave, resultDock }: { plan: Plan; on
           <li>Perubahan baru tersimpan setelah kamu menekan tombol lanjut atau simpan draft.</li>
         </ul>
       </section>
-      <Toast messages={warnings} onClose={() => setWarnings([])} />
-      <StepActions status={<>{error && <p className="fs-error" role="alert" tabIndex={-1} ref={errorRef}>{error}</p>}{saved && <p className="fs-saved" role="status">Perkiraan tersimpan sebagai draf di perangkat ini.</p>}</>}>
+      <Toast duration={FORM_TOAST_MS} messages={warnings} onClose={() => setWarnings([])} />
+      <Toast duration={FORM_TOAST_MS} tone="success" messages={saved ? SAVED : NONE} onClose={() => setSaved(false)} />
+      <StepActions status={<>{error && <p className="fs-error" role="alert" tabIndex={-1} ref={errorRef}>{error}</p>}</>}>
         <button className="fh-primary" type="submit" value="next">Simpan & lanjut ke biaya<Arrow /></button>
         <DraftButton />
       </StepActions>

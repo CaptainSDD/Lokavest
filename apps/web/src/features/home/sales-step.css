@@ -72,7 +72,6 @@
 .fs-sales-step + .fh-delete-action { margin-top: .75rem; }
 
 .fs-error { margin: 0; padding: 1rem; border-radius: 4px; background: #F6F8FB; color: #142033; font-size: .875rem; line-height: 1.6; }
-.fs-saved { margin: 0; color: var(--home-ink); font-size: .875rem; line-height: 1.6; }
 @container work-panel (min-width: 44rem) {
   .fs-columns { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.25rem; }
   /* The result stays in view while the questions scroll. On a very short window it scrolls inside itself

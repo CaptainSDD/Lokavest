@@ -1,5 +1,5 @@
 /* Rendered on <body>, above the floating menu and the sticky action bar, so it styles itself. */
-.lv-toast { position: fixed; z-index: 2000; top: calc(1rem + env(safe-area-inset-top, 0px)); left: 50%; width: min(26rem, calc(100% - 2rem)); box-sizing: border-box; display: flex; align-items: flex-start; gap: .75rem; padding: .875rem .5rem .875rem 1rem; border: 1px solid #F5BCAE; border-radius: 14px; background: #FFEFEB; color: #8F2F17; box-shadow: 0 14px 32px -12px rgb(20 32 51 / .55); font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; font-size: .875rem; line-height: 1.5; transform: translateX(-50%); animation: lv-toast-in .35s cubic-bezier(.2, 1.3, .4, 1) both; }
+.lv-toast { position: fixed; z-index: 2000; top: calc(1rem + env(safe-area-inset-top, 0px)); left: 50%; width: min(26rem, calc(100% - 2rem)); box-sizing: border-box; display: flex; align-items: flex-start; gap: .75rem; padding: .875rem .5rem .875rem 1rem; border: 1px solid #F5BCAE; border-radius: 14px; background: #FFEFEB; color: #8F2F17; box-shadow: 0 14px 32px -12px rgb(20 32 51 / .55); font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; font-size: .875rem; line-height: 1.5; transform: translateX(-50%); animation: lv-toast-in .35s cubic-bezier(.2, 1.3, .4, 1) both, lv-toast-out .4s ease-in forwards; } /* the fade's delay comes from Toast.tsx */
 .lv-toast { overflow: hidden; }
 /* Countdown: the bar runs out exactly when the warning leaves. It stays under reduced motion because it carries information. */
 .lv-toast-timer { position: absolute; left: 0; bottom: 0; width: 100%; height: 5px; background: #D65C41; transform-origin: left; animation: lv-toast-count linear forwards; }
@@ -12,4 +12,10 @@
 .lv-toast button:hover { background: rgb(214 92 65 / .14); }
 .lv-toast button:focus-visible { outline: 2px solid #8F2F17; outline-offset: -2px; }
 @keyframes lv-toast-in { from { opacity: 0; transform: translate(-50%, -1rem); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes lv-toast-out { to { opacity: 0; transform: translate(-50%, -.5rem); } }
+.lv-toast.is-success { border-color: #A9DDC0; background: #EAF8F0; color: #14532F; }
+.lv-toast.is-success .lv-toast-timer { background: #1F9D57; }
+.lv-toast.is-success button:hover { background: rgb(31 157 87 / .14); }
+.lv-toast.is-success button:focus-visible { outline-color: #14532F; }
+.lv-toast a { display: inline-flex; align-items: center; gap: .375rem; min-height: 2.75rem; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .lv-toast { animation: none; } }
