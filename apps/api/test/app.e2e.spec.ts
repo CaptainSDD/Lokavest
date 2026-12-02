@@ -151,7 +151,7 @@ describe('API (end to end, fake Overpass)', () => {
   it('GET /health', async () => {
     const response = await fetch(`${base}/health`);
     expect(response.status).toBe(200);
-    expect(await readJson(response)).toMatchObject({ status: 'ok', modelVersion: '0.1.0' });
+    expect(await readJson(response)).toMatchObject({ status: 'ok', modelVersion: '0.2.0' });
   });
 
   it('POST /analysis returns a scored, attributed analysis', async () => {

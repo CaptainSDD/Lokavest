@@ -1,5 +1,5 @@
 import { ACCESS_FACTOR, COUNTED_DATA_QUALITY, CROWDING, ZONE_LIMITS_METERS, ZONE_WEIGHTS } from './constants.js';
-import { haversineMeters, zoneFor } from './distance.js';
+import { distanceWeight, haversineMeters, zoneFor } from './distance.js';
 import { accessFactor, dataQuality, scaleFactor } from './quality.js';
 import type { EvaluatedFacility, Facility, LocationInput } from './types.js';
 
@@ -11,7 +11,8 @@ import type { EvaluatedFacility, Facility, LocationInput } from './types.js';
  * Counted facilities become one entry per kind and zone. PROPOSED: such an entry
  * sits at the outer edge of its zone, so its zone and the competitor-radius test
  * are exact; it has no barrier, the "date unknown" Data Quality and, having no
- * opening hours, the documented unknown-hours factor.
+ * opening hours, the documented unknown-hours factor. Its exact distances are
+ * unknown, so it takes its zone's weight rather than the weight at that edge.
  */
 export function evaluateFacilities(input: LocationInput): EvaluatedFacility[] {
   if (Number.isNaN(Date.parse(input.asOf))) {
@@ -27,7 +28,7 @@ export function evaluateFacilities(input: LocationInput): EvaluatedFacility[] {
       facility,
       distanceMeters,
       zone,
-      distanceWeight: ZONE_WEIGHTS[zone],
+      distanceWeight: distanceWeight(distanceMeters),
       accessFactor: accessFactor(facility),
       dataQuality: dataQuality(facility, input.asOf),
       scaleFactor: scaleFactor(facility),

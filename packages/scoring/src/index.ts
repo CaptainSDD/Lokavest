@@ -14,7 +14,7 @@ export {
 } from './competition.js';
 export { confidenceReading, confidenceScore, scoreRange, uncertaintyMargin } from './confidence.js';
 export { demandFit, dominantSegment } from './demand.js';
-export { haversineMeters, zoneFor, zoneWeight } from './distance.js';
+export { distanceWeight, haversineMeters, zoneFor, zoneWeight } from './distance.js';
 export { effectiveCount, evaluateFacilities } from './evaluate.js';
 export { operatingHoursFactor, overlapMinutes, weeklyMinutes } from './hours.js';
 export {

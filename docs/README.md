@@ -1,6 +1,6 @@
 # Lokavest Documentation
 
-These documents describe model `0.1.0` as it is implemented today: Firebase
+These documents describe model `0.2.0` as it is implemented today: Firebase
 authentication, open-data ingestion, scoring, recommendations, comparisons,
 what-if simulation, the area opportunity grid, confidence, mapped
 access-barrier penalties, and print-ready report export.

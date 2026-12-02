@@ -32,6 +32,7 @@ import {
   similarity,
   uncertaintyMargin,
   validationBonus,
+  distanceWeight,
   zoneFor,
   type Facility,
 } from '../src/index.js';
@@ -49,6 +50,22 @@ describe('System-wide rules', () => {
     expect(zoneFor(1500)).toBe('c');
     expect(zoneFor(1500.5)).toBeNull();
     expect(ZONE_WEIGHTS).toEqual({ a: 1, b: 0.6, c: 0.25 });
+  });
+
+  it('keeps each zone weight inside the zone and moves in a straight line across each edge', () => {
+    expect(distanceWeight(100)).toBe(1);
+    expect(distanceWeight(250)).toBe(1);
+    expect(distanceWeight(300)).toBeCloseTo(0.8, 9);
+    expect(distanceWeight(350)).toBeCloseTo(0.6, 9);
+    expect(distanceWeight(600)).toBe(0.6);
+    expect(distanceWeight(800)).toBeCloseTo(0.425, 9);
+    expect(distanceWeight(850)).toBeCloseTo(0.25, 9);
+    expect(distanceWeight(1200)).toBe(0.25);
+    expect(distanceWeight(1500.5)).toBe(0);
+    // Two metres either side of an edge count almost the same.
+    expect(distanceWeight(299) - distanceWeight(301)).toBeCloseTo(0.008, 9);
+    // The delivery simulation's Zone C weight carries through the B/C band.
+    expect(distanceWeight(800, 0.35)).toBeCloseTo(0.475, 9);
   });
 
   it('uses the documented Access Factors', () => {
@@ -195,11 +212,23 @@ describe('3. Competitor Analysis', () => {
   it('treats zero competitors as a penalty, not a prize', () => {
     expect(validationBonus(0)).toBe(-10);
     expect(validationBonus(0.5)).toBe(5);
-    expect(validationBonus(2)).toBe(5);
-    expect(validationBonus(2.01)).toBe(0);
-    expect(validationBonus(5)).toBe(0);
-    expect(validationBonus(5.01)).toBe(-5);
+    expect(validationBonus(1.5)).toBe(5);
+    expect(validationBonus(2)).toBe(0);
+    expect(validationBonus(4.5)).toBe(0);
+    expect(validationBonus(5)).toBe(-5);
+    expect(validationBonus(8)).toBe(-5);
     expect(competitionScore(0, 0)).toBe(85);
+  });
+
+  it('moves the validation bonus in straight lines instead of jumping', () => {
+    expect(validationBonus(0.25)).toBeCloseTo(-2.5, 9);
+    expect(validationBonus(1.75)).toBeCloseTo(2.5, 9);
+    expect(validationBonus(4.75)).toBeCloseTo(-2.5, 9);
+    // One faint competitor no longer adds the whole 15 points at once.
+    expect(validationBonus(0.01) - validationBonus(0)).toBeCloseTo(0.3, 9);
+    for (let k = 0; k <= 7; k += 0.01) {
+      expect(Math.abs(validationBonus(k + 0.01) - validationBonus(k))).toBeLessThanOrEqual(0.3 + 1e-9);
+    }
   });
 
   it('keeps the Competition Opportunity score inside 0–100, decaying towards 0', () => {

@@ -76,20 +76,101 @@ pinjaman (basis yang sama dengan balik modal). Total dijumlahkan selama horizon
 
 - Preset: penjualan −30%, biaya tetap +20%, ramp-up +3 bulan. Memakai benih yang
   sama dengan kasus dasar, jadi selisih berasal dari tekanan, bukan keberuntungan.
-- Sensitivitas: tiap variabel ±20% pada jalur tengah tanpa keacakan.
+- Sensitivitas (diagram tornado): tiap variabel dibuat 20% lebih buruk dan 20%
+  lebih baik, satu per satu, lalu dibaca balik modal P50-nya. Setiap variasi
+  memakai Monte Carlo dengan seed dan jumlah run yang sama dengan kasus dasar.
+- Batang "Harga jual" mengubah harga tetapi membiarkan HPP per pembeli dalam
+  Rupiah tetap, sama seperti slider harga di halaman hasil. Jadi porsi HPP
+  terhadap harga ikut bergeser (40% pada harga awal menjadi 33,3% saat harga
+  +20%). Sebelum 2 Desember 2026 porsi itu ikut tetap, sehingga HPP dalam Rupiah
+  ikut naik bersama harga dan batang harga selalu sama dengan batang pembeli.
 
 ## Penjelasan LLM
 
 `POST /api/v1/finance/narrative` menerima angka dan ID kategori serta preset yang
-dibatasi skema. Model bahasa mengembalikan urutan indeks untuk risiko dan langkah
-berikutnya. Server menyusun setiap kalimat, angka, dan interpretasi dari hasil
-simulasi. Setiap indeks harus muncul tepat sekali. Jika layanan gagal, saran
-tampil dengan urutan bawaan.
+dibatasi skema. Judul, ringkasan, risiko, dan langkah berikutnya selalu disusun
+server dari hasil simulasi. Model bahasa hanya menulis satu paragraf penjelasan
+(`explanation`) tentang arti hasil itu, dengan aturan berikut
+(`fillExplanation` di `packages/scoring/src/finance/narrative.ts`):
+
+- Model tidak boleh menulis angka. Ia memakai penanda seperti `{pembeli_minimal}`
+  dan server mengisinya dengan angka dari hasil simulasi.
+- Penanda yang tidak dikenal, kata janji ("pasti", "dijamin"), istilah teknis
+  ("titik impas", "ROI"), atau lebih dari enam kalimat membuat penjelasan ditolak.
+- Jika ditolak atau layanan gagal, penjelasan bawaan (template) yang tampil.
 
 Halaman hasil, narasi, dan PDF memakai skenario yang sama. Uji tekanan dan
 sensitivitas berjalan di Web Worker jika tersedia. Diagram sensitivitas memakai
 balik modal P50 dari simulasi dengan seed dan jumlah run yang sama untuk setiap
 variasi ±20%. Versi model dicantumkan pada pengaturan tersimpan dan PDF.
+
+## Dasar literatur
+
+Seperti skor lokasi (lihat [methodology.md](methodology.md#what-the-structure-rests-on)),
+rujukan di bawah mendukung **bentuk** model, bukan angkanya. Kapasitas
+pelanggan, template biaya, lebar rentang, dan besar derau adalah asumsi
+Lokavest sendiri.
+
+| Bagian model | Gagasan yang diikuti | Rujukan |
+|---|---|---|
+| Ribuan skenario acak untuk menilai rencana usaha | Analisis risiko investasi dengan simulasi Monte Carlo: hasil ditampilkan sebagai sebaran, bukan satu angka | Hertz (1964) |
+| Rentang sepi–sedang–ramai sebagai distribusi segitiga | Distribusi segitiga sebagai pengganti distribusi beta ketika data hanya berupa perkiraan rendah, tengah, dan tinggi | Johnson (1997) |
+| Derau bulanan dan faktor harga normal | Pembangkitan bilangan acak normal | Box & Muller (1958) |
+| Tingkat penjualan diambil sekali per skenario, derau diambil tiap bulan | Memisahkan ketidakpastian yang menetap (perkiraan kita bisa salah) dari variasi bulanan, supaya ketidakpastian tidak hilang dirata-rata | Hertz (1964) |
+| Pangsa = 1 / (1 + k × rasio saturasi) | Model Huff dan MCI: pangsa sebuah toko = daya tariknya ÷ daya tarik semua toko. Bentuk Lokavest adalah kasus daya tarik toko sendiri = 1 dan daya tarik pesaing = k × rasio | Huff (1964); Nakanishi & Cooper (1974) |
+| Uji tekanan memakai seed yang sama | *Common random numbers*: membandingkan skenario dengan bilangan acak yang sama agar selisihnya berasal dari perubahan, bukan keberuntungan | Law (2015) |
+| Diagram tornado ±20% | Analisis sensitivitas satu variabel sekaligus. Batasnya: tidak menangkap efek gabungan beberapa variabel | Eschenbach (1992); Saltelli & Annoni (2010) |
+| Titik impas, Margin of Safety, Profit Margin | Analisis biaya–volume–laba | Buku teks akuntansi manajemen, misalnya Horngren dkk., *Cost Accounting* |
+| Balik modal, ROI, cicilan anuitas | Penilaian investasi dasar | Buku teks keuangan perusahaan, misalnya Brealey, Myers & Allen, *Principles of Corporate Finance* |
+| Peluang kas habis | Usaha kecil jarang menyimpan banyak kas: median 27 hari pengeluaran, restoran 16 hari (data AS, 2016) | JPMorgan Chase Institute (2016) |
+
+Metode ini masih dipakai sekarang untuk keputusan yang mirip:
+
+- Fabianová dkk. (2023) menyusun langkah penilaian proyek investasi berbasis
+  Monte Carlo: peramalan input, simulasi NPV, dan analisis sensitivitas.
+- Crum & Rayhorn (2019) memakai Monte Carlo untuk memproyeksikan laporan keuangan
+  dan kebutuhan dana tambahan sebuah **usaha kecil**.
+
+Keduanya menunjukkan metodenya lazim, bukan memvalidasi angka Lokavest.
+
+### Batas yang diakui
+
+- Tidak ada pola musiman (Ramadan, Lebaran, libur kampus). Derau bulanan saling bebas.
+- Pajak tidak dihitung. Untuk usaha perorangan, omzet sampai Rp500 juta setahun
+  tidak dikenai PPh final 0,5% (PP 55/2022), jadi kebanyakan rencana kecil tidak terdampak.
+- Gaji pemilik tidak dihitung sebagai biaya.
+- Balik modal dan ROI tidak didiskonto (nilai waktu uang diabaikan).
+- Deposit sewa dan stok awal dihitung sebagai investasi yang harus kembali,
+  walaupun sebagian bisa diambil lagi. Balik modal karenanya cenderung konservatif.
+- Kapasitas pelanggan per kategori dan semua template biaya masih `contoh`.
+
+### Rujukan
+
+- Box, G. E. P., & Muller, M. E. (1958). A note on the generation of random
+  normal deviates. *The Annals of Mathematical Statistics, 29*(2), 610–611.
+- Crum, M., & Rayhorn, C. (2019). Using Monte Carlo simulation for pro forma
+  financial statements. *Journal of Accounting and Finance, 19*(5).
+- Eschenbach, T. G. (1992). Spiderplots versus tornado diagrams for sensitivity
+  analysis. *Interfaces, 22*(6), 40–46. https://doi.org/10.1287/inte.22.6.40
+- Fabianová, J., Janeková, J., Fedorko, G., & Molnár, V. (2023). A comprehensive
+  methodology for investment project assessment based on Monte Carlo
+  simulation. *Applied Sciences, 13*(10), 6103. https://doi.org/10.3390/app13106103
+- Hertz, D. B. (1964). Risk analysis in capital investment. *Harvard Business
+  Review*, January–February 1964, 95–106.
+- Huff, D. L. (1964). Defining and estimating a trading area. *Journal of
+  Marketing, 28*(3), 34–38. https://doi.org/10.1177/002224296402800307
+- JPMorgan Chase Institute. (2016). *Cash is king: Flows, balances, and buffer
+  days*. https://www.jpmorganchase.com/institute/all-topics/business-growth-and-entrepreneurship/report-cash-flows-balances-and-buffer-days
+- Johnson, D. (1997). The triangular distribution as a proxy for the beta
+  distribution in risk analysis. *The Statistician, 46*.
+  https://doi.org/10.1111/1467-9884.00091
+- Law, A. M. (2015). *Simulation modeling and analysis* (5th ed.). McGraw-Hill.
+- Nakanishi, M., & Cooper, L. G. (1974). Parameter estimation for a
+  multiplicative competitive interaction model: Least squares approach.
+  *Journal of Marketing Research, 11*(3), 303–311. https://doi.org/10.2307/3151146
+- Republik Indonesia. (2022). *Peraturan Pemerintah Nomor 55 Tahun 2022*.
+- Saltelli, A., & Annoni, P. (2010). How to avoid a perfunctory sensitivity
+  analysis. *Environmental Modelling & Software, 25*(12), 1508–1517.
 
 ## Data biaya
 

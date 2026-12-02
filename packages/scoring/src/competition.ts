@@ -8,6 +8,7 @@ import {
   SIMILARITY,
   SIMILARITY_LEVEL,
   VALIDATION_BONUS,
+  VALIDATION_BONUS_RAMP,
 } from './constants.js';
 import { operatingHoursFactor } from './hours.js';
 import { atLeast, atMost, clamp } from './math.js';
@@ -89,11 +90,30 @@ export function saturationReading(ratio: number): SaturationReading {
   return 'not_saturated';
 }
 
-/** Zero competitors is a penalty: an empty market is more often unvalidated than untapped. */
+/**
+ * Zero competitors is a penalty: an empty market is more often unvalidated than untapped.
+ *
+ * PROPOSED: the bonus no longer jumps. It climbs from −10 to +5 over the first
+ * half competitor-equivalent, then falls to 0 over the half before K = 2 and to
+ * −5 over the half before K = 5. One faint competitor far away therefore adds a
+ * little validation, not the whole 15 points at once.
+ */
 export function validationBonus(equivalentCount: number): number {
-  if (equivalentCount <= 0) return VALIDATION_BONUS.noCompetitors;
-  if (atMost(equivalentCount, 2)) return VALIDATION_BONUS.upToTwo;
-  if (atMost(equivalentCount, 5)) return VALIDATION_BONUS.upToFive;
+  const ramp = VALIDATION_BONUS_RAMP;
+  const curve: readonly [number, number][] = [
+    [0, VALIDATION_BONUS.noCompetitors],
+    [ramp, VALIDATION_BONUS.upToTwo],
+    [2 - ramp, VALIDATION_BONUS.upToTwo],
+    [2, VALIDATION_BONUS.upToFive],
+    [5 - ramp, VALIDATION_BONUS.upToFive],
+    [5, VALIDATION_BONUS.moreThanFive],
+  ];
+  const k = Math.max(0, equivalentCount);
+  for (let i = 1; i < curve.length; i++) {
+    const [x0, y0] = curve[i - 1]!;
+    const [x1, y1] = curve[i]!;
+    if (atMost(k, x1)) return k <= x0 ? y0 : y0 + ((y1 - y0) * (k - x0)) / (x1 - x0);
+  }
   return VALIDATION_BONUS.moreThanFive;
 }
 

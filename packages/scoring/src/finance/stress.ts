@@ -20,7 +20,9 @@ export function sensitivity(input: FinanceInput): SensitivityBar[] {
   const scale = (k: 'price' | 'sales' | 'cogs' | 'fixed', f: number): FinanceInput => {
     switch (k) {
       case 'price':
-        return { ...input, price: input.price * f };
+        // HPP is a cost per customer in Rupiah: a price change leaves it as it is,
+        // so its share of the new price moves the other way. Capped like `cogs`.
+        return { ...input, price: input.price * f, cogsRate: Math.min(0.95, input.cogsRate / f) };
       case 'sales':
         return { ...input, customersLow: input.customersLow * f, customersHigh: input.customersHigh * f };
       case 'cogs':

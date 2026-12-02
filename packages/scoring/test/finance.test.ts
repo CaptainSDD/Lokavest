@@ -157,6 +157,20 @@ describe('stress and sensitivity', () => {
     expect(bars).toHaveLength(4);
     for (let i = 1; i < bars.length; i++) expect(bars[i - 1]!.swing).toBeGreaterThanOrEqual(bars[i]!.swing);
   });
+  it('keeps HPP per customer in Rupiah when the price bar moves the price', () => {
+    // Price +20% with the same Rp8.000 HPP: the share falls from 40% to 33.3%.
+    const better = runSimulation({ ...base, price: base.price * 1.2, cogsRate: base.cogsRate / 1.2 }).payback.moderate;
+    const worse = runSimulation({ ...base, price: base.price * 0.8, cogsRate: base.cogsRate / 0.8 }).payback.moderate;
+    const bar = sensitivity(base).find((b) => b.id === 'price')!;
+    expect(bar.better).toBe(better);
+    expect(bar.worse).toBe(worse);
+  });
+  it('moves price further than customers, since a higher price carries no extra HPP', () => {
+    const bars = sensitivity({ ...base, fixedMonthly: 8_000_000 });
+    const price = bars.find((b) => b.id === 'price')!;
+    const sales = bars.find((b) => b.id === 'sales')!;
+    expect(price.swing).toBeGreaterThan(sales.swing);
+  });
 });
 
 describe('validation and templates', () => {

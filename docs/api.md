@@ -195,7 +195,7 @@ endpoint.
 
 ```json
 {
-  "modelVersion": "0.1.0",
+  "modelVersion": "0.2.0",
   "location": { "lat": -7.301234, "lng": 112.717890 },
   "businessType": "laundry",
 
@@ -340,7 +340,7 @@ I open here?".
 
 ```json
 {
-  "modelVersion": "0.1.0",
+  "modelVersion": "0.2.0",
   "location": { "lat": -7.301234, "lng": 112.717890 },
 
   "recommendations": [
@@ -599,7 +599,7 @@ endpoint answers.
 
 ```json
 {
-  "modelVersion": "0.1.0",
+  "modelVersion": "0.2.0",
   "location": { "lat": -7.301234, "lng": 112.717890 },
   "confidence": { "value": 81, "reading": "high" },
   "topChoice": "laundry",
@@ -696,7 +696,7 @@ applied to both sides.
 
 ```json
 {
-  "modelVersion": "0.1.0",
+  "modelVersion": "0.2.0",
   "businessType": "beverages",
 
   "locations": {
@@ -887,7 +887,7 @@ produced.
 ## `GET /api/v1/health`
 
 ```json
-{ "status": "ok", "modelVersion": "0.1.0", "uptime": 1042 }
+{ "status": "ok", "modelVersion": "0.2.0", "uptime": 1042 }
 ```
 
 ---

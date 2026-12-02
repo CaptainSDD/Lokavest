@@ -1,7 +1,19 @@
 import { SEGMENT_CAP, SEGMENT_POINTS, SEGMENT_ROLE_THRESHOLDS, SEGMENTS } from './constants.js';
-import { zoneWeight } from './distance.js';
+import { distanceWeight, zoneWeight } from './distance.js';
 import { atLeast } from './math.js';
 import type { EvaluatedFacility, Segment, SegmentRole, SegmentScores } from './types.js';
+
+/**
+ * The entry's distance weight, recomputed only when the delivery simulation
+ * reweights Zone C. Counted entries have no exact distance, so they keep their
+ * zone's weight.
+ */
+function entryWeight(entry: EvaluatedFacility, zoneCWeight: number | undefined): number {
+  if (zoneCWeight === undefined) return entry.distanceWeight;
+  return entry.countedFrom !== undefined
+    ? zoneWeight(entry.zone, zoneCWeight)
+    : distanceWeight(entry.distanceMeters, zoneCWeight);
+}
 
 /**
  * Segment Score = min(100, Σ Facility Points × Distance Weight × Access Factor
@@ -16,7 +28,7 @@ export function segmentScores(evaluated: readonly EvaluatedFacility[], zoneCWeig
     const points = SEGMENT_POINTS[entry.facility.kind];
     if (points === undefined) continue;
     const factor =
-      zoneWeight(entry.zone, zoneCWeight) * entry.accessFactor * entry.dataQuality * entry.scaleFactor * entry.weight;
+      entryWeight(entry, zoneCWeight) * entry.accessFactor * entry.dataQuality * entry.scaleFactor * entry.weight;
     for (const segment of SEGMENTS) {
       const awarded = points[segment];
       if (awarded !== undefined) totals[segment] += awarded * factor;

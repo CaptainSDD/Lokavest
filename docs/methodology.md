@@ -38,10 +38,13 @@ terms. Full citations are in [References](#references).
 | Part of the model | Established idea it follows | Source | Lokavest's own choice |
 |-------------------|-----------------------------|--------|-----------------------|
 | Location Score as a weighted sum of components | Weighted linear combination, a standard method in GIS-based multicriteria suitability analysis | Malczewski (1999, 2006) | The five components and the 35 / 20 / 20 / 15 / 10 weights |
-| Facilities count less the farther away they are | Distance decay: the likelihood that a customer uses a store falls with distance, which is how trade areas are modelled | Huff (1964) | Three stepped zone weights (1.00 / 0.60 / 0.25) in place of a continuous decay curve |
-| Zone edges at 300 m, 800 m and 1,500 m | Walking catchments; the half-mile (about 800 m) circle is a common planning convention, and how well it fits real catchments has been tested | Guerra, Cervero & Tischler (2012) | The exact boundaries, applied to every category |
+| Facilities count less the farther away they are | Distance decay: the likelihood that a customer uses a store falls with distance, which is how trade areas are modelled; accessibility as opportunities discounted by distance | Huff (1964); Hansen (1959) | Three zone weights (1.00 / 0.60 / 0.25) in place of a continuous decay curve |
+| Zone edges blend over 100 m instead of being sharp | Class boundaries in land evaluation are better treated as gradual (fuzzy) than as hard cut-offs, because the data cannot place them exactly | Burrough (1989) | The ±50 m band width |
+| Zone edges at 300 m, 800 m and 1,500 m | Walking catchments; the half-mile (about 800 m) circle is a common planning convention, and how well it fits real catchments has been tested. In US travel survey data the median walking trip is about 0.5 mile (about 800 m) | Guerra, Cervero & Tischler (2012); Yang & Diez-Roux (2012) | The exact boundaries, applied to every category |
+| Competition judged against demand (Saturation Ratio) | Retail saturation: how much spending an area offers relative to the retail supply that serves it | LaLonde (1961), Index of Retail Saturation | The Demand Fit / `T` capacity and the `T` values |
 | Some competition counts in a location's favour (validation bonus) | Retail agglomeration: similar and complementary shops can draw more customers together than apart, and competing sellers tend to locate near each other | Nelson (1958); Hotelling (1929) | The bonus sizes (−10 / +5 / 0 / −5) |
 | Data Quality factor from `check_date` and edit metadata | Intrinsic quality assessment: judging volunteered map data by its own properties when no reference dataset is available | Senaratne et al. (2017) | The factor values (1.00 / 0.85 / 0.65 / 0.40 / 0.00) |
+| Shops may be missing from the map | Shop completeness in OpenStreetMap varies widely between districts, from 42% to 100% in one German study | Brückner et al. (2021) | Treating thin data as lower confidence, not a lower score |
 | Confidence Score; missing data lowers confidence rather than the score | OpenStreetMap completeness is uneven between places, and gaps in coverage have been found to correlate with deprivation | Haklay (2010); Barrington-Leigh & Millard-Ball (2017) | The four confidence inputs, their weights, and the floor of 40 |
 | Scores shown with a range (`75 ± 8`) | Communicating uncertainty about a number explicitly, including as a range | van der Bles et al. (2019) | The margin formula |
 | Zoning hard warning | Indonesian spatial plans (RTRW) determine permitted land use | UU No. 26 Tahun 2007 tentang Penataan Ruang | Using `landuse=*` as a stand-in until RTRW data is integrated |
@@ -50,12 +53,29 @@ Three limits on these sources, stated so they are not over-read:
 
 - **They support the shape of the model, not its numbers.** No source above
   supplies a weight, threshold, or factor value used here.
-- **The coverage studies measure roads, not businesses.** Haklay (2010) and
-  Barrington-Leigh & Millard-Ball (2017) assess road and map coverage. No source
-  here measures how completely OpenStreetMap records shops and services in
-  Indonesia.
-- **The saturation formula has no published source.** `Capacity = Demand Fit / T`
-  and the `T` values are Lokavest's own construction.
+- **Business coverage has been measured, but not in Indonesia.** Haklay (2010)
+  and Barrington-Leigh & Millard-Ball (2017) assess road and map coverage.
+  Brückner et al. (2021) measure shop completeness, but for two German states.
+  No source here measures how completely OpenStreetMap records shops and
+  services in Indonesia.
+- **The saturation formula is Lokavest's own.** LaLonde's (1961) Index of Retail
+  Saturation supplies the idea of comparing demand with supply. The form
+  `Capacity = Demand Fit / T` and the `T` values are Lokavest's own construction.
+
+### Recent use of the same methods
+
+The sources above are where the methods come from. The same methods are still
+used for the same kind of decision, including for minimarkets in Indonesia:
+
+| Method in Lokavest | Recent study using it | What the study does |
+|--------------------|-----------------------|---------------------|
+| Weighted criteria with GIS for a store location | Syaifuddin, Puad & Rusdian (2025) | GIS with AHP to choose Alfamart locations in Bandung, with K-means to group consumers |
+| Weighted criteria for a store location | Supriyanto & Purnomo (2026) | AHP with five criteria (rent, distance from the city, population density, land area, store type) to rank five candidate Indomaret sites in Sleman |
+| Huff model for a store's share of customers | Liang et al. (2020) | Calibrates a time-aware Huff model with store visits from mobile phone location data in the ten largest US cities |
+| Facilities counting less with distance | Heroy et al. (2022) | Uses Google Places and trip data for Bogotá; amenities within about 1 km of home are linked to more walking |
+
+These studies show the methods are current. They do not supply Lokavest's
+numbers, and none of them is a validation of Lokavest itself.
 
 ### Testing the weights
 
@@ -95,6 +115,24 @@ facility's influence decays with distance rather than cutting off abruptly.
 | A | Up to 300 m | 1.00 |
 | B | More than 300 m, up to 800 m | 0.60 |
 | C | More than 800 m, up to 1,500 m | 0.25 |
+
+The weight does not jump at the A/B and B/C edges. Within 50 m either side of
+an edge it moves in a straight line from one zone's weight to the next:
+
+| Distance | Weight |
+|---------:|-------:|
+| up to 250 m | 1.00 |
+| 300 m | 0.80 |
+| 350 m to 750 m | 0.60 |
+| 800 m | 0.425 |
+| 850 m to 1,500 m | 0.25 |
+
+A facility at 299 m and one at 301 m therefore count almost the same; before
+model 0.2.0 one counted 1.00 and the other 0.60. The band is centred on the
+edge, so each zone keeps its weight on average. Facility counts that report only
+a zone, not a position, keep their zone's weight (see
+[Counted facilities](#counted-facilities)). The 1,500 m analysis edge stays
+sharp: nothing is fetched beyond it.
 
 Where routing data is available, distance is measured along the street or
 pedestrian network. Straight-line (haversine) distance is a documented fallback
@@ -482,12 +520,21 @@ The validation bonus encodes a deliberately counter-intuitive rule: **zero
 competitors is a penalty, not a prize.** An empty market is more often an
 unvalidated market than an untapped one.
 
-| Condition | Bonus |
-|-----------|------:|
-| No competitors at all | −10 |
-| 0 < K ≤ 2 | +5 |
-| 2 < K ≤ 5 | 0 |
-| K > 5 | −5 |
+| Competitor Equivalent Count K | Bonus |
+|-------------------------------|------:|
+| 0 (no competitors at all) | −10 |
+| 0 → 0.5 | rises in a straight line to +5 |
+| 0.5 to 1.5 | +5 |
+| 1.5 → 2 | falls in a straight line to 0 |
+| 2 to 4.5 | 0 |
+| 4.5 → 5 | falls in a straight line to −5 |
+| 5 and above | −5 |
+
+Before model 0.2.0 the bonus jumped at each limit. One faint competitor far
+away (K = 0.01) lifted the Competition score from 85 to almost 100, and
+K = 2.01 scored four points below K = 2.00. Each step now happens over the half
+competitor-equivalent before its limit, so a small change in K makes a small
+change in the score.
 
 ### Output
 
@@ -844,7 +891,7 @@ enters every formula as *n* facilities of that kind with these factors:
 
 | Factor | Value | Why |
 |--------|-------|-----|
-| Distance | The zone's outer edge: 300, 800 or 1,500 m | Distance Weight is the same everywhere in a zone. The edge also keeps each zone on the same side of a competitor radius as every facility in it |
+| Distance | The zone's outer edge: 300, 800 or 1,500 m, at the zone's own Distance Weight | A count does not say where in the zone its facilities are, so it takes the zone's weight rather than the blended weight at the edge. The edge keeps each zone on the same side of a competitor radius as every facility in it |
 | Access Factor | 1.00 | A count has no position to test for barriers |
 | Data Quality | 0.65 | The "date unknown but record is reasonably complete" band: a count carries no dates, and it includes only operational places |
 | Operating-Hours Factor | 0.80 | Hours unknown |
@@ -856,7 +903,7 @@ same number of mapped facilities would.
 
 Every contribution is multiplied by *n*. A count of 3 in Zone B therefore
 contributes exactly what three undated facilities with unknown hours inside Zone
-B would, and the engine's tests assert this for all seven categories
+B, clear of its edge bands, would, and the engine's tests assert this for all seven categories
 (`test/counts.test.ts`). The raw competitor count, the evidence counts and Data
 Freshness count each counted facility once.
 
@@ -934,6 +981,15 @@ model 0.1.0.
 Deviations from the original internal specification, recorded here so the
 change is visible rather than silent:
 
+- **Model 0.2.0: no more jumps at zone edges or in the validation bonus.**
+  Distance weights blend over 50 m either side of the 300 m and 800 m edges, and
+  the validation bonus moves in straight lines over the half
+  competitor-equivalent before each limit. On a test site the scores of all
+  seven categories moved by less than two points and their order did not
+  change; a score right beside an edge, or with K just above 0, 2 or 5, moves
+  more. See [Distance zones](#distance-zones) and
+  [Competition Opportunity score](#competition-opportunity-score).
+
 - **Competition Opportunity curve.** The straight line `95 − 35 × ratio` from the
   source specification is replaced by an exponential decay with the same opening
   slope, because the line bottomed out at a saturation ratio of 2.7 and erased
@@ -951,6 +1007,11 @@ change is visible rather than silent:
 - Barrington-Leigh, C., & Millard-Ball, A. (2017). The world's user-generated
   road map is more than 80% complete. *PLOS ONE, 12*(8), e0180698.
   https://doi.org/10.1371/journal.pone.0180698
+- Brückner, J., et al. (2021). Assessing shop completeness in OpenStreetMap for
+  two federal states in Germany. *AGILE: GIScience Series, 2*, 20.
+  https://agile-giss.copernicus.org/articles/2/20/2021/
+- Burrough, P. A. (1989). Fuzzy mathematical methods for soil survey and land
+  evaluation. *Journal of Soil Science, 40*(3), 477–492.
 - Chen, Y., Yu, J., & Khan, S. (2010). Spatial sensitivity analysis of
   multi-criteria weights in GIS-based land suitability evaluation.
   *Environmental Modelling & Software, 25*(12), 1582–1591.
@@ -963,10 +1024,23 @@ change is visible rather than silent:
   comparative study of OpenStreetMap and Ordnance Survey datasets.
   *Environment and Planning B: Planning and Design, 37*(4), 682–703.
   https://doi.org/10.1068/b35097
+- Hansen, W. G. (1959). How accessibility shapes land use. *Journal of the
+  American Institute of Planners, 25*(2), 73–76.
+  https://doi.org/10.1080/01944365908978307
+- Heroy, S., Loaiza, I., Pentland, A., & O'Clery, N. (2022). Are neighbourhood
+  amenities associated with more walking and less driving? Yes, but
+  predominantly for the wealthy. *Environment and Planning B: Urban Analytics and
+  City Science*. https://doi.org/10.1177/23998083221141439
 - Hotelling, H. (1929). Stability in competition. *The Economic Journal,
   39*(153), 41–57. https://doi.org/10.2307/2224214
 - Huff, D. L. (1964). Defining and estimating a trading area. *Journal of
   Marketing, 28*(3), 34–38. https://doi.org/10.1177/002224296402800307
+- LaLonde, B. J. (1961). Doctoral dissertation, Michigan State University, in
+  which the Index of Retail Saturation is introduced.
+  https://d.lib.msu.edu/etd/21392
+- Liang, Y., Gao, S., Cai, Y., Foutz, N. Z., & Wu, L. (2020). Calibrating the
+  dynamic Huff model for business analysis using location big data.
+  *Transactions in GIS, 24*, 681–703. https://doi.org/10.1111/tgis.12624
 - Malczewski, J. (1999). *GIS and multicriteria decision analysis*. John Wiley &
   Sons.
 - Malczewski, J. (2006). GIS-based multicriteria decision analysis: A survey of
@@ -979,10 +1053,21 @@ change is visible rather than silent:
   review of volunteered geographic information quality assessment methods.
   *International Journal of Geographical Information Science, 31*(1), 139–167.
   https://doi.org/10.1080/13658816.2016.1189556
+- Supriyanto, & Purnomo, A. S. (2026). Pemilihan lokasi strategis toko Indomaret
+  menggunakan metode AHP di Kabupaten Sleman. *JEKIN, 6*(1).
+  https://doi.org/10.58794/jekin.v6i1.1913
+- Syaifuddin, S., Puad, N. A. M., & Rusdian, S. (2025). The role of geographic
+  information systems in marketing strategy: Improving the efficiency of store
+  locations and consumer targeting based on Alfamart locations in Bandung City.
+  *Applied Information System and Management, 8*(2), 213–220.
+  https://doi.org/10.15408/aism.v8i2.45522
 - van der Bles, A. M., van der Linden, S., Freeman, A. L. J., Mitchell, J.,
   Galvao, A. B., Zaval, L., & Spiegelhalter, D. J. (2019). Communicating
   uncertainty about facts, numbers and science. *Royal Society Open Science,
   6*(5), 181870. https://doi.org/10.1098/rsos.181870
+- Yang, Y., & Diez-Roux, A. V. (2012). Walking distance by trip purpose and
+  population subgroups. *American Journal of Preventive Medicine, 43*(1),
+  11–19. https://doi.org/10.1016/j.amepre.2012.03.015
 
 Data: © OpenStreetMap contributors, licensed under ODbL 1.0 — see
 [data-sources.md](data-sources.md).

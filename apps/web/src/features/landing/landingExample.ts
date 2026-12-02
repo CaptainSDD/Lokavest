@@ -51,7 +51,7 @@ export const LANDING_EXAMPLE: LandingExample = {
     { businessType: 'minimarket', value: 67.57091179317712 },
   ],
   source: {
-    modelVersion: '0.1.0',
+    modelVersion: '0.2.0',
     osmSnapshotAt: '2026-09-11T20:22:01Z',
     overtureRelease: '2026-08-19.0',
     warning: 'Sebagian besar fasilitas di sekitar titik belum diperbarui lebih dari 36 bulan.',

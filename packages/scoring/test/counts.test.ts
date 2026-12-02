@@ -23,8 +23,11 @@ function undated(kind: FacilityKind, meters: number): Facility {
   return facility;
 }
 
-/** Just inside each zone's outer edge, so the zone is certain despite floating-point distances. */
-const INSIDE_EDGE: Record<Zone, number> = { a: 299.9, b: 799.9, c: 1499.9 };
+/**
+ * Well inside each zone, clear of the transition bands at the A/B and B/C edges,
+ * where a mapped facility takes exactly its zone's weight as a counted one does.
+ */
+const INSIDE_ZONE: Record<Zone, number> = { a: 200, b: 600, c: 1200 };
 
 const COUNTS: [FacilityKind, Zone, number][] = [
   ['cafe', 'a', 3],
@@ -45,7 +48,7 @@ function inputs(): { counted: LocationInput; mapped: LocationInput } {
   const shared = [facilityAt('housing', 400), facilityAt('housing', 900), facilityAt('copyshop', 250)];
   const counts: FacilityCount[] = COUNTS.map(([kind, zone, count]) => ({ kind, zone, count, source: 'test' }));
   const individuals = COUNTS.flatMap(([kind, zone, count]) =>
-    Array.from({ length: count }, () => undated(kind, INSIDE_EDGE[zone])),
+    Array.from({ length: count }, () => undated(kind, INSIDE_ZONE[zone])),
   );
   return {
     counted: { ...locationInput(shared, { roadClass: 'tertiary' }), facilityCounts: counts },

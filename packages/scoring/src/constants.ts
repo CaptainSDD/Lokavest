@@ -15,7 +15,7 @@ import type {
 // Values marked PROPOSED are not in the original specification; they are
 // listed under "Proposed in model 0.1.0" in the methodology.
 
-export const MODEL_VERSION = '0.1.0';
+export const MODEL_VERSION = '0.2.0';
 
 // --- System-wide rules --------------------------------------------------------
 
@@ -25,6 +25,15 @@ export const ANALYSIS_RADIUS_METERS = 1500;
 export const ZONE_LIMITS_METERS: Record<Zone, number> = { a: 300, b: 800, c: 1500 };
 
 export const ZONE_WEIGHTS: Record<Zone, number> = { a: 1.0, b: 0.6, c: 0.25 };
+
+/**
+ * PROPOSED: half-width of the band around the A/B and B/C edges in which the
+ * distance weight moves in a straight line from one zone's weight to the next,
+ * instead of jumping. Straight-line distance is uncertain by about this much,
+ * so a sharp edge would claim a precision the data does not have. The band is
+ * centred on the edge, so each zone keeps its weight on average.
+ */
+export const ZONE_TRANSITION_METERS = 50;
 
 export const ACCESS_FACTOR: Record<Severance, number> = {
   none: 1.0,
@@ -215,6 +224,13 @@ export const VALIDATION_BONUS = {
   upToFive: 0,
   moreThanFive: -5,
 } as const;
+
+/**
+ * PROPOSED: the bonus moves in a straight line over this many competitor-
+ * equivalents before each documented limit (0.5, 2 and 5), instead of jumping
+ * there. Past each limit the documented value holds exactly.
+ */
+export const VALIDATION_BONUS_RAMP = 0.5;
 
 // --- 4. Target Market Insight --------------------------------------------------
 
