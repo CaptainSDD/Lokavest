@@ -515,10 +515,10 @@ html:has(.is-form-workspace) { scroll-padding: 1rem 0 7rem; }
 }
 
 /* "Buka analisis" on the dashboard: a real call to action, with the chart icon and an arrow that leans forward on hover. */
-.lokavest-home .fh-primary.fh-analysis { display: inline-flex; align-items: center; justify-content: center; gap: .625rem; min-height: 3.25rem; padding: .75rem 1.25rem 0 1.125rem; padding-block: .75rem; border: 0; border-radius: 14px; background: linear-gradient(135deg, #264879 0%, #1B3769 55%, #142033 100%); color: #fff; font-weight: 650; box-shadow: 0 10px 22px -12px rgb(27 55 105 / .7); transition: transform .25s cubic-bezier(.22, 1, .36, 1), box-shadow .25s; }
+.lokavest-home .fh-primary.fh-analysis { display: inline-flex; align-items: center; justify-content: center; gap: .625rem; min-height: 3.25rem; padding: .75rem 1.25rem 0 1.125rem; padding-block: .75rem; border: 0; border-radius: 14px; background: #1B3769; color: #fff; font-weight: 650; box-shadow: 0 10px 22px -12px rgb(27 55 105 / .7); transition: transform .25s cubic-bezier(.22, 1, .36, 1), box-shadow .25s, background-color .2s ease-out; }
 .lokavest-home .fh-primary.fh-analysis > svg:first-child { color: #E3A13B; }
 .lokavest-home .fh-primary.fh-analysis > svg:last-child { transition: transform .25s cubic-bezier(.22, 1, .36, 1); }
-.lokavest-home .fh-primary.fh-analysis:hover { transform: translateY(-1px); box-shadow: 0 14px 26px -12px rgb(27 55 105 / .85); }
+.lokavest-home .fh-primary.fh-analysis:hover { background: #264879; transform: translateY(-1px); box-shadow: 0 14px 26px -12px rgb(27 55 105 / .85); }
 .lokavest-home .fh-primary.fh-analysis:hover > svg:last-child { transform: translateX(3px); }
 @media (prefers-reduced-motion: reduce) { .lokavest-home .fh-primary.fh-analysis, .lokavest-home .fh-primary.fh-analysis > svg:last-child { transition: none; } }
 
